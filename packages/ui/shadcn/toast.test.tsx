@@ -2,8 +2,8 @@ import {
   ToastProvider,
   toastManager,
   useToastManager,
-} from "@shared/components/shadcn/toast";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/toast";
+import toast from "@packages/components/toast/toast";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 

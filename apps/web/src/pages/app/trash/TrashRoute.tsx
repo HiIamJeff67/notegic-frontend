@@ -1,8 +1,8 @@
 import type { ApolloClient } from "@apollo/client";
 import { useApolloClient } from "@apollo/client/react";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import {
   SearchBlockPackSortBy,
   SearchBlockPacksDocument,
@@ -27,9 +27,12 @@ import {
   SearchSubShelfSortBy,
   SearchSubShelvesDocument,
   type SearchSubShelvesQuery,
-} from "@shared/api/graphql/generated/graphql";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/api/graphql/generated/graphql";
+import { simulateSearchRootShelves } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
+import { simulateSearchRoutines } from "@packages/api/hooks/graphql/adapters/routine.adapter";
+import { simulateSearchStations } from "@packages/api/hooks/graphql/adapters/station.adapter";
+import toast from "@packages/components/toast/toast";
+import { tError } from "@packages/i18n/error";
 import {
   useLoaderData,
   useNavigate,
@@ -39,9 +42,7 @@ import {
 } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";
-import { RootShelfLocalSimulator } from "@/api/local/simulators/rootShelf.simulator";
-import { RoutineLocalSimulator } from "@/api/local/simulators/routine.simulator";
-import { StationLocalSimulator } from "@/api/local/simulators/station.simulator";
+import { simulateLocalSearch } from "@/api/local/search";
 import i18n from "@/i18n";
 import TrashPage from "@/pages/app/trash/TrashPage";
 
@@ -220,10 +221,10 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchRootShelves:
-          await RootShelfLocalSimulator.simulateSearchRootShelves(
-            rootShelfInput
-          ),
+        searchRootShelves: await simulateLocalSearch(
+          simulateSearchRootShelves,
+          rootShelfInput
+        ),
       }),
       emptyRootShelfSearch
     ),
@@ -265,8 +266,10 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchStations:
-          await StationLocalSimulator.simulateSearchStations(stationInput),
+        searchStations: await simulateLocalSearch(
+          simulateSearchStations,
+          stationInput
+        ),
       }),
       emptyStationSearch
     ),
@@ -278,8 +281,10 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchRoutines:
-          await RoutineLocalSimulator.simulateSearchRoutines(routineInput),
+        searchRoutines: await simulateLocalSearch(
+          simulateSearchRoutines,
+          routineInput
+        ),
       }),
       emptyRoutineSearch
     ),

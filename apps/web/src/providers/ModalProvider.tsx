@@ -1,4 +1,4 @@
-import type { CreateRoutineTaskByRoutineIdRequest } from "@shared/api/interfaces/routineTask.interface";
+import type { CreateRoutineTaskByRoutineIdRequest } from "@packages/api/interfaces/routineTask.interface";
 import type { UUID } from "crypto";
 import React, {
   createContext,
@@ -16,7 +16,7 @@ const SelectBackgroundImageDialog = lazy(
 const CreateShelfItemDialog = lazy(
   () =>
     import(
-      "@shared/components/commons/CreateShelfItemDialog/CreateShelfItemDialog"
+      "@packages/components/commons/CreateShelfItemDialog/CreateShelfItemDialog"
     )
 );
 const DeleteShelfItemDialog = lazy(

@@ -1,4 +1,4 @@
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 import type { UUID } from "crypto";
 
 export interface BlockPackYjsDocumentCacheContent {

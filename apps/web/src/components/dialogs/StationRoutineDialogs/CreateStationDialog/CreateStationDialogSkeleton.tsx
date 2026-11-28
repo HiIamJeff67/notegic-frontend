@@ -1,4 +1,4 @@
-import { Skeleton } from "@shared/components/shadcn/skeleton";
+import { Skeleton } from "@packages/components/shadcn/skeleton";
 
 const CreateStationDialogSkeleton = () => (
   <div className="flex flex-col gap-4">

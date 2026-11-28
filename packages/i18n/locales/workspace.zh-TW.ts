@@ -875,6 +875,23 @@ export const TraditionalChineseWorkspaceTranslation = {
     reset: "重設",
   },
   viewer: {
+    documentStorage: "文件儲存",
+    documentSaved: "已儲存至本機",
+    documentSaving: "儲存中…",
+    documentSaveFailed: "尚未儲存",
+    documentLoadFailed: "無法載入這份文件。",
+    mathAlignment: "對齊",
+    alignLeft: "置左",
+    alignCenter: "置中",
+    alignRight: "置右",
+
+    copyBlocks: "複製",
+    duplicateBlocks: "建立副本",
+    moveBlockUp: "向上交換",
+    moveBlockDown: "向下交換",
+    insertBlockAbove: "在上方插入空白區塊",
+    insertBlockBelow: "在下方插入空白區塊",
+
     id: "ID",
     name: "名稱",
     blockCount: "區塊數量",

@@ -1,17 +1,17 @@
 import type {
   TwoDimensionalChartType,
   TwoDimensionalData,
-} from "@shared/components/charts/BaseChart/BaseChart.type";
+} from "@packages/components/charts/BaseChart/BaseChart.type";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { cn } from "@shared/lib/classname/cn";
-import { IntChart } from "@shared/components/charts";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/dialog";
+import { cn } from "@packages/lib/classname/cn";
+import { IntChart } from "@packages/components/charts";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   CHART_DEFINITIONS,
   type NewRoutineOverviewChart,

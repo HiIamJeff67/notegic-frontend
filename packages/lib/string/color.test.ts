@@ -1,4 +1,4 @@
-import { isColor } from "@shared/lib/string/color";
+import { isColor } from "@packages/lib/string/color";
 
 test("accepts a six-digit hex color and rejects other strings", () => {
   expect(isColor("#64748b")).toBe(true);

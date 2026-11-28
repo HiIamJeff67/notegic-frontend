@@ -16,12 +16,12 @@ import {
   RestoreMyMaterialsByIdsRequestSchema,
   type UpdateMyMaterialByIdRequest,
   UpdateMyMaterialByIdRequestSchema,
-} from "@shared/api/interfaces/material.interface";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/interfaces/material.interface";
+import { parse } from "@packages/api/validation";
 import type { InferSelectModel } from "drizzle-orm";
-import { Transaction } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+import { Transaction } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import type {
   MergedTransaction,
   MergedTransactionsResult,

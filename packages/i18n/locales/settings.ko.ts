@@ -274,6 +274,7 @@ export const KoreanSettingsTranslation: SettingsTranslation = {
     preferences: {
       eyebrow: "환경 설정",
       appearance: {
+        zoom: "화면 배율",
         title: "모양",
         description: "테마, 언어, 밀도 및 상호작용 피드백을 조정합니다.",
         theme: "테마",

@@ -1,13 +1,13 @@
 import {
   BlockPackMeta,
   blockPackMetaReducer,
-} from "@shared/reducers/blockPackMeta.reducer";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+} from "@packages/reducers/blockPackMeta.reducer";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useShelfItem } from "@/hooks/useShelfItem";
 import { BlockEditorProvider } from "@/providers/BlockEditorProvider";
 // @ts-ignore allow side-effect import of BlockNote
 import "@blocknote/core/style.css";
-import { Suspense, useEffect, useMemo, useReducer } from "react";
+import { Suspense, useEffect, useReducer } from "react";
 import BlockPackEditorContent from "./BlockPackEditorContent";
 
 interface BlockPackEditorProps {

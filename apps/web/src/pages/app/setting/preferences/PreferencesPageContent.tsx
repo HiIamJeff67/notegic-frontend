@@ -1,39 +1,34 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Slider } from "@shared/components/shadcn/slider";
-import { AllLanguageData } from "@shared/i18n/availableLanguages";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack";
-import { formatByteSize } from "@shared/lib/byte/byte.type";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/select";
+import { Slider } from "@packages/components/shadcn/slider";
+import { AllLanguageData } from "@packages/i18n/availableLanguages";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { formatByteSize } from "@packages/lib/byte/byte.type";
+import toast from "@packages/components/toast/toast";
 import { HardDriveIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { ArticleSettingItem } from "@/components/commons/Article/Article";
-import {
-  DashboardWidthFrameCountStep,
-  MaxDashboardWidthFrameCount,
-  MinDashboardWidthFrameCount,
-} from "@/components/widgets/layout";
 import { useMaterialAttachmentCache, useTheme } from "@/hooks";
-import { useBackgroundImages } from "@/hooks/useBackgroundImages";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useRealtime } from "@/hooks/useRealtime";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useRealtime } from "@packages/components/hooks/useRealtime";
 import { useTransactionSynchronizer } from "@/hooks/useTransactionSynchronizer";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 import type {
   Density,
   EditorWidth,
-} from "@/providers/LocalPreferencesProvider";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
 import {
   MaxSidebarHoverDelay,
   SidebarHoverDelayStep,
-} from "@/providers/LocalPreferencesProvider";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
 import { Section, SettingRow, SwitchRow } from "./tabs/PreferenceRows";
 
 type PreferenceSettingsLayout = "panel" | "article";
@@ -269,6 +264,10 @@ const EditorSettings = ({
     </Section>
   );
 };
+
+const MinDashboardWidthFrameCount = 4;
+const MaxDashboardWidthFrameCount = 16;
+const DashboardWidthFrameCountStep = 2;
 
 const DashboardSettings = ({
   layout = "panel",

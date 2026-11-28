@@ -2,12 +2,12 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import { Button } from "@shared/components/shadcn/button";
-import { useSidebar } from "@shared/components/shadcn/sidebar";
+import { Button } from "@packages/components/shadcn/button";
+import { useSidebar } from "@packages/components/shadcn/sidebar";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
+} from "@packages/lib/storage/localStorage";
 import { CheckIcon, SquarePen } from "lucide-react";
 import React, {
   Suspense,
@@ -18,7 +18,7 @@ import React, {
 } from "react";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
 import { ProgressiveBackground } from "@/components/backgrounds/ProgressiveBackground/ProgressiveBackground";
-import Image from "@shared/components/commons/Image/Image";
+import Image from "@packages/components/commons/Image/Image";
 import ModifyImageHover from "@/components/hovers/ModifyImageHover/ModifyImageHover";
 import {
   useBackgroundImages,
@@ -26,7 +26,7 @@ import {
   useResizeSidebar,
   useStationRoutine,
 } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import AddChartDialog from "./RoutineCharts/AddChartDialog";
 import RoutineCharts, {
   CHART_DEFINITIONS,

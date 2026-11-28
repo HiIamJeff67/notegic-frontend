@@ -1,4 +1,4 @@
-import { clamp } from "@shared/lib/math/clamp";
+import { clamp } from "@packages/lib/math/clamp";
 import { MouseEvent as ReactMouseEvent, useCallback, useState } from "react";
 
 interface WidthResizableProps {

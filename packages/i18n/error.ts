@@ -1,10 +1,11 @@
 import {
   NotegicAPIError,
   NotegicExceptionSchema,
-} from "@shared/api/exceptions";
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+} from "@packages/api/exceptions";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type { TFunction } from "i18next";
 
 export const tError = (error: unknown, t: TFunction): string => {
@@ -34,9 +35,13 @@ export const tError = (error: unknown, t: TFunction): string => {
     }
   }
 
+  if (error instanceof Error && error.cause instanceof NotegicError)
+    error = error.cause;
+
   const exception = NotegicExceptionSchema.safeParse(
     error instanceof NotegicAPIError ||
       error instanceof NotegicValidationError ||
+      error instanceof NotegicLocalDatabaseError ||
       error instanceof NotegicFetchError
       ? error.unWrap
       : error

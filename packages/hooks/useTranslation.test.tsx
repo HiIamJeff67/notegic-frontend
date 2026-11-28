@@ -1,5 +1,5 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { resources } from "@shared/i18n";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { resources } from "@packages/i18n";
 import { createInstance } from "i18next";
 import { renderToStaticMarkup } from "react-dom/server";
 import { I18nextProvider } from "react-i18next";

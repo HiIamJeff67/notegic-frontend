@@ -82,10 +82,10 @@ outputs.push([
   "versions/VersionsContent.tsx",
   versionHeader +
     `
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import { ArticleSubParagraph, ArticleSubParagraphContent, ArticleSubParagraphHeader } from "@/components/commons/Article/Article";
 import { VersionCard } from "@/components/commons/VersionCard/VersionCard";
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import { versionRoadmap } from "./generated";
 
 export const versionSections = versionRoadmap.map(version => ({

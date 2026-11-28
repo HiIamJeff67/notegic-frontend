@@ -1,23 +1,24 @@
+import type { PayloadSearch } from "../PayloadSearchPickers";
 import {
   AllRoutinePeriods,
   RoutineTaskPurpose,
-} from "@shared/api/interfaces/enums";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/interfaces/enums";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
+} from "@packages/components/shadcn/select";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
 import { useEffect, useState } from "react";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import TimezoneSelector from "@shared/components/commons/TimezoneSelector/TimezoneSelector";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import TimezoneSelector from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import FormPayloadEditor from "../FormPayloadEditor";
 import { StationPicker } from "../PayloadSearchPickers";
 import TemplatePatternEditor, {
@@ -25,6 +26,7 @@ import TemplatePatternEditor, {
 } from "../TemplatePatternEditor";
 
 interface PayloadEditorProps {
+  search: PayloadSearch;
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
   initialPayload: string;
@@ -33,6 +35,7 @@ interface PayloadEditorProps {
 }
 
 const CreateRoutinePayloadEditor = ({
+  search,
   isOpen,
   purpose,
   initialPayload,
@@ -118,7 +121,11 @@ const CreateRoutinePayloadEditor = ({
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      <StationPicker value={stationId} onValueChange={setStationId} />
+      <StationPicker
+        search={search}
+        value={stationId}
+        onValueChange={setStationId}
+      />
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-2">
           <Label>{t("workspace.fields.title")}</Label>

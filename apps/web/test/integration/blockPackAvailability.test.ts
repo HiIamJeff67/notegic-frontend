@@ -7,7 +7,7 @@ import { build } from "esbuild";
 test("an open BlockPack tracks deletion, while background reads retain mounted edits", async () => {
   const mocks: Record<string, string> = {
     "@tanstack/react-router": `export const createFileRoute = () => options => options; export const useLoaderData = () => ({ blockPackId: '12345678-1234-4234-8234-123456789abc' });`,
-    "@shared/api/invokers/blockPack.invoker": Array.from(
+    "@packages/api/invokers/blockPack.invoker": Array.from(
       readFileSync(
         "apps/web/src/api/invokers/blockPack.invoker.ts",
         "utf8"
@@ -19,15 +19,15 @@ test("an open BlockPack tracks deletion, while background reads retain mounted e
     "@/api/local/synchronizers/blockPack.synchronizer": `export class BlockPackLocalSynchronizer { static async syncGetMyBlockPackById() {} }`,
     "@/pages/app/block-pack-editor/BlockPackEditorPage": `import { useState } from 'react'; export default function Editor() { const [text, setText] = useState(''); return <input aria-label="Editor" value={text} onChange={e => setText(e.target.value)} />; }`,
     "@/pages/app/block-pack-editor/BlockPackEditorNotFoundPage": `export default () => <p>BlockPack not found</p>;`,
-    "@/components/covers/LoadingCover/LoadingCover": `export default () => <p>Loading</p>;`,
+    "@packages/components/covers/LoadingCover/LoadingCover": `export default () => <p>Loading</p>;`,
   };
   const fixture = `
     import React from 'react';
     import { createRoot } from 'react-dom/client';
     import { QueryClientProvider } from '@tanstack/react-query';
-    import { getQueryClient } from '@shared/api/queryClient';
-    import { queryKeys } from '@shared/api/queryKeys';
-    import { NotegicAPIError, NotegicException } from '@shared/api/exceptions';
+    import { getQueryClient } from '@packages/api/queryClient';
+    import { queryKeys } from '@packages/api/queryKeys';
+    import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
     import { Route } from '@/routes/app.block-pack-editor.$blockPackId';
     import { invalidateDeletedResources } from '@/api/hooks/policies/deleted.policy';
     const id = '12345678-1234-4234-8234-123456789abc';

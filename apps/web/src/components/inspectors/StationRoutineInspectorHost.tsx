@@ -1,5 +1,4 @@
 import { useStationRoutine } from "@/hooks";
-import "@/styles/inspector.css";
 import RoutineInspector from "./RoutineInspector";
 import RoutineTagInspector from "./RoutineTagInspector";
 import RoutineTaskInspector from "./RoutineTaskInspector";

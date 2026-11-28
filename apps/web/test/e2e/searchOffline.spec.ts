@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { SearchPageInfo } from "@shared/api/graphql/generated/graphql";
+import type { SearchPageInfo } from "@packages/api/graphql/generated/graphql";
 
 type SearchResult = {
   searchEdges: Array<{ node: { id: string }; encodedSearchCursor: string }>;
@@ -16,22 +16,22 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Get Started" })).toBeVisible();
   await page.waitForLoadState("networkidle");
-  const results = await page.evaluate(async () => {
+  const results = await page.evaluate(async workspace => {
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await load("/src/api/local/db.ts");
     const schema = await load("/test/e2e/localDatabaseModules.ts");
     const { eq } = await load("/test/e2e/localDatabaseTestSupport.ts");
-    const { RootShelfLocalSimulator } = await load(
-      "/src/api/local/simulators/rootShelf.simulator.ts"
+    const { simulateSearchRootShelves } = await load(
+      `/@fs/${workspace}/packages/api/hooks/graphql/adapters/rootShelf.adapter.ts`
     );
-    const { StationLocalSimulator } = await load(
-      "/src/api/local/simulators/station.simulator.ts"
+    const { simulateSearchStations } = await load(
+      `/@fs/${workspace}/packages/api/hooks/graphql/adapters/station.adapter.ts`
     );
-    const { RoutineLocalSimulator } = await load(
-      "/src/api/local/simulators/routine.simulator.ts"
+    const { simulateSearchRoutines } = await load(
+      `/@fs/${workspace}/packages/api/hooks/graphql/adapters/routine.adapter.ts`
     );
-    const { RoutineTagLocalSimulator } = await load(
-      "/src/api/local/simulators/routineTag.simulator.ts"
+    const { simulateSearchRoutineTags } = await load(
+      `/@fs/${workspace}/packages/api/hooks/graphql/adapters/routineTag.adapter.ts`
     );
     await localDB.ensureReady();
     const owner = "00000000-0000-4000-8000-000000000001";
@@ -87,12 +87,12 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     const searches = [
       {
         scope: "rootShelves",
-        run: RootShelfLocalSimulator.simulateSearchRootShelves,
+        run: (input: any) => simulateSearchRootShelves(localDB, owner, input),
         sorts: ["RELEVANCE", "NAME", "LAST_UPDATE", "CREATED_AT"],
       },
       {
         scope: "stations",
-        run: StationLocalSimulator.simulateSearchStations,
+        run: (input: any) => simulateSearchStations(localDB, owner, input),
         sorts: [
           "RELEVANCE",
           "NAME",
@@ -103,7 +103,7 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
       },
       {
         scope: "routines",
-        run: RoutineLocalSimulator.simulateSearchRoutines,
+        run: (input: any) => simulateSearchRoutines(localDB, owner, input),
         sorts: [
           "RELEVANCE",
           "TITLE",
@@ -116,7 +116,7 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
       },
       {
         scope: "routineTags",
-        run: RoutineTagLocalSimulator.simulateSearchRoutineTags,
+        run: (input: any) => simulateSearchRoutineTags(localDB, owner, input),
         sorts: ["RELEVANCE", "NAME", "LAST_UPDATE", "CREATED_AT"],
       },
     ];
@@ -167,17 +167,48 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     }
     // The position remains usable after its anchor disappears from SQLite.
     const input = { query: "", sortBy: "NAME", sortOrder: "ASC", first: 1 };
-    const first =
-      await RoutineTagLocalSimulator.simulateSearchRoutineTags(input);
+    const first = await simulateSearchRoutineTags(localDB, owner, input);
     await localDB
       .delete(schema.RoutineTag)
       .where(eq(schema.RoutineTag.id, first.searchEdges[0].node.id));
-    const next = await RoutineTagLocalSimulator.simulateSearchRoutineTags({
+    const next = await simulateSearchRoutineTags(localDB, owner, {
       ...input,
       after: first.searchPageInfo.endEncodedSearchCursor,
     });
-    return { results, nextId: next.searchEdges[0].node.id };
-  });
+    const { RootShelfLocalSynchronizer } = await load(
+      "/src/api/local/synchronizers/rootShelf.synchronizer.ts"
+    );
+    const syncedAt = new Date("2026-11-26T00:00:00Z");
+    const remote = {
+      id: ids[0],
+      name: "Synchronized root",
+      subShelfCount: 1,
+      itemCount: 2,
+      lastAnalyzedAt: syncedAt,
+      deletedAt: null,
+      updatedAt: syncedAt,
+      createdAt,
+      permission: "Owner",
+    };
+    await RootShelfLocalSynchronizer.syncSearchRootShelves([remote], owner);
+    await RootShelfLocalSynchronizer.syncSearchRootShelves(
+      [{ ...remote, name: "Wrong account" }],
+      "another-account"
+    );
+    const stored = await localDB
+      .select()
+      .from(schema.RootShelf)
+      .where(eq(schema.RootShelf.id, ids[0]))
+      .get();
+    return {
+      results,
+      nextId: next.searchEdges[0].node.id,
+      stored: {
+        name: stored.name,
+        lastAnalyzedAt: stored.lastAnalyzedAt.toISOString(),
+      },
+    };
+  }, process.cwd());
   const ids = [1, 2, 3, 4, 5].map(
     id => `00000000-0000-4000-8000-${String(id).padStart(12, "0")}`
   );
@@ -201,4 +232,8 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     }
   }
   expect(results.nextId).toBe(ids[0]);
+  expect(results.stored).toEqual({
+    name: "Synchronized root",
+    lastAnalyzedAt: "2026-11-26T00:00:00.000Z",
+  });
 });

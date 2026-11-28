@@ -1,4 +1,4 @@
-import { toPieChartData } from "@shared/components/charts/PieChart/PieChart.type";
+import { toPieChartData } from "@packages/components/charts/PieChart/PieChart.type";
 
 test.each([
   "array",

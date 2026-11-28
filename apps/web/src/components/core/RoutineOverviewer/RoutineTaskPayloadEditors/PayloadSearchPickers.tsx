@@ -1,26 +1,47 @@
-import * as PopoverPrimitive from "@radix-ui/react-popover";
+import type {
+  SearchRootShelvesQuery,
+  SearchRootShelvesQueryVariables,
+  SearchStationsQuery,
+  SearchStationsQueryVariables,
+  SearchSubShelvesQuery,
+  SearchSubShelvesQueryVariables,
+} from "@packages/api/graphql/generated/graphql";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@packages/components/shadcn/popover";
 import {
   SearchRootShelfSortBy,
   SearchSortOrder,
   SearchStationSortBy,
   SearchSubShelfSortBy,
-} from "@shared/api/graphql/generated/graphql";
-import { Button } from "@shared/components/shadcn/button";
+} from "@packages/api/graphql/generated/graphql";
+import { Button } from "@packages/components/shadcn/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { cn } from "@shared/lib/classname/cn";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
+} from "@packages/components/shadcn/hover-card";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { cn } from "@packages/lib/classname/cn";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
 import type { UUID } from "crypto";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
-import { useSearchStationsLazyQuery } from "@/api/hooks/graphql/useSearchStations";
-import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
+
+export interface PayloadSearch {
+  rootShelves: (input: {
+    variables: SearchRootShelvesQueryVariables;
+  }) => Promise<{ data?: SearchRootShelvesQuery }>;
+  stations: (input: {
+    variables: SearchStationsQueryVariables;
+  }) => Promise<{ data?: SearchStationsQuery }>;
+  subShelves: (input: {
+    variables: SearchSubShelvesQueryVariables;
+  }) => Promise<{ data?: SearchSubShelvesQuery }>;
+}
 
 interface SearchOptionDetail {
   label: string;
@@ -211,7 +232,7 @@ const SearchPicker = ({
   return (
     <div className="flex flex-col gap-2">
       <Label>{label}</Label>
-      <PopoverPrimitive.Root
+      <Popover
         open={isOpen}
         onOpenChange={open => {
           if (open) {
@@ -230,7 +251,7 @@ const SearchPicker = ({
           lastRequestKeyRef.current = null;
         }}
       >
-        <PopoverPrimitive.Trigger asChild>
+        <PopoverTrigger asChild>
           <Button
             ref={triggerRef}
             type="button"
@@ -251,82 +272,84 @@ const SearchPicker = ({
               )}
             </span>
           </Button>
-        </PopoverPrimitive.Trigger>
-        <PopoverPrimitive.Portal container={portalContainer}>
-          <PopoverPrimitive.Content
-            align="start"
-            sideOffset={4}
-            className="z-[220] flex h-80 w-[420px] origin-[--radix-popover-content-transform-origin] flex-col overflow-hidden rounded-sm border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+        </PopoverTrigger>
+
+        <PopoverContent
+          container={portalContainer}
+          align="start"
+          sideOffset={4}
+          className="z-[220] flex h-80 w-[420px] origin-[--radix-popover-content-transform-origin] flex-col overflow-hidden rounded-sm border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+        >
+          <div className="shrink-0 border-b p-2">
+            <Input
+              value={query}
+              onChange={event => setQuery(event.currentTarget.value)}
+              placeholder={searchPlaceholder}
+              className="h-8"
+            />
+          </div>
+          <div
+            className="min-h-0 flex-1 overflow-y-auto p-2"
+            onScroll={event => {
+              const element = event.currentTarget;
+              if (
+                element.scrollTop + element.clientHeight <
+                element.scrollHeight - 24
+              ) {
+                return;
+              }
+              void load(false);
+            }}
           >
-            <div className="shrink-0 border-b p-2">
-              <Input
-                value={query}
-                onChange={event => setQuery(event.currentTarget.value)}
-                placeholder={searchPlaceholder}
-                className="h-8"
-              />
-            </div>
-            <div
-              className="min-h-0 flex-1 overflow-y-auto p-2"
-              onScroll={event => {
-                const element = event.currentTarget;
-                if (
-                  element.scrollTop + element.clientHeight <
-                  element.scrollHeight - 24
-                ) {
-                  return;
-                }
-                void load(false);
-              }}
-            >
-              {options.length === 0 ? (
-                <div className="px-2 py-8 text-center text-muted-foreground text-xs">
-                  {isLoading
-                    ? t("workspace.payloadEditor.searching")
-                    : emptyLabel}
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  {options.map(option => (
-                    <SearchOptionButton
-                      key={option.id}
-                      option={option}
-                      isSelected={value === option.id}
-                      onSelect={() => {
-                        setSelectedOption(option);
-                        onValueChange(option.id);
-                        setIsOpen(false);
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-            {hasMore && (
-              <div className="shrink-0 border-t px-3 py-2 text-center text-muted-foreground text-xs">
+            {options.length === 0 ? (
+              <div className="px-2 py-8 text-center text-muted-foreground text-xs">
                 {isLoading
-                  ? t("workspace.payloadEditor.loadingMore")
-                  : t("workspace.payloadEditor.scrollToLoadMore")}
+                  ? t("workspace.payloadEditor.searching")
+                  : emptyLabel}
+              </div>
+            ) : (
+              <div className="space-y-1">
+                {options.map(option => (
+                  <SearchOptionButton
+                    key={option.id}
+                    option={option}
+                    isSelected={value === option.id}
+                    onSelect={() => {
+                      setSelectedOption(option);
+                      onValueChange(option.id);
+                      setIsOpen(false);
+                    }}
+                  />
+                ))}
               </div>
             )}
-          </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-      </PopoverPrimitive.Root>
+          </div>
+          {hasMore && (
+            <div className="shrink-0 border-t px-3 py-2 text-center text-muted-foreground text-xs">
+              {isLoading
+                ? t("workspace.payloadEditor.loadingMore")
+                : t("workspace.payloadEditor.scrollToLoadMore")}
+            </div>
+          )}
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };
 
 export const RootShelfPicker = ({
+  search,
   value,
   onValueChange,
   label,
 }: {
+  search: PayloadSearch;
   value: string;
   onValueChange: (id: string) => void;
   label?: string;
 }) => {
   const { i18n, t } = useTranslation();
-  const [executeSearchRootShelves] = useSearchRootShelvesLazyQuery();
+  const executeSearchRootShelves = search.rootShelves;
   const loadOptions = useCallback(
     async ({
       query,
@@ -347,7 +370,7 @@ export const RootShelfPicker = ({
             sortOrder: SearchSortOrder.Asc,
           },
         },
-      }).retain();
+      });
 
       return {
         options:
@@ -457,16 +480,18 @@ export const RootShelfPicker = ({
 };
 
 export const StationPicker = ({
+  search,
   value,
   onValueChange,
   label,
 }: {
+  search: PayloadSearch;
   value: string;
   onValueChange: (id: string) => void;
   label?: string;
 }) => {
   const { i18n, t } = useTranslation();
-  const [executeSearchStations] = useSearchStationsLazyQuery();
+  const executeSearchStations = search.stations;
   const loadOptions = useCallback(
     async ({
       query,
@@ -487,7 +512,7 @@ export const StationPicker = ({
             sortOrder: SearchSortOrder.Asc,
           },
         },
-      }).retain();
+      });
 
       return {
         options:
@@ -578,18 +603,20 @@ export const StationPicker = ({
 };
 
 export const SubShelfPicker = ({
+  search,
   value,
   onValueChange,
   rootShelfId,
   label,
 }: {
+  search: PayloadSearch;
   value: string;
   onValueChange: (id: string) => void;
   rootShelfId?: string;
   label?: string;
 }) => {
   const { i18n, t } = useTranslation();
-  const [executeSearchSubShelves] = useSearchSubShelvesLazyQuery();
+  const executeSearchSubShelves = search.subShelves;
   const loadOptions = useCallback(
     async ({
       query,
@@ -611,7 +638,7 @@ export const SubShelfPicker = ({
             sortOrder: SearchSortOrder.Asc,
           },
         },
-      }).retain();
+      });
 
       return {
         options:
@@ -707,6 +734,7 @@ export const SubShelfPicker = ({
 };
 
 export const ShelfLocationPicker = ({
+  search,
   mode,
   label,
   placeholder,
@@ -715,6 +743,7 @@ export const ShelfLocationPicker = ({
   onSelectRoot,
   onSelectSub,
 }: {
+  search: PayloadSearch;
   mode: "root-or-sub" | "sub-only";
   label: string;
   placeholder: string;
@@ -724,14 +753,8 @@ export const ShelfLocationPicker = ({
   onSelectSub: (subShelfId: string, rootShelfId: string) => void;
 }) => {
   const { i18n, t } = useTranslation();
-  const [executeSearchRootShelves] = useSearchRootShelvesLazyQuery({
-    fetchPolicy: "network-only",
-    nextFetchPolicy: "network-only",
-  });
-  const [executeSearchSubShelves] = useSearchSubShelvesLazyQuery({
-    fetchPolicy: "network-only",
-    nextFetchPolicy: "network-only",
-  });
+  const executeSearchRootShelves = search.rootShelves;
+  const executeSearchSubShelves = search.subShelves;
   const [isOpen, setIsOpen] = useState(false);
   const [rootQuery, setRootQuery] = useState("");
   const [subShelfQuery, setSubShelfQuery] = useState("");
@@ -783,7 +806,7 @@ export const ShelfLocationPicker = ({
               sortOrder: SearchSortOrder.Asc,
             },
           },
-        }).retain();
+        });
         const nextOptions =
           result.data?.searchRootShelves.searchEdges.map(edge => {
             const node = edge.node as unknown as {
@@ -924,7 +947,7 @@ export const ShelfLocationPicker = ({
               sortOrder: SearchSortOrder.Asc,
             },
           },
-        }).retain();
+        });
         const nextOptions =
           result.data?.searchSubShelves.searchEdges.map(edge => {
             const node = edge.node as unknown as {
@@ -1078,7 +1101,7 @@ export const ShelfLocationPicker = ({
   return (
     <div className="flex flex-col gap-2">
       <Label>{label}</Label>
-      <PopoverPrimitive.Root
+      <Popover
         open={isOpen}
         onOpenChange={open => {
           if (open) {
@@ -1103,7 +1126,7 @@ export const ShelfLocationPicker = ({
           setActiveRootShelfId(rootShelfId);
         }}
       >
-        <PopoverPrimitive.Trigger asChild>
+        <PopoverTrigger asChild>
           <Button
             ref={triggerRef}
             type="button"
@@ -1116,126 +1139,126 @@ export const ShelfLocationPicker = ({
               )}
             </span>
           </Button>
-        </PopoverPrimitive.Trigger>
-        <PopoverPrimitive.Portal container={portalContainer}>
-          <PopoverPrimitive.Content
-            align="start"
-            sideOffset={4}
-            className="z-[220] w-[620px] origin-[--radix-popover-content-transform-origin] overflow-hidden rounded-sm border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
-          >
-            <div className="grid h-96 grid-cols-[240px_minmax(0,1fr)]">
-              <div className="flex min-h-0 min-w-0 flex-col border-r">
-                <div className="shrink-0 border-b p-2">
-                  <Input
-                    value={rootQuery}
-                    onChange={event => setRootQuery(event.currentTarget.value)}
-                    placeholder={t("workspace.payloadEditor.searchRootShelves")}
-                    className="h-8"
-                  />
-                </div>
-                <div
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
-                  onScroll={event => {
-                    const element = event.currentTarget;
-                    if (
-                      element.scrollTop + element.clientHeight <
-                      element.scrollHeight - 24
-                    ) {
-                      return;
-                    }
-                    void loadRoots(false);
-                  }}
-                >
-                  <div className="px-2 py-1.5 text-muted-foreground text-xs">
-                    {t("workspace.trash.rootShelves")}
-                  </div>
-                  {rootOptions.length === 0 ? (
-                    <div className="px-2 py-8 text-center text-muted-foreground text-xs">
-                      {isLoadingRoots
-                        ? t("workspace.payloadEditor.searching")
-                        : t("workspace.payloadEditor.noRootShelves")}
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      {rootOptions.map(option => (
-                        <SearchOptionButton
-                          key={option.id}
-                          option={option}
-                          isSelected={activeRootShelfId === option.id}
-                          onSelect={() => {
-                            setActiveRootShelfId(option.id);
-                            setSelectedRootOption(option);
-                            if (mode === "root-or-sub") {
-                              setSelectedSubShelfOption(null);
-                              onSelectRoot?.(option.id);
-                            }
-                          }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+        </PopoverTrigger>
+
+        <PopoverContent
+          container={portalContainer}
+          align="start"
+          sideOffset={4}
+          className="z-[220] w-[620px] origin-[--radix-popover-content-transform-origin] overflow-hidden rounded-sm border bg-popover p-0 text-popover-foreground shadow-md outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95"
+        >
+          <div className="grid h-96 grid-cols-[240px_minmax(0,1fr)]">
+            <div className="flex min-h-0 min-w-0 flex-col border-r">
+              <div className="shrink-0 border-b p-2">
+                <Input
+                  value={rootQuery}
+                  onChange={event => setRootQuery(event.currentTarget.value)}
+                  placeholder={t("workspace.payloadEditor.searchRootShelves")}
+                  className="h-8"
+                />
               </div>
-              <div className="flex min-h-0 min-w-0 flex-col">
-                <div className="shrink-0 border-b p-2">
-                  <Input
-                    value={subShelfQuery}
-                    onChange={event =>
-                      setSubShelfQuery(event.currentTarget.value)
-                    }
-                    placeholder={t("workspace.payloadEditor.searchSubShelves")}
-                    className="h-8"
-                    disabled={!activeRootShelfId}
-                  />
+              <div
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+                onScroll={event => {
+                  const element = event.currentTarget;
+                  if (
+                    element.scrollTop + element.clientHeight <
+                    element.scrollHeight - 24
+                  ) {
+                    return;
+                  }
+                  void loadRoots(false);
+                }}
+              >
+                <div className="px-2 py-1.5 text-muted-foreground text-xs">
+                  {t("workspace.trash.rootShelves")}
                 </div>
-                <div
-                  className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
-                  onScroll={event => {
-                    const element = event.currentTarget;
-                    if (
-                      element.scrollTop + element.clientHeight <
-                      element.scrollHeight - 24
-                    ) {
-                      return;
-                    }
-                    void loadSubShelves(false);
-                  }}
-                >
-                  <div className="px-2 py-1.5 text-muted-foreground text-xs">
-                    {t("workspace.trash.subShelves")}
+                {rootOptions.length === 0 ? (
+                  <div className="px-2 py-8 text-center text-muted-foreground text-xs">
+                    {isLoadingRoots
+                      ? t("workspace.payloadEditor.searching")
+                      : t("workspace.payloadEditor.noRootShelves")}
                   </div>
-                  {!activeRootShelfId ? (
-                    <div className="px-2 py-8 text-center text-muted-foreground text-xs">
-                      {t("workspace.payloadEditor.selectARootShelf")}
-                    </div>
-                  ) : subShelfOptions.length === 0 ? (
-                    <div className="px-2 py-8 text-center text-muted-foreground text-xs">
-                      {isLoadingSubShelves
-                        ? t("workspace.payloadEditor.searching")
-                        : t("workspace.payloadEditor.noSubShelves")}
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      {subShelfOptions.map(option => (
-                        <SearchOptionButton
-                          key={option.id}
-                          option={option}
-                          isSelected={subShelfId === option.id}
-                          onSelect={() => {
-                            setSelectedSubShelfOption(option);
-                            onSelectSub(option.id, option.rootShelfId);
-                            setIsOpen(false);
-                          }}
-                        />
-                      ))}
-                    </div>
-                  )}
-                </div>
+                ) : (
+                  <div className="space-y-1">
+                    {rootOptions.map(option => (
+                      <SearchOptionButton
+                        key={option.id}
+                        option={option}
+                        isSelected={activeRootShelfId === option.id}
+                        onSelect={() => {
+                          setActiveRootShelfId(option.id);
+                          setSelectedRootOption(option);
+                          if (mode === "root-or-sub") {
+                            setSelectedSubShelfOption(null);
+                            onSelectRoot?.(option.id);
+                          }
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
-          </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-      </PopoverPrimitive.Root>
+            <div className="flex min-h-0 min-w-0 flex-col">
+              <div className="shrink-0 border-b p-2">
+                <Input
+                  value={subShelfQuery}
+                  onChange={event =>
+                    setSubShelfQuery(event.currentTarget.value)
+                  }
+                  placeholder={t("workspace.payloadEditor.searchSubShelves")}
+                  className="h-8"
+                  disabled={!activeRootShelfId}
+                />
+              </div>
+              <div
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2"
+                onScroll={event => {
+                  const element = event.currentTarget;
+                  if (
+                    element.scrollTop + element.clientHeight <
+                    element.scrollHeight - 24
+                  ) {
+                    return;
+                  }
+                  void loadSubShelves(false);
+                }}
+              >
+                <div className="px-2 py-1.5 text-muted-foreground text-xs">
+                  {t("workspace.trash.subShelves")}
+                </div>
+                {!activeRootShelfId ? (
+                  <div className="px-2 py-8 text-center text-muted-foreground text-xs">
+                    {t("workspace.payloadEditor.selectARootShelf")}
+                  </div>
+                ) : subShelfOptions.length === 0 ? (
+                  <div className="px-2 py-8 text-center text-muted-foreground text-xs">
+                    {isLoadingSubShelves
+                      ? t("workspace.payloadEditor.searching")
+                      : t("workspace.payloadEditor.noSubShelves")}
+                  </div>
+                ) : (
+                  <div className="space-y-1">
+                    {subShelfOptions.map(option => (
+                      <SearchOptionButton
+                        key={option.id}
+                        option={option}
+                        isSelected={subShelfId === option.id}
+                        onSelect={() => {
+                          setSelectedSubShelfOption(option);
+                          onSelectSub(option.id, option.rootShelfId);
+                          setIsOpen(false);
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </PopoverContent>
+      </Popover>
     </div>
   );
 };

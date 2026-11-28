@@ -1,36 +1,38 @@
+import type { PayloadSearch } from "../PayloadSearchPickers";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import SeparatableTable from "@shared/components/commons/SeparatableTable/SeparatableTable";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import SeparatableTable from "@packages/components/commons/SeparatableTable/SeparatableTable";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { Separator } from "@shared/components/shadcn/separator";
+} from "@packages/components/shadcn/hover-card";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { Separator } from "@packages/components/shadcn/separator";
 import {
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/table";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import toast from "@packages/components/toast/toast";
 import { CopyIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
-import type { PatternBlock } from "@/components/core/BlockPackEditor/PatternToggleButton";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import type { PatternBlock } from "../../../BlockPackEditor/PatternToggleButton";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { ShelfLocationPicker } from "../PayloadSearchPickers";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
 } from "../TemplatePatternEditor";
 
 interface CreateBlockPackPayloadEditorSidebarProps {
+  search: PayloadSearch;
   purpose: string;
   targetSubShelfId: string;
   setTargetSubShelfId: Dispatch<SetStateAction<string>>;
@@ -48,6 +50,7 @@ interface CreateBlockPackPayloadEditorSidebarProps {
 }
 
 const CreateBlockPackPayloadEditorSidebar = ({
+  search,
   purpose,
   targetSubShelfId,
   setTargetSubShelfId,
@@ -81,6 +84,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
       {purpose === "CreateBlockPack" && (
         <>
           <ShelfLocationPicker
+            search={search}
             mode="sub-only"
             label={t("workspace.payloadEditor.targetSubShelf")}
             placeholder={t("workspace.payloadEditor.selectSubShelf")}

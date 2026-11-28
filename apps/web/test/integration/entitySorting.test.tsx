@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import RootShelfMenu from "@/components/menus/RootShelfMenu/RootShelfMenu";
 import RoutineMenu from "@/components/menus/RoutineMenu/RoutineMenu";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+import type { RoutineNode } from "@packages/types/routineNode.type";
 
 let mockEdges: Array<{
   node: { id: string; name: string };
@@ -16,7 +16,7 @@ jest.mock("@/hooks", () => ({
   }),
   useStationRoutine: () => ({ getStationById: () => ({ id: "station" }) }),
 }));
-jest.mock("@shared/components/shadcn/sidebar", () => ({
+jest.mock("@packages/components/shadcn/sidebar", () => ({
   SidebarMenu: ({ children }: { children: React.ReactNode }) => (
     <ul>{children}</ul>
   ),

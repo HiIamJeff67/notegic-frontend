@@ -17,11 +17,11 @@ import {
   UpdateMySubShelfByIdRequestSchema,
   UpdateMySubShelvesByIdsRequest,
   UpdateMySubShelvesByIdsRequestSchema,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
 import { InferSelectModel } from "drizzle-orm";
-import { Transaction } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+import { Transaction } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import {
   dropEntityPendingOperations,
   EntityState,

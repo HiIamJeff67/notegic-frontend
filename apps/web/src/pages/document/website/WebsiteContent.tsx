@@ -30,7 +30,7 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@shared/components/shadcn/accordion";
+} from "@packages/components/shadcn/accordion";
 import {
   ArticleImage,
   ArticleLink,

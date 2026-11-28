@@ -1,14 +1,17 @@
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { Link } from "@tanstack/react-router";
 import { BookOpenIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useLoading, useShelfItem } from "@/hooks";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
 
 const MaterialViewerIndexPage = () => {

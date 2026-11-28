@@ -1,10 +1,10 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/collapsible";
+import { cn } from "@packages/lib/classname/cn";
 import { ChevronRight } from "lucide-react";
 import {
   ArticleFieldList,

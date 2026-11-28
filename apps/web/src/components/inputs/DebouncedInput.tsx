@@ -1,6 +1,6 @@
-import { Input } from "@shared/components/shadcn/input";
+import { Input } from "@packages/components/shadcn/input";
 import React, { useEffect, useState } from "react";
-import { useDebounceCallback } from "@shared/hooks/useDebounce";
+import { useDebounceCallback } from "@packages/hooks/useDebounce";
 
 interface DebouncedInputProps
   extends Omit<

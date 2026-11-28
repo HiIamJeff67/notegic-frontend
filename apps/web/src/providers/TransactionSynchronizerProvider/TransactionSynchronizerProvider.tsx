@@ -1,4 +1,4 @@
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import { and, asc, eq, gte, InferSelectModel, inArray, lt } from "drizzle-orm";
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
@@ -86,16 +86,16 @@ import {
   useUpdateMySubShelvesByIds,
 } from "@/api/hooks/subShelf.hook";
 import { localDB } from "@/api/local/db";
-import { Transaction, User } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+import { Transaction, User } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import {
   MaterialLocalSynchronizer,
   replaceMaterialId,
 } from "@/api/local/synchronizers/material.synchronizer";
 import { RoutineTaskLocalSynchronizer } from "@/api/local/synchronizers/routineTask.synchronizer";
 import { useNetwork } from "@/hooks";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import {
   mergeBlockPackTransactions,
   prepareBlockPackSyncJobs,

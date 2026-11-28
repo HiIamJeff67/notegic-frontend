@@ -30,12 +30,13 @@ there only when the control does not exist yet.
 | Menus | `ui/dropdown-menu`, `ui/context-menu`, `ui/menubar` | Use the item wrappers so keyboard behavior and density stay intact. |
 | Command rows | `ui/command` | App and article command palettes. |
 | Small floating surface | `ui/popover`, `ui/hover-card`, `ui/tooltip` | Entity detail uses `HoverDetailCard`. |
-| Toast | `@shared/components/toast/toast` | `toast.success` and `toast.error`. One provider in the root. See [Toast feedback](01-ui.md#toast-feedback). |
+| Toast | `@packages/components/toast/toast` | `toast.success` and `toast.error`. One provider in the root. See [Toast feedback](01-ui.md#toast-feedback). |
 | Card, table | `ui/card`, `ui/table` | Column dividers use `SeparatableTable`. |
 | Divider | `ui/separator`, `ui/marker` | `Marker` variants: `default`, `separator`, `border`. |
 | Disclosure | `ui/accordion` | One column at the width of its parent. Do not give it a fixed width. |
 | Inline pending | `ui/spinner`, `ui/skeleton`, `ui/progress` | A screen that cannot be used yet uses `LoadingCover`, not a new overlay. |
 | Sidebar chrome | `ui/sidebar`, `commons/WorkspaceSidebar/WorkspaceSidebar.tsx` | App and article sidebars. Web and desktop share `WorkspaceSidebar` and pass their own menus. |
+| Block editor controls | `commons/BlockPackEditor/BlockPackHeader.tsx`, `BlockSideMenu.tsx`, `SuggestionMenu.tsx` | Web and desktop share pack details, import/export, dragging, nested-block clipboard/duplicate actions, adjacent sibling swaps, blank-block insertion, math alignment and custom slash entries. Keep these actions in the existing menu owner; retain its color/delete/table controls. The full `BlockPackEditorContent` and participants/sharing controls now share these owners too. Apps supply session, authenticated API actions, persistence and navigation. |
 | Name a new shelf item | `commons/CreateShelfItemDialog/CreateShelfItemDialog.tsx` | Web and desktop. Pass the create callback. |
 | Code | `ui/code-block` | Documentation pages compose it through `CodeExamplePanel`. |
 
@@ -50,7 +51,7 @@ there only when the control does not exist yet.
 | Delete a shelf item, station, or routine | The delete dialog for that noun | Do not copy one domain's dialog into another. |
 | Create a shelf item, station, routine, tag, or task | The create dialog for that noun | Share a field such as `ColorSelector`. Do not merge the dialogs into one generic creator. |
 | Image upload, crop, background | `dialogs/ImageDialog/`, `commons/Image`, `commons/ImageCropper` | One cropper. See [Icons and images](03-icons-and-images.md). |
-| Blocking loading | `components/covers/LoadingCover/` | See [Loading feedback](01-ui.md#loading-feedback). |
+| Blocking loading | `packages/ui/covers/LoadingCover/` | See [Loading feedback](01-ui.md#loading-feedback). |
 | Local database recovery | `covers/LocalDBRecoveryCover` | The only recovery cover. |
 | Date, time, weekday, month day, timezone | `DatePicker`, `TimePicker`, `WeekdayPicker`, `MonthlyDayPicker`, `TimezoneSelector` | Schedule fields. |
 | Tag color | `ColorSelector` | It owns saved swatches and opens `ColorPicker`. Features call `ColorSelector`. |
@@ -64,7 +65,7 @@ there only when the control does not exist yet.
 | Documentation page | `Article` and its navigation, sidebar, and command | Public document routes. |
 | Documentation sample | `CodeExamplePanel` | Pass the source strings. See [Documentation code examples](01-ui.md#documentation-code-examples). |
 | HTTP method pill | `ArticleMethodBadge` | Uses the HTTP color tokens. |
-| Workspace path | `paths/ItemPath` | Shelf and item identity. |
+| Workspace path | `packages/ui/paths/ItemPath` | Shelf and item identity. |
 | Notifications | `NotificationPopover`, `NotificationDetailPopover`, `NotificationDialog` | Do not add a second notification list. |
 | Charts | `components/charts/` | Colors from `getChartColor`. Routine overview composes these charts. |
 
@@ -77,9 +78,9 @@ because a second entry point needs it.
 | --- | --- |
 | Signed-in shell | `core/AppUtilitiesWrapper`, including sidebar, command, hover card, and resizable sidebar |
 | Block pack editing | `core/BlockPackEditor` |
-| Material reading | `core/MaterialViewer` |
+| Material reading | `packages/ui/commons/MaterialViewer` |
 | Routine overview | `core/RoutineOverviewer` |
-| Routine graph | `core/RoutineTaskDependencyGraphEditor` and `RoutineTaskGraphNode` |
+| Routine graph | `packages/ui/commons/RoutineTaskDependencyGraphEditor` and its graph node |
 | Inspectors | `components/inspectors/`, hosted by `StationRoutineInspectorHost` |
 | Entity menus | `components/menus/`, one folder per entity |
 | Settings | `sheets/SettingsSheet` |
@@ -100,3 +101,19 @@ public panel. The panel also owns its Turnstile slot and OAuth buttons.
 Entity icons are imported from
 `packages/ui/icons/WorkspaceEntityIcons.ts`. Choose the glyph from the
 [Icon map](icon-map.md).
+
+The full editor surfaces use the same components in Web and Desktop. Routine
+ graph reconciliation lives in `packages/ui/providers/RoutineTaskDependencyGraphDraftProvider.tsx`;
+its canvas, toolbar and dependency inspector live under the graph owner above.
+`packages/ui/inspectors/RoutineTaskInspector.tsx`,
+`packages/ui/dialogs/CreateRoutineTaskDialog/` and
+`packages/ui/commons/RoutineTaskPayloadEditor/` own task editing, creation and
+rich payload/template editing. Platform bindings supply queries, mutations,
+quota refresh and resource searches. Do not add a second Desktop form.
+
+`packages/ui/commons/MaterialViewer` owns PDF annotation, text/image/audio/video
+reading, import, export and file controls. The route supplies metadata, an
+object ticket URL, save/refresh actions and the shared breadcrumb with
+platform navigation. `packages/ui/providers/RealtimeProvider.tsx` owns shared
+channel state; each app supplies ticket APIs, cache effects and its document
+store.

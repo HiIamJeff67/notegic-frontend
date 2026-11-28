@@ -5,7 +5,7 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import { createContext, useCallback, useEffect, useMemo, useRef } from "react";
-import { useLoading } from "@/hooks/useLoading";
+import { useLoading } from "@packages/components/hooks/useLoading";
 
 export interface AppRouterStateContextType {
   params: Record<string, string>;

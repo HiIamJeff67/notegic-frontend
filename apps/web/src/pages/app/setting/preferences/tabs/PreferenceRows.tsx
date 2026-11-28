@@ -1,5 +1,5 @@
-import { Button } from "@shared/components/shadcn/button";
-import { Switch } from "@shared/components/shadcn/switch";
+import { Button } from "@packages/components/shadcn/button";
+import { Switch } from "@packages/components/shadcn/switch";
 import { createContext, type ReactNode, useContext } from "react";
 import { ArticleSettingItem } from "@/components/commons/Article/Article";
 

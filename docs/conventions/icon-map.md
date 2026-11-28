@@ -61,7 +61,7 @@ content, user uploads and prose emoji are not separate reusable application icon
 
 ## Canonical workspace entities
 
-Import these names from `@shared/components/icons/WorkspaceEntityIcons`. The source
+Import these names from `@packages/components/icons/WorkspaceEntityIcons`. The source
 table below inventories raw Lucide names too; it does not override these aliases.
 
 | Meaning | Use | Implementation | Scope / variation |
@@ -147,7 +147,7 @@ The source column gives a representative existing consumer, not every call site.
 | `HighlighterIcon` | Highlight PDF content | [MaterialPDFViewer] |
 | `HistoryIcon` | Execution history | [RoutineMenu], [RoutineTaskRecordTable], [AppCommandItem] |
 | `IdCardIcon` | Account identity, plan, and status | [AccountSettingsPage], [AppCommandItem] |
-| `Import` | Import Block pack content | [BlockPackEditorContent] |
+| `Import` | Import Block pack content | [BlockPackHeader] |
 | `Info`, `InfoIcon` | Informational toast and About settings | [Toaster], [NotificationPopover], [PreferencesPage], [AppCommandItem] |
 | `KeyRoundIcon` | API key documentation and key management | [APIKey], [AccountSettingsPage], [AppCommandItem] |
 | `LayoutDashboardIcon` | Dashboard navigation and dashboard preferences | [AppSidebar], [PreferencesPage], [AppCommandItem] |
@@ -299,7 +299,7 @@ assets or Docker services were removed. No commit or push was performed.
 
 [WorkspaceEntityIcons]: ../../packages/ui/icons/WorkspaceEntityIcons.ts
 [RoutineTaskGraphNode]: ../../apps/web/src/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskGraphNode.tsx
-[RoutineTaskStatusDot]: ../../apps/web/src/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot.tsx
+[RoutineTaskStatusDot]: ../../packages/ui/commons/RoutineTaskStatusDot/RoutineTaskStatusDot.tsx
 [SupportedIcon]: ../../packages/api/interfaces/enums/supportedIcon.enum.ts
 [RoutineRecordTable]: ../../apps/web/src/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable.tsx
 [NotificationPopover]: ../../apps/web/src/components/popovers/NotificationPopover.tsx
@@ -329,8 +329,8 @@ assets or Docker services were removed. No commit or push was performed.
 [Select]: ../../packages/ui/shadcn/select.tsx
 [Calendar]: ../../packages/ui/shadcn/calendar.tsx
 [ContextMenu]: ../../packages/ui/shadcn/context-menu.tsx
-[ItemPath]: ../../apps/web/src/components/paths/ItemPath/ItemPath.tsx
-[CreateRoutineTaskDialog]: ../../apps/web/src/components/dialogs/StationRoutineDialogs/CreateRoutineTaskDialog/CreateRoutineTaskDialog.tsx
+[ItemPath]: ../../packages/ui/paths/ItemPath/ItemPath.tsx
+[CreateRoutineTaskDialog]: ../../packages/ui/dialogs/CreateRoutineTaskDialog/CreateRoutineTaskDialog.tsx
 [DashboardPage]: ../../apps/web/src/pages/app/dashboard/DashboardPage.tsx
 [TimezoneSelector]: ../../packages/ui/commons/TimezoneSelector/TimezoneSelector.tsx
 [DropdownMenu]: ../../packages/ui/shadcn/dropdown-menu.tsx
@@ -357,6 +357,7 @@ assets or Docker services were removed. No commit or push was performed.
 [PreferencesContent]: ../../apps/web/src/pages/app/setting/preferences/PreferencesPageContent.tsx
 [RoutineTaskRecordTable]: ../../apps/web/src/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTable.tsx
 [BlockPackEditorContent]: ../../apps/web/src/components/core/BlockPackEditor/BlockPackEditorContent.tsx
+[BlockPackHeader]: ../../apps/web/src/components/core/BlockPackEditor/BlockPackHeader.tsx
 [BlockSideMenu]: ../../apps/web/src/components/core/BlockPackEditor/BlockSideMenu.tsx
 [APIKey]: ../../apps/web/src/pages/document/api/APIKey.tsx
 [AppCommand]: ../../apps/web/src/components/core/AppUtilitiesWrapper/AppCommand/AppCommand.tsx
@@ -378,7 +379,7 @@ assets or Docker services were removed. No commit or push was performed.
 [PrivacyPolicy]: ../../apps/web/src/pages/document/privacy-policy/PrivacyPolicy.tsx
 [TrashPage]: ../../apps/web/src/pages/app/trash/TrashPage.tsx
 [ParticipantsDropdown]: ../../apps/web/src/components/core/BlockPackEditor/BlockPackParticipantsDropdown.tsx
-[ShelfSharingDialog]: ../../apps/web/src/components/dialogs/ShelfItemDialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog.tsx
+[ShelfSharingDialog]: ../../packages/ui/dialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog.tsx
 [Closeable]: ../../packages/ui/commons/Closeable/Closeable.tsx
 [Dialog]: ../../packages/ui/shadcn/dialog.tsx
 [AvatarIcon]: ../../packages/ui/icons/AvatarIcon.tsx
@@ -386,12 +387,12 @@ assets or Docker services were removed. No commit or push was performed.
 [NoteIcon]: ../../apps/web/src/components/icons/NoteIcon.tsx
 [OAuthIcon]: ../../apps/web/src/components/icons/OAuthIcon.tsx
 [AuthPanel]: ../../apps/web/src/components/panels/AuthPanel/AuthPanel.tsx
-[PublicAvatarImage]: ../../apps/web/src/components/icons/PublicAvatarImage.tsx
+[PublicAvatarImage]: ../../packages/ui/icons/PublicAvatarImage.tsx
 [ShelfCaseIcon]: ../../packages/ui/icons/ShelfCaseIcon.tsx
 [ShelfIcon]: ../../packages/ui/icons/ShelfIcon.tsx
 [ThemeIcon]: ../../apps/web/src/components/icons/ThemeIcon.tsx
 [TrainStationIcon]: ../../packages/ui/icons/TrainStationIcon.tsx
-[LoadingIndicator]: ../../apps/web/src/components/covers/LoadingCover/LoadingIndicator.tsx
+[LoadingIndicator]: ../../packages/ui/covers/LoadingCover/LoadingIndicator.tsx
 [Ring]: ../../packages/ui/shadcn/ring.tsx
 [ClockWidget]: ../../apps/web/src/components/widgets/basic/ClockWidget/ClockWidget.tsx
 [ChartFrame]: ../../packages/ui/charts/ChartFrame/ChartFrame.tsx

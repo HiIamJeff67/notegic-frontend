@@ -1,14 +1,17 @@
-import type { Notification } from "@shared/api/interfaces/notification.interface";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
-import { Button } from "@shared/components/shadcn/button";
-import { MenubarMenu, MenubarTrigger } from "@shared/components/shadcn/menubar";
+import type { Notification } from "@packages/api/interfaces/notification.interface";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
+import { Button } from "@packages/components/shadcn/button";
+import {
+  MenubarMenu,
+  MenubarTrigger,
+} from "@packages/components/shadcn/menubar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/popover";
+import { cn } from "@packages/lib/classname/cn";
 import {
   AlertCircleIcon,
   AlertTriangleIcon,
@@ -26,7 +29,7 @@ import {
 } from "@/api/hooks/notification.hook";
 import { NotificationDialog } from "@/components/dialogs/NotificationDialog";
 import { NotificationDetailPopover } from "@/components/popovers/NotificationDetailPopover";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 export const NotificationPopover = ({
   mobile = false,

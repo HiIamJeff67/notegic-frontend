@@ -279,6 +279,7 @@ export const EnglishSettingsTranslation = {
     preferences: {
       eyebrow: "Preference settings",
       appearance: {
+        zoom: "Interface scale",
         title: "Appearance",
         description:
           "Adjust theme, language, density, and interaction feedback.",

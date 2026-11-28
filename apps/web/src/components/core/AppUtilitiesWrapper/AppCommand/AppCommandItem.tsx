@@ -1,4 +1,19 @@
-import { CommandItem } from "@shared/components/shadcn/command";
+import type {
+  AppCommandHint,
+  AppCommandIcon,
+} from "@packages/components/hooks/useAppCommand";
+import {
+  BlockPackIcon,
+  MaterialIcon,
+  RootShelfIcon,
+  RoutineIcon,
+  RoutineTagIcon,
+  RoutineTaskIcon,
+  StationIcon,
+  SubShelfIcon,
+} from "@packages/components/icons/WorkspaceEntityIcons";
+import { CommandItem } from "@packages/components/shadcn/command";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   AppWindowIcon,
   BellIcon,
@@ -27,21 +42,6 @@ import {
   Workflow,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import {
-  BlockPackIcon,
-  MaterialIcon,
-  RootShelfIcon,
-  RoutineIcon,
-  RoutineTagIcon,
-  RoutineTaskIcon,
-  StationIcon,
-  SubShelfIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type {
-  AppCommandHint,
-  AppCommandIcon,
-} from "@/providers/AppCommandProvider";
 
 const AppCommandGlyph = ({ name }: { name: AppCommandIcon }) => {
   const className = "size-5 shrink-0 text-muted-foreground";

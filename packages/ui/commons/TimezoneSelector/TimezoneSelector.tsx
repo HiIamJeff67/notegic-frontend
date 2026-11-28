@@ -1,8 +1,8 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { cn } from "@shared/lib/classname/cn";
-import { formatTimezone } from "@shared/lib/time/timezone";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { cn } from "@packages/lib/classname/cn";
+import { formatTimezone } from "@packages/lib/time/timezone";
 import { CheckIcon, ChevronsUpDownIcon, SearchIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

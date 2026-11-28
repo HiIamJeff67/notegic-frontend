@@ -1,10 +1,10 @@
-import type { Notification } from "@shared/api/interfaces/notification.interface";
+import type { Notification } from "@packages/api/interfaces/notification.interface";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/popover";
+import { cn } from "@packages/lib/classname/cn";
 import type { ReactNode } from "react";
 
 const formatValue = (value: unknown) => {

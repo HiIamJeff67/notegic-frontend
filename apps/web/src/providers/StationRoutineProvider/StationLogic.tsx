@@ -2,21 +2,21 @@ import {
   SupportedIcon as GraphQLSupportedIcon,
   SearchSortOrder,
   SearchStationSortBy,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import {
   AccessControlPermission,
   SupportedIcon,
-} from "@shared/api/interfaces/enums";
-import type { UpdateMyStationByIdRequest } from "@shared/api/interfaces/station.interface";
-import { CreateStationRequestSchema } from "@shared/api/interfaces/station.interface";
-import { parse } from "@shared/api/validation";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import toast from "@shared/components/toast/toast";
+} from "@packages/api/interfaces/enums";
+import type { UpdateMyStationByIdRequest } from "@packages/api/interfaces/station.interface";
+import { CreateStationRequestSchema } from "@packages/api/interfaces/station.interface";
+import { parse } from "@packages/api/validation";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchStationsLazyQuery } from "@/api/hooks/graphql/useSearchStations";
+import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
 import {
   useCreateStation,
   useDeleteMyStationById,
@@ -24,9 +24,9 @@ import {
   useTransferMyStationOwnership,
   useUpdateMyStationById,
 } from "@/api/hooks/station.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 
 interface UseStationLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;

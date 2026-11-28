@@ -4,10 +4,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Slider } from "@shared/components/shadcn/slider";
-import { Switch } from "@shared/components/shadcn/switch";
-import { formatTimezone } from "@shared/lib/time/timezone";
+} from "@packages/components/shadcn/select";
+import { Slider } from "@packages/components/shadcn/slider";
+import { Switch } from "@packages/components/shadcn/switch";
+import { formatTimezone } from "@packages/lib/time/timezone";
 import { ClockStyles } from "@widgets/basic/ClockWidget/data/clockStyles";
 import { TimeZones } from "@widgets/basic/ClockWidget/data/timeZones";
 import { Dispatch, SetStateAction } from "react";
@@ -17,7 +17,7 @@ import {
   EditWidgetDialogSeparator,
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
 import { ClockSetting } from "@/components/widgets/basic/ClockWidget/setting/clockSetting";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface EditClockWidgetDialogContentProps {
   setting: ClockSetting;

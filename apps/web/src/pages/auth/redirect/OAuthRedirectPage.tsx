@@ -1,8 +1,8 @@
-import type { OAuthProviderType } from "@shared/types/oauthProvider.type";
+import type { OAuthProviderType } from "@packages/types/oauthProvider.type";
 import { useLocation } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useOAuth } from "@/hooks/useOAuth";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 
 function OAuthRedirectPage({

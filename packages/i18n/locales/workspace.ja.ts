@@ -912,6 +912,23 @@ export const JapaneseWorkspaceTranslation = {
     reset: "リセット",
   },
   viewer: {
+    documentStorage: "ドキュメントの保存",
+    documentSaved: "端末に保存済み",
+    documentSaving: "保存中…",
+    documentSaveFailed: "未保存",
+    documentLoadFailed: "ドキュメントを読み込めませんでした。",
+    mathAlignment: "配置",
+    alignLeft: "左揃え",
+    alignCenter: "中央揃え",
+    alignRight: "右揃え",
+
+    copyBlocks: "コピー",
+    duplicateBlocks: "複製",
+    moveBlockUp: "上に移動",
+    moveBlockDown: "下に移動",
+    insertBlockAbove: "上に空のブロックを挿入",
+    insertBlockBelow: "下に空のブロックを挿入",
+
     id: "ID",
     name: "名前",
     blockCount: "ブロック数",

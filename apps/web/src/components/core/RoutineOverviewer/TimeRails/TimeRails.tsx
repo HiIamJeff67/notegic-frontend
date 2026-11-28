@@ -1,25 +1,25 @@
-import { RoutinePeriod } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Calendar } from "@shared/components/shadcn/calendar";
+import { RoutinePeriod } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Calendar } from "@packages/components/shadcn/calendar";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/popover";
+import { cn } from "@packages/lib/classname/cn";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
+} from "@packages/lib/storage/localStorage";
 import type { UUID } from "crypto";
 import { CalendarClock, CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutinesByTimeRange } from "@/api/hooks/routine.hook";
 import { useStationRoutine, useUser } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import RoutineTrain from "./RoutineTrain";
 import TimeRailsStationBar from "./TimeRailsStationBar";
 

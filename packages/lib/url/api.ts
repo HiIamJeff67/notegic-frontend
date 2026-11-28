@@ -78,8 +78,8 @@ export const APIURLPathDictionary = {
     updateMySetting: "me/settings/",
   },
   userAccount: {
-    getMyAccount: "me/account",
-    updatedMyAccount: "me/account",
+    getMyAccount: "me/account/",
+    updatedMyAccount: "me/account/",
     prepareOAuthOperation: "me/account/oauth-operations",
     bindGoogleAccount: "me/account/google",
     bindGithubAccount: "me/account/github",
@@ -100,7 +100,7 @@ export const APIURLPathDictionary = {
   },
   rootShelf: {
     getMyRootShelfById: (rootShelfId: string) => `root-shelves/${rootShelfId}`,
-    createRootShelf: "root-shelves",
+    createRootShelf: "root-shelves/",
     createRootShelves: "root-shelves/batch",
     upsertRootShelfPermission: (rootShelfId: string, userPublicId: string) =>
       `root-shelves/${rootShelfId}/permissions/${userPublicId}`,
@@ -234,8 +234,8 @@ export const APIURLPathDictionary = {
   station: {
     visualizeMyTotalCount: "stations/visualizations/total-count",
     getMyStationById: (stationId: string) => `stations/${stationId}`,
-    getAllMyStations: "stations",
-    createStation: "stations",
+    getAllMyStations: "stations/",
+    createStation: "stations/",
     createStations: "stations/batch",
     updateMyStationById: (stationId: string) => `stations/${stationId}`,
     updateMyStationsByIds: "stations/batch",
@@ -260,7 +260,7 @@ export const APIURLPathDictionary = {
     getMyRoutineById: (routineId: string) => `routines/${routineId}`,
     getMyRoutinesByStationId: (stationId: string) =>
       `routines/station/${stationId}`,
-    getMyRoutinesByTimeRange: "routines",
+    getMyRoutinesByTimeRange: "routines/",
     createRoutineByStationId: (stationId: string) =>
       `routines/station/${stationId}`,
     createRoutinesByStationIds: "routines/batch",
@@ -287,8 +287,8 @@ export const APIURLPathDictionary = {
   routineTag: {
     getMyRoutineTagById: (routineTagId: string) =>
       `routine-tags/${routineTagId}`,
-    getAllMyRoutineTags: "routine-tags",
-    createRoutineTag: "routine-tags",
+    getAllMyRoutineTags: "routine-tags/",
+    createRoutineTag: "routine-tags/",
     createRoutineTags: "routine-tags/batch",
     updateMyRoutineTagById: (routineTagId: string) =>
       `routine-tags/${routineTagId}`,
@@ -304,7 +304,7 @@ export const APIURLPathDictionary = {
       `routine-tasks/${routineTaskId}`,
     getMyRoutineTasksByRoutineId: (routineId: string) =>
       `routine-tasks/routine/${routineId}`,
-    getAllMyRoutineTasks: "routine-tasks",
+    getAllMyRoutineTasks: "routine-tasks/",
     createRoutineTaskByRoutineId: (routineId: string) =>
       `routine-tasks/routine/${routineId}`,
     updateMyRoutineTaskById: (routineTaskId: string) =>

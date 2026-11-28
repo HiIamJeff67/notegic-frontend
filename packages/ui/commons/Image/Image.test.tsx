@@ -1,7 +1,7 @@
-import Image from "@shared/components/commons/Image/Image";
+import Image from "@packages/components/commons/Image/Image";
 import { renderToStaticMarkup } from "react-dom/server";
 
-jest.mock("@shared/styles/image.css", () => ({}));
+jest.mock("@packages/styles/image.css", () => ({}));
 
 test("images start with native lazy loading and reserve the caller's dimensions", () => {
   const html = renderToStaticMarkup(

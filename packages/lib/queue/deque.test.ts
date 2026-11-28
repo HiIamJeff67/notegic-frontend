@@ -1,4 +1,4 @@
-import { Deque } from "@shared/lib/queue/deque";
+import { Deque } from "@packages/lib/queue/deque";
 
 describe("Deque Unit Tests", () => {
   describe("Constructor and Basic Properties", () => {

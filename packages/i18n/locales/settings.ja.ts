@@ -283,6 +283,7 @@ export const JapaneseSettingsTranslation: SettingsTranslation = {
     preferences: {
       eyebrow: "環境設定",
       appearance: {
+        zoom: "表示倍率",
         title: "外観",
         description: "テーマ、言語、密度、操作フィードバックを調整します。",
         theme: "テーマ",

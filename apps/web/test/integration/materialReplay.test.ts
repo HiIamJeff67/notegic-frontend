@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
-import * as schema from "@shared/api/local/schemas";
-import { TransactionActionType as Action } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType as Entity } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+import * as schema from "@packages/api/local/schemas";
+import { TransactionActionType as Action } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType as Entity } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import {
   MaterialLocalSynchronizer,
   replaceMaterialId,

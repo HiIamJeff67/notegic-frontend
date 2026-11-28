@@ -2,6 +2,11 @@ import type { ServerTranslation } from "./server.type";
 
 export const KoreanServerTranslation = {
   error: {
+    LocalDatabaseUnavailable:
+      "로컬 저장소를 사용할 수 없습니다. 다시 시도해 주세요.",
+    InvalidLoggedInUser: "다시 로그인해 주세요.",
+    NotPermitted: "이 작업을 수행할 권한이 없습니다.",
+
     ZodParsingFailed:
       "일부 데이터 형식이 올바르지 않습니다. 확인 후 다시 시도해 주세요.",
     DefinitionConflict:

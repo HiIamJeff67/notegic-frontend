@@ -1,13 +1,13 @@
-import { generateDynamicDNDType } from "@shared/components/commons/DNDable/dnd.type";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
+import { generateDynamicDNDType } from "@packages/components/commons/DNDable/dnd.type";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
+} from "@packages/components/shadcn/select";
 import {
   Table,
   TableBody,
@@ -15,14 +15,14 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/table";
+import { cn } from "@packages/lib/classname/cn";
 import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { useDrag, useDrop } from "react-dnd";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { StartSurface } from "@/providers/LocalPreferencesProvider";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { StartSurface } from "@packages/hooks/providers/LocalPreferencesProvider";
 import { Section, SettingRow, SwitchRow } from "./PreferenceRows";
 
 type RegexDragItem = {

@@ -1,5 +1,5 @@
-import { Separator } from "@shared/components/shadcn/separator";
-import { cn } from "@shared/lib/classname/cn";
+import { Separator } from "@packages/components/shadcn/separator";
+import { cn } from "@packages/lib/classname/cn";
 import type { CSSProperties, HTMLAttributes } from "react";
 import { createContext, useContext } from "react";
 import { ArticleDisplayContext } from "./ArticleContext";

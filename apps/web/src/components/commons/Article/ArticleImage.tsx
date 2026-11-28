@@ -1,8 +1,8 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import { useContext, useEffect, useRef, useState } from "react";
-import Image from "@shared/components/commons/Image/Image";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import Image from "@packages/components/commons/Image/Image";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { ArticleScrollContext } from "./ArticleContext";
 
 export const ArticleImage = ({

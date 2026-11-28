@@ -1,11 +1,11 @@
-import { Slider } from "@shared/components/shadcn/slider";
+import { Slider } from "@packages/components/shadcn/slider";
 import { ScratchPadSetting } from "@widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface EditScratchPadWidgetDialogContentProps {
   setting: ScratchPadSetting;

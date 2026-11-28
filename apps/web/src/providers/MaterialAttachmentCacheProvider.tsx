@@ -1,6 +1,6 @@
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
-import { isLocalPreferenceEnabled } from "@shared/lib/storage/localPreference";
-import { type MaterialAttachmentCacheContent } from "@shared/lib/storage/materialAttachmentCache.type";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
+import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
+import { type MaterialAttachmentCacheContent } from "@packages/lib/storage/materialAttachmentCache.type";
 import type { UUID } from "crypto";
 import { createContext, type ReactNode } from "react";
 

@@ -1,5 +1,6 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
+import type { PayloadSearch } from "../PayloadSearchPickers";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -7,27 +8,26 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
 import {
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
-} from "@shared/lib/blockpack";
+} from "@packages/lib/blockpack";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PatternBlock } from "@/components/core/BlockPackEditor/PatternToggleButton";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import type { PatternBlock } from "../../../BlockPackEditor/PatternToggleButton";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTaskTemplatePattern } from "../TemplatePatternEditor";
 import CreateBlockPackPayloadEditorSidebar from "./CreateBlockPackPayloadEditorSidebar";
 import CreateBlockPackPayloadTemplateEditor from "./CreateBlockPackPayloadTemplateEditor";
 // @ts-ignore allow side-effect import of BlockNote
 import "@blocknote/core/style.css";
-import { CreateBlockPack } from "@/api/functions/blockPack.serverFn";
-
 
 interface CreateBlockPackPayloadEditorProps {
+  search: PayloadSearch;
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
   initialPayload: string;
@@ -36,6 +36,7 @@ interface CreateBlockPackPayloadEditorProps {
 }
 
 const CreateBlockPackPayloadEditor = ({
+  search,
   isOpen,
   purpose,
   initialPayload,
@@ -383,6 +384,7 @@ const CreateBlockPackPayloadEditor = ({
         {usesPayloadSidebar ? (
           <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] grid-cols-1 overflow-hidden md:grid-rows-1 md:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
             <CreateBlockPackPayloadEditorSidebar
+              search={search}
               purpose={purpose}
               targetSubShelfId={targetSubShelfId}
               setTargetSubShelfId={setTargetSubShelfId}

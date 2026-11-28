@@ -2,12 +2,12 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
-import Draggable from "@shared/components/commons/Draggable/Draggable";
-import Extendable from "@shared/components/commons/Extendable/Extendable";
-import { Button } from "@shared/components/shadcn/button";
-import { DropdownMenuItem } from "@shared/components/shadcn/dropdown-menu";
-import { FrameCountPosition, FrameCountSize } from "@shared/types/cord";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
+import Draggable from "@packages/components/commons/Draggable/Draggable";
+import Extendable from "@packages/components/commons/Extendable/Extendable";
+import { Button } from "@packages/components/shadcn/button";
+import { DropdownMenuItem } from "@packages/components/shadcn/dropdown-menu";
+import { FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import type { UUID } from "crypto";
 import {
   CheckIcon,
@@ -21,15 +21,10 @@ import { DropTargetMonitor } from "react-dnd";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
 import PlaceableBackground from "@/components/backgrounds/PlaceableBackground/PlaceableBackground";
 import { ProgressiveBackground } from "@/components/backgrounds/ProgressiveBackground/ProgressiveBackground";
-import Image from "@shared/components/commons/Image/Image";
+import Image from "@packages/components/commons/Image/Image";
 import XYResizable from "@/components/commons/Resizable/XYResizable";
 import CreateWidgetDialog from "@/components/dialogs/WidgetDialog/CreateWidgetDialog";
 import ModifyImageHover from "@/components/hovers/ModifyImageHover/ModifyImageHover";
-import {
-  DashboardWidthFrameCountStep,
-  MaxDashboardWidthFrameCount,
-  MinDashboardWidthFrameCount,
-} from "@/components/widgets/layout";
 import {
   getPositionValue,
   getSizeValue,
@@ -45,9 +40,13 @@ import {
   useScreen,
   useWidget,
 } from "@/hooks";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
+
+const MinDashboardWidthFrameCount = 4;
+const MaxDashboardWidthFrameCount = 16;
+const DashboardWidthFrameCountStep = 2;
 
 const DashboardElementZIndexes = {
   headerBackgroundImage: 50,

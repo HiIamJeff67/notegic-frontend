@@ -1,16 +1,22 @@
-import { GetMyBlockPacksByParentSubShelfIdResponse } from "@shared/api/interfaces/blockPack.interface";
-import { GetMyMaterialsByParentSubShelfIdResponse } from "@shared/api/interfaces/material.interface";
-import { GetMySubShelvesByPrevSubShelfIdResponse } from "@shared/api/interfaces/subShelf.interface";
+import { GetMyBlockPacksByParentSubShelfIdResponse } from "@packages/api/interfaces/blockPack.interface";
+import { GetMyMaterialsByParentSubShelfIdResponse } from "@packages/api/interfaces/material.interface";
+import { GetMySubShelvesByPrevSubShelfIdResponse } from "@packages/api/interfaces/subShelf.interface";
 import {
   MaxMaterialsOfRootShelf,
   MaxSubShelvesOfRootShelf,
-} from "@shared/lib/shelf/limits";
-import { BlockPackNode, MaterialNode } from "@shared/lib/shelf/itemNodes.type";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
+} from "@packages/lib/shelf/limits";
+import {
+  BlockPackNode,
+  MaterialNode,
+} from "@packages/lib/shelf/itemNodes.type";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
 import {
   AnalysisStatus,
   ShelfTreeSummary,
-} from "@shared/lib/shelf/summary.type";
+} from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 
 export class SubShelf {

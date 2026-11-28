@@ -1,11 +1,14 @@
-import { Button } from "@shared/components/shadcn/button";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
-import { cn } from "@shared/lib/classname/cn";
+import { Button } from "@packages/components/shadcn/button";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
+import { cn } from "@packages/lib/classname/cn";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/lib/storage/localStorage";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import {
   HeartIcon,
   IdCardIcon,
@@ -34,8 +37,8 @@ import {
   useScreen,
   useSettingsDisplay,
 } from "@/hooks";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
 import AccountModificationTab from "./tabs/AccountModificationTab";
 import AccountTab from "./tabs/AccountTab";

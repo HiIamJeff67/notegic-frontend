@@ -1,14 +1,14 @@
-import { RoutineTaskRecordStatus } from "@shared/api/interfaces/enums";
-import { tError } from "@shared/i18n/error";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import toast from "@shared/components/toast/toast";
+import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
+import { tError } from "@packages/i18n/error";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import toast from "@packages/components/toast/toast";
 import { type Edge, type ReactFlowInstance } from "@xyflow/react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import "@xyflow/react/dist/style.css";
-import TruncatedText from "@shared/components/commons/TruncatedText/TruncatedText";
-import { Button } from "@shared/components/shadcn/button";
+import TruncatedText from "@packages/components/commons/TruncatedText/TruncatedText";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +16,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
+} from "@packages/components/shadcn/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,32 +24,69 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@shared/components/shadcn/dropdown-menu";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/components/shadcn/dropdown-menu";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import type { UUID } from "crypto";
 import { ChevronDownIcon, SquarePen, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import RoutineTaskStatusDot from "@/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
-import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
-import {
-  useModal,
-  useRoutineTaskDependencyGraphDraft,
-  useStationRoutine,
-  useTheme,
-} from "@/hooks";
-import type { RoutineTaskGraphNode } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
+import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { useRoutineTaskDependencyGraphDraft } from "@packages/components/hooks/useRoutineTaskDependencyGraphDraft";
+import { useTheme } from "@packages/hooks/useTheme";
+import type { ComponentType } from "react";
+import type { GetMyRoutineTaskByIdResponse } from "@packages/api/interfaces/routineTask.interface";
+import type { RoutineTaskDependencyGraphDraftContextType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import type { StationNode } from "@packages/types/stationNode.type";
+import type { RoutineTaskGraphNode } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
 import RoutineTaskDependencyGraphCanvas from "./RoutineTaskDependencyGraphCanvas";
 import RoutineTaskDependencyGraphToolbar from "./RoutineTaskDependencyGraphToolbar";
 import RoutineTaskDependencyInspector from "./RoutineTaskDependencyInspector";
 
-const RoutineTaskDependencyGraphEditor = () => {
+export interface RoutineTaskDependencyGraphEditorProps {
+  stationRoutineManager: {
+    getStationById: (id: UUID) => StationNode | undefined;
+    isUpdatingRoutine: boolean;
+    updateRoutine: (
+      id: UUID,
+      values: { isActive: boolean }
+    ) => Promise<unknown>;
+  };
+  onCreateTask: (values: {
+    routineId: UUID;
+    expectedDefinitionVersion: number;
+    routineTitle: string;
+    stationName: string;
+    onCreate: RoutineTaskDependencyGraphDraftContextType["createTask"];
+  }) => void;
+  TaskInspector: ComponentType<{
+    routineTaskId: UUID;
+    draft: GetMyRoutineTaskByIdResponse["data"];
+    isPersisted: boolean;
+    isOpen: boolean;
+    onClose: () => void;
+    onUpdate: (
+      values: Partial<
+        Pick<
+          GetMyRoutineTaskByIdResponse["data"],
+          "title" | "kind" | "payload" | "priority" | "maxAttempts"
+        >
+      >
+    ) => Promise<void>;
+  }>;
+}
+
+const RoutineTaskDependencyGraphEditor = ({
+  stationRoutineManager,
+  onCreateTask,
+  TaskInspector,
+}: RoutineTaskDependencyGraphEditorProps) => {
   const { t } = useTranslation();
-  const modalManager = useModal();
   const sidebarManager = useSidebar();
   const themeManager = useTheme();
-  const stationRoutineManager = useStationRoutine();
   const {
     routine,
     nodes,
@@ -169,7 +206,7 @@ const RoutineTaskDependencyGraphEditor = () => {
     const station = stationRoutineManager.getStationById(routine.stationId);
     if (!station) return;
 
-    modalManager.open("CreateRoutineTaskDialog", {
+    onCreateTask({
       routineId: routine.id,
       expectedDefinitionVersion: definitionVersion,
       routineTitle: routine.title,
@@ -216,7 +253,7 @@ const RoutineTaskDependencyGraphEditor = () => {
   return (
     <main className="flex h-full min-h-0 flex-1 flex-col bg-background">
       {editingTask && (
-        <RoutineTaskInspector
+        <TaskInspector
           routineTaskId={editingTask.id as UUID}
           draft={editingTask}
           isPersisted={

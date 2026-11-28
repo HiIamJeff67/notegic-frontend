@@ -260,6 +260,7 @@ export const TraditionalChineseSettingsTranslation = {
     preferences: {
       eyebrow: "偏好設定",
       appearance: {
+        zoom: "介面縮放",
         title: "外觀",
         description: "調整主題、語言、密度與畫面互動回饋。",
         theme: "主題",

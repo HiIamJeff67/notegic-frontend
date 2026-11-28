@@ -911,6 +911,23 @@ export const EnglishWorkspaceTranslation = {
     reset: "Reset",
   },
   viewer: {
+    documentStorage: "Document storage",
+    documentSaved: "Saved locally",
+    documentSaving: "Saving…",
+    documentSaveFailed: "Not saved",
+    documentLoadFailed: "Unable to load this document.",
+    mathAlignment: "Alignment",
+    alignLeft: "Left",
+    alignCenter: "Center",
+    alignRight: "Right",
+
+    copyBlocks: "Copy",
+    duplicateBlocks: "Duplicate",
+    moveBlockUp: "Move up",
+    moveBlockDown: "Move down",
+    insertBlockAbove: "Insert blank block above",
+    insertBlockBelow: "Insert blank block below",
+
     id: "ID",
     name: "Name",
     blockCount: "Block count",

@@ -19,8 +19,7 @@ and [Shared application boundaries](../designs/systems/shared-application-bounda
 | `apps/desktop/src/pages/` | Desktop screens | Web `pages/` naming. No `routes/` file tree |
 | `apps/desktop/src/api/functions/` | PascalCase API functions in `domain.function.ts` | Same role as Web `api/functions/` |
 | `apps/desktop/src/invocations/` | Tauri `invoke` calls in `domain.invocation.ts` | This document. Do not put `invoke` in `api/functions/` |
-| `apps/desktop/src/api/local/` | Inert replacements for Web `api/local` | Not the native SQLite driver |
-| `apps/desktop/src/api/server/` | Inert Start server and `async_hooks` replacements | Delete when Web imports are gone |
+| `apps/desktop/src/api/local/` | SQL transport to the sidecar | The native SQLite connection stays in the sidecar |
 | `apps/desktop/src/api/tokens/` | Client-held tokens, including the in-memory access token | Same folder role as Web `api/tokens/` |
 | `apps/desktop/src-tauri/` | Window, capabilities, permissions, and process lifecycle | This document |
 | `apps/desktop/package.json` | Frontend `dev`, `build`, and `tauri` scripts | This document |
@@ -45,7 +44,6 @@ apps/desktop/
     api/
       functions/
       local/
-      server/
       tokens/
     invocations/
   test/
@@ -72,7 +70,9 @@ apps/desktop/
 ```
 
 - `test/` holds desktop-only suites in the category directories from [08-testing.md](08-testing.md). `release/` is available to desktop and a future mobile app. Create a category directory only when a suite needs it. `test/results/` is generated Playwright output and is not committed.
-- `tauri.conf.json` is the marker the CLI uses to find the Rust project. The default format is JSON. A platform override is `tauri.macos.conf.json`, `tauri.windows.conf.json`, or `tauri.linux.conf.json`, merged with JSON Merge Patch. Arrays in an override replace the base array. The window sets `dragDropEnabled` to false so widget drops stay in the webview. The native file-drop handler otherwise takes the drop, and the widget returns to where the drag started.
+- `tauri.conf.json` is the marker the CLI uses to find the Rust project. The default format is JSON. A platform override is `tauri.macos.conf.json`, `tauri.windows.conf.json`, or `tauri.linux.conf.json`, merged with JSON Merge Patch. Arrays in an override replace the base array. The window sets `dragDropEnabled` to false so widget drops stay in the webview. The native file-drop handler otherwise takes the drop, and the widget returns to where the drag started. macOS uses `titleBarStyle: Overlay` and `hiddenTitle: true`, so the sidebar paints behind the traffic lights. `trafficLightPosition` matches `windowTrafficLightPosition` in `WindowTitleBar.tsx`. That component is the only row for the sidebar trigger and later window buttons; its leading spacer is the native traffic-light cluster. `AppUtilitiesWrapper` also mounts the Desktop-owned `AppCommand` palette. Its grip stays the centered pull tab, separate from that row. `data-tauri-drag-region` on the rest of the row moves the window.
+- Put app-window operations such as dragging, close-request handling and closing behind `apps/desktop/src/hooks/useWindow.ts`. Desktop components use that hook and attach drag handlers only to the intended empty areas; interactive controls must not initiate a drag. The title bar uses its unused flex space, and the sidebar uses the unused space inside `SidebarContent`.
+- Desktop `AppSidebarInset` supplies `--desktop-titlebar-height` from `windowTitleBarHeight`. Ordinary routes reserve that space above content. Top-level Material and BlockPack `document-surface` headers extend their background into it while padding their controls below the drag row; their controls and bottom separator keep the same positions. The route-scoped rules live in Desktop CSS, leaving Web and embedded editors unchanged.
 - `build.rs` calls `tauri_build::build()` only.
 - `src/lib.rs` owns `run()` and `#[cfg_attr(mobile, tauri::mobile_entry_point)]`. It declares domain modules, registers their state, and lists commands in `generate_handler!`.
 - `src/main.rs` calls that `run()` and stays otherwise unchanged. The called name is `[lib] name` in `Cargo.toml`.
@@ -149,8 +149,54 @@ Reference that identifier from `capabilities/default.json`. Core and plugin perm
 
 A new sidecar is a packaged executable under `src-tauri/binaries/`. Configure it with `bundle.externalBin`, for example `binaries/notegic-sidecar`. Spawn it by the file name `notegic-sidecar`, not by the path configured in `externalBin`. Allow it with `shell:allow-execute` or `shell:allow-spawn` and `sidecar: true`. List accepted arguments in the capability, or set `args` explicitly.
 
-The current shell starts `sidecars/driver/server.ts` with a system `node` process. That process is the database sidecar. It opens the native SQLite file with Drizzle. Rust passes the app data directory path and does not open the database. Do not copy this process for another sidecar. Package a new sidecar as a binary.
+The current shell starts `sidecars/driver/server.ts` with Node. It selects npm's `NODE` executable from the runtime or build environment, then falls back to `node` on PATH. This keeps native SQLite on the Node ABI used by the workspace. That process is the database sidecar. It opens the native SQLite file with Drizzle. Rust passes the app data directory path and does not open the database. Do not copy this process for another sidecar. Package a new sidecar as a binary.
 
 ## Frontend scripts
 
 `apps/desktop/package.json` keeps `dev`, `build`, and `tauri`. `beforeDevCommand` and `beforeBuildCommand` call `dev` and `build`. The webview does not boot TanStack Start or Nitro; that boundary is in the desktop preparation design.
+
+Run native tests with `npm run test:native --workspace @notegic/desktop` from
+the repository root. The script selects the desktop Rust toolchain and retains
+npm's Node executable. A direct Cargo invocation under another working
+directory can select the root Rust toolchain or an incompatible Node runtime.
+
+## Native sign-in during development
+
+macOS opens URL schemes through Launch Services. An unbundled debug app creates
+a callback receiver whose identifier is the app identifier plus `.dev`; select
+that receiver for `com.notegic.desktop` before opening sign-in. Each app profile
+must use its own receiver identifier so the E2E app cannot route callbacks to
+the regular Desktop app. Packaged applications select their configured app
+identifier instead of generating this receiver.
+
+Enable keyring's native Apple and Windows features. Its default mock backend
+does not persist across Entry instances. A native test uses an isolated
+`com.notegic.desktop.test` fixture and deletes it after reading it back; it
+does not inspect the user's refresh token. Keep callback errors on the existing
+`native-auth-error` event and present them through the shared toast/error flow.
+
+The existing desktop request boundary handles an authenticated API 401 once:
+it asks `native_session` to renew the expired access token, then resends the
+same body and idempotency header. Concurrent failures for that token share the
+same renewal. Public calls and business permission failures do not renew, and
+switching accounts or logging out prevents replay under another account.
+Native session updates, restoration and logout are serialized in Rust. Only
+Rust reads and rotates the Keychain refresh token; transient gateway failures
+retain it, while a refused refresh signs the native session out. Native Auth
+HTTP requests themselves are not automatically retried.
+
+Native session reads return the last authenticated account from memory. They
+do not make another account API call that could turn an expired access token
+into an empty identity during a webview reload.
+
+
+The Keychain refresh entry also retains the account identity confirmed for that
+credential. Offline macOS startup can publish this identity with `offline: true`,
+`signedIn: false` and an empty access token. The desktop session may mount scoped
+SQLite views in this state; it does not authorize remote requests. GraphQL uses
+its local-only adapter path, and Trash mutations remain disabled until reconnect.
+The online event asks the existing native session to refresh. Refresh rejection
+still clears the native identity; logout removes the stored credential. Legacy
+entries without account metadata require one successful online startup before
+this offline path is available. Do not recover an identity from an arbitrary
+SQLite user row or associate a refresh credential with another in-memory account.

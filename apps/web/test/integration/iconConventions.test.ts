@@ -1,9 +1,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import ShelfCaseIcon from "@shared/components/icons/ShelfCaseIcon";
-import ShelfIcon from "@shared/components/icons/ShelfIcon";
-import TrainStationIcon from "@shared/components/icons/TrainStationIcon";
-import * as entities from "@shared/components/icons/WorkspaceEntityIcons";
+import ShelfCaseIcon from "@packages/components/icons/ShelfCaseIcon";
+import ShelfIcon from "@packages/components/icons/ShelfIcon";
+import TrainStationIcon from "@packages/components/icons/TrainStationIcon";
+import * as entities from "@packages/components/icons/WorkspaceEntityIcons";
 import * as lucide from "lucide-react";
 import ts from "typescript";
 

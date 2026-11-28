@@ -1,4 +1,4 @@
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import * as React from "react";
 
 function Card({ className, ...props }: React.ComponentProps<"div">) {

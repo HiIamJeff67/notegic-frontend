@@ -1,8 +1,8 @@
-import { BlockPackMeta } from "@shared/reducers/blockPackMeta.reducer";
+import { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import { Suspense } from "react";
 import BlockPackEditor from "@/components/core/BlockPackEditor/BlockPackEditor";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 
 interface BlockPackEditorPageProps {

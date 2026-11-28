@@ -1,4 +1,4 @@
-import { RoutinePhase } from "@shared/api/interfaces/enums";
+import { RoutinePhase } from "@packages/api/interfaces/enums";
 
 export const routinePhaseTKeys = {
   [RoutinePhase.Plan]: "workspace.phase.plan",

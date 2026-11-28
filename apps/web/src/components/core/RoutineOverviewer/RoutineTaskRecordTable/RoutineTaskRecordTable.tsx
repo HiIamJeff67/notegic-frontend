@@ -2,11 +2,11 @@ import {
   type FragmentedPrivateRoutineTaskRecordFragment,
   type RoutineTaskRecordStatus as GraphQLRoutineTaskRecordStatus,
   SearchRoutineTaskRecordSortBy,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import {
   RoutineTaskPurpose,
   RoutineTaskRecordStatus,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import {
   Table,
   TableBody,
@@ -14,23 +14,23 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { tError } from "@shared/i18n/error";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/table";
+import { tError } from "@packages/i18n/error";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { HistoryIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSearchRoutineTaskRecordsQuery } from "@/api/hooks/graphql/useSearchRoutineTaskRecords";
-import RoutineTaskStatusDot from "@/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
+import { useSearchRoutineTaskRecordsQuery } from "@packages/api/hooks/graphql/useSearchRoutineTaskRecords";
+import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
 import RoutineRecordFilters, {
   defaultRoutineRecordFilters,
   type RoutineRecordFiltersValue,
 } from "@/components/core/RoutineOverviewer/RoutineRecordFilters/RoutineRecordFilters";
 import { useStationRoutine } from "@/hooks";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 const RoutineTaskRecordTable = ({
   routineTaskIds = [],

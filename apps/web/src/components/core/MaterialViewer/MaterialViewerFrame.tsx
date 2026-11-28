@@ -1,7 +1,7 @@
-import { MaterialContentType } from "@shared/api/interfaces/enums";
-import TruncatedText from "@shared/components/commons/TruncatedText/TruncatedText";
-import { Button } from "@shared/components/shadcn/button";
-import { ButtonGroup } from "@shared/components/shadcn/button-group";
+import { MaterialContentType } from "@packages/api/interfaces/enums";
+import TruncatedText from "@packages/components/commons/TruncatedText/TruncatedText";
+import { Button } from "@packages/components/shadcn/button";
+import { ButtonGroup } from "@packages/components/shadcn/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,18 +11,21 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@shared/components/shadcn/dropdown-menu";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/components/shadcn/dropdown-menu";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@shared/components/shadcn/tooltip";
-import { tError } from "@shared/i18n/error";
-import { cn } from "@shared/lib/classname/cn";
-import toast from "@shared/components/toast/toast";
-import { MaterialMeta } from "@shared/reducers/materialMeta.reducer";
+} from "@packages/components/shadcn/tooltip";
+import { tError } from "@packages/i18n/error";
+import { cn } from "@packages/lib/classname/cn";
+import toast from "@packages/components/toast/toast";
+import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import {
   ChevronDownIcon,
   Copy,
@@ -31,20 +34,18 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { useCallback, useState, useTransition } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSaveMyMaterialById } from "@/api/hooks/material.hook";
-import DropFileZone from "@shared/components/commons/DropFileZone/DropFileZone";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
-import { MaterialIcon } from "@shared/components/icons/WorkspaceEntityIcons";
-import ItemPath from "@/components/paths/ItemPath/ItemPath";
-import { useShelfItem } from "@/hooks";
-import { useRegisterLoadingDependencies } from "@/hooks/useLoading";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import DropFileZone from "@packages/components/commons/DropFileZone/DropFileZone";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { MaterialIcon } from "@packages/components/icons/WorkspaceEntityIcons";
+import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 export interface MaterialFileState {
   isLoading: boolean;
   isError: boolean;
   onRefresh: () => void;
+  onSave: (file: File) => Promise<void>;
+  path?: React.ReactNode;
 }
 
 interface MaterialViewerFrameProps {
@@ -70,8 +71,6 @@ const MaterialViewerFrame = ({
 }: MaterialViewerFrameProps) => {
   const { i18n, t } = useTranslation();
   const sidebarManager = useSidebar();
-  const shelfItemManager = useShelfItem();
-  const saveMaterialMutator = useSaveMyMaterialById();
 
   const [isMetaDropdownOpen, setIsMetaDropdownOpen] = useState<boolean>(false);
   const [isImporting, startImportingTransition] = useTransition();
@@ -98,23 +97,14 @@ const MaterialViewerFrame = ({
 
   const importFile = useCallback(
     async (contentFile: File) => {
-      await saveMaterialMutator.mutateAsync({
-        header: getClientRequestHeaders(navigator.userAgent),
-        body: {
-          materialId: meta.id,
-          contentFile: contentFile,
-        },
-        affected: {
-          parentSubShelfId: meta.parentId,
-        },
-      });
+      await file.onSave(contentFile);
       toast.success(
         t("workspace.notifications.fileImported", {
           name: contentFile.name,
         })
       );
     },
-    [meta.id, meta.parentId, saveMaterialMutator, t]
+    [file.onSave, t]
   );
 
   const handleImportFileOnClick = useCallback(
@@ -131,7 +121,10 @@ const MaterialViewerFrame = ({
   );
 
   return (
-    <div className="w-full h-full min-w-0 min-h-0 overflow-hidden flex flex-col items-stretch bg-background">
+    <div
+      data-slot="document-surface"
+      className="w-full h-full min-w-0 min-h-0 overflow-hidden flex flex-col items-stretch bg-background"
+    >
       <LoadingCover condition={isLoading} />
       <header className="flex h-[var(--app-toolbar-height)] w-full min-w-0 shrink-0 items-center justify-between gap-3 border-b border-border/40 bg-inset/75 px-3 py-1.5 backdrop-blur-md">
         <div className="flex flex-1 min-w-0 justify-start items-center gap-2">
@@ -143,7 +136,7 @@ const MaterialViewerFrame = ({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="ghost"
-                className="h-9 min-w-0 max-w-full gap-2 border-none px-2 text-xl font-semibold select-none focus-visible:ring-0 focus-visible:ring-offset-0"
+                className="h-9 min-w-0 max-w-full gap-2 border-none px-2 text-[length:var(--app-toolbar-title-size)] leading-[var(--app-toolbar-title-line-height)] font-semibold select-none focus-visible:ring-0 focus-visible:ring-offset-0"
               >
                 <TruncatedText width="100%">{meta.name}</TruncatedText>
                 <ChevronDownIcon
@@ -360,13 +353,7 @@ const MaterialViewerFrame = ({
           </ButtonGroup>
         </div>
       </header>
-      <ItemPath
-        parentSubShelfId={meta.parentId}
-        itemId={meta.id}
-        itemType="Material"
-        path={meta.path}
-        summary={shelfItemManager.expandedShelves.get(meta.rootId.toString())}
-      />
+      {file.path}
       <div
         className={cn(
           "w-full min-w-0 flex-1 min-h-0 rounded-none z-0",

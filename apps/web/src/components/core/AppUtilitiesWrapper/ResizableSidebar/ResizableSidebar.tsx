@@ -1,4 +1,4 @@
-import { Sidebar, useSidebar } from "@shared/components/shadcn/sidebar";
+import { Sidebar, useSidebar } from "@packages/components/shadcn/sidebar";
 import { useResizeSidebar } from "@/hooks";
 
 interface ResizableSidebarProps {

@@ -56,7 +56,7 @@ window.root.render(<Fixture />);
 `;
 
 const mocks: Record<string, string> = {
-  "@shared/hooks/useTheme": `export const useTheme = () => ({ currentTheme: { isDark: true } });`,
+  "@packages/hooks/useTheme": `export const useTheme = () => ({ currentTheme: { isDark: true } });`,
   "react-i18next": `export const useTranslation = () => ({ t: key => key });`,
 };
 

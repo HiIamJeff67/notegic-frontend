@@ -1,8 +1,8 @@
-import { ContextMenuOpenContext } from "@shared/components/shadcn/context-menu";
-import { HoverCard } from "@shared/components/shadcn/hover-card";
+import { ContextMenuOpenContext } from "@packages/components/shadcn/context-menu";
+import { HoverCard } from "@packages/components/shadcn/hover-card";
 import { type ComponentProps, useContext, useState } from "react";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { MaxSidebarHoverDelay } from "@/providers/LocalPreferencesProvider";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { MaxSidebarHoverDelay } from "@packages/hooks/providers/LocalPreferencesProvider";
 
 const SidebarHoverCard = ({
   open,

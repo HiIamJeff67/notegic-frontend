@@ -1,7 +1,7 @@
-import type { SupportedIcon } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+import type { SupportedIcon } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Sheet,
   SheetContent,
@@ -9,20 +9,20 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@shared/components/shadcn/sheet";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sheet";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutineTagById } from "@/api/hooks/routineTag.hook";
 import ColorSelector from "@/components/commons/ColorSelector/ColorSelector";
-import SupportedIconTable from "@shared/components/commons/SupportedIconTable/SupportedIconTable";
+import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import InspectorLoadingCover from "./InspectorLoadingCover";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface RoutineTagInspectorProps {
   routineTagId: UUID;

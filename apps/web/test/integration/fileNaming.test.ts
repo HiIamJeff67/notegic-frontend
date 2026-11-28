@@ -105,13 +105,14 @@ test.each([
 
 test("GraphQL query modules retain useSearch names", () => {
   const files = readdirSync(
-    join(process.cwd(), "apps/web/src/api/hooks/graphql")
+    join(process.cwd(), "packages/api/hooks/graphql")
   ).filter(file => file.endsWith(".ts") && !file.endsWith(".test.ts"));
   expect(files.length).toBeGreaterThan(0);
   expect(
     files.filter(
       file =>
         file !== "localSearch.hook.ts" &&
+        file !== "useLocalSearch.ts" &&
         !/^useSearch[A-Z][a-zA-Z0-9]*\.ts$/.test(file)
     )
   ).toEqual([]);
@@ -121,8 +122,9 @@ test("API infrastructure respects roles and framework-reserved suffixes", () => 
   const files = readdirSync(join(process.cwd(), "apps/web/src/api")).filter(
     file => file.endsWith(".ts")
   );
-  expect(files).toEqual(
-    expect.arrayContaining(["apolloClient.ts", "websocketClient.ts"])
+  expect(files).toEqual(expect.arrayContaining(["apolloClient.ts"]));
+  expect(readdirSync(join(process.cwd(), "packages/api/websocket"))).toContain(
+    "client.ts"
   );
   expect(
     files.filter(

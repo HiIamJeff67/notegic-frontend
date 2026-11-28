@@ -1,4 +1,4 @@
-import { ScreenContext } from "@shared/hooks/providers/ScreenProvider";
+import { ScreenContext } from "@packages/hooks/providers/ScreenProvider";
 import { useContext } from "react";
 
 export function useScreen() {

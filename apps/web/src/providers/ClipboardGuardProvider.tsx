@@ -1,8 +1,8 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
-import toast from "@shared/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import toast from "@packages/components/toast/toast";
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 
 const builtInSensitivePatterns = [
   /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i,

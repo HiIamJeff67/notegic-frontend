@@ -1,8 +1,9 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+import type { PayloadSearch } from "../PayloadSearchPickers";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import FormPayloadEditor from "../FormPayloadEditor";
 import { SubShelfPicker } from "../PayloadSearchPickers";
 import TemplatePatternEditor, {
@@ -10,6 +11,7 @@ import TemplatePatternEditor, {
 } from "../TemplatePatternEditor";
 
 interface PayloadEditorProps {
+  search: PayloadSearch;
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
   initialPayload: string;
@@ -18,6 +20,7 @@ interface PayloadEditorProps {
 }
 
 const UpdateSubShelfPayloadEditor = ({
+  search,
   isOpen,
   purpose,
   initialPayload,
@@ -63,7 +66,11 @@ const UpdateSubShelfPayloadEditor = ({
       onClose={onClose}
       onConfirm={onConfirm}
     >
-      <SubShelfPicker value={subShelfId} onValueChange={setSubShelfId} />
+      <SubShelfPicker
+        search={search}
+        value={subShelfId}
+        onValueChange={setSubShelfId}
+      />
       <div className="flex flex-col gap-2">
         <Label>{t("workspace.fields.name")}</Label>
         <Input

@@ -1,7 +1,7 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { TimerSetting } from "@widgets/basic/TimerWidget/setting/timerSetting";
 import { Dispatch, lazy, SetStateAction } from "react";
-import { DeferredSuspense } from "@shared/components/commons/DeferredSuspense/DeferredSuspense";
+import { DeferredSuspense } from "@packages/components/commons/DeferredSuspense/DeferredSuspense";
 import {
   EditWidgetDialog,
   EditWidgetDialogContentSkeleton,

@@ -1,9 +1,9 @@
-import { useSidebar } from "@shared/components/shadcn/sidebar";
-import { clamp } from "@shared/lib/math/clamp";
+import { useSidebar } from "@packages/components/shadcn/sidebar";
+import { clamp } from "@packages/lib/math/clamp";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
+} from "@packages/lib/storage/localStorage";
 import {
   CSSProperties,
   createContext,

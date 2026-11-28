@@ -11,15 +11,16 @@ import { build } from "esbuild";
 const fixture = `
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@packages/hooks/useTranslation';
 import { WidgetProvider } from '@/providers/WidgetProvider';
 import { useWidget } from '@/hooks/useWidget';
-import { Toaster } from '@shared/components/shadcn/toaster';
-import { useToastManager } from '@shared/components/shadcn/toast';
+import { Toaster } from '@packages/components/shadcn/toaster';
+import { useToastManager } from '@packages/components/shadcn/toast';
 import MaterialViewerFrame from '@/components/core/MaterialViewer/MaterialViewerFrame';
-import { LoadingProvider } from '@/providers/LoadingProvider';
-import { MaterialContentType } from '@shared/api/interfaces/enums';
+import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { MaterialContentType } from '@packages/api/interfaces/enums';
 import i18n from '@/i18n';
+import { useSaveMyMaterialById } from '@/api/hooks/material.hook';
 window.state = { reads: 0, requests: 0, refreshes: 0, toasts: [] };
 window.changeLanguage = language => i18n.changeLanguage(language);
 function Probe() {
@@ -39,14 +40,14 @@ function Probe() {
   window.state.toasts = toasts.map(item => item.title);
   return <span id="language" data-revision={revision}>{saveLabel}</span>;
 }
+function MaterialFixture() {
+ const save=useSaveMyMaterialById();
+ return <MaterialViewerFrame file={{ isLoading:false,isError:false,onRefresh:()=>{},onSave:file=>save.mutateAsync({file}) }} materialContentType={MaterialContentType.PlainText} meta={{ id:'material-1',parentId:'shelf-1',rootId:'root-1',name:'Note',contentType:'text/plain',size:0,downloadURL:'/note.txt',createdAt:new Date(),updatedAt:new Date(),path:[] }}>Note</MaterialViewerFrame>;
+}
 createRoot(document.getElementById('root')).render(
   <Toaster><LoadingProvider><WidgetProvider>
     <Probe />
-    <MaterialViewerFrame file={{ isLoading: false, isError: false, onRefresh: () => {} }} materialContentType={MaterialContentType.PlainText} meta={{
-      id: 'material-1', parentId: 'shelf-1', rootId: 'root-1', name: 'Note',
-      contentType: 'text/plain', size: 0, downloadURL: '/note.txt',
-      createdAt: new Date(), updatedAt: new Date(), path: [],
-    }}>Note</MaterialViewerFrame>
+    <MaterialFixture />
   </WidgetProvider></LoadingProvider></Toaster>
 );
 `;
@@ -60,13 +61,13 @@ const mocks: Record<string, string> = {
     export const useUser = () => ({ userData });
     export const useAppRouter = () => router;
     export const useShelfItem = () => shelves;`,
-  "@shared/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
     getItemByKey: () => { window.state.reads++; return '[]'; }, setItem: () => {},
   };`,
   "@/components/widgets/basic/basic": `export const DashboardPreviewWidgets = {};`,
   "@/api/functions/headers/clientHeaders": `export const getClientRequestHeaders = () => ({});`,
   "@/api/hooks/material.hook": `
-    import { NotegicAPIError, NotegicException } from '@shared/api/exceptions';
+    import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
     const mutator = { mutateAsync: () => {
       window.state.requests++;
       return new Promise((resolve, reject) => {
@@ -77,12 +78,12 @@ const mocks: Record<string, string> = {
       });
     }};
     export const useSaveMyMaterialById = () => mutator;`,
-  "@shared/components/commons/DropFileZone/DropFileZone": `export default function DropFileZone({ onDrop }) {
+  "@packages/components/commons/DropFileZone/DropFileZone": `export default function DropFileZone({ onDrop }) {
     window.startImport = () => onDrop([new File(['note'], 'note.txt')]);
     return null;
   }`,
   "@/components/paths/ItemPath/ItemPath": `export default () => null;`,
-  "@shared/components/shadcn/sidebar": `export const SidebarTrigger = () => null; export const useSidebar = () => ({ isMobile: false });`,
+  "@packages/components/shadcn/sidebar": `export const SidebarTrigger = () => null; export const useSidebar = () => ({ isMobile: false });`,
 };
 
 describe("toast language in Chromium", () => {

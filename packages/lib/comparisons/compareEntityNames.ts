@@ -1,4 +1,4 @@
-import { compare } from "@shared/lib/string/compare";
+import { compare } from "@packages/lib/string/compare";
 
 type NamedEntity = { id: string } & (
   | { name: string }

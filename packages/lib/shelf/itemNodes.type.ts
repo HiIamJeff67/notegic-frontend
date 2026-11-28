@@ -1,4 +1,4 @@
-import { SupportedIcon } from "@shared/api/interfaces/enums";
+import { SupportedIcon } from "@packages/api/interfaces/enums";
 import type { UUID } from "crypto";
 
 export type ItemType = "BlockPack" | "Material";

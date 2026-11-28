@@ -307,3 +307,20 @@ Before adding or approving a helper, ask:
   future use?
 
 If the answers do not justify the boundary, keep the code direct.
+
+## Platform core components and pages
+
+Web and Desktop own separate pages and core components. Copy the existing Web
+implementation and adapt its platform dependencies; do not replace it with a
+new reduced implementation. AppUtilitiesWrapper and its children, RoutineOverviewer,
+RoutineTaskDependencyGraphEditor, BlockPackEditor and MaterialViewer belong in each
+application's `components/core/` tree, including their internal UI. Do not place
+these implementations in `packages/ui/commons/`. Preserve the existing Web
+composition; split headers, bodies and footers only when they have independent
+behavior and ownership, in their own files. A page should not become a chain of
+one-use pass-through components.
+
+Portable UI primitives, contracts and API hooks may remain in packages. Desktop
+and Web preferences have separate provider implementations and storage policies;
+the portable preference consumers may use their common context contract. Desktop
+storage controls must describe native SQLite rather than Web SQLocal/IndexedDB.

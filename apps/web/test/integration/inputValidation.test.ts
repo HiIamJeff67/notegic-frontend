@@ -11,8 +11,8 @@ import { build } from "esbuild";
 const fixture = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { FakeUserInfo } from "@shared/api/interfaces/seeds/userInfo.seed";
-import { FakeUser } from "@shared/api/interfaces/seeds/user.seed";
+import { FakeUserInfo } from "@packages/api/interfaces/seeds/userInfo.seed";
+import { FakeUser } from "@packages/api/interfaces/seeds/user.seed";
 import i18n from '@/i18n';
 import AccountTab from '@/pages/app/setting/account/tabs/AccountTab';
 import ProfileTab from '@/pages/app/setting/account/tabs/ProfileTab';
@@ -32,7 +32,7 @@ createRoot(document.getElementById('root')).render(<>
 `;
 
 const mocks: Record<string, string> = {
-  "@shared/hooks/useTheme":
+  "@packages/hooks/useTheme":
     "export const useTheme = () => ({ currentTheme: { isDark: true } });",
   "@/components/commons/Article/Article":
     "export { default as ArticleSettingItem } from '@/components/commons/Article/ArticleSettingItem';",

@@ -1,28 +1,28 @@
-import { MaterialContentType } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { ButtonGroup } from "@shared/components/shadcn/button-group";
+import { MaterialContentType } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { ButtonGroup } from "@packages/components/shadcn/button-group";
 import {
   DropdownMenuItem,
   DropdownMenuShortcut,
-} from "@shared/components/shadcn/dropdown-menu";
-import { Input } from "@shared/components/shadcn/input";
+} from "@packages/components/shadcn/dropdown-menu";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
+} from "@packages/components/shadcn/popover";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@shared/components/shadcn/toggle-group";
+} from "@packages/components/shadcn/toggle-group";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@shared/components/shadcn/tooltip";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
-import { MaterialMeta } from "@shared/reducers/materialMeta.reducer";
+} from "@packages/components/shadcn/tooltip";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
+import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -48,9 +48,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSaveMyMaterialById } from "@/api/hooks/material.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import MaterialViewerFrame, {
   type MaterialFileState,
 } from "./MaterialViewerFrame";
@@ -81,7 +79,6 @@ const MaterialPDFViewerContent = ({
   file,
 }: MaterialPDFViewerContentProps) => {
   const { t } = useTranslation();
-  const saveMaterialMutator = useSaveMyMaterialById();
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -362,11 +359,12 @@ const MaterialPDFViewerContent = ({
 
     const pdf = await PDFDocument.load(pdfBytes);
     const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const characters = new Set(font.getCharacterSet());
     const pages = pdf.getPages();
 
-    annotations.forEach(annotation => {
+    for (const annotation of annotations) {
       const page = pages[annotation.page - 1];
-      if (!page) return;
+      if (!page) continue;
 
       const { height } = page.getSize();
 
@@ -382,15 +380,58 @@ const MaterialPDFViewerContent = ({
           });
           break;
 
-        case "text":
-          page.drawText(annotation.text ?? "", {
-            x: annotation.x,
-            y: height - annotation.y - 16,
-            size: 16,
-            font,
-            color: rgb(0.07, 0.09, 0.15),
-          });
+        case "text": {
+          const text = annotation.text ?? "";
+          if (
+            [...text].every(character =>
+              characters.has(character.codePointAt(0)!)
+            )
+          ) {
+            page.drawText(text, {
+              x: annotation.x,
+              y: height - annotation.y,
+              size: 16,
+              font,
+              color: rgb(0.07, 0.09, 0.15),
+            });
+          } else {
+            // Preserve system-font glyphs that Helvetica cannot encode, as in the preview.
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Canvas context is unavailable");
+
+            const density = 3;
+            context.font = `${16 * density}px Arial`;
+            const metrics = context.measureText(text);
+            const left =
+              Math.ceil(Math.max(0, metrics.actualBoundingBoxLeft)) + 3;
+            const top = Math.ceil(metrics.actualBoundingBoxAscent) + 3;
+            const bottom = Math.ceil(metrics.actualBoundingBoxDescent) + 3;
+            canvas.width = Math.max(
+              1,
+              Math.ceil(
+                Math.min(
+                  metrics.actualBoundingBoxRight,
+                  (page.getWidth() - annotation.x) * density
+                )
+              ) +
+                left +
+                3
+            );
+            canvas.height = top + bottom;
+            context.font = `${16 * density}px Arial`;
+            context.fillStyle = "#111827";
+            context.fillText(text, left, top);
+            const image = await pdf.embedPng(canvas.toDataURL("image/png"));
+            page.drawImage(image, {
+              x: annotation.x - left / density,
+              y: height - annotation.y - bottom / density,
+              width: canvas.width / density,
+              height: canvas.height / density,
+            });
+          }
           break;
+        }
 
         case "drawing":
           annotation.points?.slice(1).forEach((point, index) => {
@@ -413,7 +454,7 @@ const MaterialPDFViewerContent = ({
           });
           break;
       }
-    });
+    }
 
     return new Uint8Array(await pdf.save());
   };
@@ -450,16 +491,7 @@ const MaterialPDFViewerContent = ({
           : `${meta.name}.pdf`,
         { type: "application/pdf" }
       );
-      await saveMaterialMutator.mutateAsync({
-        header: getClientRequestHeaders(navigator.userAgent),
-        body: {
-          materialId: meta.id,
-          contentFile: nextFile,
-        },
-        affected: {
-          parentSubShelfId: meta.parentId,
-        },
-      });
+      await file.onSave(nextFile);
       toast.success(t("workspace.notifications.pdfAnnotationsSaved"));
       setAnnotations([]);
     } catch (error) {

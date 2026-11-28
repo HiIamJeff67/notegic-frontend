@@ -2,6 +2,11 @@ import type { ServerTranslation } from "./server.type";
 
 export const JapaneseServerTranslation = {
   error: {
+    LocalDatabaseUnavailable:
+      "ローカルストレージを利用できません。もう一度お試しください。",
+    InvalidLoggedInUser: "再度ログインしてください。",
+    NotPermitted: "この操作を実行する権限がありません。",
+
     ZodParsingFailed:
       "一部のデータ形式が正しくありません。確認して再度お試しください。",
     DefinitionConflict:

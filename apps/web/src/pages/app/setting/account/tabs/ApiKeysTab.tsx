@@ -1,13 +1,13 @@
-import type { CreateMyAPIKeyResponse } from "@shared/api/interfaces/apiKey.interface";
-import type { APIKeySummary } from "@shared/api/interfaces/types/apiKey.type";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
+import type { CreateMyAPIKeyResponse } from "@packages/api/interfaces/apiKey.interface";
+import type { APIKeySummary } from "@packages/api/interfaces/types/apiKey.type";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@shared/components/shadcn/accordion";
-import { Button } from "@shared/components/shadcn/button";
+} from "@packages/components/shadcn/accordion";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -15,13 +15,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { Skeleton } from "@shared/components/shadcn/skeleton";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { Skeleton } from "@packages/components/shadcn/skeleton";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { CheckIcon, CopyIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 import { useState } from "react";
 import {
@@ -31,7 +31,7 @@ import {
 } from "@/api/hooks/apiKey.hook";
 import SettingMenu from "@/components/menus/SettingMenu/SettingMenu";
 import SettingMenuItem from "@/components/menus/SettingMenu/SettingMenuItem";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface ApiKeysTabProps {
   layout?: "panel" | "page";

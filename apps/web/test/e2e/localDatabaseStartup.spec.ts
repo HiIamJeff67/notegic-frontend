@@ -470,13 +470,10 @@ test("upgrades a freshly created database after a local down migration", async (
         migration.tag === "0004_routine_activation_schedule"
     );
     if (routineIndex < 0) throw new Error("Routine migration is unavailable");
+    const currentVersion = await localDB.getVersion();
     await localDB.transaction(
       async (transaction: { run: (query: unknown) => Promise<unknown> }) => {
-        for (
-          let index = migrations.length - 1;
-          index >= routineIndex;
-          index--
-        ) {
+        for (let index = currentVersion - 1; index >= routineIndex; index--) {
           const migration = migrations[index];
           if (!migration.downStatements)
             throw new Error(`Down migration is unavailable: ${migration.tag}`);
@@ -494,8 +491,9 @@ test("upgrades a freshly created database after a local down migration", async (
   const result = await page.evaluate(async () => {
     const importModule = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await importModule("/src/api/local/db.ts");
-    const { Migrator, migrationJournal, migrationSqlModules } =
-      await importModule("/test/e2e/localDatabaseModules.ts");
+    const { localSchemaVersion } = await importModule(
+      "/src/api/local/schemaVersion.ts"
+    );
     const { eq, LocalYjsDocumentStore } = await importModule(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
@@ -515,10 +513,7 @@ test("upgrades a freshly created database after a local down migration", async (
     );
     return {
       version: await localDB.getVersion(),
-      target: Migrator.getOrderedMigrations(
-        migrationJournal,
-        migrationSqlModules
-      ).length,
+      target: localSchemaVersion,
       timeoutSeconds: routine?.timeoutSeconds,
       pendingBodyId:
         transaction !== undefined &&

@@ -1,4 +1,4 @@
-import { clamp } from "@shared/lib/math/clamp";
+import { clamp } from "@packages/lib/math/clamp";
 import {
   CSSProperties,
   MouseEvent as ReactMouseEvent,
@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTheme } from "@shared/hooks/useTheme";
+import { useTheme } from "@packages/hooks/useTheme";
 
 interface XYResizableProps {
   children?: React.ReactNode;

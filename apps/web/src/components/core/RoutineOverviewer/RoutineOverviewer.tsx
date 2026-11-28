@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import RoutineOverviewerContent from "./RoutineOverviewerContent";
 
 const RoutineOverviewer = () => {

@@ -1,10 +1,13 @@
+import AppCommandContent from "../../core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
+import AppCommandPath from "../../core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
 import {
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
-} from "@shared/components/shadcn/command";
+} from "@packages/components/shadcn/command";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { defaultFilter } from "cmdk";
 import { BookOpenIcon, Code2Icon, GripHorizontalIcon } from "lucide-react";
 import {
@@ -16,10 +19,6 @@ import {
   useRef,
   useState,
 } from "react";
-import AppCommandContent from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
-import AppCommandPath from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import "@/styles/app-command.css";
 import { ArticleMethodBadge } from "./ArticleMethodBadge";
 import type { ArticleNavigationItem } from "./ArticleNavigation";
 

@@ -3,8 +3,8 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@shared/components/shadcn/tabs";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/tabs";
+import { cn } from "@packages/lib/classname/cn";
 import { Braces, FileCode2, Globe2, Terminal } from "lucide-react";
 import { useState } from "react";
 import CodeExample from "./CodeExample";

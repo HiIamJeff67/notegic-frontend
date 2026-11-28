@@ -103,7 +103,7 @@ test("shared i18n stays independent of React and Web hooks", () => {
     for (const imported of ts.preProcessFile(ts.sys.readFile(file)!, true, true)
       .importedFiles) {
       if (
-        /^(?:react(?:-dom|-i18next)?(?:\/|$)|@\/|@shared\/hooks\/)/.test(
+        /^(?:react(?:-dom|-i18next)?(?:\/|$)|@\/|@packages\/hooks\/)/.test(
           imported.fileName
         )
       ) {

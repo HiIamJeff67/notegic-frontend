@@ -5,34 +5,34 @@ import {
   SearchRoutineRecordSortBy,
   SearchRoutineTaskRecordSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import type {
   RoutineRecordStatus as RecordStatus,
   RoutineTaskPurpose as TaskPurpose,
   RoutineTaskRecordStatus as TaskStatus,
-} from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
+} from "@packages/components/shadcn/popover";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { routineRecordStatusTKeys } from "@shared/i18n/tKeys/routineRecordStatus.tKey";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
+} from "@packages/components/shadcn/select";
+import { routineRecordStatusTKeys } from "@packages/i18n/tKeys/routineRecordStatus.tKey";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
 import { ListFilter } from "lucide-react";
 import { useId } from "react";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import RoutineSearchOrder from "../RoutineSearchOrder/RoutineSearchOrder";
 
 export interface RoutineRecordFiltersValue {

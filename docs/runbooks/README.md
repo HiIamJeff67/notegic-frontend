@@ -21,6 +21,8 @@ typecheck tasks are delegated to Turborepo and filtered to `@notegic/web`.
 | `npm run test` | Local gate: format, lint, typecheck, codegen drift, Jest, development browser E2E |
 | `npm run test:unit -- <path>` | Run targeted Jest tests (serially) |
 | `npm run test:e2e` | Run all local browser E2E tests against the development server |
+| `npm run test:e2e:cross-platform` | Opt-in macOS Web/Desktop E2E against production with a dedicated test account; see [Cross-platform E2E](cross-platform-e2e.md) |
+| `npm run test:e2e:cross-platform:prepare` | Build and launch the isolated Desktop test app for its one-time native test-account sign-in |
 | `npm run test:environment` | Run only environment-parity browser smoke tests |
 | `npm run test:security` | Audit production dependencies against the npm advisory database |
 | `npm run format:all` | Run Biome formatting/checking with write enabled |
@@ -45,6 +47,9 @@ here; link to the backend runbook instead.
 For command, editor/viewer and local-data delivery checks, use
 [Workspace release verification](workspace-release-verification.md). It separates
 passing local checks, failed browser assertions and unproven live-backend gates.
+
+For NOT-154's native input, block editing, clipboard and reload checks on macOS
+and Windows, use [Desktop editor verification](desktop-editor-verification.md).
 
 ## Local database migration workflow
 
@@ -146,3 +151,9 @@ promotional recordings, screenshots, editing, and publication handoff.
 Each future runbook should state prerequisites, the command or procedure, the
 expected result, common failure causes, and whether it changes generated or
 local files.
+
+For desktop Trash restore, permanent deletion and full offline restart, use
+[Desktop Trash verification](desktop-trash-verification.md).
+
+For Web/Desktop propagation against an isolated production test account, use
+[Cross-platform E2E](cross-platform-e2e.md).

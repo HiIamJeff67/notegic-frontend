@@ -1,4 +1,4 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 
 interface SettingMenuButtonProps {
   children: React.ReactNode;

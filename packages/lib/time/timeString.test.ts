@@ -4,7 +4,7 @@ import {
   minutesToTimeString,
   timeStringToDate,
   timeToMinutes,
-} from "@shared/lib/time/timeString";
+} from "@packages/lib/time/timeString";
 
 describe("timeString conversions", () => {
   it("converts a local time string to a date", () => {

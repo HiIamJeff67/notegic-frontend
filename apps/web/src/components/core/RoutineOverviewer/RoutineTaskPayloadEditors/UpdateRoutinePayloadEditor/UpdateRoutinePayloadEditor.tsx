@@ -1,23 +1,23 @@
 import {
   AllRoutinePeriods,
   RoutineTaskPurpose,
-} from "@shared/api/interfaces/enums";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/interfaces/enums";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
+} from "@packages/components/shadcn/select";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
 import { useEffect, useState } from "react";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import TimezoneSelector from "@shared/components/commons/TimezoneSelector/TimezoneSelector";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import TimezoneSelector from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import FormPayloadEditor from "../FormPayloadEditor";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,

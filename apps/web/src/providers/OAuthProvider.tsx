@@ -1,29 +1,29 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { NotegicError } from "@shared/api/exceptions/errors";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicError } from "@packages/api/exceptions/errors";
 import type {
   GetMyAccountResponse,
   PrepareOAuthOperationRequest,
   PrepareOAuthOperationResponse,
   UnbindGoogleAccountRequest,
   UnbindGoogleAccountResponse,
-} from "@shared/api/interfaces/userAccount.interface";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
-import toast from "@shared/components/toast/toast";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { tError } from "@shared/i18n/error";
+} from "@packages/api/interfaces/userAccount.interface";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import {
   isPendingOAuthState,
   type OAuthAction,
   oauthStatePattern,
   type PendingOAuthState,
-} from "@shared/lib/auth/oauthState.type";
+} from "@packages/lib/auth/oauthState.type";
 import {
   SessionStorage,
   SessionStorageKey,
-} from "@shared/lib/storage/sessionStorage";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
-import type { OAuthProviderType } from "@shared/types/oauthProvider.type";
+} from "@packages/lib/storage/sessionStorage";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
+import type { OAuthProviderType } from "@packages/types/oauthProvider.type";
 import {
   type Context,
   createContext,
@@ -63,8 +63,8 @@ import {
   isTurnstileEnabled,
 } from "@/api/tokens/turnstile";
 import { useAppRouter, useUser } from "@/hooks";
-import { useLoading } from "@/hooks/useLoading";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { useLoading } from "@packages/components/hooks/useLoading";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 
 const xLoopbackStatePrefix = "localhost.";
 

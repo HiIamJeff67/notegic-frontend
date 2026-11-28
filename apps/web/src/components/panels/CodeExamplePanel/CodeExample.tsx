@@ -6,7 +6,7 @@ import {
   CodeBlockHeader,
   CodeBlockLine,
   CodeBlockTitle,
-} from "@shared/components/shadcn/code-block";
+} from "@packages/components/shadcn/code-block";
 import type { CSSProperties } from "react";
 import { useHighlightedCode } from "@/hooks/useHighlightedCode";
 

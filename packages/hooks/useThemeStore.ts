@@ -1,5 +1,5 @@
-import { DefaultThemes } from "@shared/lib/theme/defaults";
-import { ThemeData } from "@shared/lib/theme/theme.type";
+import { DefaultThemes } from "@packages/lib/theme/defaults";
+import { ThemeData } from "@packages/lib/theme/theme.type";
 import { useCallback, useState } from "react";
 
 export const useThemeStore = () => {

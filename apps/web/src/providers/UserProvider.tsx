@@ -1,15 +1,15 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import {
   User,
   UserData,
   UserInfo,
-} from "@shared/api/interfaces/types/user.type";
-import type { UserQuota } from "@shared/api/interfaces/types/userQuota.type";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/api/interfaces/types/user.type";
+import type { UserQuota } from "@packages/api/interfaces/types/userQuota.type";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import React, {
   createContext,
   useCallback,
@@ -25,7 +25,7 @@ import { useGetMyInfo } from "@/api/hooks/userInfo.hook";
 import { useGetMyQuota } from "@/api/hooks/userQuota.hook";
 import { UserLocalSynchronizer } from "@/api/local/synchronizers/user.synchronizer";
 import { useAppRouterActions, useLoading, useNetwork } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { clearMaterialAttachmentCache } from "@/providers/MaterialAttachmentCacheProvider";
 
 interface UserContextType {

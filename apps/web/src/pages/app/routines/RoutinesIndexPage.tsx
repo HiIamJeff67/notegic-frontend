@@ -1,8 +1,8 @@
 import React, { Suspense, useEffect } from "react";
 import RoutineOverviewer from "@/components/core/RoutineOverviewer/RoutineOverviewer";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useStationRoutine, useUser } from "@/hooks";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 
 const RoutinesIndexPage = () => {

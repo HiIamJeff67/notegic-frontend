@@ -1,10 +1,10 @@
 import notegicLogo from "@assets/logo/transparent-background.svg";
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   Sidebar,
   SidebarContent,
@@ -18,15 +18,15 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   SidebarSeparator,
-} from "@shared/components/shadcn/sidebar";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/sidebar";
+import { cn } from "@packages/lib/classname/cn";
 import { BookOpenIcon, CircleHelpIcon, MailIcon } from "lucide-react";
 import type { ComponentType, ReactNode, RefObject } from "react";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { useAppRouterActions } from "@/hooks/useAppRouter";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import "@/styles/article.css";
 import ArticleCommand from "./ArticleCommand";
 import { ArticleDisplayContext, ArticleScrollContext } from "./ArticleContext";

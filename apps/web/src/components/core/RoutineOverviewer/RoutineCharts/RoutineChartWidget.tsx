@@ -1,12 +1,12 @@
-import { AccessControlPermission } from "@shared/api/interfaces/enums";
+import { AccessControlPermission } from "@packages/api/interfaces/enums";
 import {
   useVisualizeMyRoutinePeriodCount,
   useVisualizeMyRoutineScheduledEndAtCount,
   useVisualizeMyRoutineScheduledStartAtCount,
   useVisualizeMyRoutineStatusCount,
 } from "@/api/hooks/routine.hook";
-import { IntChart } from "@shared/components/charts";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { IntChart } from "@packages/components/charts";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { ChartWidgetFrame } from "./ChartWidgetFrame";
 import type { RoutineChartType } from "./RoutineCharts";
 

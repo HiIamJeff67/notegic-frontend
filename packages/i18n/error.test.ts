@@ -1,11 +1,11 @@
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { resources } from "@shared/i18n";
-import { tError } from "@shared/i18n/error";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { resources } from "@packages/i18n";
+import { tError } from "@packages/i18n/error";
 import { createInstance } from "i18next";
 import { z } from "zod";
 
@@ -198,4 +198,41 @@ test.each([
     expect(tError(error, i18n.t)).not.toContain("server.error.");
     expect(tError(error, i18n.t)).not.toContain("fallback");
   }
+});
+
+test.each([
+  "en",
+  "zh-TW",
+  "zh-CN",
+  "ja",
+  "ko",
+])("localizes wrapped local storage errors and name conflicts in %s", async language => {
+  const { NotegicLocalDatabaseError } = await import(
+    "@packages/api/exceptions/errors/localDatabase.error"
+  );
+  const { LocalDatabaseClientExceptions } = await import(
+    "@packages/api/exceptions/client/localDatabase.exception"
+  );
+  const i18n = createInstance();
+  await i18n.init({ resources, lng: language, fallbackLng: false });
+  const wrapped = new Error("Private SQL must not be displayed", {
+    cause: new NotegicLocalDatabaseError(
+      LocalDatabaseClientExceptions.NotPermitted()
+    ),
+  });
+  expect(tError(wrapped, i18n.t)).toBe(i18n.t("server.error.NotPermitted"));
+  expect(tError(wrapped, i18n.t)).not.toContain("Private SQL");
+  const conflict = new NotegicAPIError(
+    new NotegicException(
+      {
+        reason: "DuplicateName",
+        domain: "Shelf",
+        operation: "Restore",
+        message: "private fallback",
+        retryable: false,
+      },
+      409
+    )
+  );
+  expect(tError(conflict, i18n.t)).toBe(i18n.t("server.error.DuplicateName"));
 });

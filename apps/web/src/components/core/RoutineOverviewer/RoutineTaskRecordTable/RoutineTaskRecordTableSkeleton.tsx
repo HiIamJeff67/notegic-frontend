@@ -1,4 +1,4 @@
-import { Skeleton } from "@shared/components/shadcn/skeleton";
+import { Skeleton } from "@packages/components/shadcn/skeleton";
 
 const RoutineTaskRecordTableSkeleton = () => (
   <section className="w-full rounded-md border border-border/60 bg-card">

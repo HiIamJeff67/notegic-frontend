@@ -1,15 +1,15 @@
-import { tError } from "@shared/i18n/error";
+import { tError } from "@packages/i18n/error";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import toast from "@shared/components/toast/toast";
+} from "@packages/lib/storage/localStorage";
+import toast from "@packages/components/toast/toast";
 import { createContext, useCallback, useEffect, useRef } from "react";
 import { DashboardPreviewWidgets } from "@/components/widgets/basic/basic";
 import { toWidget, Widget } from "@/components/widgets/widget";
 import { useUser } from "@/hooks";
-import { useStateTrigger } from "@shared/hooks/useStateTrigger";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface WidgetContextType {
   hasChanged: boolean;

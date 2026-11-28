@@ -1,7 +1,7 @@
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
+} from "@packages/lib/storage/localStorage";
 
 export const isLocalPreferenceEnabled = (
   key: "localVault" | "offlineQueue" | "cacheAttachments"

@@ -3,25 +3,31 @@ import {
   SearchItemSortBy,
   SearchSortOrder,
   SearchSubShelfSortBy,
-} from "@shared/api/graphql/generated/graphql";
-import type { GetMyBlockPacksByParentSubShelfIdResponse } from "@shared/api/interfaces/blockPack.interface";
-import { MaterialContentType } from "@shared/api/interfaces/enums";
-import type { GetMyMaterialsByParentSubShelfIdResponse } from "@shared/api/interfaces/material.interface";
-import type { GetMySubShelvesByPrevSubShelfIdResponse } from "@shared/api/interfaces/subShelf.interface";
-import toast from "@shared/components/toast/toast";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { tError } from "@shared/i18n/error";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import { BlockPackNode, MaterialNode } from "@shared/lib/shelf/itemNodes.type";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import { SubShelf } from "@shared/lib/shelf/subShelf";
-import { ShelfTreeSummary } from "@shared/lib/shelf/summary.type";
+} from "@packages/api/graphql/generated/graphql";
+import type { GetMyBlockPacksByParentSubShelfIdResponse } from "@packages/api/interfaces/blockPack.interface";
+import { MaterialContentType } from "@packages/api/interfaces/enums";
+import type { GetMyMaterialsByParentSubShelfIdResponse } from "@packages/api/interfaces/material.interface";
+import type { GetMySubShelvesByPrevSubShelfIdResponse } from "@packages/api/interfaces/subShelf.interface";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import {
+  BlockPackNode,
+  MaterialNode,
+} from "@packages/lib/shelf/itemNodes.type";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
+import { SubShelf } from "@packages/lib/shelf/subShelf";
+import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 import { RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
-import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
+import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
+import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
 import {
   useCreateSubShelfByRootShelfId,
   useDeleteMySubShelfById,

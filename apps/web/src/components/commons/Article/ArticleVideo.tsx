@@ -1,4 +1,4 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 export const ArticleVideo = ({
   src,

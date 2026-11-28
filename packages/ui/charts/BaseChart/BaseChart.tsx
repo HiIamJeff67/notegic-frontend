@@ -1,20 +1,20 @@
-import { BarChart } from "@shared/components/charts/BarChart/BarChart";
+import { BarChart } from "@packages/components/charts/BarChart/BarChart";
 import type {
   TwoDimensionalChartType,
   TwoDimensionalData,
-} from "@shared/components/charts/BaseChart/BaseChart.type";
-import { ColumnChart } from "@shared/components/charts/ColumnChart/ColumnChart";
-import { toCartesianChartData } from "@shared/components/charts/cartesian";
+} from "@packages/components/charts/BaseChart/BaseChart.type";
+import { ColumnChart } from "@packages/components/charts/ColumnChart/ColumnChart";
+import { toCartesianChartData } from "@packages/components/charts/cartesian";
 import type {
   ChartActive,
   ChartMargin,
   ChartSeries,
   ChartTooltipContext,
   ChartValueMode,
-} from "@shared/components/charts/chart.type";
-import { LineChart } from "@shared/components/charts/LineChart/LineChart";
-import { PieChart } from "@shared/components/charts/PieChart/PieChart";
-import { toPieChartData } from "@shared/components/charts/PieChart/PieChart.type";
+} from "@packages/components/charts/chart.type";
+import { LineChart } from "@packages/components/charts/LineChart/LineChart";
+import { PieChart } from "@packages/components/charts/PieChart/PieChart";
+import { toPieChartData } from "@packages/components/charts/PieChart/PieChart.type";
 import type { CSSProperties, ReactNode } from "react";
 
 export interface BaseChartProps<TMeta = unknown> {

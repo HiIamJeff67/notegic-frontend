@@ -2,7 +2,7 @@ import {
   isSupportedLanguage,
   resources,
   supportedLanguages,
-} from "@shared/i18n";
+} from "@packages/i18n";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
@@ -29,5 +29,5 @@ if (typeof window !== "undefined") {
   });
 }
 
-export { resources } from "@shared/i18n";
+export { resources } from "@packages/i18n";
 export default i18n;

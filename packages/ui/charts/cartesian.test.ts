@@ -1,7 +1,7 @@
 import {
   createSingleSeriesCartesianData,
   toCartesianChartData,
-} from "@shared/components/charts/cartesian";
+} from "@packages/components/charts/cartesian";
 
 test.each([
   "array",

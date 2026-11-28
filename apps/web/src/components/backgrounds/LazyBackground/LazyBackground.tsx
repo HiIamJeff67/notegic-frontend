@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import Image from "@shared/components/commons/Image/Image";
-import { useBackgroundImages } from "@/hooks/useBackgroundImages";
+import Image from "@packages/components/commons/Image/Image";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 
 interface LazyBackgroundProps extends React.HTMLAttributes<HTMLDivElement> {
   fallback?: React.ReactNode;

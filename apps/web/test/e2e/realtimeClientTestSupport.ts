@@ -1,10 +1,10 @@
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
-import { RealtimePermission } from "@shared/api/interfaces/enums";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { RealtimePermission } from "@packages/api/interfaces/enums";
 import type {
   RealtimeBlockPackChannelTicket,
   RealtimeConnectionTicket,
-} from "@shared/api/websocket";
-import { RealtimeClient } from "@/api/websocketClient";
+} from "@packages/api/websocket";
+import { RealtimeClient } from "@packages/api/websocket/client";
 
 export class RealtimeTestSocket {
   static CONNECTING = 0;

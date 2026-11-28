@@ -1,7 +1,7 @@
-import { Button } from "@shared/components/shadcn/button";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { tError } from "@shared/i18n/error";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+import { Button } from "@packages/components/shadcn/button";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fetchGetUserData } from "@/api/fetches/user.fetch";

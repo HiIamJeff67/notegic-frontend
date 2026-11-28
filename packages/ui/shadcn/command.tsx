@@ -1,4 +1,4 @@
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import { Command as CommandPrimitive } from "cmdk";
 import { SearchIcon } from "lucide-react";
 import * as React from "react";

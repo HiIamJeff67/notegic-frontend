@@ -1,4 +1,4 @@
-import { Language } from "@shared/api/interfaces/enums";
+import { Language } from "@packages/api/interfaces/enums";
 
 export interface LanguageData {
   key: Language;

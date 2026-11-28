@@ -4,8 +4,8 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Skeleton } from "@shared/components/shadcn/skeleton";
+} from "@packages/components/shadcn/dialog";
+import { Skeleton } from "@packages/components/shadcn/skeleton";
 import {
   Table,
   TableBody,
@@ -13,8 +13,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/table";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface RoutineTaskRecordDialogSkeletonProps {
   isOpen: boolean;

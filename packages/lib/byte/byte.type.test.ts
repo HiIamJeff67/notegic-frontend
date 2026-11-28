@@ -1,4 +1,4 @@
-import { formatByteSize, MB } from "@shared/lib/byte/byte.type";
+import { formatByteSize, MB } from "@packages/lib/byte/byte.type";
 
 describe("formatByteSize", () => {
   it("formats values in megabytes using whole numbers by default", () => {

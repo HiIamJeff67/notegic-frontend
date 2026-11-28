@@ -4,14 +4,14 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
+} from "@packages/components/shadcn/dialog";
 import { useEffect } from "react";
 import {
   BasicPreviewWidgets,
   GuidePreviewWidgets,
 } from "@/components/widgets/basic/basic";
 import { PreviewWidget } from "@/components/widgets/widget";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface CreateWidgetDialogProps {
   open: boolean;

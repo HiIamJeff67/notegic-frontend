@@ -1,19 +1,19 @@
 import {
   fromGraphQLRoutinePhase,
   toGraphQLRoutinePhase,
-} from "@shared/api/graphql/conversions";
+} from "@packages/api/graphql/conversions";
 import {
   RoutinePhase as GraphQLRoutinePhase,
   SearchRoutineTaskRecordsDocument,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import {
   RoutinePhase,
   RoutineTaskPurpose,
   RoutineTaskRecordErrorCode,
   RoutineTaskRecordStatus,
-} from "@shared/api/interfaces/enums";
-import { RoutineTaskPayloadSchema } from "@shared/api/interfaces/routineTaskPayload.interface";
-import { ExecutionResultSchema } from "@shared/api/interfaces/routineTaskRecord.interface";
+} from "@packages/api/interfaces/enums";
+import { RoutineTaskPayloadSchema } from "@packages/api/interfaces/routineTaskPayload.interface";
+import { ExecutionResultSchema } from "@packages/api/interfaces/routineTaskRecord.interface";
 import { print } from "graphql";
 
 const routineId = "11111111-1111-4111-8111-111111111111";

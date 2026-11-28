@@ -1,5 +1,8 @@
 export interface ServerTranslation {
   error: {
+    LocalDatabaseUnavailable: string;
+    InvalidLoggedInUser: string;
+    NotPermitted: string;
     ZodParsingFailed: string;
     InternalServerError: string;
     MissingNetwork: string;

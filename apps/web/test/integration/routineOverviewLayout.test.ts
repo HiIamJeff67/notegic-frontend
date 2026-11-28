@@ -8,7 +8,7 @@ import { build } from "esbuild";
 const fixture = `
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SidebarProvider, useSidebar } from '@shared/components/shadcn/sidebar';
+import { SidebarProvider, useSidebar } from '@packages/components/shadcn/sidebar';
 import { ResizeSidebarProvider } from '@/providers/ResizeSidebarProvider';
 import ResizableSidebar from '@/components/core/AppUtilitiesWrapper/ResizableSidebar/ResizableSidebar';
 import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
@@ -16,7 +16,7 @@ import RoutineScopeBar from '@/components/core/RoutineOverviewer/RoutineScopeBar
 import RoutineTaskTable from '@/components/core/RoutineOverviewer/RoutineTaskTable/RoutineTaskTable';
 import RoutineRecordTable from '@/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable';
 import RoutineTaskRecordTable from '@/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTable';
-import AppLoadingCover from '@/components/covers/LoadingCover/AppLoadingCover';
+import AppLoadingCover from '@packages/components/covers/LoadingCover/AppLoadingCover';
 import { useResizeSidebar } from '@/hooks';
 import i18n from '@/i18n';
 window.changeLanguage = language => i18n.changeLanguage(language);
@@ -67,7 +67,7 @@ const mocks: Record<string, string> = {
     export const useStationRoutine = () => manager;
     export const useModal = () => ({open:()=>{}});
   `,
-  "@shared/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
     getItemByKey:()=>String(window.savedWidth ?? 384), setItem:()=>true,
   };`,
 };
@@ -82,7 +82,7 @@ for (const operation of [
     operation === "SearchRoutineRecords"
       ? "RoutineRecordStatus_Failed"
       : "RoutineTaskRecordStatus_Failed";
-  mocks[`@/api/hooks/graphql/use${operation}`] = `
+  mocks[`@packages/api/hooks/graphql/use${operation}`] = `
     const data = {${field}:{totalCount:30,
       searchPageInfo:{hasNextPage:false, endEncodedSearchCursor:null},
       searchEdges:Array.from({length:30},(_,index)=>({node:{

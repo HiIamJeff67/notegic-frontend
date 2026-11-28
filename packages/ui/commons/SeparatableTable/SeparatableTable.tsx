@@ -1,5 +1,5 @@
-import { Table } from "@shared/components/shadcn/table";
-import { cn } from "@shared/lib/classname/cn";
+import { Table } from "@packages/components/shadcn/table";
+import { cn } from "@packages/lib/classname/cn";
 import * as React from "react";
 
 type SeparatableTableColumn = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;

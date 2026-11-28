@@ -1,31 +1,31 @@
 import {
   SearchRoutineTaskSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import {
   RoutineTaskPurpose,
   RoutineTaskRecordStatus,
-} from "@shared/api/interfaces/enums";
-import type { UpdateMyRoutineTaskByIdRequest } from "@shared/api/interfaces/routineTask.interface";
-import { CreateRoutineTaskByRoutineIdRequestSchema } from "@shared/api/interfaces/routineTask.interface";
-import { parse } from "@shared/api/validation";
-import type { RealtimeRoutineTaskLifecycleFrame } from "@shared/api/websocket";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import toast from "@shared/components/toast/toast";
+} from "@packages/api/interfaces/enums";
+import type { UpdateMyRoutineTaskByIdRequest } from "@packages/api/interfaces/routineTask.interface";
+import { CreateRoutineTaskByRoutineIdRequestSchema } from "@packages/api/interfaces/routineTask.interface";
+import { parse } from "@packages/api/validation";
+import type { RealtimeRoutineTaskLifecycleFrame } from "@packages/api/websocket";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRoutineTasksLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
+import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
 import {
   useCreateRoutineTaskByRoutineId,
   useUpdateMyRoutineTaskById,
 } from "@/api/hooks/routineTask.hook";
 import { useGetMyRoutineTaskRecordsByRoutineTaskId } from "@/api/hooks/routineTaskRecord.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 
 interface UseRoutineTaskLogicProps {
   stationsRef: RefObject<LRUCache<UUID, StationNode>>;

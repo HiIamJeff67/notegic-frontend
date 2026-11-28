@@ -1,4 +1,7 @@
-import { SidebarProvider, SidebarTrigger } from "@shared/components/shadcn/sidebar";
+import {
+  SidebarProvider,
+  SidebarTrigger,
+} from "@packages/components/shadcn/sidebar";
 import { useRef } from "react";
 import {
   Article,
@@ -8,7 +11,7 @@ import {
   ArticleParagraphSeparator,
   ArticleSidebar,
 } from "@/components/commons/Article/Article";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 import API, { apiNavigation } from "./api/API";
 import DataDeletion, {

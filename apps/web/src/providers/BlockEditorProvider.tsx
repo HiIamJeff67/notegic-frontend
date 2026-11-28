@@ -2,19 +2,22 @@ import { BlockNoteEditor } from "@blocknote/core";
 import {
   AccessControlPermission,
   RealtimePermission,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import {
   NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME,
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
-} from "@shared/lib/blockpack";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
-import { BlockPackMeta } from "@shared/reducers/blockPackMeta.reducer";
+} from "@packages/lib/blockpack";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
+import { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import { createContext, useCallback, useEffect, useMemo } from "react";
 import type * as Y from "yjs";
 import { useAppRouterActions } from "@/hooks/useAppRouter";
-import { useBlockPackRealtimeChannel, useRealtime } from "@/hooks/useRealtime";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import {
+  useBlockPackRealtimeChannel,
+  useRealtime,
+} from "@packages/components/hooks/useRealtime";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 
 const getBlockNoteXmlFragment = (doc: Y.Doc) =>
@@ -97,6 +100,7 @@ export const BlockEditorProvider = ({
     channel.provider.setReadOnly(
       channel.permission === RealtimePermission.Read
     );
+    channel.provider.queueDocumentSnapshot();
   }, [channel.permission, channel.provider, editor]);
 
   const state: BlockEditorState =
@@ -111,10 +115,11 @@ export const BlockEditorProvider = ({
             : "connecting";
 
   useEffect(() => {
-    editor.isEditable =
+    const editable =
       channel.permission === RealtimePermission.Write &&
       channel.status !== "readOnly" &&
       channel.status !== "error";
+    if (editor.isEditable !== editable) editor.isEditable = editable;
   }, [
     blockPackMeta.id,
     blockPackMeta.permission,

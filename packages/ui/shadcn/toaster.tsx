@@ -1,8 +1,8 @@
-import type { ToastPosition } from "@shared/components/toast/toast";
-import { cn } from "@shared/lib/classname/cn";
+import type { ToastPosition } from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { cn } from "@packages/lib/classname/cn";
 import { CircleCheck, Info, OctagonX, TriangleAlert } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
-import { useTranslation } from "react-i18next";
 import {
   Toast,
   ToastClose,

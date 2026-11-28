@@ -1,16 +1,16 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Button } from "@shared/components/shadcn/button";
-import { Calendar } from "@shared/components/shadcn/calendar";
+import { Button } from "@packages/components/shadcn/button";
+import { Calendar } from "@packages/components/shadcn/calendar";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@shared/components/shadcn/toggle-group";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/toggle-group";
+import { cn } from "@packages/lib/classname/cn";
 import { CalendarIcon } from "lucide-react";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

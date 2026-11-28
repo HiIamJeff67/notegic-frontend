@@ -1,6 +1,6 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Card, CardContent } from "@shared/components/shadcn/card";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Card, CardContent } from "@packages/components/shadcn/card";
 import {
   Dialog,
   DialogContent,
@@ -8,12 +8,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Label } from "@shared/components/shadcn/label";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/dialog";
+import { Label } from "@packages/components/shadcn/label";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { cn } from "@packages/lib/classname/cn";
 import type { ReactNode } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface FormPayloadEditorProps {
   isOpen: boolean;

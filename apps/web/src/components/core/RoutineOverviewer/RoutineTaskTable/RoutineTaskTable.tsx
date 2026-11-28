@@ -1,23 +1,23 @@
 import {
   SearchRoutineTaskSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/graphql/generated/graphql";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
+} from "@packages/components/shadcn/popover";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
+} from "@packages/components/shadcn/select";
 import {
   Table,
   TableBody,
@@ -25,19 +25,19 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { tError } from "@shared/i18n/error";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/table";
+import { tError } from "@packages/i18n/error";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { ListFilter, SquarePen } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useSearchRoutineTasksQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
-import { RoutineTaskIcon } from "@shared/components/icons/WorkspaceEntityIcons";
+import { useSearchRoutineTasksQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
+import { RoutineTaskIcon } from "@packages/components/icons/WorkspaceEntityIcons";
 import { useStationRoutine } from "@/hooks";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import RoutineSearchOrder from "../RoutineSearchOrder/RoutineSearchOrder";
 
 const RoutineTaskTable = () => {

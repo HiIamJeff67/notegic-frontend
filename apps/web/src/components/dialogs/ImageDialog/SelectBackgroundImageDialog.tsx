@@ -2,24 +2,24 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import Closeable from "@shared/components/commons/Closeable/Closeable";
-import { Button } from "@shared/components/shadcn/button";
+import Closeable from "@packages/components/commons/Closeable/Closeable";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dialog";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
-import Image from "@shared/components/commons/Image/Image";
-import { useBackgroundImages } from "@/hooks/useBackgroundImages";
-import { useRegisterLoadingDependencies } from "@/hooks/useLoading";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import Image from "@packages/components/commons/Image/Image";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
+import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { ModalProps } from "@/providers/ModalProvider";
 import CropImageDialog from "./CropImageDialog";
 import UploadImageDialog from "./UploadImageDialog";

@@ -1,7 +1,7 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { cn } from "@shared/lib/classname/cn";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { cn } from "@packages/lib/classname/cn";
 import type { ReactNode } from "react";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 
 interface HoverDetailCardProps {
   title: ReactNode;

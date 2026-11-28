@@ -2,9 +2,9 @@ import {
   type FragmentedPrivateRoutineRecordFragment,
   type RoutineRecordStatus as GraphQLRoutineRecordStatus,
   SearchRoutineRecordSortBy,
-} from "@shared/api/graphql/generated/graphql";
-import { RoutineRecordStatus } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
+} from "@packages/api/graphql/generated/graphql";
+import { RoutineRecordStatus } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Table,
   TableBody,
@@ -12,21 +12,21 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { tError } from "@shared/i18n/error";
-import { routineRecordStatusTKeys } from "@shared/i18n/tKeys/routineRecordStatus.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/table";
+import { tError } from "@packages/i18n/error";
+import { routineRecordStatusTKeys } from "@packages/i18n/tKeys/routineRecordStatus.tKey";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { Activity, Eye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSearchRoutineRecordsQuery } from "@/api/hooks/graphql/useSearchRoutineRecords";
+import { useSearchRoutineRecordsQuery } from "@packages/api/hooks/graphql/useSearchRoutineRecords";
 import RoutineRecordFilters, {
   defaultRoutineRecordFilters,
   type RoutineRecordFiltersValue,
 } from "@/components/core/RoutineOverviewer/RoutineRecordFilters/RoutineRecordFilters";
 import { useModal, useStationRoutine } from "@/hooks";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 const RoutineRecordTable = () => {
   const { i18n, t } = useTranslation();

@@ -1,15 +1,15 @@
-import { WorkspaceSidebar } from "@shared/components/commons/WorkspaceSidebar/WorkspaceSidebar";
-import toast from "@shared/components/toast/toast";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { tError } from "@shared/i18n/error";
+import { WorkspaceSidebar } from "../WorkspaceSidebar/WorkspaceSidebar";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/lib/storage/localStorage";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { BookOpenIcon } from "lucide-react";
 import { useEffect } from "react";
-import AvatarIcon from "@shared/components/icons/AvatarIcon";
+import AvatarIcon from "@packages/components/icons/AvatarIcon";
 import RootShelfMenu from "@/components/menus/RootShelfMenu/RootShelfMenu";
 import RoutineTagMenu from "@/components/menus/RoutineTagMenu/RoutineTagMenu";
 import StationMenu from "@/components/menus/StationMenu/StationMenu";

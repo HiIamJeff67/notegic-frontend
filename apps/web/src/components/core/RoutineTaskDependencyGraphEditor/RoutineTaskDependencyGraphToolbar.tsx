@@ -1,17 +1,17 @@
-import { Button } from "@shared/components/shadcn/button";
-import { ButtonGroup } from "@shared/components/shadcn/button-group";
+import { Button } from "@packages/components/shadcn/button";
+import { ButtonGroup } from "@packages/components/shadcn/button-group";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@shared/components/shadcn/dropdown-menu";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/components/shadcn/dropdown-menu";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@shared/components/shadcn/tooltip";
+} from "@packages/components/shadcn/tooltip";
 import {
   Download,
   Plus,
@@ -23,8 +23,8 @@ import {
 import {
   RoutineTaskActionIcon,
   RoutineTaskStartIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/icons/WorkspaceEntityIcons";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface RoutineTaskDependencyGraphToolbarProps {
   isAddMenuOpen: boolean;

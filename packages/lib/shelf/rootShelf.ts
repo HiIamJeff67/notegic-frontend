@@ -1,4 +1,4 @@
-import { GetMySubShelvesByRootShelfIdResponse } from "@shared/api/interfaces/subShelf.interface";
+import { GetMySubShelvesByRootShelfIdResponse } from "@packages/api/interfaces/subShelf.interface";
 import {
   BytesOfArrayHeader,
   BytesOfDate,
@@ -6,17 +6,20 @@ import {
   BytesOfObjectHeader,
   BytesOfPtr,
   BytesOfUUIDString,
-} from "@shared/lib/byte/byte.type";
-import { MaterialNode } from "@shared/lib/shelf/itemNodes.type";
+} from "@packages/lib/byte/byte.type";
+import { MaterialNode } from "@packages/lib/shelf/itemNodes.type";
 import {
   MaxMaterialsOfRootShelf,
   MaxSubShelvesOfRootShelf,
-} from "@shared/lib/shelf/limits";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
+} from "@packages/lib/shelf/limits";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
 import {
   AnalysisStatus,
   ShelfTreeSummary,
-} from "@shared/lib/shelf/summary.type";
+} from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 
 export class RootShelf {

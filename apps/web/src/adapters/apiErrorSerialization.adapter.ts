@@ -1,4 +1,4 @@
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
 import { createSerializationAdapter } from "@tanstack/react-router";
 
 export const apiErrorSerializationAdapter = createSerializationAdapter({

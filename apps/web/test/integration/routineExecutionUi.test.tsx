@@ -1,4 +1,4 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import RoutineRecordTable from "@/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable";
@@ -6,12 +6,12 @@ import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
-    i18n: { resolvedLanguage: "en" },
+    i18n: { resolvedLanguage: "en", getFixedT: () => (key: string) => key },
     t: (key: string) => key,
   }),
 }));
 
-jest.mock("@/api/hooks/graphql/useSearchRoutineRecords", () => ({
+jest.mock("@packages/api/hooks/graphql/useSearchRoutineRecords", () => ({
   useSearchRoutineRecordsQuery: () => ({ fetchMore: jest.fn() }),
 }));
 
@@ -60,7 +60,7 @@ jest.mock("@/hooks", () => ({
   }),
 }));
 
-jest.mock("@shared/components/shadcn/sheet", () => {
+jest.mock("@packages/components/shadcn/sheet", () => {
   const Passthrough = ({ children }: { children?: ReactNode }) => (
     <div>{children}</div>
   );

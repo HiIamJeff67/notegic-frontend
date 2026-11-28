@@ -1,4 +1,4 @@
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
 import React from "react";
 import { DragSourceMonitor, useDrag } from "react-dnd";
 

@@ -1,7 +1,7 @@
-import { SidebarProvider } from "@shared/components/shadcn/sidebar";
-import AppCommand from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
+import AppCommand from "../../components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
+import { SidebarProvider } from "@packages/components/shadcn/sidebar";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import AppSidebarInset from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
 import { AppCommandProvider } from "@/providers/AppCommandProvider";
 import { ResizeSidebarProvider } from "@/providers/ResizeSidebarProvider";
 import { UserProvider } from "@/providers/UserProvider";

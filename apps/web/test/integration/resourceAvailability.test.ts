@@ -1,11 +1,11 @@
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import * as blockPackInvoker from "@shared/api/invokers/blockPack.invoker";
-import * as materialInvoker from "@shared/api/invokers/material.invoker";
-import * as routineInvoker from "@shared/api/invokers/routine.invoker";
-import * as taskInvoker from "@shared/api/invokers/routineTask.invoker";
-import { queryKeys } from "@shared/api/queryKeys";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import * as blockPackInvoker from "@packages/api/invokers/blockPack.invoker";
+import * as materialInvoker from "@packages/api/invokers/material.invoker";
+import * as routineInvoker from "@packages/api/invokers/routine.invoker";
+import * as taskInvoker from "@packages/api/invokers/routineTask.invoker";
+import { queryKeys } from "@packages/api/queryKeys";
 import {
   useDeleteMyBlockPackById,
   useDeleteMyBlockPacksByIds,
@@ -56,7 +56,7 @@ jest.mock("@tanstack/react-query", () => ({
     return {};
   },
 }));
-jest.mock("@shared/api/queryClient", () => ({
+jest.mock("@packages/api/queryClient", () => ({
   getQueryClient: () => mockClient,
 }));
 jest.mock("@/api/functions/helpers/availability", () => ({
@@ -67,16 +67,16 @@ jest.mock("@apollo/client/react", () => ({
     cache: { modify: jest.fn(), gc: jest.fn(), evict: jest.fn() },
   }),
 }));
-jest.mock("@shared/api/invokers/blockPack.invoker", () => ({
+jest.mock("@packages/api/invokers/blockPack.invoker", () => ({
   queryFnGetMyBlockPackById: jest.fn(),
 }));
-jest.mock("@shared/api/invokers/material.invoker", () => ({
+jest.mock("@packages/api/invokers/material.invoker", () => ({
   queryFnGetMyMaterialAndItsParentById: jest.fn(),
 }));
-jest.mock("@shared/api/invokers/routine.invoker", () => ({
+jest.mock("@packages/api/invokers/routine.invoker", () => ({
   queryFnGetMyRoutineById: jest.fn(),
 }));
-jest.mock("@shared/api/invokers/routineTask.invoker", () => ({
+jest.mock("@packages/api/invokers/routineTask.invoker", () => ({
   queryFnGetMyRoutineTaskById: jest.fn(),
 }));
 jest.mock("@/api/local/simulators/blockPack.simulator", () => ({

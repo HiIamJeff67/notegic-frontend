@@ -1,4 +1,4 @@
-import { getBreakpoint } from "@shared/hooks/providers/ScreenProvider";
+import { getBreakpoint } from "@packages/hooks/providers/ScreenProvider";
 
 test.each([
   [0, "base"],

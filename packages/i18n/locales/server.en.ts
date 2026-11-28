@@ -2,6 +2,10 @@ import type { ServerTranslation } from "./server.type";
 
 export const EnglishServerTranslation = {
   error: {
+    LocalDatabaseUnavailable: "Local storage is unavailable. Please try again.",
+    InvalidLoggedInUser: "Please sign in again to continue.",
+    NotPermitted: "You do not have permission to perform this action.",
+
     ZodParsingFailed:
       "Some data has an invalid format. Please check and try again.",
     DefinitionConflict:

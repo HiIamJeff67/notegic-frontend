@@ -1,4 +1,4 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -6,13 +6,13 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dialog";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { ModalProps } from "@/providers/ModalProvider";
 
 interface DeleteStationDialogProps extends ModalProps {

@@ -6,7 +6,7 @@ const fixture = `
 import React, { useContext } from 'react';
 import { createRoot } from 'react-dom/client';
 import { UserContext, UserProvider } from '@/providers/UserProvider';
-import { NotegicAPIError, NotegicException } from '@shared/api/exceptions';
+import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
 window.state = { logouts: 0, clears: 0, messages: [], redirects: [], path: '/app/dashboard' };
 window.rejectSession = () => new NotegicAPIError(new NotegicException({
   reason: 'InvalidCSRFToken', domain: 'Token', operation: 'ValidateCSRFToken',
@@ -45,7 +45,7 @@ const mocks: Record<string, string> = {
   "@/api/hooks/userInfo.hook": `export const useGetMyInfo = () => ({ fetch: async () => ({ data: {} }) });`,
   "@/api/hooks/userQuota.hook": `const querier = { fetch: async () => ({ data: {} }) }; export const useGetMyQuota = () => querier;`,
   "react-i18next": `const t = key => key; export const useTranslation = () => ({ t });`,
-  "@shared/components/toast/toast": `export default { error: message => window.state.messages.push(message) };`,
+  "@packages/components/toast/toast": `export default { error: message => window.state.messages.push(message) };`,
   "@/providers/MaterialAttachmentCacheProvider": `export const clearMaterialAttachmentCache = async () => { window.state.clears++; };`,
 };
 

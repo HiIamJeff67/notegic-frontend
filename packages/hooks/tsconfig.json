@@ -3,8 +3,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/hooks/*": ["./*"],
-      "@shared/lib/*": ["../lib/*"]
+      "@assets/*": ["../../apps/web/assets/*"],
+      "@packages/hooks/*": ["./*"],
+      "@packages/lib/*": ["../lib/*"],
+      "@packages/types/*": ["../lib/types/*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

@@ -1,6 +1,6 @@
 export {
   migrationJournal,
   migrationSqlModules,
-} from "@shared/api/local/migrationCatalog";
-export * from "@shared/api/local/migrator";
-export * from "@shared/api/local/schemas";
+} from "@packages/api/local/migrationCatalog";
+export * from "@packages/api/local/migrator";
+export * from "@packages/api/local/schemas";

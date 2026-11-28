@@ -1,6 +1,6 @@
-import { MaterialContentType } from "@shared/api/interfaces/enums";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { MaterialMeta } from "@shared/reducers/materialMeta.reducer";
+import { MaterialContentType } from "@packages/api/interfaces/enums";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { useEffect, useState } from "react";
 import MaterialViewerFrame, {
   type MaterialFileState,

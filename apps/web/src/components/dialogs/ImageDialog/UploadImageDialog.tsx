@@ -1,17 +1,17 @@
-import Closeable from "@shared/components/commons/Closeable/Closeable";
-import { Button } from "@shared/components/shadcn/button";
+import Closeable from "@packages/components/commons/Closeable/Closeable";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/components/shadcn/dialog";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import { useEffect, useState } from "react";
-import DropFileZone from "@shared/components/commons/DropFileZone/DropFileZone";
-import Image from "@shared/components/commons/Image/Image";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import DropFileZone from "@packages/components/commons/DropFileZone/DropFileZone";
+import Image from "@packages/components/commons/Image/Image";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface UploadImageDialogProps {
   open: boolean;

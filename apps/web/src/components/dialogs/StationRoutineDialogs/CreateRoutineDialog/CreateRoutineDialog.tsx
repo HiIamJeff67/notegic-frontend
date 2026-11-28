@@ -1,8 +1,11 @@
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { AllRoutinePeriods, RoutinePeriod } from "@shared/api/interfaces/enums";
-import MonthlyDayPicker from "@shared/components/commons/MonthlyDayPicker/MonthlyDayPicker";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import {
+  AllRoutinePeriods,
+  RoutinePeriod,
+} from "@packages/api/interfaces/enums";
+import MonthlyDayPicker from "@packages/components/commons/MonthlyDayPicker/MonthlyDayPicker";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -10,29 +13,29 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { Switch } from "@shared/components/shadcn/switch";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { tError } from "@shared/i18n/error";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/select";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { Switch } from "@packages/components/shadcn/switch";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { tError } from "@packages/i18n/error";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import TimePicker from "@shared/components/commons/TimePicker/TimePicker";
-import WeekdayPicker from "@shared/components/commons/WeekdayPicker/WeekdayPicker";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
+import WeekdayPicker from "@packages/components/commons/WeekdayPicker/WeekdayPicker";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { ModalProps } from "@/providers/ModalProvider";
 import CreateRoutineDialogSkeleton from "./CreateRoutineDialogSkeleton";
 

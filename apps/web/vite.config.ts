@@ -7,6 +7,7 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import sqlocal from "sqlocal/vite";
 import { defineConfig, loadEnv, transformWithOxc } from "vite";
+// Vite loads this config before its aliases exist. Keep this bootstrap import relative.
 import { getCrossOriginIsolationHeaders } from "../../packages/lib/browser/crossOriginIsolation";
 
 export default defineConfig(({ command, mode }) => {

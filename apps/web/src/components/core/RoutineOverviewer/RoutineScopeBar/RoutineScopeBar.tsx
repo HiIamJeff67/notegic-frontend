@@ -1,23 +1,26 @@
-import { Button } from "@shared/components/shadcn/button";
-import { ButtonGroup } from "@shared/components/shadcn/button-group";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+import { Button } from "@packages/components/shadcn/button";
+import { ButtonGroup } from "@packages/components/shadcn/button-group";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { Separator } from "@shared/components/shadcn/separator";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
+} from "@packages/components/shadcn/hover-card";
+import { Separator } from "@packages/components/shadcn/separator";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@shared/components/shadcn/toggle-group";
+} from "@packages/components/shadcn/toggle-group";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@shared/components/shadcn/tooltip";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/tooltip";
+import { cn } from "@packages/lib/classname/cn";
 import { ChartNoAxesCombined, Tags } from "lucide-react";
 import {
   type ComponentPropsWithoutRef,
@@ -30,9 +33,9 @@ import {
   RoutineIcon,
   RoutineTaskIcon,
   StationIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
+} from "@packages/components/icons/WorkspaceEntityIcons";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 type RoutineScopeBarProps = {
   onOpenAddChart?: () => void;

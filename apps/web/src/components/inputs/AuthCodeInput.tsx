@@ -1,12 +1,12 @@
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { tError } from "@shared/i18n/error";
-import { cn } from "@shared/lib/classname/cn";
-import toast from "@shared/components/toast/toast";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { tError } from "@packages/i18n/error";
+import { cn } from "@packages/lib/classname/cn";
+import toast from "@packages/components/toast/toast";
 import { type ComponentProps, useState } from "react";
 import { useAuthCode } from "@/hooks/useAuthCode";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface AuthCodeInputProps
   extends Pick<

@@ -1,17 +1,17 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AllUserStatus } from "@shared/api/interfaces/enums";
-import { FakeUser } from "@shared/api/interfaces/seeds/user.seed";
-import { User, UserSchema } from "@shared/api/interfaces/types/user.type";
-import { UpdateMeRequestSchema } from "@shared/api/interfaces/user.interface";
-import { Button } from "@shared/components/shadcn/button";
+import { AllUserStatus } from "@packages/api/interfaces/enums";
+import { FakeUser } from "@packages/api/interfaces/seeds/user.seed";
+import { User, UserSchema } from "@packages/api/interfaces/types/user.type";
+import { UpdateMeRequestSchema } from "@packages/api/interfaces/user.interface";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormMessage,
-} from "@shared/components/shadcn/form";
-import { Input } from "@shared/components/shadcn/input";
+} from "@packages/components/shadcn/form";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Select,
   SelectContent,
@@ -21,17 +21,17 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/select";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import { UseFormReturn, useForm } from "react-hook-form";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useUpdateMe } from "@/api/hooks/user.hook";
 import SettingMenuItem from "@/components/menus/SettingMenu/SettingMenuItem";
 import { useLoading } from "@/hooks";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 
 interface AccountTabProps {

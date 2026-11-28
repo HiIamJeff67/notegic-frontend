@@ -1,31 +1,31 @@
-import SeparatableTable from "@shared/components/commons/SeparatableTable/SeparatableTable";
-import { Button } from "@shared/components/shadcn/button";
+import SeparatableTable from "@packages/components/commons/SeparatableTable/SeparatableTable";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
+} from "@packages/components/shadcn/select";
 import {
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
+} from "@packages/components/shadcn/table";
 import { PlusIcon, SquarePen, Trash2Icon } from "lucide-react";
 import { useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 export type RoutineTaskTemplatePattern = Record<
   string,

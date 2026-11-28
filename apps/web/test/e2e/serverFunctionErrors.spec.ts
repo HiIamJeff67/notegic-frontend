@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { expect, test } from "@playwright/test";
-import { resources, supportedLanguages } from "@shared/i18n";
+import { resources, supportedLanguages } from "@packages/i18n";
 import {
   CreateBlockPack,
   CreateBlockPacks,
@@ -354,11 +354,13 @@ test("real server-function conflicts retain their API type, translation and no-r
     );
     const { NotegicAPIError } = (await load(
       `/@fs${repositoryRoot}/packages/api/exceptions/index.ts`
-    )) as typeof import("@shared/api/exceptions");
+    )) as typeof import("@packages/api/exceptions");
     const { createQueryClient } = await load(
       `/@fs${repositoryRoot}/packages/api/queryClient.ts`
     );
-    const { tError } = await load(`/@fs${repositoryRoot}/packages/i18n/error.ts`);
+    const { tError } = await load(
+      `/@fs${repositoryRoot}/packages/i18n/error.ts`
+    );
     const { default: i18n } = await load("/src/i18n.ts");
     const client = createQueryClient();
     try {
@@ -416,11 +418,13 @@ test("real Routine activation rejection retains its translation without retrying
     );
     const { NotegicAPIError } = (await load(
       `/@fs${repositoryRoot}/packages/api/exceptions/index.ts`
-    )) as typeof import("@shared/api/exceptions");
+    )) as typeof import("@packages/api/exceptions");
     const { createQueryClient } = await load(
       `/@fs${repositoryRoot}/packages/api/queryClient.ts`
     );
-    const { tError } = await load(`/@fs${repositoryRoot}/packages/i18n/error.ts`);
+    const { tError } = await load(
+      `/@fs${repositoryRoot}/packages/i18n/error.ts`
+    );
     const { default: toast } = await load(
       `/@fs${repositoryRoot}/packages/ui/toast/toast.ts`
     );
@@ -486,7 +490,7 @@ for (const batch of [false, true]) {
           await load("/src/api/invokers/blockPack.invoker.ts");
         const { NotegicAPIError } = (await load(
           `/@fs${repositoryRoot}/packages/api/exceptions/index.ts`
-        )) as typeof import("@shared/api/exceptions");
+        )) as typeof import("@packages/api/exceptions");
         const { createQueryClient } = await load(
           `/@fs${repositoryRoot}/packages/api/queryClient.ts`
         );

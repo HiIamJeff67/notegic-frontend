@@ -4,9 +4,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import ImageCropper from "@shared/components/commons/ImageCropper/ImageCropper";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/dialog";
+import ImageCropper from "@packages/components/commons/ImageCropper/ImageCropper";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface CropImageDialogProps {
   open: boolean;

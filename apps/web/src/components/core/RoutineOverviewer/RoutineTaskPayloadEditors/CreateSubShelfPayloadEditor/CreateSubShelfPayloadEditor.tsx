@@ -1,8 +1,9 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+import type { PayloadSearch } from "../PayloadSearchPickers";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import FormPayloadEditor from "../FormPayloadEditor";
 import { ShelfLocationPicker } from "../PayloadSearchPickers";
 import TemplatePatternEditor, {
@@ -10,6 +11,7 @@ import TemplatePatternEditor, {
 } from "../TemplatePatternEditor";
 
 interface PayloadEditorProps {
+  search: PayloadSearch;
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
   initialPayload: string;
@@ -18,6 +20,7 @@ interface PayloadEditorProps {
 }
 
 const CreateSubShelfPayloadEditor = ({
+  search,
   isOpen,
   purpose,
   initialPayload,
@@ -84,6 +87,7 @@ const CreateSubShelfPayloadEditor = ({
         />
       </div>
       <ShelfLocationPicker
+        search={search}
         mode="root-or-sub"
         label={t("workspace.payloadEditor.parentLocation")}
         placeholder={t("workspace.payloadEditor.selectParent")}

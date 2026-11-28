@@ -1,6 +1,6 @@
 import * as LabelPrimitive from "@radix-ui/react-label";
 import { Slot } from "@radix-ui/react-slot";
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import * as React from "react";
 import {
   Controller,

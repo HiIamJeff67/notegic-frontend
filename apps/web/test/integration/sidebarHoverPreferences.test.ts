@@ -11,15 +11,15 @@ import { build } from "esbuild";
 const fixture = `
 import React, {useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {LocalPreferencesProvider} from '@/providers/LocalPreferencesProvider';
-import {useLocalPreferences} from '@/hooks/useLocalPreferences';
+import {LocalPreferencesProvider} from '@packages/hooks/providers/LocalPreferencesProvider';
+import {useLocalPreferences} from '@packages/hooks/useLocalPreferences';
 import {AppearanceSettings} from '@/pages/app/setting/preferences/PreferencesPageContent';
 import BlockPackMenuItem from '@/components/menus/BlockPackMenu/BlockPackMenuItem';
 import MaterialMenuItem from '@/components/menus/MaterialMenu/MaterialMenuItem';
-import {SidebarProvider} from '@shared/components/shadcn/sidebar';
-import {HoverCard,HoverCardContent,HoverCardTrigger} from '@shared/components/shadcn/hover-card';
-import {LocalStorage} from '@shared/lib/storage/localStorage';
-import {LocalStorageKey} from '@shared/lib/storage/localStorage';
+import {SidebarProvider} from '@packages/components/shadcn/sidebar';
+import {HoverCard,HoverCardContent,HoverCardTrigger} from '@packages/components/shadcn/hover-card';
+import {LocalStorage} from '@packages/lib/storage/localStorage';
+import {LocalStorageKey} from '@packages/lib/storage/localStorage';
 import i18n from '@/i18n';
 window.readSaved = () => LocalStorage.getItemByKey(LocalStorageKey.localPreferences);
 window.changeLanguage = language => i18n.changeLanguage(language);
@@ -52,7 +52,8 @@ const mocks: Record<string, string> = {
   "@/api/local/cleanup": "export const cleanupLocalData = async () => {};",
   "@/providers/MaterialAttachmentCacheProvider":
     "export const clearMaterialAttachmentCache = async () => {};",
-  "@shared/lib/blockpack": "export const LocalYjsDocumentStore = {};",
+  "@packages/lib/blockpack/localYjsDocumentStore":
+    "export const LocalYjsDocumentStore = {};",
   "@/hooks": `
     export {useMobile} from '@/hooks/useMobile';
     const router={push:()=>window.opened=true,params:{}};
@@ -61,9 +62,10 @@ const mocks: Record<string, string> = {
     export const useShelfItem=()=>shelves;
     export const useMaterialAttachmentCache=()=>({});
     export const useTheme=()=>({currentTheme:{id:'dark'},availableThemes:[],switchCurrentTheme(){}});`,
-  "@/hooks/useBackgroundImages":
+  "@packages/hooks/useBackgroundImages":
     "export const useBackgroundImages = () => ({});",
-  "@/hooks/useRealtime": "export const useRealtime = () => ({});",
+  "@packages/components/hooks/useRealtime":
+    "export const useRealtime = () => ({});",
   "@/hooks/useTransactionSynchronizer":
     "export const useTransactionSynchronizer = () => ({});",
   "@/hooks/useUser": "export const useUser = () => ({});",

@@ -1,11 +1,12 @@
-import { SidebarProvider } from "@shared/components/shadcn/sidebar";
+import { SidebarProvider } from "@packages/components/shadcn/sidebar";
+import { BackgroundImagesProvider } from "@packages/hooks/providers/BackgroundImagesProvider";
 import { Outlet } from "@tanstack/react-router";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
 import AppUtilitiesWrapper from "@/components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
 import StationRoutineInspectorHost from "@/components/inspectors/StationRoutineInspectorHost";
 import SettingsSheet from "@/components/sheets/SettingsSheet/SettingsSheet";
-import { BackgroundImagesProvider } from "@/providers/BackgroundImagesProvider";
+import { GraphQLLocalProvider } from "@/providers/GraphQLLocalProvider";
 import { MaterialAttachmentCacheProvider } from "@/providers/MaterialAttachmentCacheProvider";
 import { ModalProvider } from "@/providers/ModalProvider";
 import { OAuthProvider } from "@/providers/OAuthProvider";
@@ -22,31 +23,33 @@ export default function AppLayout() {
     <MaterialAttachmentCacheProvider>
       <TransactionSynchronizerProvider>
         <UserProvider autoFetchUserData>
-          <OAuthProvider>
-            <UserSettingsProvider>
-              <RealtimeProvider>
-                <BackgroundImagesProvider>
-                  <DndProvider backend={HTML5Backend}>
-                    <SidebarProvider>
-                      <ShelfItemProvider>
-                        <StationRoutineProvider>
-                          <ModalProvider>
-                            <SettingsDisplayProvider>
-                              <AppUtilitiesWrapper>
-                                <Outlet />
-                              </AppUtilitiesWrapper>
-                              <SettingsSheet />
-                              <StationRoutineInspectorHost />
-                            </SettingsDisplayProvider>
-                          </ModalProvider>
-                        </StationRoutineProvider>
-                      </ShelfItemProvider>
-                    </SidebarProvider>
-                  </DndProvider>
-                </BackgroundImagesProvider>
-              </RealtimeProvider>
-            </UserSettingsProvider>
-          </OAuthProvider>
+          <GraphQLLocalProvider>
+            <OAuthProvider>
+              <UserSettingsProvider>
+                <RealtimeProvider>
+                  <BackgroundImagesProvider>
+                    <DndProvider backend={HTML5Backend}>
+                      <SidebarProvider>
+                        <ShelfItemProvider>
+                          <StationRoutineProvider>
+                            <ModalProvider>
+                              <SettingsDisplayProvider>
+                                <AppUtilitiesWrapper>
+                                  <Outlet />
+                                </AppUtilitiesWrapper>
+                                <SettingsSheet />
+                                <StationRoutineInspectorHost />
+                              </SettingsDisplayProvider>
+                            </ModalProvider>
+                          </StationRoutineProvider>
+                        </ShelfItemProvider>
+                      </SidebarProvider>
+                    </DndProvider>
+                  </BackgroundImagesProvider>
+                </RealtimeProvider>
+              </UserSettingsProvider>
+            </OAuthProvider>
+          </GraphQLLocalProvider>
         </UserProvider>
       </TransactionSynchronizerProvider>
     </MaterialAttachmentCacheProvider>

@@ -1,8 +1,8 @@
-import { ContextMenuProvider } from "@shared/components/shadcn/context-menu";
+import AppCommand from "./AppCommand/AppCommand";
+import { ContextMenuProvider } from "@packages/components/shadcn/context-menu";
 import type { ReactNode } from "react";
 import { AppCommandProvider } from "@/providers/AppCommandProvider";
 import { ResizeSidebarProvider } from "@/providers/ResizeSidebarProvider";
-import AppCommand from "./AppCommand/AppCommand";
 import { AppSidebar } from "./AppSidebar/AppSidebar";
 import AppSidebarInset from "./AppSidebar/AppSidebarInset";
 

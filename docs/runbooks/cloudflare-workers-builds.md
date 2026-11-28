@@ -152,7 +152,7 @@ not support SSR: [Static asset handling](https://vite.dev/guide/assets#new-url-u
 After changing the viewer or its route dependencies, run:
 
 ```sh
-npm run test:unit -- apps/web/src/components/core/MaterialViewer/MaterialViewer.test.tsx
+npm run test:unit -- packages/ui/commons/MaterialViewer/MaterialViewer.test.tsx
 npm run test:e2e -- pdfViewer.spec.ts --workers=1
 npm run typecheck --workspace=@notegic/web
 npm run build:web:cloudflare

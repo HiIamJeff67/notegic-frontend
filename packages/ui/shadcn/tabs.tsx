@@ -1,5 +1,5 @@
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import * as React from "react";
 
 function Tabs({

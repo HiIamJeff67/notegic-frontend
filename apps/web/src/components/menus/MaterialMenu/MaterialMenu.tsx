@@ -1,14 +1,14 @@
-import { SidebarMenuItem } from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import { SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import toast from "@shared/components/toast/toast";
+import { SidebarMenuItem } from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { SubShelfNode } from "@packages/lib/shelf/shelfNodes.type";
+import toast from "@packages/components/toast/toast";
 import { CheckIcon } from "lucide-react";
 import { Suspense, useCallback } from "react";
 import MaterialMenuItem from "@/components/menus/MaterialMenu/MaterialMenuItem";
 import MaterialMenuItemSkeleton from "@/components/menus/MaterialMenu/MaterialMenuItemSkeleton";
 import { useLoading, useShelfItem } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface MaterialMenuProps {
   parent: SubShelfNode;

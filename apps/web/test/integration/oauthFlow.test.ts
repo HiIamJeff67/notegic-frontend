@@ -18,10 +18,10 @@ import AccountModificationTab from '@/pages/app/setting/account/tabs/AccountModi
 import BindingTab from '@/pages/app/setting/account/tabs/BindingTab';
 import SecurityTab from '@/pages/app/setting/account/tabs/SecurityTab';
 import OAuthRedirectPage from '@/pages/auth/redirect/OAuthRedirectPage';
-import { NotegicAPIError, NotegicException } from '@shared/api/exceptions';
+import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
 import { AuthCodeProvider } from '@/providers/AuthCodeProvider';
 import { OAuthProvider } from '@/providers/OAuthProvider';
-import { LoadingProvider } from '@/providers/LoadingProvider';
+import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
 window.events = { navigations: [], pushes: [], replacements: [], requests: [], errors: [], fetched: 0, cleared: 0, authCodesSent: 0 };
 window.callbackSearch = '';
 window.pathname = '/';
@@ -108,15 +108,15 @@ const mocks: Record<string, string> = {
     return key.includes('.') ? key : options?.defaultValue ?? key;
   };
      export const useTranslation = () => ({ t });`,
-  "@shared/components/toast/toast":
+  "@packages/components/toast/toast":
     "export default { error: message => window.events.errors.push(message), success: () => {} };",
   "@/hooks": `export const useAppRouter = () => window.router;
     export const useUser = () => window.user;
     export const useStationRoutine = () => ({ refresh: async () => {} });
-    export { useLoading } from "@/hooks/useLoading";`,
-  "@shared/hooks/useTheme":
+    export { useLoading } from "@packages/components/hooks/useLoading";`,
+  "@packages/hooks/useTheme":
     "export const useTheme = () => ({ currentTheme: { isDark: false } });",
-  "@/hooks/useLocalPreferences":
+  "@packages/hooks/useLocalPreferences":
     "export const useLocalPreferences = () => ({ startPath: 'app/dashboard' });",
   "@/components/commons/CloudflareTurnstile/CloudflareTurnstile":
     "export default () => null;",

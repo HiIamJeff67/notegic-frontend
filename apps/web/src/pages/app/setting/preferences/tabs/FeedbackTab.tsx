@@ -1,23 +1,23 @@
 import type {
   FeedbackReportType,
   SubmitFeedbackReportRequest,
-} from "@shared/api/interfaces/feedback.interface";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/interfaces/feedback.interface";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/select";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { type FormEvent, useState } from "react";
 import { useSubmitFeedbackReport } from "@/api/hooks/feedback.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { Section } from "./PreferenceRows";
 
 interface FeedbackTabProps {

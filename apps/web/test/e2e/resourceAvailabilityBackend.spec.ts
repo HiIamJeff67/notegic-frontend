@@ -72,7 +72,7 @@ test("real deletion responses stop open viewers and inspectors without discardin
       async ({ domain, id, modulePath }) => {
         const { getQueryClient } = (await import(
           /* @vite-ignore */ modulePath
-        )) as typeof import("@shared/api/queryClient");
+        )) as typeof import("@packages/api/queryClient");
         await getQueryClient().refetchQueries({
           predicate: query =>
             query.queryKey[0] === domain &&
@@ -176,7 +176,7 @@ test("real deletion responses stop open viewers and inspectors without discardin
       const load = (path: string) => import(/* @vite-ignore */ path);
       const { getQueryClient } = (await load(
         modulePath
-      )) as typeof import("@shared/api/queryClient");
+      )) as typeof import("@packages/api/queryClient");
       const { localDB } = await load("/src/api/local/db.ts");
       const { RoutineTaskDependencyGraphDraft } = await load(
         "/test/e2e/localDatabaseModules.ts"
@@ -235,7 +235,7 @@ test("real deletion responses stop open viewers and inspectors without discardin
     async ({ id, modulePath }) => {
       const { getQueryClient } = (await import(
         /* @vite-ignore */ modulePath
-      )) as typeof import("@shared/api/queryClient");
+      )) as typeof import("@packages/api/queryClient");
       const query = getQueryClient()
         .getQueryCache()
         .findAll({

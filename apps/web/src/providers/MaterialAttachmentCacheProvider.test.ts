@@ -1,8 +1,8 @@
-jest.mock("@shared/lib/storage/localPreference", () => ({
+jest.mock("@packages/lib/storage/localPreference", () => ({
   isLocalPreferenceEnabled: jest.fn(() => true),
 }));
-jest.mock("@shared/lib/storage/indexedDB", () => ({
-  ...jest.requireActual("@shared/lib/storage/indexedDB"),
+jest.mock("@packages/lib/storage/indexedDB", () => ({
+  ...jest.requireActual("@packages/lib/storage/indexedDB"),
   IndexedDB: {
     getItemByKey: jest.fn(),
     setItem: jest.fn(),
@@ -10,8 +10,8 @@ jest.mock("@shared/lib/storage/indexedDB", () => ({
   },
 }));
 
-import { IndexedDB } from "@shared/lib/storage/indexedDB";
-import { isLocalPreferenceEnabled } from "@shared/lib/storage/localPreference";
+import { IndexedDB } from "@packages/lib/storage/indexedDB";
+import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
 import {
   cleanupMaterialAttachmentCache,
   clearMaterialAttachmentCache,

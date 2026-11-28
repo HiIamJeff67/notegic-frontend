@@ -1,8 +1,8 @@
 import { runInNewContext } from "node:vm";
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
-import { createQueryClient } from "@shared/api/queryClient";
-import { resources } from "@shared/i18n";
-import { tError } from "@shared/i18n/error";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { createQueryClient } from "@packages/api/queryClient";
+import { resources } from "@packages/i18n";
+import { tError } from "@packages/i18n/error";
 import { makeSerovalPlugin } from "@tanstack/router-core";
 import { createInstance } from "i18next";
 import { fromJSON, toJSON } from "seroval";
@@ -198,9 +198,9 @@ test("recognises branded API errors across runtime realms", () => {
 });
 
 test("recognises API errors from a reloaded module before the shallow Error plugin", () => {
-  let reloaded: typeof import("@shared/api/exceptions");
+  let reloaded: typeof import("@packages/api/exceptions");
   jest.isolateModules(() => {
-    reloaded = require("@shared/api/exceptions");
+    reloaded = require("@packages/api/exceptions");
   });
   const error = new reloaded!.NotegicAPIError(
     new reloaded!.NotegicException(

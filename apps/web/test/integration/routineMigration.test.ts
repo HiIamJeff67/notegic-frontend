@@ -12,7 +12,7 @@ const { DatabaseSync } = process.getBuiltinModule("node:sqlite") as {
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Migrator } from "@shared/api/local/migrator";
+import { Migrator } from "@packages/api/local/migrator";
 
 const migrationDirectory = resolve(
   process.cwd(),

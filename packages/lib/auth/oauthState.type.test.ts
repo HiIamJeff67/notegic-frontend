@@ -1,7 +1,7 @@
 import {
   isOAuthAction,
   isPendingOAuthState,
-} from "@shared/lib/auth/oauthState.type";
+} from "@packages/lib/auth/oauthState.type";
 
 test.each([
   "register",

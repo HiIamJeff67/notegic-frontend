@@ -1,9 +1,9 @@
-import { BlockPackMeta } from "@shared/reducers/blockPackMeta.reducer";
+import { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import { useLoaderData } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyBlockPackById } from "@/api/hooks/blockPack.hook";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import BlockPackEditorNotFoundPage from "@/pages/app/block-pack-editor/BlockPackEditorNotFoundPage";
 import BlockPackEditorPage from "@/pages/app/block-pack-editor/BlockPackEditorPage";
 

@@ -1,4 +1,4 @@
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import {
   type ComponentPropsWithoutRef,
   type CSSProperties,
@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from "react";
-import "@shared/styles/image.css";
+import "@packages/styles/image.css";
 
 export type ImageLoadingStatus = "loading" | "loaded" | "error";
 

@@ -1,17 +1,17 @@
 import type { BlockNoteEditor } from "@blocknote/core";
 import { SideMenuController } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { DialogFooter } from "@shared/components/shadcn/dialog";
-import BlockSideMenu from "@/components/core/BlockPackEditor/BlockSideMenu";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { DialogFooter } from "@packages/components/shadcn/dialog";
+import BlockSideMenu from "../../../BlockPackEditor/BlockSideMenu";
 import {
   type PatternBlock,
   PatternToggleButton,
-} from "@/components/core/BlockPackEditor/PatternToggleButton";
-import { useTheme } from "@shared/hooks/useTheme";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import "@shared/styles/block-editor.css";
+} from "../../../BlockPackEditor/PatternToggleButton";
+import { useTheme } from "@packages/hooks/useTheme";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import "@packages/styles/block-editor.css";
 
 interface CreateBlockPackPayloadTemplateEditorProps {
   editor: BlockNoteEditor<any, any, any>;

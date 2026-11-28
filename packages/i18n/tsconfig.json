@@ -3,9 +3,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/api/*": ["../api/*"],
-      "@shared/i18n": ["./index.ts"],
-      "@shared/i18n/*": ["./*"]
+      "@packages/api/*": ["../api/*"],
+      "@packages/i18n": ["./index.ts"],
+      "@packages/i18n/*": ["./*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

@@ -874,6 +874,23 @@ export const SimpleChineseWorkspaceTranslation = {
     reset: "重置",
   },
   viewer: {
+    documentStorage: "文档存储",
+    documentSaved: "已保存至本机",
+    documentSaving: "保存中…",
+    documentSaveFailed: "尚未保存",
+    documentLoadFailed: "无法加载此文档。",
+    mathAlignment: "对齐",
+    alignLeft: "左对齐",
+    alignCenter: "居中",
+    alignRight: "右对齐",
+
+    copyBlocks: "复制",
+    duplicateBlocks: "创建副本",
+    moveBlockUp: "向上交换",
+    moveBlockDown: "向下交换",
+    insertBlockAbove: "在上方插入空白区块",
+    insertBlockBelow: "在下方插入空白区块",
+
     id: "ID",
     name: "名称",
     blockCount: "区块数量",

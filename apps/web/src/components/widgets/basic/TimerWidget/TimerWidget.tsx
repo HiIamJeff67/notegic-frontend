@@ -1,5 +1,5 @@
-import { Input } from "@shared/components/shadcn/input";
-import { clamp } from "@shared/lib/math/clamp";
+import { Input } from "@packages/components/shadcn/input";
+import { clamp } from "@packages/lib/math/clamp";
 import {
   getDefaultTimerData,
   TimerData,
@@ -11,8 +11,8 @@ import {
 } from "@widgets/basic/TimerWidget/setting/timerSetting";
 import { WidgetProps } from "@widgets/widget";
 import { useEffect, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import EditTimerWidgetDialog from "./EditTimerWidgetDialog";
 
 const getDurationMs = (duration: TimerRecord["duration"]) => {

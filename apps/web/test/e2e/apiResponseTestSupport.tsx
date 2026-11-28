@@ -2,7 +2,7 @@ import { createRoot } from "react-dom/client";
 import EndpointDetails from "@/pages/document/api/EndpointDetails";
 import type { DocumentEndpoint } from "@/pages/document/api/generated";
 
-export { loadHighlighter } from "@shared/lib/code/codeHighlighter";
+export { loadHighlighter } from "@packages/lib/code/codeHighlighter";
 
 export const mountResponseExamples = () => {
   const container = document.createElement("div");

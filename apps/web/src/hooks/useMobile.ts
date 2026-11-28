@@ -1,1 +1,1 @@
-export { useMobile } from "@shared/components/shadcn/use-mobile";
+export { useMobile } from "@packages/components/shadcn/use-mobile";

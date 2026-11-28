@@ -2,7 +2,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -11,20 +11,20 @@ import {
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-} from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import type { UUID } from "crypto";
 import {
   CheckIcon,
@@ -44,7 +44,7 @@ import {
   RoutineIcon,
   RoutineTaskIcon,
   StationIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
+} from "@packages/components/icons/WorkspaceEntityIcons";
 import RoutineMenu from "@/components/menus/RoutineMenu/RoutineMenu";
 import RoutineMenuItemSkeleton from "@/components/menus/RoutineMenu/RoutineMenuItemSkeleton";
 import {
@@ -54,8 +54,8 @@ import {
   useModal,
   useStationRoutine,
 } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { StationNode } from "@packages/types/stationNode.type";
 
 interface StationMenuItemProps {
   station: StationNode;

@@ -3,10 +3,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/api/*": ["../api/*"],
-      "@shared/lib/*": ["./*"],
-      "@shared/reducers/*": ["./reducers/*"],
-      "@shared/types/*": ["./types/*"]
+      "@packages/api/*": ["../api/*"],
+      "@packages/lib/*": ["./*"],
+      "@packages/reducers/*": ["./reducers/*"],
+      "@packages/types/*": ["./types/*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

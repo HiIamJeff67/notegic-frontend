@@ -31,6 +31,55 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const surface of ["blockpack", "payload"]) {
+  test(`${surface} changes math alignment through the shared submenu`, async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.evaluate(async surface => {
+      const path = "/test/e2e/codeBlockTestSupport.tsx";
+      const { editors } = await import(/* @vite-ignore */ path);
+      const editor = editors[surface];
+      editor.insertBlocks(
+        [{ id: "math-alignment", type: "mathBlock", content: "x^2" }],
+        editor.document[0],
+        "before"
+      );
+    }, surface);
+    const math = page.locator(
+      `[data-editor="${surface}"] [data-content-type="mathBlock"]`
+    );
+    await expect(math.locator("math")).toBeVisible();
+    await math.locator(".bn-preview-container").hover();
+    await page
+      .locator("#code-editor-test-root .bn-side-menu button.bn-button")
+      .last()
+      .click();
+    await page
+      .getByRole("menuitem", { name: "Alignment", exact: true })
+      .click();
+    await expect(
+      page.getByRole("menuitemcheckbox", { name: "Center", exact: true })
+    ).toBeChecked();
+    await page
+      .getByRole("menuitemcheckbox", { name: "Right", exact: true })
+      .click();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(math.locator(".bn-preview-container")).toHaveCSS(
+      "justify-content",
+      "flex-end"
+    );
+    expect(
+      await page.evaluate(async surface => {
+        const path = "/test/e2e/codeBlockTestSupport.tsx";
+        const { editors } = await import(/* @vite-ignore */ path);
+        return editors[surface].getBlock("math-alignment")?.props.textAlignment;
+      }, surface)
+    ).toBe("right");
+    expect(errors).toEqual([]);
+  });
+
   test(`${surface} keeps drag and block actions separate at narrow widths`, async ({
     page,
   }) => {
@@ -365,3 +414,64 @@ test("shared slash menu retains calendar, math, diagram and codeblock entries", 
   );
   expect(entries.code.length).toBeGreaterThan(0);
 });
+
+for (const surface of ["blockpack", "payload"]) {
+  test(`${surface} shares block actions and Ctrl undo with nested content`, async ({
+    page,
+  }) => {
+    const section = page.locator(`[data-editor="${surface}"]`);
+    const code = section
+      .locator('[data-content-type="codeBlock"]')
+      .first()
+      .locator("code");
+    const original = await code.innerText();
+    await code.click();
+    await page.keyboard.press(
+      process.platform === "darwin" ? "Meta+ArrowRight" : "End"
+    );
+    await page.keyboard.type(" // changed");
+    await expect(code).toContainText("// changed");
+    await page.keyboard.press("Control+z");
+    await expect(code).toHaveText(original);
+    await page.keyboard.press("Control+Shift+z");
+    await expect(code).toContainText("// changed");
+    await page.evaluate(async surface => {
+      const path = "/test/e2e/codeBlockTestSupport.tsx";
+      const { editors } = await import(/* @vite-ignore */ path);
+      editors[surface].updateBlock("code", {
+        children: [
+          {
+            id: "nested-actions",
+            type: "paragraph",
+            content: "Nested web action",
+          },
+        ],
+      });
+    }, surface);
+    await section.locator('[data-content-type="codeBlock"]').first().hover();
+    await page
+      .locator("#code-editor-test-root .bn-side-menu button.bn-button")
+      .last()
+      .click();
+    await expect(
+      page.getByRole("menuitem", { name: "Move up", exact: true })
+    ).toBeDisabled();
+    await expect(
+      page.getByRole("menuitem", { name: "Copy", exact: true })
+    ).toBeVisible();
+    await page
+      .getByRole("menuitem", { name: "Duplicate", exact: true })
+      .click();
+    const roots = section.locator(
+      ".bn-editor > .bn-block-group > .bn-block-outer"
+    );
+    await expect(roots).toHaveCount(6);
+    await expect(roots.nth(1)).toContainText("Nested web action");
+    const ids = await section
+      .locator(".bn-editor .bn-block-outer")
+      .evaluateAll(elements =>
+        elements.map(element => element.getAttribute("data-id"))
+      );
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+}

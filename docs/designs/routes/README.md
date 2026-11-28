@@ -14,7 +14,7 @@ It does not duplicate backend route definitions or server implementation.
 | `packages/api/graphql/` | GraphQL documents, generated types, conversions, and client-neutral operations |
 | `apps/web/src/api/graphql/` | Web Apollo client, React GraphQL hooks, and local adapters |
 | `packages/api/websocket/` | WebSocket frame/type definitions |
-| `apps/web/src/api/websocketClient.ts` | WebSocket connection lifecycle |
+| `packages/api/websocket/client.ts` | WebSocket connection lifecycle |
 | `packages/api/interfaces/` | Current frontend request and domain interfaces |
 
 Keep portable contracts, requests, queries, and domain logic under `packages/`

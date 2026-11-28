@@ -2,6 +2,10 @@ import type { ServerTranslation } from "./server.type";
 
 export const TraditionalChineseServerTranslation = {
   error: {
+    LocalDatabaseUnavailable: "無法使用本機儲存空間，請再試一次。",
+    InvalidLoggedInUser: "請重新登入後繼續。",
+    NotPermitted: "你沒有執行此操作的權限。",
+
     ZodParsingFailed: "部分資料格式不正確，請檢查後再試一次。",
     DefinitionConflict: "流程已被變更，請先比對最新版本再儲存。",
     RescheduleRequired: "請先設定未來的排程時間，再啟用此流程。",

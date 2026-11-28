@@ -1,13 +1,16 @@
-import { SidebarMenu, SidebarMenuItem } from "@shared/components/shadcn/sidebar";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import { RootShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import { ShelfTreeSummary } from "@shared/lib/shelf/summary.type";
+import {
+  SidebarMenu,
+  SidebarMenuItem,
+} from "@packages/components/shadcn/sidebar";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { RootShelfNode } from "@packages/lib/shelf/shelfNodes.type";
+import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
 import { CheckIcon } from "lucide-react";
 import { Suspense, useCallback } from "react";
 import SubShelfMenuItem from "@/components/menus/SubShelfMenu/SubShelfMenuItem";
 import SubShelfMenuItemSkeleton from "@/components/menus/SubShelfMenu/SubShelfMenuItemSkeleton";
 import { useShelfItem } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface SubShelfMenuProps {
   summary: ShelfTreeSummary;

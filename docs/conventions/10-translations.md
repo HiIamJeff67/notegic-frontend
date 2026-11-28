@@ -8,21 +8,21 @@ providers and custom hooks.
 
 | Responsibility | Entry point |
 | --- | --- |
-| React translation and language subscription | `@shared/hooks/useTranslation` |
-| Shared resources and supported languages | `@shared/i18n` |
-| Error presentation | `@shared/i18n/error` (`tError`) |
-| Enum-to-key mappings | `@shared/i18n/tKeys/<enumName>.tKey` |
+| React translation and language subscription | `@packages/hooks/useTranslation` |
+| Shared resources and supported languages | `@packages/i18n` |
+| Error presentation | `@packages/i18n/error` (`tError`) |
+| Enum-to-key mappings | `@packages/i18n/tKeys/<enumName>.tKey` |
 | Web instance initialization | `apps/web/src/i18n.ts` (`@/i18n`) |
 | Account language restoration and persistence | `UserSettingsProvider` |
 
 Web, Desktop, and shared React code import `useTranslation` from
-`@shared/hooks/useTranslation`, not from `react-i18next`. Do not import an app
+`@packages/hooks/useTranslation`, not from `react-i18next`. Do not import an app
 i18n singleton just to translate inside React code. The adapter and its test
 live in `packages/hooks/`, outside the framework-neutral `packages/i18n/` package.
 Non-React code uses the i18n core directly.
 
 ```tsx
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 function SaveButton() {
   const { t } = useTranslation();
@@ -66,7 +66,7 @@ renders with an unchanged translation snapshot retain the same reference.
 
 ```tsx
 import { useMemo } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 function SaveLabel() {
   const { t } = useTranslation();
@@ -95,9 +95,9 @@ or fails. Do not translate a message before starting the operation and then
 reuse that string after the language may have changed.
 
 ```tsx
-import { tError } from "@shared/i18n/error";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import toast from "@shared/components/toast/toast";
+import { tError } from "@packages/i18n/error";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import toast from "@packages/components/toast/toast";
 
 function SaveAction({ save }: { save: () => Promise<void> }) {
   const { t } = useTranslation();
@@ -142,7 +142,7 @@ Schemas emit translation keys in Zod's `error` option. Keys live under
 all five locales. Do not import i18n into a schema, persist localized errors,
 or duplicate field rules in a translation-key mapper.
 
-Use `parse(schema, request)` from `@shared/api/validation` at an interactive
+Use `parse(schema, request)` from `@packages/api/validation` at an interactive
 request boundary, before transport or offline writes. It retains
 `NotegicValidationError`, assigns the first issue's presentation key and preserves
 the existing no-retry policy. Draft-only task edits use the same definition
@@ -206,9 +206,9 @@ Enum mappings contain keys, not translated strings, and do not receive `t`.
 Translate directly where the value is rendered:
 
 ```tsx
-import { RoutineTaskRecordStatus } from "@shared/api/interfaces/enums";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 function Status({ status }: { status: RoutineTaskRecordStatus }) {
   const { t } = useTranslation();
@@ -245,7 +245,7 @@ Shared resources are bundled for `en`, `zh-TW`, `zh-CN`, `ja`, and `ko`.
 
 ## Contributor and agent checklist
 
-1. Use `@shared/hooks/useTranslation` in every new React translation caller.
+1. Use `@packages/hooks/useTranslation` in every new React translation caller.
 2. Add or update keys in the appropriate shared resource group and all five
    locales. Preserve key/interpolation types; do not bypass them with `any`.
 3. Keep `tError` and enum-to-key mappings as the existing presentation helpers.

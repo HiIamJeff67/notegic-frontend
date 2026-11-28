@@ -1,9 +1,9 @@
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -15,24 +15,27 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
   SidebarMenuSubItem,
-} from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import { MaxShelfDepth } from "@shared/lib/shelf/limits";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import { SubShelf } from "@shared/lib/shelf/subShelf";
-import { ShelfTreeSummary } from "@shared/lib/shelf/summary.type";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { MaxShelfDepth } from "@packages/lib/shelf/limits";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
+import { SubShelf } from "@packages/lib/shelf/subShelf";
+import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
+import toast from "@packages/components/toast/toast";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -49,7 +52,7 @@ import SidebarHoverCard from "@/components/core/AppUtilitiesWrapper/SidebarHover
 import {
   BlockPackIcon,
   MaterialIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
+} from "@packages/components/icons/WorkspaceEntityIcons";
 import BlockPackMenu from "@/components/menus/BlockPackMenu/BlockPackMenu";
 import BlockPackMenuItemSkeleton from "@/components/menus/BlockPackMenu/BlockPackMenuItemSkeleton";
 import MaterialMenu from "@/components/menus/MaterialMenu/MaterialMenu";
@@ -57,7 +60,7 @@ import MaterialMenuItemSkeleton from "@/components/menus/MaterialMenu/MaterialMe
 import SubShelfMenuItemSkeleton from "@/components/menus/SubShelfMenu/SubShelfMenuItemSkeleton";
 import { useLoading, useMobile, useShelfItem } from "@/hooks";
 import { useModal } from "@/hooks/useModal";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface SubShelfMenuItemProps {
   summary: ShelfTreeSummary;

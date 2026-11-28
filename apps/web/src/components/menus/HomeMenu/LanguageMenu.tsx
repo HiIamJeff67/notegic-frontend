@@ -1,5 +1,5 @@
-import { AllLanguageData } from "@shared/i18n/availableLanguages";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { AllLanguageData } from "@packages/i18n/availableLanguages";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { HomeMenuSection } from "./HomeMenuSection";
 import { SelectionDot } from "./SelectionDot";
 

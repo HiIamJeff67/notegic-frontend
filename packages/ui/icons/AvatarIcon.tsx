@@ -1,4 +1,4 @@
-import Image from "@shared/components/commons/Image/Image";
+import Image from "@packages/components/commons/Image/Image";
 import { useEffect, useState } from "react";
 import type { IconProps } from "./iconProps.type";
 

@@ -206,3 +206,10 @@ asserts both the rebuilt version and target against its entry count. This
 checks the migrator's current target without comparing two potentially wrong
 runtime values or freezing an obsolete version. Migration sources and existing
 user databases are unchanged; rebuild testing uses only disposable contexts.
+
+
+Desktop document persistence adds shared migration `0008_block_pack_document`
+(head 9), while Web remains capped at version 8 and keeps Yjs bytes in IndexedDB.
+Web verification fixtures read the app-owned `localSchemaVersion` as their
+expected target and roll back only already-applied migrations. They must not
+assume the journal head equals every application's selected version.

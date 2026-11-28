@@ -7,10 +7,10 @@ import { build } from "esbuild";
 const fixture = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { LocalPreferencesProvider } from '@/providers/LocalPreferencesProvider';
+import { LocalPreferencesProvider } from '@packages/hooks/providers/LocalPreferencesProvider';
 import { UserSettingsProvider } from '@/providers/UserSettingsProvider';
-import { useLocalPreferences } from '@/hooks/useLocalPreferences';
-import { Language, UserSettingDensity, UserSettingStartSurface } from '@shared/api/interfaces/enums';
+import { useLocalPreferences } from '@packages/hooks/useLocalPreferences';
+import { Language, UserSettingDensity, UserSettingStartSurface } from '@packages/api/interfaces/enums';
 window.state = { reads: 0, writes: [], cachedReads: 0, signals: [], online: true, userId: 'user-1' };
 window.setting = {
   language: Language.English, density: UserSettingDensity.Compact,
@@ -35,10 +35,11 @@ window.unmount = () => root.unmount();
 
 const mocks: Record<string, string> = {
   "@/hooks/useUser": `export const useUser = () => ({ userData: { publicId: window.state.userId } });`,
-  "@shared/hooks/useNetwork": `export const useNetwork = () => ({ isOnline: window.state.online });`,
+  "@packages/hooks/useNetwork": `export const useNetwork = () => ({ isOnline: window.state.online });`,
   "@/api/functions/headers/clientHeaders": `export const getClientRequestHeaders = () => ({}); export const getClientMutationHeaders = () => ({});`,
   "@/api/hooks/userSetting.hook": `const mutate = request => window.state.writes.push(request); export const useUpdateMySetting = () => ({ mutate });`,
-  "@shared/api/invokers/userSetting.invoker": `export const queryFnGetMySetting = async (_, signal) => {
+  "@/api/functions/userSetting.serverFn": `export const GetMySetting = async () => { throw new Error('unused transport fixture'); };`,
+  "@packages/api/invokers/userSetting.invoker": `export const queryFnGetMySetting = async (_, _func, signal) => {
     window.state.reads++; window.state.signals.push(signal);
     if (window.state.deferred) return new Promise(resolve => { window.resolveRemote = () => resolve({ data: {...window.setting} }); });
     if (window.state.fail) throw new Error('404');
@@ -52,7 +53,7 @@ const mocks: Record<string, string> = {
     language: 'en', on: (_, fn) => listeners.add(fn), off: (_, fn) => listeners.delete(fn),
     changeLanguage: async language => { i18n.language = language; listeners.forEach(fn => fn(language)); },
   }; window.i18n = i18n; export default i18n;`,
-  "@shared/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = { getItemByKey: () => null, setItem: () => {} };`,
+  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = { getItemByKey: () => null, setItem: () => {} };`,
   "@/api/local/cleanup": `export const cleanupLocalData = async () => {};`,
   "@/providers/MaterialAttachmentCacheProvider": `export const clearMaterialAttachmentCache = async () => {};`,
 };

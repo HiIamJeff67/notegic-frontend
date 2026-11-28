@@ -1,9 +1,9 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { Textarea } from "@shared/components/shadcn/textarea";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { Textarea } from "@packages/components/shadcn/textarea";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import FormPayloadEditor from "../FormPayloadEditor";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,

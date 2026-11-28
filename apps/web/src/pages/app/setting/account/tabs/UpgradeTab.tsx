@@ -1,10 +1,10 @@
-import { UserPlan } from "@shared/api/interfaces/enums";
+import { UserPlan } from "@packages/api/interfaces/enums";
 import {
   type PlanLimitation,
   PlanLimitations,
-} from "@shared/api/interfaces/types/planLimitation.type";
-import { Button } from "@shared/components/shadcn/button";
-import { formatByteSize } from "@shared/lib/byte/byte.type";
+} from "@packages/api/interfaces/types/planLimitation.type";
+import { Button } from "@packages/components/shadcn/button";
+import { formatByteSize } from "@packages/lib/byte/byte.type";
 import {
   CheckIcon,
   DatabaseIcon,
@@ -15,8 +15,8 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { useUser } from "@/hooks";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 type PlanOption = {
   plan: UserPlan;

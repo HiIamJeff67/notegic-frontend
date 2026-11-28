@@ -3,7 +3,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import {
   SessionStorage,
   SessionStorageKey,
-} from "@shared/lib/storage/sessionStorage";
+} from "@packages/lib/storage/sessionStorage";
 import {
   type ReactNode,
   useEffect,

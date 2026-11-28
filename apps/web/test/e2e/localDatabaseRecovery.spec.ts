@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { localSchemaVersion } from "../../src/api/local/schemaVersion";
 
 test("manual recovery keeps failed data until an exported, confirmed rebuild", async ({
   page,
@@ -9,16 +10,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
     "Uses isolated development SQLocal fixtures"
   );
   test.setTimeout(90_000);
-  const journal = JSON.parse(
-    await readFile(
-      new URL(
-        "../../../../packages/api/local/migrations/meta/_journal.json",
-        import.meta.url
-      ),
-      "utf8"
-    )
-  );
-  const expectedVersion = journal.entries.length;
+  const expectedVersion = localSchemaVersion;
   expect(expectedVersion).toBeGreaterThan(0);
   const hydrationErrors: string[] = [];
   page.on("console", message => {

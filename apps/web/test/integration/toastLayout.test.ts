@@ -16,11 +16,11 @@ const activeToast =
 const fixture = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import toast from '@shared/components/toast/toast';
-import { Toaster } from '@shared/components/shadcn/toaster';
+import toast from '@packages/components/toast/toast';
+import { Toaster } from '@packages/components/shadcn/toaster';
 import { WidgetProvider } from '@/providers/WidgetProvider';
 import { useWidget } from '@/hooks/useWidget';
-import { toastManager, useToastManager } from '@shared/components/shadcn/toast';
+import { toastManager, useToastManager } from '@packages/components/shadcn/toast';
 window.notify = toast;
 window.nativeNotify = toastManager.add;
 function Probe() {
@@ -48,7 +48,7 @@ describe("shared Toast placement and duration in Chromium", () => {
   beforeAll(async () => {
     const mocks: Record<string, string> = {
       "@/hooks": `const userData={publicId:'fixture'};export const useUser=()=>({userData});`,
-      "@shared/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage={getItemByKey:()=> '[]',setItem:()=>{}};`,
+      "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage={getItemByKey:()=> '[]',setItem:()=>{}};`,
       "@/components/widgets/basic/basic": `export const DashboardPreviewWidgets={};`,
       "react-i18next": `export const useTranslation=()=>({t:key=>key});`,
     };

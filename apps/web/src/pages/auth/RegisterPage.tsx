@@ -1,9 +1,9 @@
-import { NotegicError } from "@shared/api/exceptions/errors";
-import toast from "@shared/components/toast/toast";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { tError } from "@shared/i18n/error";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import toast from "@packages/components/toast/toast";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { Suspense, useCallback, useState, useTransition } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useRegister } from "@/api/hooks/auth.hook";
@@ -15,10 +15,10 @@ import {
 } from "@/api/tokens/turnstile";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
 import CloudflareTurnstile from "@/components/commons/CloudflareTurnstile/CloudflareTurnstile";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import AuthPanel from "@/components/panels/AuthPanel/AuthPanel";
 import { useAppRouter, useUser } from "@/hooks";
-import { useRegisterLoadingDependencies } from "@/hooks/useLoading";
+import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
 import { useOAuth } from "@/hooks/useOAuth";
 import { pageTitle } from "@/seo/pageTitle";
 

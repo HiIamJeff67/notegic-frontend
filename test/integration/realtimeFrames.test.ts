@@ -1,7 +1,7 @@
-import { ListNotificationsResponseSchema } from "@shared/api/interfaces/notification.interface";
-import { parseRealtimeNotificationFrame } from "@shared/api/websocket/types/frames/notification.frame";
-import { parseRealtimeResourceEventFrame } from "@shared/api/websocket/types/frames/resourceEvent.frame";
-import { parseRealtimeServerFrame } from "@shared/api/websocket/types/frames/server.frame";
+import { ListNotificationsResponseSchema } from "@packages/api/interfaces/notification.interface";
+import { parseRealtimeNotificationFrame } from "@packages/api/websocket/types/frames/notification.frame";
+import { parseRealtimeResourceEventFrame } from "@packages/api/websocket/types/frames/resourceEvent.frame";
+import { parseRealtimeServerFrame } from "@packages/api/websocket/types/frames/server.frame";
 
 describe("realtime control frames", () => {
   it("parses the canonical resource-event frame", () => {

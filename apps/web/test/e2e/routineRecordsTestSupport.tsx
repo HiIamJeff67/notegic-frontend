@@ -1,12 +1,12 @@
 import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
-import { getQueryClient } from "@shared/api/queryClient";
+import { getQueryClient } from "@packages/api/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import type { ContextType } from "react";
 import { createRoot } from "react-dom/client";
 import { getClientCSRFToken } from "@/api/functions/headers/csrfToken";
-import { searchPaginationPolicy } from "@/api/hooks/graphql/policies/searchPagination.policy";
+import { searchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
 import RoutineRecordTable from "@/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable";
 import RoutineTable from "@/components/core/RoutineOverviewer/RoutineTable/RoutineTable";
 import RoutineTaskRecordTable from "@/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTable";

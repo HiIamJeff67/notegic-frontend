@@ -1,18 +1,18 @@
 import {
   UserSettingDensity,
   UserSettingStartSurface,
-} from "@shared/api/interfaces/enums";
-import type { UserSetting } from "@shared/api/interfaces/userSetting.interface";
-import { queryFnGetMySetting } from "@shared/api/invokers/userSetting.invoker";
-import { useNetwork } from "@shared/hooks/useNetwork";
+} from "@packages/api/interfaces/enums";
+import type { UserSetting } from "@packages/api/interfaces/userSetting.interface";
+import { queryFnGetMySetting } from "@packages/api/invokers/userSetting.invoker";
+import { useNetwork } from "@packages/hooks/useNetwork";
 import {
   AllLanguageData,
   LanguageKeyMap,
-} from "@shared/i18n/availableLanguages";
+} from "@packages/i18n/availableLanguages";
 import {
   minutesToTimeString,
   timeToMinutes,
-} from "@shared/lib/time/timeString";
+} from "@packages/lib/time/timeString";
 import { useEffect, useRef } from "react";
 import {
   getClientMutationHeaders,
@@ -22,14 +22,14 @@ import { isVirtualMode } from "@/api/functions/helpers/availability";
 import { GetMySetting } from "@/api/functions/userSetting.serverFn";
 import { useUpdateMySetting } from "@/api/hooks/userSetting.hook";
 import { UserSettingLocalSynchronizer } from "@/api/local/synchronizers/userSetting.synchronizer";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useUser } from "@/hooks/useUser";
 import i18n from "@/i18n";
 import type {
   Density,
   PreferenceChangeListener,
   StartSurface,
-} from "./LocalPreferencesProvider";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
 
 export const UserSettingsProvider = ({
   children,

@@ -1,11 +1,11 @@
-import { getDefaultMaterialMeta } from "@shared/reducers/materialMeta.reducer";
+import { getDefaultMaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { renderToString } from "react-dom/server";
 import MaterialViewer from "./MaterialViewer";
 
-jest.mock("@/hooks", () => ({
-  useShelfItem: () => ({ isItemNodeEditing: () => false }),
-}));
-jest.mock("@/components/covers/LoadingCover/LoadingCover", () => () => null);
+jest.mock(
+  "@packages/components/covers/LoadingCover/LoadingCover",
+  () => () => null
+);
 jest.mock("./MaterialImageViewerContent", () => () => <p>Image viewer</p>);
 jest.mock("./MaterialAudioViewerContent", () => () => null);
 jest.mock("./MaterialVideoViewerContent", () => () => null);
@@ -26,7 +26,12 @@ test.each([
   const html = renderToString(
     <MaterialViewer
       materialMeta={{ ...meta, contentType }}
-      file={{ isLoading: false, isError: false, onRefresh: () => {} }}
+      file={{
+        isLoading: false,
+        isError: false,
+        onRefresh: () => {},
+        onSave: async () => {},
+      }}
     />
   );
   expect(html).toContain(

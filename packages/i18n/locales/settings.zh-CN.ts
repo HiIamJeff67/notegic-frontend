@@ -264,6 +264,7 @@ export const SimpleChineseSettingsTranslation: SettingsTranslation = {
     preferences: {
       eyebrow: "偏好设置",
       appearance: {
+        zoom: "界面缩放",
         title: "外观",
         description: "调整主题、语言、密度和交互反馈。",
         theme: "主题",

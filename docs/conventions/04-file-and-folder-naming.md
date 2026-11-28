@@ -213,7 +213,8 @@ Complete API object models and their schemas live under
 Keep their validation and pure operations together when moving them.
 
 The Shelf node/summary types remain separate files beside the tree operations.
-Station/Routine UI node models and their factories belong in
+Station/Routine UI node models and their factories shared by the graph editors
+belong in `packages/lib/types/`. Web-specific tag/tree management stays in
 `apps/web/src/providers/StationRoutineProvider/`. Screen types and breakpoint
 conversion belong to `packages/hooks/providers/ScreenProvider.tsx`. Provider filenames
 retain their `Provider` suffix. Do not make shared libraries depend on the

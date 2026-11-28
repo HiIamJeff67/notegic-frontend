@@ -1,8 +1,8 @@
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import type { HTMLAttributes, RefObject } from "react";
 import { useContext, useEffect, useRef } from "react";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useScreen } from "@shared/hooks/useScreen";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useScreen } from "@packages/hooks/useScreen";
 import {
   ArticleDisplayContext,
   type ArticleDisplayMode,

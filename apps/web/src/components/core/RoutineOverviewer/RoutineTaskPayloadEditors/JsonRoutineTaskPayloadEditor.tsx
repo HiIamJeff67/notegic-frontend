@@ -1,5 +1,5 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -7,12 +7,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Label } from "@shared/components/shadcn/label";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
+} from "@packages/components/shadcn/dialog";
+import { Label } from "@packages/components/shadcn/label";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface JsonRoutineTaskPayloadEditorProps {
   isOpen: boolean;

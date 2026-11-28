@@ -1,23 +1,23 @@
-import { fromGraphQLRoutinePhase } from "@shared/api/graphql/conversions";
+import { fromGraphQLRoutinePhase } from "@packages/api/graphql/conversions";
 import {
   RoutinePeriod as GraphQLRoutinePeriod,
   RoutinePhase as GraphQLRoutinePhase,
   SearchRoutineSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
-import { ItemType, RoutinePeriod } from "@shared/api/interfaces/enums";
-import type { UpdateMyRoutineByIdRequest } from "@shared/api/interfaces/routine.interface";
-import { CreateRoutineByStationIdRequestSchema } from "@shared/api/interfaces/routine.interface";
-import { parse } from "@shared/api/validation";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import toast from "@shared/components/toast/toast";
+} from "@packages/api/graphql/generated/graphql";
+import { ItemType, RoutinePeriod } from "@packages/api/interfaces/enums";
+import type { UpdateMyRoutineByIdRequest } from "@packages/api/interfaces/routine.interface";
+import { CreateRoutineByStationIdRequestSchema } from "@packages/api/interfaces/routine.interface";
+import { parse } from "@packages/api/validation";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { isVirtualMode } from "@/api/functions/helpers/availability";
-import { useSearchRoutinesLazyQuery } from "@/api/hooks/graphql/useSearchRoutines";
+import { useSearchRoutinesLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
 import {
   useCreateRoutineByStationId,
   useDeleteMyRoutineById,
@@ -25,11 +25,11 @@ import {
   useLinkRoutineTagById,
   useUpdateMyRoutineById,
 } from "@/api/hooks/routine.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 
 interface UseRoutineLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;

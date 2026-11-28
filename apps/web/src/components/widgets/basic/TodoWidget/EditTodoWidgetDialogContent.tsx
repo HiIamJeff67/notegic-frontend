@@ -1,4 +1,4 @@
-import { Slider } from "@shared/components/shadcn/slider";
+import { Slider } from "@packages/components/shadcn/slider";
 import { TodoSetting } from "@widgets/basic/TodoWidget/setting/todoSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
@@ -6,7 +6,7 @@ import {
   EditWidgetDialogOption,
   EditWidgetDialogSeparator,
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface EditTodoWidgetDialogContentProps {
   setting: TodoSetting;

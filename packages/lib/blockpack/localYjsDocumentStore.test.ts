@@ -1,5 +1,5 @@
-jest.mock("@shared/lib/storage/indexedDB", () => ({
-  ...jest.requireActual("@shared/lib/storage/indexedDB"),
+jest.mock("@packages/lib/storage/indexedDB", () => ({
+  ...jest.requireActual("@packages/lib/storage/indexedDB"),
   IndexedDB: {
     getItemByKey: jest.fn(),
     updateItem: jest.fn(),
@@ -7,8 +7,8 @@ jest.mock("@shared/lib/storage/indexedDB", () => ({
   },
 }));
 
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 
 const getItemByKey = jest.mocked(IndexedDB.getItemByKey);
 const updateItem = jest.mocked(IndexedDB.updateItem);

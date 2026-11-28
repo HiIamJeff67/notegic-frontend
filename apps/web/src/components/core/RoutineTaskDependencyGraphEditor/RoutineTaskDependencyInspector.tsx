@@ -1,9 +1,9 @@
-import type { RoutineTaskDependency } from "@shared/api/interfaces/routineTaskDependency.interface";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import type { RoutineTaskDependency } from "@packages/api/interfaces/routineTaskDependency.interface";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface RoutineTaskDependencyInspectorProps {
   dependency: RoutineTaskDependency;

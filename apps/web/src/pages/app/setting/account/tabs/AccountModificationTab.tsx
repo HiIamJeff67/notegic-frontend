@@ -1,6 +1,6 @@
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { UserRole } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import { UserRole } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +8,11 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { useCallback, useState } from "react";
 import { getClientMutationHeaders } from "@/api/functions/headers/clientHeaders";
 import {
@@ -26,8 +26,8 @@ import SettingMenu from "@/components/menus/SettingMenu/SettingMenu";
 import SettingMenuButton from "@/components/menus/SettingMenu/SettingMenuButton";
 import SettingMenuItem from "@/components/menus/SettingMenu/SettingMenuItem";
 import { useAppRouter, useLoading, useStationRoutine, useUser } from "@/hooks";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface AccountModificationTabProps {
   layout?: "panel" | "page";

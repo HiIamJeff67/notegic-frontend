@@ -5,10 +5,10 @@ Note that the new shelf and material structure does not
 using encodedStructure any more, and it also don't require encode and decode algorithm
  */
 
-// import { ShelfNode } from "@shared/lib/shelfMaterialNodes";
-// import { ShelfManipulator } from "@shared/lib/shelf/subShelf";
+// import { ShelfNode } from "@packages/lib/shelfMaterialNodes";
+// import { ShelfManipulator } from "@packages/lib/shelf/subShelf";
 
-// import { UUID } from "@shared/types/uuid_v4.type";
+// import { UUID } from "@packages/types/uuid_v4.type";
 
 // describe("ShelfNode Performance Tests", () => {
 //   const DEFAULT_MAX_ITERATIONS = 1e5;

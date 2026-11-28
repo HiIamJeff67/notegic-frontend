@@ -1,9 +1,9 @@
-import { resources, supportedLanguages } from "@shared/i18n";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import { routineRecordStatusTKeys } from "@shared/i18n/tKeys/routineRecordStatus.tKey";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
+import { resources, supportedLanguages } from "@packages/i18n";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import { routineRecordStatusTKeys } from "@packages/i18n/tKeys/routineRecordStatus.tKey";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
 import { createInstance } from "i18next";
 
 const getLeafKeys = (value: object, prefix = ""): string[] =>

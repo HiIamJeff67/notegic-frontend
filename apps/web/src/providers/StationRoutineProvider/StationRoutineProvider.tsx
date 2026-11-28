@@ -1,8 +1,8 @@
-import { RoutineTaskRecordStatus } from "@shared/api/interfaces/enums";
-import type { UpdateRoutineTaskGraphByRoutineIdResponse } from "@shared/api/interfaces/routineTaskDependency.interface";
-import type { RealtimeRoutineTaskLifecycleFrame } from "@shared/api/websocket";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
+import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
+import type { UpdateRoutineTaskGraphByRoutineIdResponse } from "@packages/api/interfaces/routineTaskDependency.interface";
+import type { RealtimeRoutineTaskLifecycleFrame } from "@packages/api/websocket";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
 import type { UUID } from "crypto";
 import React, {
   createContext,
@@ -13,11 +13,11 @@ import React, {
   useState,
 } from "react";
 import { useUser } from "@/hooks";
-import { useStateTrigger } from "@shared/hooks/useStateTrigger";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
+import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import { useRoutineLogic } from "./RoutineLogic";
 import { useRoutineTagLogic } from "./RoutineTagLogic";
 import { useRoutineTaskLogic } from "./RoutineTaskLogic";

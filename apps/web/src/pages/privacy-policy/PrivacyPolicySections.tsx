@@ -7,7 +7,7 @@ import {
   ArticleSubParagraphHeader,
 } from "@/components/commons/Article/Article";
 import { useAppRouterActions } from "@/hooks/useAppRouter";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 const PrivacyPolicySection = ({
   id,

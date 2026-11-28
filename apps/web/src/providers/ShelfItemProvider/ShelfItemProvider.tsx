@@ -1,12 +1,18 @@
-import type { RealtimeResourceEventFrame } from "@shared/api/websocket";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { BlockPackNode, MaterialNode } from "@shared/lib/shelf/itemNodes.type";
+import type { RealtimeResourceEventFrame } from "@packages/api/websocket";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import {
+  BlockPackNode,
+  MaterialNode,
+} from "@packages/lib/shelf/itemNodes.type";
 import {
   MaxMaterialsOfRootShelf,
   MaxSubShelvesOfRootShelf,
-} from "@shared/lib/shelf/limits";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import { ShelfTreeSummary } from "@shared/lib/shelf/summary.type";
+} from "@packages/lib/shelf/limits";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
+import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 import {
   createContext,
@@ -16,7 +22,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useStateTrigger } from "@shared/hooks/useStateTrigger";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
 import { useItemLogic } from "./ItemLogic";
 import { useRootShelfLogic } from "./RootShelfLogic";
 import { useSubShelfLogic } from "./SubShelfLogic";

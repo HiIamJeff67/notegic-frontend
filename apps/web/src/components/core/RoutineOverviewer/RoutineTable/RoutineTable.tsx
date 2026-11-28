@@ -1,27 +1,27 @@
-import { fromGraphQLRoutinePhase } from "@shared/api/graphql/conversions";
+import { fromGraphQLRoutinePhase } from "@packages/api/graphql/conversions";
 import {
   RoutinePeriod as GraphQLRoutinePeriod,
   RoutinePhase as GraphQLRoutinePhase,
   SearchRoutineSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
-import { RoutinePeriod } from "@shared/api/interfaces/enums";
-import type { RoutineAdmissionState } from "@shared/api/interfaces/routine.interface";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+} from "@packages/api/graphql/generated/graphql";
+import { RoutinePeriod } from "@packages/api/interfaces/enums";
+import type { RoutineAdmissionState } from "@packages/api/interfaces/routine.interface";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/components/shadcn/hover-card";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { Switch } from "@shared/components/shadcn/switch";
+} from "@packages/components/shadcn/popover";
+import { Switch } from "@packages/components/shadcn/switch";
 import {
   Table,
   TableBody,
@@ -29,30 +29,30 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@shared/components/shadcn/table";
-import { tError } from "@shared/i18n/error";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/table";
+import { tError } from "@packages/i18n/error";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { and, eq } from "drizzle-orm";
 import { Bookmark, ListFilter, SquarePen } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRoutinesQuery } from "@/api/hooks/graphql/useSearchRoutines";
+import { useSearchRoutinesQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
 import { useUpdateMyRoutineById } from "@/api/hooks/routine.hook";
 import { localDB } from "@/api/local/db";
-import { Transaction, User } from "@shared/api/local/schemas";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import RoutineTaskStatusDot from "@/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
-import { RoutineIcon } from "@shared/components/icons/WorkspaceEntityIcons";
+import { Transaction, User } from "@packages/api/local/schemas";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
+import { RoutineIcon } from "@packages/components/icons/WorkspaceEntityIcons";
 import { useStationRoutine } from "@/hooks";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
 import { useTransactionSynchronizer } from "@/hooks/useTransactionSynchronizer";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineNode } from "@packages/types/routineNode.type";
 import RoutineSearchOrder from "../RoutineSearchOrder/RoutineSearchOrder";
 
 const RoutineTable = () => {

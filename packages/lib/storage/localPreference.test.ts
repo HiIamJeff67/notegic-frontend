@@ -1,12 +1,12 @@
-jest.mock("@shared/lib/storage/localStorage", () => ({
-  ...jest.requireActual("@shared/lib/storage/localStorage"),
+jest.mock("@packages/lib/storage/localStorage", () => ({
+  ...jest.requireActual("@packages/lib/storage/localStorage"),
   LocalStorage: {
     getItemByKey: jest.fn(),
   },
 }));
 
-import { isLocalPreferenceEnabled } from "@shared/lib/storage/localPreference";
-import { LocalStorage } from "@shared/lib/storage/localStorage";
+import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
+import { LocalStorage } from "@packages/lib/storage/localStorage";
 
 const getItemByKey = jest.mocked(LocalStorage.getItemByKey);
 

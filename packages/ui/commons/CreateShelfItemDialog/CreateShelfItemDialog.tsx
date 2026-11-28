@@ -1,4 +1,4 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -6,10 +6,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Input } from "@shared/components/shadcn/input";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/dialog";
+import { Input } from "@packages/components/shadcn/input";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { type ReactNode, useState } from "react";
 
 export type CreateShelfItemDialogProps = {

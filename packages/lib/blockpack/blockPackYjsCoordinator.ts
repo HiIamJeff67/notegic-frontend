@@ -1,5 +1,28 @@
-import { RealtimeBinaryFrameType } from "@shared/api/websocket/types";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
+import { RealtimeBinaryFrameType } from "@packages/api/websocket/types";
+export interface BlockPackDocumentStore {
+  load: (
+    owner: string | null,
+    id: UUID
+  ) => Promise<{
+    update: Uint8Array;
+    stateVector: Uint8Array;
+    needsFlush: boolean;
+  } | null>;
+  save: (
+    owner: string | null,
+    id: UUID,
+    update: Uint8Array,
+    stateVector: Uint8Array,
+    needsFlush: boolean
+  ) => Promise<void>;
+  remove: (owner: string | null, id: UUID) => Promise<void>;
+  saveRejectedDraft: (
+    owner: string | null,
+    id: UUID,
+    update: Uint8Array
+  ) => Promise<void>;
+}
+
 import type { UUID } from "crypto";
 import {
   Awareness,
@@ -69,7 +92,12 @@ export class BlockPackYjsCoordinator {
     );
   };
 
-  constructor(doc: Y.Doc, blockPackId: UUID, userPublicId: string | null) {
+  constructor(
+    doc: Y.Doc,
+    blockPackId: UUID,
+    userPublicId: string | null,
+    private readonly store: BlockPackDocumentStore
+  ) {
     this.doc = doc;
     this.blockPackId = blockPackId;
     this.userPublicId = userPublicId;
@@ -77,6 +105,14 @@ export class BlockPackYjsCoordinator {
     this.doc.on("update", this.handleDocUpdate);
     this.awareness.on("update", this.handleAwarenessUpdate);
     this.hydrationPromise = this.hydrateLocalDocument();
+  }
+
+  queueDocumentSnapshot() {
+    this.handleDocUpdate(Y.encodeStateAsUpdate(this.doc), this);
+  }
+
+  whenReady() {
+    return this.hydrationPromise;
   }
 
   connect(
@@ -120,7 +156,7 @@ export class BlockPackYjsCoordinator {
     this.setReadOnly(true);
     await this.hydrationPromise;
     await this.persistencePromise;
-    await LocalYjsDocumentStore.remove(this.userPublicId, this.blockPackId);
+    await this.store.remove(this.userPublicId, this.blockPackId);
   }
 
   async snapshotLocalDocument(): Promise<Uint8Array> {
@@ -228,7 +264,7 @@ export class BlockPackYjsCoordinator {
 
   private async hydrateLocalDocument() {
     try {
-      const cachedDocument = await LocalYjsDocumentStore.load(
+      const cachedDocument = await this.store.load(
         this.userPublicId,
         this.blockPackId
       );
@@ -264,7 +300,7 @@ export class BlockPackYjsCoordinator {
     this.persistencePromise = this.persistencePromise
       .catch(() => undefined)
       .then(() =>
-        LocalYjsDocumentStore.save(
+        this.store.save(
           this.userPublicId,
           this.blockPackId,
           update,

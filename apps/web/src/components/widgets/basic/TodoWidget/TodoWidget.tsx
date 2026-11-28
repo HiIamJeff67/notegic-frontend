@@ -1,14 +1,14 @@
-import { generateDynamicDNDType } from "@shared/components/commons/DNDable/dnd.type";
-import { VerticalDNDable } from "@shared/components/commons/DNDable/VerticalDNDable";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
-import { Input } from "@shared/components/shadcn/input";
+import { generateDynamicDNDType } from "@packages/components/commons/DNDable/dnd.type";
+import { VerticalDNDable } from "@packages/components/commons/DNDable/VerticalDNDable";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
+} from "@packages/components/shadcn/popover";
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
 import {
   getDefaultTodoData,
   TodoData,
@@ -23,8 +23,8 @@ import type { UUID } from "crypto";
 import { CheckIcon, GripVertical, LinkIcon, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import DebouncedInput from "@/components/inputs/DebouncedInput";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import EditTodoWidgetDialog from "./EditTodoWidgetDialog";
 
 const TodoWidget = ({

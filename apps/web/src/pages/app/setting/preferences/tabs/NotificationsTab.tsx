@@ -1,10 +1,10 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   dateToTimeString,
   timeStringToDate,
-} from "@shared/lib/time/timeString";
-import TimePicker from "@shared/components/commons/TimePicker/TimePicker";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+} from "@packages/lib/time/timeString";
+import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { Section, SettingRow, SwitchRow } from "./PreferenceRows";
 
 interface NotificationsTabProps {

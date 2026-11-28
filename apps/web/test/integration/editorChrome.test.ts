@@ -13,15 +13,17 @@ import { build, transform } from "esbuild";
 const fixture = `
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { SidebarProvider } from '@shared/components/shadcn/sidebar';
+import { SidebarProvider } from '@packages/components/shadcn/sidebar';
 import { AppSidebar } from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar';
 import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
 import BlockPackEditorContent from '@/components/core/BlockPackEditor/BlockPackEditorContent';
 import MaterialViewerFrame from '@/components/core/MaterialViewer/MaterialViewerFrame';
 import MaterialViewer from '@/components/core/MaterialViewer/MaterialViewer';
-import { LoadingProvider } from '@/providers/LoadingProvider';
-import { getDefaultBlockPackMeta } from '@shared/reducers/blockPackMeta.reducer';
-import { getDefaultMaterialMeta } from '@shared/reducers/materialMeta.reducer';
+import ItemPath from '@/components/paths/ItemPath/ItemPath';
+import { useShelfItem } from '@/hooks';
+import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { getDefaultBlockPackMeta } from '@packages/reducers/blockPackMeta.reducer';
+import { getDefaultMaterialMeta } from '@packages/reducers/materialMeta.reducer';
 import '@/i18n';
 const block = {...getDefaultBlockPackMeta('item','parent','root'), name:'Notes',
   pathItems:[{id:'root',name:'Workspace'},{id:'parent',name:'Folder'}]};
@@ -33,7 +35,7 @@ function Fixture() {
   const [isLoading, setIsLoading] = useState(false);
   window.showEditor = setMode;
   window.setFileLoading = setIsLoading;
-  const fileState = {...file,isLoading};
+  const fileState = {...file,isLoading,onSave:async()=>{},path:<ItemPath parentSubShelfId={material.parentId} itemId={material.id} itemType="Material" path={material.path} summary={useShelfItem().expandedShelves.get(material.rootId)} />};
   return <SidebarProvider>
     <AppSidebar />
     <AppSidebarInset>
@@ -56,13 +58,13 @@ const mocks: Record<string, string> = {
     export const useSettingsDisplay = () => ({});
     export const useStationRoutine = () => ({});
     export const useAppRouterActions = () => ({push:()=>{}});
-    export const useAppRouter = () => ({refresh:()=>{}});
+    export const useAppRouter = () => ({push:()=>{},refresh:()=>{}});
   `,
   "@/hooks/useModal": "export const useModal = () => ({});",
   "@/hooks/useUser": "export const useUser = () => ({});",
-  "@shared/hooks/useTheme": `export const useTheme = () => ({currentTheme:{isDark:document.documentElement.classList.contains('dark')}});`,
+  "@packages/hooks/useTheme": `export const useTheme = () => ({currentTheme:{isDark:document.documentElement.classList.contains('dark')}});`,
   "@/hooks/useBlockEditor": `export const useBlockEditor = () => ({editor:{}, state:'syncError'});`,
-  "@/hooks/useLocalPreferences": `export const useLocalPreferences = () => ({preferences:{editorWidth:'standard',editorFontSize:16}});`,
+  "@packages/hooks/useLocalPreferences": `export const useLocalPreferences = () => ({preferences:{editorWidth:'standard',editorFontSize:16}});`,
   "@/api/hooks/material.hook":
     "export const useSaveMyMaterialById = () => ({});",
   "@/components/popovers/NotificationPopover":
@@ -77,11 +79,12 @@ const mocks: Record<string, string> = {
       destroy: async () => {},
     });
   `,
+  "pdfjs-dist/build/pdf.worker.mjs?url": 'export default "pdf-worker-fixture";',
   "@blocknote/react": "export const SideMenuController = () => null;",
   "@blocknote/shadcn": "export const BlockNoteView = () => null;",
   "@/components/core/BlockPackEditor/SuggestionMenu":
     "export const SuggestionMenu = () => null;",
-  "@shared/lib/blockpack/conversions": [
+  "@packages/lib/blockpack/conversions": [
     "DOCX",
     "HTML",
     "JSON",
@@ -96,7 +99,7 @@ for (const module of [
   "@/components/menus/RootShelfMenu/RootShelfMenu",
   "@/components/menus/RoutineTagMenu/RoutineTagMenu",
   "@/components/menus/StationMenu/StationMenu",
-  "@/components/paths/ItemPath/ItemPathItem",
+  "./ItemPathItem",
   "@/components/core/BlockPackEditor/BlockSideMenu",
   "@/components/core/BlockPackEditor/BlockPackParticipantsDropdown",
 ])
@@ -117,7 +120,7 @@ describe("editor chrome in Chromium", () => {
     const enumSource = conversionSource.match(
       /export enum FileContentType \{[^}]+\}/
     )![0];
-    mocks["@shared/lib/blockpack/conversions"] +=
+    mocks["@packages/lib/blockpack/conversions"] +=
       "\n" + (await transform(enumSource, { loader: "ts" })).code;
 
     const bundle = await build({
@@ -163,7 +166,10 @@ describe("editor chrome in Chromium", () => {
     const sources = await Promise.all(
       Object.keys(bundle.metafile.inputs)
         .filter(
-          file => file.startsWith("apps/web/src/") && file.endsWith("tsx")
+          file =>
+            (file.startsWith("apps/web/src/") ||
+              file.startsWith("packages/ui/")) &&
+            file.endsWith("tsx")
         )
         .map(file => readFile(file, "utf8"))
     );

@@ -1,9 +1,9 @@
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import { GuideData, getDefaultGuideData } from "@widgets/guide/data/guideData";
 import { WidgetProps } from "@widgets/widget";
 import {
@@ -13,8 +13,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 type GuideStep = {
   id: string;

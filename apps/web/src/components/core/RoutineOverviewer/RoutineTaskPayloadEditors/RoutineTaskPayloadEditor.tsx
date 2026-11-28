@@ -1,4 +1,8 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
+import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
+import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
+import type { PayloadSearch } from "./PayloadSearchPickers";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import CreateBlockPackPayloadEditor from "./CreateBlockPackPayloadEditor/CreateBlockPackPayloadEditor";
 import CreateRoutinePayloadEditor from "./CreateRoutinePayloadEditor/CreateRoutinePayloadEditor";
 import CreateSubShelfPayloadEditor from "./CreateSubShelfPayloadEditor/CreateSubShelfPayloadEditor";
@@ -6,10 +10,9 @@ import JsonRoutineTaskPayloadEditor from "./JsonRoutineTaskPayloadEditor";
 import UpdateBlockPackPayloadEditor from "./UpdateBlockPackPayloadEditor/UpdateBlockPackPayloadEditor";
 import UpdateRoutinePayloadEditor from "./UpdateRoutinePayloadEditor/UpdateRoutinePayloadEditor";
 import UpdateSubShelfPayloadEditor from "./UpdateSubShelfPayloadEditor/UpdateSubShelfPayloadEditor";
-import { CreateBlockPack } from "@/api/functions/blockPack.serverFn";
 
-
-interface RoutineTaskPayloadEditorProps {
+export interface RoutineTaskPayloadEditorProps {
+  search: PayloadSearch;
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
   initialPayload: string;
@@ -17,7 +20,36 @@ interface RoutineTaskPayloadEditorProps {
   onConfirm: (payload: string) => void;
 }
 
-const RoutineTaskPayloadEditor = (props: RoutineTaskPayloadEditorProps) => {
+const RoutineTaskPayloadEditor = (
+  input: Omit<RoutineTaskPayloadEditorProps, "search">
+) => {
+  const [rootShelves] = useSearchRootShelvesLazyQuery();
+  const [stations] = useSearchStationsLazyQuery();
+  const [subShelves] = useSearchSubShelvesLazyQuery();
+  const props: RoutineTaskPayloadEditorProps = {
+    ...input,
+    search: {
+      rootShelves: async options => {
+        const result = await rootShelves(options);
+        return {
+          data: result.data,
+        };
+      },
+      stations: async options => {
+        const result = await stations(options);
+        return {
+          data: result.data,
+        };
+      },
+      subShelves: async options => {
+        const result = await subShelves(options);
+        return {
+          data: result.data,
+        };
+      },
+    },
+  };
+
   switch (props.purpose) {
     case RoutineTaskPurpose.GetSubShelf:
     case RoutineTaskPurpose.DeleteSubShelf:

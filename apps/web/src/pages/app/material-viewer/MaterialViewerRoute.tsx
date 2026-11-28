@@ -1,7 +1,7 @@
-import { queryKeys } from "@shared/api/queryKeys";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
-import { isValidUUID } from "@shared/lib/uuid/uuidv4.type";
+import { queryKeys } from "@packages/api/queryKeys";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
+import { isValidUUID } from "@packages/lib/uuid/uuidv4.type";
 import { useQuery } from "@tanstack/react-query";
 import { notFound, useLoaderData } from "@tanstack/react-router";
 import type { UUID } from "crypto";
@@ -12,8 +12,8 @@ import {
   useGetMyMaterialAndItsParentById,
   useResolveMaterialObjectTicket,
 } from "@/api/hooks/material.hook";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import MaterialViewerNotFoundPage from "@/pages/app/material-viewer/MaterialViewerNotFoundPage";
 import MaterialViewerPage from "@/pages/app/material-viewer/MaterialViewerPage";
 

@@ -2,7 +2,7 @@ import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -14,19 +14,19 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-} from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import {
   CheckIcon,
   ChevronDown,
@@ -39,11 +39,11 @@ import {
 import { useCallback } from "react";
 import HoverDetailCard from "@/components/commons/HoverDetailCard/HoverDetailCard";
 import SidebarHoverCard from "@/components/core/AppUtilitiesWrapper/SidebarHoverCard/SidebarHoverCard";
-import { RoutineIcon } from "@shared/components/icons/WorkspaceEntityIcons";
+import { RoutineIcon } from "@packages/components/icons/WorkspaceEntityIcons";
 import RoutineMenu from "@/components/menus/RoutineMenu/RoutineMenu";
 import RoutineMenuItemSkeleton from "@/components/menus/RoutineMenu/RoutineMenuItemSkeleton";
 import { useLoading, useMobile, useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 
 interface RoutineTagMenuItemProps {

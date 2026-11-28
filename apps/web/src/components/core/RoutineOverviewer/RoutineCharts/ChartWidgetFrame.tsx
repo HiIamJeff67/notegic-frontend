@@ -1,14 +1,14 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
+} from "@packages/components/shadcn/select";
 import { X } from "lucide-react";
 import type { ReactNode } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface ChartWidgetFrameProps<TValue extends string> {
   title: string;

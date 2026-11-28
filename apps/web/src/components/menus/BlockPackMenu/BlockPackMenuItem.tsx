@@ -6,23 +6,23 @@ import {
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { SidebarMenuButton } from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import { BlockPackNode } from "@shared/lib/shelf/itemNodes.type";
-import { SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/components/shadcn/hover-card";
+import { SidebarMenuButton } from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import { BlockPackNode } from "@packages/lib/shelf/itemNodes.type";
+import { SubShelfNode } from "@packages/lib/shelf/shelfNodes.type";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useCallback } from "react";
 import HoverDetailCard from "@/components/commons/HoverDetailCard/HoverDetailCard";
 import SidebarHoverCard from "@/components/core/AppUtilitiesWrapper/SidebarHoverCard/SidebarHoverCard";
 import { useAppRouter, useMobile, useShelfItem } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface BlockPackMenuItemProps {
   parent: SubShelfNode;

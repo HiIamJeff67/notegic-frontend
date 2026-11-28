@@ -1,7 +1,7 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import { CopyIcon, RotateCcwIcon } from "lucide-react";
-import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { Section, SettingRow } from "./PreferenceRows";
 
 interface AboutTabProps {

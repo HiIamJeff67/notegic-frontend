@@ -671,7 +671,7 @@ test.describe("realtime client lifecycle", () => {
         notifications.push(message.text());
       }
     });
-    await page.route("**/src/api/invokers/realtime.invoker.ts*", route =>
+    await page.route("**/packages/api/invokers/realtime.invoker.ts*", route =>
       route.fulfill({
         contentType: "application/javascript",
         body: `export const mutationFnCreateMyRealtimeConnectionTicket = async () => ({ data: window.realtimeExample.ticket() });
@@ -870,7 +870,7 @@ test.describe("realtime client lifecycle", () => {
   test("provider keeps the document and pending edits during worker recovery", async ({
     page,
   }) => {
-    await page.route("**/src/api/invokers/realtime.invoker.ts*", route =>
+    await page.route("**/packages/api/invokers/realtime.invoker.ts*", route =>
       route.fulfill({
         contentType: "application/javascript",
         body: `export const mutationFnCreateMyRealtimeConnectionTicket = async () => ({ data: window.realtimeExample.ticket() });

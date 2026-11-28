@@ -1,5 +1,5 @@
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
-import { isValidUUID } from "@shared/lib/uuid/uuidv4.type";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import { isValidUUID } from "@packages/lib/uuid/uuidv4.type";
 import { notFound, useLoaderData } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";

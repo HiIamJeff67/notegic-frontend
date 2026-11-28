@@ -1,10 +1,10 @@
 import type {
   AccessControlPermission,
   SupportedIcon,
-} from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+} from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Sheet,
   SheetContent,
@@ -12,20 +12,20 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@shared/components/shadcn/sheet";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sheet";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyStationById } from "@/api/hooks/station.hook";
-import SupportedIconTable from "@shared/components/commons/SupportedIconTable/SupportedIconTable";
+import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
-import InspectorLoadingCover from "./InspectorLoadingCover";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { StationNode } from "@packages/types/stationNode.type";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface StationInspectorProps {
   stationId: UUID;

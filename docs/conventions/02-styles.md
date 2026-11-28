@@ -12,16 +12,21 @@ change reaches the new interface without a new palette.
 - Add a new global rule only for a cross-application contract such as a theme token, density, reduced motion or a third-party editor override. Keep feature-specific styling beside its component.
 - `panel.css` is imported only by `AuthPanel`; it is not an application-wide stylesheet.
 
+Shared Material and BlockPack headers use `--app-toolbar-title-size` and
+`--app-toolbar-title-line-height`. Web keeps the 20px/28px defaults; Desktop
+overrides them to 28px/32px in its own stylesheet. Keep the tool controls at
+their existing size, right aligned and vertically centered in the header.
+
 `packages/ui/styles/globals.css` is the running theme. It has no `@config`. The Vite plugin is
 `@tailwindcss/vite`. `apps/web/tailwind.config.ts` is leftover and is not
 loaded. `apps/web/components.json` points `css` at `packages/ui/styles/globals.css`
 and leaves `tailwind.config` empty so `shadcn add` does not write tokens or
 keyframes into that file. Add a new shadcn primitive from `apps/web`, where
-that config's `aliases.utils` is `@shared/lib/classname/cn` and `aliases.ui` is
-`@shared/components/shadcn`. Animation keyframes belong in `globals.css`. Do not
+that config's `aliases.utils` is `@packages/lib/classname/cn` and `aliases.ui` is
+`@packages/components/shadcn`. Animation keyframes belong in `globals.css`. Do not
 add `prose` classes. The app does not use `@tailwindcss/typography`.
 
-Join classes with `cn` from `@shared/lib/classname/cn`. Primitive variants use
+Join classes with `cn` from `@packages/lib/classname/cn`. Primitive variants use
 `cva` in the primitive file. Do not add a second `cva` map in a feature for a
 variant the primitive already has.
 
@@ -40,7 +45,7 @@ existing slot or extends the `html[data-density]` rule in `globals.css`.
 | `apps/web/src/styles/panel.css` | `AuthPanel` only | The public auth panel's gradient, texture, and glow. |
 | `apps/web/src/styles/article.css` | `ArticleNavigation` | Wrapped article-sidebar labels. |
 | `apps/web/src/styles/inspector.css` | `StationRoutineInspectorHost` | Inspector controls stay on `--background`. |
-| `apps/web/src/styles/app-command.css` | `AppCommand` and `ArticleCommand` | Command palette motion. |
+| `packages/ui/styles/app-command.css` | `AppCommand` and `ArticleCommand` | Command palette motion. |
 
 Add or extend a stylesheet only for a cross-application contract, a keyframe
 the existing utilities cannot express, or a third-party DOM the component does

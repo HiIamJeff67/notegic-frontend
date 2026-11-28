@@ -1,13 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AllCountries, AllUserGenders } from "@shared/api/interfaces/enums";
-import { FakeUserInfo } from "@shared/api/interfaces/seeds/userInfo.seed";
+import { AllCountries, AllUserGenders } from "@packages/api/interfaces/enums";
+import { FakeUserInfo } from "@packages/api/interfaces/seeds/userInfo.seed";
 import {
   UserInfo,
   UserInfoSchema,
-} from "@shared/api/interfaces/types/user.type";
-import { UpdateMyInfoRequestSchema } from "@shared/api/interfaces/userInfo.interface";
-import { Button } from "@shared/components/shadcn/button";
-import { Calendar } from "@shared/components/shadcn/calendar";
+} from "@packages/api/interfaces/types/user.type";
+import { UpdateMyInfoRequestSchema } from "@packages/api/interfaces/userInfo.interface";
+import { Button } from "@packages/components/shadcn/button";
+import { Calendar } from "@packages/components/shadcn/calendar";
 import {
   Form,
   FormControl,
@@ -15,13 +15,13 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@shared/components/shadcn/form";
-import { Input } from "@shared/components/shadcn/input";
+} from "@packages/components/shadcn/form";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
+} from "@packages/components/shadcn/popover";
 import {
   Select,
   SelectContent,
@@ -31,10 +31,10 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@shared/components/shadcn/select";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/select";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
@@ -43,15 +43,15 @@ import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useUpdateMyInfo } from "@/api/hooks/userInfo.hook";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
 import { ArticleSettingItem } from "@/components/commons/Article/Article";
-import Image from "@shared/components/commons/Image/Image";
+import Image from "@packages/components/commons/Image/Image";
 import CropImageDialog from "@/components/dialogs/ImageDialog/CropImageDialog";
 import UploadImageDialog from "@/components/dialogs/ImageDialog/UploadImageDialog";
 import ModifyImageHover from "@/components/hovers/ModifyImageHover/ModifyImageHover";
-import AvatarIcon from "@shared/components/icons/AvatarIcon";
+import AvatarIcon from "@packages/components/icons/AvatarIcon";
 import SettingMenuItem from "@/components/menus/SettingMenu/SettingMenuItem";
 import { useLoading } from "@/hooks";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 
 interface ProfileTabProps {

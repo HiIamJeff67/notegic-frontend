@@ -1,4 +1,4 @@
-import { loadHighlighter } from "@shared/lib/code/codeHighlighter";
+import { loadHighlighter } from "@packages/lib/code/codeHighlighter";
 import * as React from "react";
 import type { ThemedToken } from "shiki/core";
 

@@ -4,9 +4,9 @@ What Web, Desktop, and a future Mobile app may share, and what stays inside
 one app. Apps do not import one another. `packages/` is the only code they may
 all import.
 
-The current desktop window still aliases `@/` to `apps/web/src`. That alias
-violates this rule. [NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell)
-removes it. A file both apps use moves into `packages/` first.
+The desktop window aliases only its own tree and shared packages.
+[NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell)
+tracks the shell boundary. A file both apps use moves into `packages/` first.
 
 The folder map for `packages/api/`, including paths that are decided and not
 created yet, is [packages/api/README.md](../../../packages/api/README.md). Update
@@ -20,7 +20,7 @@ the other app's UI to take that feature in the same change.
 ## Non-goals
 
 - Moving every reusable-looking component into `packages/`.
-- Sharing pages, feature screens, or platform API callers.
+- Sharing app routes, page/session owners, or platform API callers.
 - Replacing the Web simulator and synchronizer path in this decision.
 - Opening SQLite from Rust or from a Tauri filesystem command.
 
@@ -46,7 +46,7 @@ apps/web/src/api/local/           SQLocal driver and the current Web sync path
 apps/web/src/components/          Web feature components
 apps/web/src/pages/
 apps/web/src/routes/
-apps/web/src/styles/             Web screen styles: auth panel, article, inspector, command palette
+apps/web/src/styles/             Web screen styles: auth panel, article, inspector
 apps/web/src/i18n.ts             Web i18n instance
 
 apps/desktop/src/api/functions/   desktop API callers
@@ -71,28 +71,24 @@ function, or a local driver stays in that app.
 boundaries. An import from one `apps/*` tree into another is not allowed.
 `packages/` may be imported by every app. Package code must not import `apps/*`.
 
-The desktop webview boundaries live beside the Web modules they replace:
-`api/local/db.ts`, `api/local/worker.ts`, `api/local/package.ts`,
-`api/server/request.ts`, and `api/server/asyncLocalStorage.ts`. They exist
-only because the current desktop bundle imports Web modules. They are not a
-database driver. When those Web imports are gone, delete the boundaries.
+Desktop does not keep inert replacements for Web `db.ts`, SQLocal, Start
+server functions, or `node:async_hooks`. Those files existed only while the
+desktop bundle imported Web modules. Native SQLite stays in the sidecar.
 
-### Share primitives, not product UI
+### Keep pages and core UI app-owned
 
-Share a component only when every consumer ships that change together and the
-file has no platform or product data. `packages/ui/shadcn/` meets that bar.
-`charts/`, `commons/`, and `widgets/` are reviewed file by file. Theme tokens,
-scrollbar, loading, sidebar, image, and BlockNote editor styles live in
-`packages/ui/styles/`. Auth panel, article, inspector, and command-palette styles
-stay with the Web screens that import them.
+Pages and core product surfaces belong to each app. Desktop copies the established
+Web structure, then adapts navigation, transport and persistence locally.
+AppUtilitiesWrapper (including AppCommand and AppSidebar), RoutineOverviewer,
+RoutineTaskDependencyGraphEditor, BlockPackEditor and MaterialViewer must not
+share a core UI owner across apps. Keep their dialogs, inspectors and state owners
+with the interaction they belong to; do not replace a copied page with forwarding
+Body/Header components.
 
-Pages stay in the owning app. Feature screens, menus, and dialogs that know
-about shelves, routines, or an agent stay in the owning app. A desktop-only
-feature must be able to ship without editing a shared screen that Web renders.
-
-Copy is the wrong fix for a screen both apps need. If the screen must stay
-identical and ship together, move that one file to `packages/ui/`.
-Until then, each app composes `packages/ui/shadcn` into its own pages.
+Portable shadcn primitives, low-level controls, styles and runtime-neutral
+contracts remain under packages. Reuse those owners before adding a control.
+The `@/` alias resolves to the current app's src; `@packages/` resolves to packages.
+Neither alias permits importing another app's source.
 
 ### Local schema lives under `packages/api/local`
 
@@ -144,8 +140,11 @@ process exits, and holds a transaction for the client that opened it until
 Hooks in `packages/api/hooks/` are the local-first call. A mutation writes
 through the `client`, calls that app's `api/functions/` function, then
 settles the outbox row. `packages/api/hooks/react/` holds the shared shelf
-interaction state and calls those hooks. Web keeps its current provider,
-simulators, and synchronizers until the desktop path is confirmed. The web
+interaction state and calls those hooks. Web keeps its current shelf provider and REST mutation
+simulators/synchronizers until the desktop path is confirmed. GraphQL search
+hooks and their read-only local queries are shared separately under
+`packages/api/hooks/graphql/`; Web still supplies its own SQLocal connection
+and existing search synchronization callbacks. The web
 switch is one change: its SQLocal driver is passed to `client(driver)`, and
 the web shelf path moves onto these hooks together.
 
@@ -161,8 +160,34 @@ performs the call stays in that app's `api/functions/` directory.
 | App | Implementation |
 | --- | --- |
 | Web | TanStack Start server functions |
-| Desktop | TypeScript that calls a Tauri command, or a bearer request. The Rust command stays in `src-tauri` |
+| Desktop | TypeScript calls the existing sidecar with its per-launch token; the sidecar sends the bearer request |
 | Mobile | That platform's request implementation |
+
+Desktop `api/functions/helpers/request.ts` preserves the method, headers, and
+raw body, including multipart files. `POST /request` on the existing sidecar
+allows only configured API origins and first-party request headers. It does
+not forward cookies or follow redirects. API error status and retry metadata
+survive the boundary. No backend CORS exception is needed for the webview.
+`NOTEGIC_API_ORIGINS` overrides the sidecar's ClientGateway and RealtimeGateway
+origins for isolated fixtures or another controlled environment.
+
+API paths must match the gateway's canonical route, including a trailing `/`
+where required. A 301/307 is a transport failure at this boundary because
+redirects are disabled; correct the shared path instead of following a bearer
+request to another URL. The desktop public API probe exercises the actual
+sidecar without credentials and checks that every function receives an API
+response rather than a transport 502.
+
+Web and Desktop own separate LocalPreferencesProvider implementations. They expose
+the existing portable context contract, while Desktop writes its own
+`desktop_preferences` storage key and owns native zoom/device settings. Web keeps
+its existing preference persistence and account synchronizer.
+
+Desktop's station/routine and user hooks copy Web's simulator/synchronizer
+structure, using the connected native `defaultClient` for SQLite. They do not
+import SQLocal, Web server functions or a second database wrapper. Shelf remote
+membership reconciliation remains a separate, unresolved diagnosis; copying a
+routine hook does not authorize changing shelf reconciliation.
 
 The three folders use the same role and the same `api/functions/` path. They
 do not share an implementation. Server functions, cookie CSRF, and Start
@@ -182,6 +207,25 @@ The SQLite driver is the same kind of boundary. Web keeps SQLocal. Desktop
 opens native SQLite in the sidecar. Mobile will use a React Native SQLite
 driver. Rust does not open the database.
 
+### BlockPack document storage
+
+| App | Document bytes |
+| --- | --- |
+| Web | Existing IndexedDB `LocalYjsDocumentStore`, scoped to the account |
+| Desktop | Native SQLite `BlockPackDocument`, through the existing sidecar SQL driver |
+| Mobile | Its own platform storage implementation; no Web or Desktop storage imports |
+
+The shared document schema has a primary/foreign BlockPack ID, snapshot,
+state vector, dirty flag and modification time. Desktop loads the persisted
+snapshot before mounting an editable BlockNote instance. Each save merges with
+the latest stored Yjs update in a transaction and writes snapshot/state vector
+together. Native-only SQLite triggers create the BlockPack metadata and empty
+document alongside Item creation; soft deletion retains the document.
+Membership and write permission are checked at the desktop document boundary.
+Web's coordinator continues to use its existing IndexedDB owner. A shared Yjs
+schema is not a shared persistence implementation or a remote sync connection.
+
+
 ## Validation
 
 - No file under `apps/desktop` imports `apps/web`, and the desktop `@/` alias does not point at `apps/web/src`.
@@ -191,28 +235,15 @@ driver. Rust does not open the database.
 
 ## Current gap
 
-`apps/desktop/tsconfig.json` and `apps/desktop/vite.config.ts` map `@/` to
-`apps/web/src`. The desktop route tree no longer imports Web pages. The alias
-remains because `apps/desktop/src/api/apolloClient.ts` and
-`apps/desktop/src/api/local/db.ts` still reference Web modules.
-`apps/desktop/src/styles.css` sources `apps/web/src`. Those imports
-are not a sharing mechanism. Web and Desktop share a file only after it lives
-in `packages/` and imports neither app.
+Desktop no longer maps `@/` to `apps/web/src`. Dashboard images and the
+workspace overview video that the desktop window renders are copied under
+`apps/desktop/assets`. `packages/ui/styles/globals.css` still lists
+`apps/web/src` as a Tailwind source because the Web app uses that stylesheet
+too. That scan is not a module import.
 
-Until [NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell)
-removes that alias, `desktopRuntimeBoundary` in `apps/desktop/vite.config.ts`
-replaces Web-only runtimes before they execute. The replacements are inert.
-They are not a native database, a bearer client, or a sharing layer. Delete
-them with the alias.
-
-| Import the Web graph reaches | Module the desktop bundle evaluates |
-| --- | --- |
-| Web `api/local/db.ts` | `apps/desktop/src/api/local/db.ts`, which reports the database disabled and read-only |
-| `sqlocal.worker.ts` | `apps/desktop/src/api/local/worker.ts` |
-| `sqlocal` and `sqlocal/drizzle` | `apps/desktop/src/api/local/package.ts` |
-| `@tanstack/start-server-core` | `apps/desktop/src/api/server/request.ts` |
-| `node:async_hooks` | `apps/desktop/src/api/server/asyncLocalStorage.ts` |
-| `apps/web/src/api/functions/*.serverFn.ts` | Functions that reject. The handler bodies are not bundled |
+[NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell)
+still needs a production desktop bundle check for `sqlocal` and
+`@tanstack/react-start`, and a recorded window quit that stops the sidecar.
 
 Desktop does not import the TanStack Start route tree: `apps/web/src/start.ts`,
 `apps/web/src/router.tsx`, `apps/web/src/routeTree.gen.ts`, and
@@ -223,17 +254,28 @@ Screen behavior both trees use lives in the page modules that
 login loader. Route `head()` metadata is not applied. Pages that call
 `usePageTitle` still set `document.title`.
 
-The desktop router uses `apps/desktop/src/api/apolloClient.ts`. That client
-sends the bearer token and does not send cookies or `X-CSRF-Token`. Web
-`apolloClient.ts` remains the cookie client. Mounting the Web pages still
-mounts the hooks they call.
-`apps/web/src/api/functions/headers/csrfToken.ts` reads and writes that cookie.
-Web client functions and the invokers that call them still run. Local
-synchronizers and simulators still import the database boundary. With that
-boundary disabled they do not open SQLocal or native SQLite. Opening `/app`
-without a session follows `UserProvider`: the account request fails, the
-provider ends the session, and the window returns to `/login`.
+Desktop routes are owned by `apps/desktop/src/router.tsx`. API calls stay in
+`apps/desktop/src/api/functions/` and send a bearer token. Web
+`apolloClient.ts` remains the cookie client. Desktop owns its bearer Apollo
+client and a cache scoped to the signed-in account. Both consume the shared
+GraphQL hooks and pagination policies; Web binds SQLocal while Desktop binds
+native SQLite metadata synchronization. This search reuse does not migrate
+Web REST mutations or make Apollo the desktop persistence engine. Native
+search synchronization preserves outstanding local writes and document bytes;
+it does not acknowledge outbox operations. Web shelf mutation simulators and
+synchronizers stay in place until the desktop shelf path is confirmed.
 
-Still absent: native SQLite through the sidecar, a bearer-token API client in
-place of server functions, and an OS keychain session in place of the browser
-cookie. `apps/desktop/src/pages/(playground)/DesktopProbePage.tsx` is an unmounted probe, not the signed-in layout.
+## Full Desktop editor reuse
+
+The full BlockPack, Material and Routine graph surfaces share their UI owners
+in `packages/ui/commons`. Task dialogs, the task inspector, payload templates,
+sharing dialogs and item breadcrumbs have shared owners as well. App routes
+bind session, data queries, navigation and authenticated API actions. Desktop
+never imports Web hooks, server functions or SQLocal.
+
+The WebSocket transport and graph-confirmation transaction live in
+`packages/api`; reconciliation and channel UI state are shared. Document
+storage remains explicit at coordinator construction. Web persists Yjs
+updates/vectors through IndexedDB. Desktop persists them in native SQLite
+schema 10, with a separate rejected update for quota recovery. Web remains
+at schema 8. Mobile must choose its own document storage implementation.

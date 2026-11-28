@@ -1,4 +1,4 @@
-import type { PendingOAuthState } from "@shared/lib/auth/oauthState.type";
+import type { PendingOAuthState } from "@packages/lib/auth/oauthState.type";
 
 export enum SessionStorageKey {
   csrfToken = "CSRFToken",

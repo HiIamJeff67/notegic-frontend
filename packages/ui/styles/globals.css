@@ -3,6 +3,8 @@
 @import "./scrollbar.css";
 @import "./loading.css";
 @import "./sidebar.css";
+@import "./inspector.css";
+@import "./app-command.css";
 
 @source "../../node_modules/@blocknote/shadcn";
 @source "../../apps/web/src";
@@ -101,6 +103,8 @@
   --density-menu-item-height: 2rem;
   /* Align editor context rows with the sidebar navigation rows and separator. */
   --app-toolbar-height: 3rem;
+  --app-toolbar-title-size: 1.25rem;
+  --app-toolbar-title-line-height: 1.75rem;
   --app-navigation-height: calc(
     2 *
     var(--density-menu-item-height) +

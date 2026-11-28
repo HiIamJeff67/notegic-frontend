@@ -1,13 +1,13 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-} from "@shared/components/shadcn/card";
-import { Progress } from "@shared/components/shadcn/progress";
-import { Ring } from "@shared/components/shadcn/ring";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/card";
+import { Progress } from "@packages/components/shadcn/progress";
+import { Ring } from "@packages/components/shadcn/ring";
+import { cn } from "@packages/lib/classname/cn";
 import {
   CheckCircle2Icon,
   ChevronDownIcon,

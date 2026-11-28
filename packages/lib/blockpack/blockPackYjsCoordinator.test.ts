@@ -1,4 +1,4 @@
-jest.mock("@shared/lib/blockpack/localYjsDocumentStore", () => ({
+jest.mock("@packages/lib/blockpack/localYjsDocumentStore", () => ({
   LocalYjsDocumentStore: {
     load: jest.fn(),
     remove: jest.fn(),
@@ -6,9 +6,9 @@ jest.mock("@shared/lib/blockpack/localYjsDocumentStore", () => ({
   },
 }));
 
-import { RealtimeBinaryFrameType } from "@shared/api/websocket/types";
-import { BlockPackYjsCoordinator } from "@shared/lib/blockpack/blockPackYjsCoordinator";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
+import { RealtimeBinaryFrameType } from "@packages/api/websocket/types";
+import { BlockPackYjsCoordinator } from "@packages/lib/blockpack/blockPackYjsCoordinator";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
 import {
   Awareness,
   applyAwarenessUpdate,
@@ -41,7 +41,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       document,
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     const observerDocument = new Y.Doc();
     const observer = new Awareness(observerDocument);
@@ -102,7 +103,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       document,
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     const send = (type: RealtimeBinaryFrameType, payload: Uint8Array) => {
       if (type === RealtimeBinaryFrameType.Awareness)
@@ -135,7 +137,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       document,
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     const originalSend = jest.fn((type: number) => type > 0);
     provider.connect(originalSend);
@@ -174,7 +177,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       document,
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     provider.connect(() => true);
     document.getMap("draft").set("text", "retained");
@@ -200,7 +204,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       document,
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     provider.applyDocumentUpdate(Y.encodeStateAsUpdate(server));
     provider.connect(() => true);
@@ -232,7 +237,8 @@ describe("BlockPackYjsCoordinator", () => {
     const provider = new BlockPackYjsCoordinator(
       new Y.Doc(),
       "block-pack-id" as never,
-      "user-id"
+      "user-id",
+      LocalYjsDocumentStore
     );
     const clearPromise = provider.clearLocalDocument();
 
@@ -245,4 +251,31 @@ describe("BlockPackYjsCoordinator", () => {
     expect(remove).toHaveBeenCalledWith("user-id", "block-pack-id");
     await provider.destroy();
   });
+});
+
+it("persists the rolled-back document instead of restoring a rejected local edit", async () => {
+  load.mockResolvedValue(null);
+  const doc = new Y.Doc();
+  const id = "12345678-1234-4234-8234-123456789abc" as never;
+  const coordinator = new BlockPackYjsCoordinator(
+    doc,
+    id,
+    "user-id",
+    LocalYjsDocumentStore
+  );
+  await coordinator.whenReady();
+  doc.getText("content").insert(0, "Rejected edit");
+  coordinator.setReadOnly(true);
+  doc.getText("content").delete(0, 13);
+  coordinator.setReadOnly(false);
+  coordinator.queueDocumentSnapshot();
+  await coordinator.snapshotLocalDocument();
+  const saved = jest.mocked(LocalYjsDocumentStore.save).mock.calls.at(-1)!;
+  const restored = new Y.Doc();
+  Y.applyUpdate(restored, saved[2]);
+  expect(restored.getText("content").toString()).toBe("");
+  expect(saved[4]).toBe(true);
+  await coordinator.destroy();
+  restored.destroy();
+  doc.destroy();
 });

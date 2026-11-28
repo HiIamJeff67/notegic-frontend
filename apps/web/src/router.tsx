@@ -4,7 +4,6 @@ import { createApolloClient } from "@/api/apolloClient";
 import { routeTree } from "./routeTree.gen";
 import { Register } from "@/api/functions/auth.serverFn";
 
-
 const rawBasePath =
   import.meta.env.VITE_APP_BASE_PATH ||
   (import.meta.env.PROD ? "/" : "/development/v1");

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useBackgroundImages } from "@/hooks/useBackgroundImages";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 
 interface ProgressiveBackgroundProps
   extends React.HTMLAttributes<HTMLDivElement> {

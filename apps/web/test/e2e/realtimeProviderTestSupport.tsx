@@ -1,13 +1,14 @@
+import { RealtimeProvider } from "@/providers/RealtimeProvider";
 import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import { RealtimePermission } from "@shared/api/interfaces/enums";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
-import { getDefaultBlockPackMeta } from "@shared/reducers/blockPackMeta.reducer";
+import { RealtimePermission } from "@packages/api/interfaces/enums";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { getDefaultBlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import type { UUID } from "crypto";
 import { type ContextType, useContext, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { useBlockPackRealtimeChannel } from "@/hooks/useRealtime";
+import { useBlockPackRealtimeChannel } from "@packages/components/hooks/useRealtime";
 import { AppRouterActionsContext } from "@/providers/AppRouterProvider";
 import {
   BlockEditorContext,
@@ -16,11 +17,8 @@ import {
 import {
   defaultLocalPreferences,
   LocalPreferencesContext,
-} from "@/providers/LocalPreferencesProvider";
-import {
-  type RealtimeBlockPackChannel,
-  RealtimeProvider,
-} from "@/providers/RealtimeProvider";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
+import { type RealtimeBlockPackChannel } from "@packages/components/providers/RealtimeProvider";
 import { UserContext } from "@/providers/UserProvider";
 
 export const mountRealtimeProviderExample = (

@@ -1,5 +1,5 @@
-import { Slider } from "@shared/components/shadcn/slider";
-import { Switch } from "@shared/components/shadcn/switch";
+import { Slider } from "@packages/components/shadcn/slider";
+import { Switch } from "@packages/components/shadcn/switch";
 import { TimerSetting } from "@widgets/basic/TimerWidget/setting/timerSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
@@ -7,7 +7,7 @@ import {
   EditWidgetDialogOption,
   EditWidgetDialogSeparator,
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface EditTimerWidgetDialogContentProps {
   setting: TimerSetting;

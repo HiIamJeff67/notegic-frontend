@@ -3,19 +3,19 @@ import { blocksToYDoc } from "@blocknote/core/yjs";
 import { SideMenuController } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/core/style.css";
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import {
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
-} from "@shared/lib/blockpack";
-import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@shared/lib/blockpack/blockPackYjsCoordinator";
-import { DefaultStandardTheme } from "@shared/lib/theme/defaults";
+} from "@packages/lib/blockpack";
+import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@packages/lib/blockpack/blockPackYjsCoordinator";
+import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
 import { createRoot, type Root } from "react-dom/client";
 import * as Y from "yjs";
 import BlockSideMenu from "@/components/core/BlockPackEditor/BlockSideMenu";
 import CreateBlockPackPayloadTemplateEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateBlockPackPayloadEditor/CreateBlockPackPayloadTemplateEditor";
-import { ThemeContext } from "@shared/hooks/providers/ThemeProvider";
-import "@shared/styles/block-editor.css";
+import { ThemeContext } from "@packages/hooks/providers/ThemeProvider";
+import "@packages/styles/block-editor.css";
 import { CreateBlockPack } from "@/api/functions/blockPack.serverFn";
 
 export const editors: Record<
@@ -132,6 +132,6 @@ export {
   codeLanguages,
   getCodeHighlighter,
   loadHighlighter,
-} from "@shared/lib/code/codeHighlighter";
+} from "@packages/lib/code/codeHighlighter";
 export { getSuggestionItems } from "@/components/core/BlockPackEditor/SuggestionMenu";
 export { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME, Y };

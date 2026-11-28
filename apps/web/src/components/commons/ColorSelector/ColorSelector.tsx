@@ -1,20 +1,20 @@
-import Closeable from "@shared/components/commons/Closeable/Closeable";
-import ColorPicker from "@shared/components/commons/ColorPicker/ColorPicker";
-import { Button } from "@shared/components/shadcn/button";
+import Closeable from "@packages/components/commons/Closeable/Closeable";
+import ColorPicker from "@packages/components/commons/ColorPicker/ColorPicker";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { useStateTrigger } from "@shared/hooks/useStateTrigger";
-import { tError } from "@shared/i18n/error";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/popover";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
+import { tError } from "@packages/i18n/error";
+import { cn } from "@packages/lib/classname/cn";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import { isColor } from "@shared/lib/string/color";
-import toast from "@shared/components/toast/toast";
+} from "@packages/lib/storage/localStorage";
+import { isColor } from "@packages/lib/string/color";
+import toast from "@packages/components/toast/toast";
 import {
   CheckIcon,
   ChevronDownIcon,
@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useUser } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface ColorSelectorProps {
   value: string;

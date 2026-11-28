@@ -1,5 +1,8 @@
-import { AccessControlPermission } from "@shared/api/interfaces/enums";
-import { BlockPackNode, MaterialNode } from "@shared/lib/shelf/itemNodes.type";
+import { AccessControlPermission } from "@packages/api/interfaces/enums";
+import {
+  BlockPackNode,
+  MaterialNode,
+} from "@packages/lib/shelf/itemNodes.type";
 import type { UUID } from "crypto";
 
 type ShelfType = "RootShelf" | "SubShelf";

@@ -5,7 +5,7 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@shared/components/shadcn/breadcrumb";
+} from "@packages/components/shadcn/breadcrumb";
 import { Fragment, useLayoutEffect, useRef } from "react";
 
 const AppCommandPath = ({

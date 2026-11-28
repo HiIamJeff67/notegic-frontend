@@ -1,12 +1,12 @@
 import Image, {
   type ImageLoadingStatus,
-} from "@shared/components/commons/Image/Image";
-import { Button } from "@shared/components/shadcn/button";
+} from "@packages/components/commons/Image/Image";
+import { Button } from "@packages/components/shadcn/button";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import UploadImageDialog from "@/components/dialogs/ImageDialog/UploadImageDialog";
 import ModifyImageHover from "@/components/hovers/ModifyImageHover/ModifyImageHover";
-import AvatarIcon from "@shared/components/icons/AvatarIcon";
+import AvatarIcon from "@packages/components/icons/AvatarIcon";
 
 export const imageStatuses: ImageLoadingStatus[] = [];
 export const imageEvents: string[] = [];

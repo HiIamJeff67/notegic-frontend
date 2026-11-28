@@ -1,6 +1,6 @@
 import type { UUID } from "crypto";
 import { Suspense, useEffect } from "react";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useStationRoutine } from "@/hooks";
 import RoutineOverviewerContent from "../RoutineOverviewerContent";
 

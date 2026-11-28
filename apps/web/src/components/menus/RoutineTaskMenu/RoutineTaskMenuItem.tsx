@@ -6,28 +6,28 @@ import {
   ContextMenuLabel,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
+} from "@packages/components/shadcn/hover-card";
 import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
-} from "@shared/components/shadcn/sidebar";
-import { tError } from "@shared/i18n/error";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sidebar";
+import { tError } from "@packages/i18n/error";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import toast from "@packages/components/toast/toast";
 import { Copy, HistoryIcon, SquarePen, Trash2 } from "lucide-react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useHardDeleteMyRoutineTaskById } from "@/api/hooks/routineTask.hook";
 import HoverDetailCard from "@/components/commons/HoverDetailCard/HoverDetailCard";
-import RoutineTaskStatusDot from "@/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
+import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
 import SidebarHoverCard from "@/components/core/AppUtilitiesWrapper/SidebarHoverCard/SidebarHoverCard";
 import { useMobile, useModal, useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 
 interface RoutineTaskMenuItemProps {
   routineTask: RoutineTaskNode;

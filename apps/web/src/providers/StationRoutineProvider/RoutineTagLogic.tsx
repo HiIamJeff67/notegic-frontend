@@ -1,28 +1,28 @@
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import {
   SupportedIcon as GraphQLSupportedIcon,
   SearchRoutineTagSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
-import { SupportedIcon } from "@shared/api/interfaces/enums";
-import type { UpdateMyRoutineTagByIdRequest } from "@shared/api/interfaces/routineTag.interface";
-import { CreateRoutineTagRequestSchema } from "@shared/api/interfaces/routineTag.interface";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import toast from "@shared/components/toast/toast";
+} from "@packages/api/graphql/generated/graphql";
+import { SupportedIcon } from "@packages/api/interfaces/enums";
+import type { UpdateMyRoutineTagByIdRequest } from "@packages/api/interfaces/routineTag.interface";
+import { CreateRoutineTagRequestSchema } from "@packages/api/interfaces/routineTag.interface";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRoutineTagsLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTags";
+import { useSearchRoutineTagsLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTags";
 import {
   useCreateRoutineTag,
   useHardDeleteMyRoutineTagById,
   useUpdateMyRoutineTagById,
 } from "@/api/hooks/routineTag.hook";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 
 interface UseRoutineTagLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;

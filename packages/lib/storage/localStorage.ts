@@ -1,4 +1,4 @@
-import { ThemeData } from "@shared/lib/theme/theme.type";
+import { ThemeData } from "@packages/lib/theme/theme.type";
 
 export enum LocalStorageKey {
   theme = "theme",
@@ -9,6 +9,7 @@ export enum LocalStorageKey {
   colors = "colors",
   timeRailsStationIndexes = "time_rails_station_indexes",
   routineOverviewCharts = "routine_overview_charts",
+  desktopPreferences = "desktop_preferences",
   localPreferences = "local_preferences",
   settingsDisplayMode = "settings_display_mode",
   dashboardBackgroundImage = "dashboard_background_image",
@@ -25,6 +26,7 @@ export interface LocalStorageItem {
   [LocalStorageKey.colors]: string | null;
   [LocalStorageKey.timeRailsStationIndexes]: string[] | null;
   [LocalStorageKey.routineOverviewCharts]: string[] | null;
+  [LocalStorageKey.desktopPreferences]: unknown | null;
   [LocalStorageKey.localPreferences]: unknown | null;
   [LocalStorageKey.settingsDisplayMode]: SettingsDisplayMode | null;
   [LocalStorageKey.dashboardBackgroundImage]: string | null;

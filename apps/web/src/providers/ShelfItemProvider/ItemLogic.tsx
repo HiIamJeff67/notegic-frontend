@@ -3,18 +3,24 @@ import {
   type SearchItemInput,
   SearchItemSortBy,
   SearchSortOrder,
-} from "@shared/api/graphql/generated/graphql";
-import toast from "@shared/components/toast/toast";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { LRUCache } from "@shared/lib/cache/LRUCache";
-import { MaxSearchLimit } from "@shared/lib/search/limits";
-import { BlockPackNode, MaterialNode } from "@shared/lib/shelf/itemNodes.type";
-import { RootShelf } from "@shared/lib/shelf/rootShelf";
-import { RootShelfNode, SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
+} from "@packages/api/graphql/generated/graphql";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
+import {
+  BlockPackNode,
+  MaterialNode,
+} from "@packages/lib/shelf/itemNodes.type";
+import { RootShelf } from "@packages/lib/shelf/rootShelf";
+import {
+  RootShelfNode,
+  SubShelfNode,
+} from "@packages/lib/shelf/shelfNodes.type";
 import {
   AnalysisStatus,
   ShelfTreeSummary,
-} from "@shared/lib/shelf/summary.type";
+} from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 import {
   Dispatch,
@@ -30,7 +36,7 @@ import {
   useDeleteMyBlockPackById,
   useUpdateMyBlockPackById,
 } from "@/api/hooks/blockPack.hook";
-import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
+import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
 import {
   useCreateMyMaterial,
   useDeleteMyMaterialById,

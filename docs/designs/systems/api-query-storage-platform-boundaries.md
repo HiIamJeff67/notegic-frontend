@@ -36,6 +36,24 @@ TanStack Query configuration can be shared when it remains runtime-neutral.
 Focus/online managers, persistence, hydration, and app lifecycle integration
 are supplied by each application.
 
+## Shared GraphQL search
+
+`packages/api/hooks/graphql/` owns Apollo search hooks, cache/pagination
+policies and read-only local query adapters. `LocalSearchProvider` receives the
+app's account scope, flags, database-bound adapters and search synchronizers.
+The shared layer imports neither SQLocal nor an app's request implementation.
+Transport failures may read authorized local metadata; HTTP 401/403 and query
+errors do not fall back to cached data.
+
+Web retains its cookie/CSRF Apollo transport, SQLocal lifecycle, existing search
+synchronizers and REST mutation simulators. Desktop owns a bearer Apollo client
+per account, forwards through its existing native request boundary, and writes
+search metadata to native SQLite in scoped transactions. Outstanding native
+local edits are protected; observing a search result never acknowledges an
+outbox operation. Apollo is an in-memory read cache, not the desktop persistence
+engine. Document snapshots/vectors remain separate: Web IndexedDB, Desktop
+`BlockPackDocument`, and a future Mobile-owned implementation.
+
 ## Current Web responsibilities
 
 The current Web implementation owns the following runtime responsibilities

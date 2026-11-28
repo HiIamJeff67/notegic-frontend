@@ -11,18 +11,21 @@ import {
   type SearchRoutinesQuery,
   type SearchStationsQuery,
   type SearchSubShelvesQuery,
-} from "@shared/api/graphql/generated/graphql";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
-import { Input } from "@shared/components/shadcn/input";
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/api/graphql/generated/graphql";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Input } from "@packages/components/shadcn/input";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import {
   ToggleGroup,
   ToggleGroupItem,
-} from "@shared/components/shadcn/toggle-group";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/toggle-group";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { ArchiveRestoreIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import DeleteShelfItemDialog from "@/components/dialogs/ShelfItemDialogs/DeleteShelfItemDialog/DeleteShelfItemDialog";
@@ -33,16 +36,16 @@ import {
   RoutineIcon,
   StationIcon,
   SubShelfIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/icons/WorkspaceEntityIcons";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
 import {
   getTrashEntryKey,
   type TrashEntry,
   useTrashActions,
-} from "./useTrashActions";
+} from "@/hooks/useTrashActions";
 
 type TrashItemType = TrashEntry["type"];
 

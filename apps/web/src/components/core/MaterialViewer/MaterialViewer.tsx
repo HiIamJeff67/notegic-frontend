@@ -1,8 +1,7 @@
-import { MaterialContentType } from "@shared/api/interfaces/enums";
-import { MaterialMeta } from "@shared/reducers/materialMeta.reducer";
+import { MaterialContentType } from "@packages/api/interfaces/enums";
+import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { lazy, Suspense, useMemo } from "react";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
-import { useShelfItem } from "@/hooks";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import MaterialAudioViewerContent from "./MaterialAudioViewerContent";
 import MaterialImageViewerContent from "./MaterialImageViewerContent";
 import MaterialTextViewerContent from "./MaterialTextViewerContent";
@@ -22,14 +21,6 @@ interface MaterialViewerProps {
 }
 
 const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
-  const shelfItemManager = useShelfItem();
-  const viewerMeta = {
-    ...materialMeta,
-    name: shelfItemManager.isItemNodeEditing(materialMeta.id)
-      ? shelfItemManager.editItemName
-      : materialMeta.name,
-  };
-
   const materialContentType = useMemo(() => {
     const mediaType = materialMeta.contentType.trim().toLowerCase();
     return Object.values(MaterialContentType).find(
@@ -51,7 +42,7 @@ const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
               return (
                 <MaterialImageViewerContent
                   file={file}
-                  meta={viewerMeta}
+                  meta={materialMeta}
                   materialContentType={materialContentType}
                 />
               );
@@ -60,7 +51,7 @@ const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
               return (
                 <MaterialVideoViewerContent
                   file={file}
-                  meta={viewerMeta}
+                  meta={materialMeta}
                   materialContentType={materialContentType}
                 />
               );
@@ -68,12 +59,14 @@ const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
               return (
                 <MaterialAudioViewerContent
                   file={file}
-                  meta={viewerMeta}
+                  meta={materialMeta}
                   materialContentType={materialContentType}
                 />
               );
             case MaterialContentType.PDF:
-              return <MaterialPDFViewerContent meta={viewerMeta} file={file} />;
+              return (
+                <MaterialPDFViewerContent meta={materialMeta} file={file} />
+              );
             case MaterialContentType.JSON:
             case MaterialContentType.Markdown:
             case MaterialContentType.PlainText:
@@ -81,7 +74,7 @@ const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
               return (
                 <MaterialTextViewerContent
                   file={file}
-                  meta={viewerMeta}
+                  meta={materialMeta}
                   materialContentType={materialContentType}
                 />
               );
@@ -89,7 +82,7 @@ const MaterialViewer = ({ materialMeta, file }: MaterialViewerProps) => {
               return (
                 <MaterialUnsupportedViewerContent
                   file={file}
-                  meta={viewerMeta}
+                  meta={materialMeta}
                   materialContentType={materialContentType}
                 />
               );

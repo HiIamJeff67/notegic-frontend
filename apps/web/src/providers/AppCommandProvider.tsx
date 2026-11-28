@@ -1,28 +1,34 @@
-import { ItemType as GraphQLItemType } from "@shared/api/graphql/generated/graphql";
-import { AllUserStatus, UserStatus } from "@shared/api/interfaces/enums";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { AllLanguageData } from "@shared/i18n/availableLanguages";
-import { tError } from "@shared/i18n/error";
-import { matchesSearch } from "@shared/lib/search/searchPage";
+import { simulateLocalSearch } from "@/api/local/search";
+import { ItemType as GraphQLItemType } from "@packages/api/graphql/generated/graphql";
+import { AllUserStatus, UserStatus } from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { AllLanguageData } from "@packages/i18n/availableLanguages";
+import { tError } from "@packages/i18n/error";
+import { matchesSearch } from "@packages/lib/search/searchPage";
 import type {
   BlockPackNode,
   MaterialNode,
-} from "@shared/lib/shelf/itemNodes.type";
-import type { SubShelfNode } from "@shared/lib/shelf/shelfNodes.type";
+} from "@packages/lib/shelf/itemNodes.type";
+import type { SubShelfNode } from "@packages/lib/shelf/shelfNodes.type";
 import {
   AnalysisStatus,
   type ShelfTreeSummary,
-} from "@shared/lib/shelf/summary.type";
+} from "@packages/lib/shelf/summary.type";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/lib/storage/localStorage";
+import {
+  AppCommandContext,
+  type AppCommandCandidate,
+  type AppCommandHint,
+  type AppCommandIcon,
+} from "@packages/components/hooks/useAppCommand";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import type { UUID } from "crypto";
 import { eq } from "drizzle-orm";
 import {
-  createContext,
   type ReactNode,
   useCallback,
   useContext,
@@ -31,30 +37,34 @@ import {
   useState,
 } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchBlockPacksLazyQuery } from "@/api/hooks/graphql/useSearchBlockPacks";
-import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
-import { useSearchMaterialsLazyQuery } from "@/api/hooks/graphql/useSearchMaterials";
-import { useSearchRoutinesLazyQuery } from "@/api/hooks/graphql/useSearchRoutines";
-import { useSearchRoutineTagsLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTags";
-import { useSearchRoutineTasksLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
-import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
-import { useSearchStationsLazyQuery } from "@/api/hooks/graphql/useSearchStations";
-import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
+import { useSearchBlockPacksLazyQuery } from "@packages/api/hooks/graphql/useSearchBlockPacks";
+import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
+import { useSearchMaterialsLazyQuery } from "@packages/api/hooks/graphql/useSearchMaterials";
+import { useSearchRoutinesLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
+import { useSearchRoutineTagsLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTags";
+import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
+import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
+import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
+import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
 import { useUpdateMe } from "@/api/hooks/user.hook";
 import { localDB } from "@/api/local/db";
-import { RootShelf, SubShelf, UsersToShelves } from "@shared/api/local/schemas";
-import { ItemLocalSimulator } from "@/api/local/simulators/item.simulator";
+import {
+  RootShelf,
+  SubShelf,
+  UsersToShelves,
+} from "@packages/api/local/schemas";
+import { simulateSearchItems } from "@packages/api/hooks/graphql/adapters/item.adapter";
 import { useAppRouter } from "@/hooks/useAppRouter";
-import { useDebounceValue } from "@shared/hooks/useDebounce";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTheme } from "@shared/hooks/useTheme";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTheme } from "@packages/hooks/useTheme";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
-import { LoadingContext } from "@/providers/LoadingProvider";
+import { LoadingContext } from "@packages/components/providers/LoadingProvider";
 import {
   type Density,
   LocalPreferencesContext,
-} from "@/providers/LocalPreferencesProvider";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
 import { ModalContext } from "@/providers/ModalProvider";
 import { SettingsDisplayContext } from "@/providers/SettingsDisplayProvider";
 import { ShelfItemContext } from "@/providers/ShelfItemProvider/ShelfItemProvider";
@@ -154,82 +164,6 @@ type SearchHit = {
   stationId?: UUID;
   taskIds?: UUID[];
 };
-
-export type AppCommandIcon =
-  | "dashboard"
-  | "routines"
-  | "trash"
-  | "document"
-  | "preferences"
-  | "shelves"
-  | "station"
-  | "routineTag"
-  | "rootShelf"
-  | "subShelf"
-  | "material"
-  | "blockPack"
-  | "routine"
-  | "routineTask"
-  | "orchestrate"
-  | "overview"
-  | "records"
-  | "create"
-  | "report"
-  | "rename"
-  | "inspector"
-  | "account"
-  | "appearance"
-  | "editor"
-  | "offline"
-  | "privacy"
-  | "browser"
-  | "notifications"
-  | "about"
-  | "identity"
-  | "keys"
-  | "upgrade"
-  | "security"
-  | "binding"
-  | "accountChanges";
-
-export type AppCommandHint =
-  | "command"
-  | "domain"
-  | "operation"
-  | "setting"
-  | "rootShelf"
-  | "subShelf"
-  | "material"
-  | "blockPack"
-  | "station"
-  | "routine"
-  | "routineTag"
-  | "routineTask";
-
-export type AppCommandCandidate = {
-  id: string;
-  label: string;
-  hint: AppCommandHint;
-  icon?: AppCommandIcon;
-  group: "navigation" | "domain" | "settings" | "operation" | "instance";
-};
-
-type AppCommandContextValue = {
-  query: string;
-  setQuery: (query: string) => void;
-  steps: CommandStep[];
-  path: string[];
-  prompt: string | null;
-  candidates: AppCommandCandidate[];
-  choose: (id: string) => boolean | Promise<boolean>;
-  visit: (index: number) => void;
-  back: () => void;
-  reset: () => void;
-};
-
-export const AppCommandContext = createContext<AppCommandContextValue | null>(
-  null
-);
 
 const searchHit = (node: {
   id?: string;
@@ -642,7 +576,8 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
           parentSubShelfId: lockedSubShelf.id,
           rootShelfId: lockedSubShelf.rootShelfId,
         };
-        const simulated = await ItemLocalSimulator.simulateSearchItems(
+        const simulated = await simulateLocalSearch(
+          simulateSearchItems,
           input
         ).catch(() => undefined);
         const hits = new Map<string, SearchHit>();
@@ -2710,7 +2645,7 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
     setSteps(current => (current.length === 0 ? current : []));
   }, []);
 
-  const value = useMemo<AppCommandContextValue>(
+  const value = useMemo(
     () => ({
       query,
       setQuery,

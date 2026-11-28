@@ -1,15 +1,16 @@
-import { getQueryClient } from "@shared/api/queryClient";
+import { getQueryClient } from "@packages/api/queryClient";
+import { LoadingProvider } from "@packages/components/providers/LoadingProvider";
+import { LocalPreferencesProvider } from "@packages/hooks/providers/LocalPreferencesProvider";
+import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
+import { ThemeProvider } from "@packages/hooks/providers/ThemeProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
 import { LocalDBRecoveryCover } from "@/components/covers/LocalDBRecoveryCover/LocalDBRecoveryCover";
 import { AppRouterProvider } from "@/providers/AppRouterProvider";
 import { AuthCodeProvider } from "@/providers/AuthCodeProvider";
 import { ClipboardGuardProvider } from "@/providers/ClipboardGuardProvider";
-import { LoadingProvider } from "@/providers/LoadingProvider";
-import { LocalPreferencesProvider } from "@/providers/LocalPreferencesProvider";
+import { LocalDataMaintenanceProvider } from "@/providers/LocalDataMaintenanceProvider";
 import { PerformanceProvider } from "@/providers/PerformanceProvider";
-import { ScreenProvider } from "@shared/hooks/providers/ScreenProvider";
-import { ThemeProvider } from "@shared/hooks/providers/ThemeProvider";
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const queryClient = getQueryClient();
@@ -23,6 +24,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               <AppRouterProvider>
                 <ThemeProvider>
                   <LocalPreferencesProvider>
+                    <LocalDataMaintenanceProvider />
                     <ClipboardGuardProvider>
                       <LocalDBRecoveryCover />
                       {children}

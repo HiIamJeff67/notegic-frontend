@@ -1,5 +1,5 @@
-import { useTranslation } from "@shared/hooks/useTranslation";
-import { formatTimezone } from "@shared/lib/time/timezone";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { formatTimezone } from "@packages/lib/time/timezone";
 import { TimeZones } from "@widgets/basic/ClockWidget/data/timeZones";
 import {
   ClockSetting,
@@ -7,7 +7,7 @@ import {
 } from "@widgets/basic/ClockWidget/setting/clockSetting";
 import { WidgetProps } from "@widgets/widget";
 import { useEffect, useMemo, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import EditClockWidgetDialog from "./EditClockWidgetDialog";
 
 const ClockWidget = ({

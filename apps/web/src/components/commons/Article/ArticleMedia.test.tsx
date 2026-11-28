@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { ArticleImage } from "@/components/commons/Article/ArticleImage";
 import { ArticleVideo } from "@/components/commons/Article/ArticleVideo";
 
-jest.mock("@shared/styles/image.css", () => ({}));
-jest.mock("@/hooks/useLocalPreferences", () => ({
+jest.mock("@packages/styles/image.css", () => ({}));
+jest.mock("@packages/hooks/useLocalPreferences", () => ({
   useLocalPreferences: () => ({ preferences: { reduceMotion: false } }),
 }));
 jest.mock("react-i18next", () => ({

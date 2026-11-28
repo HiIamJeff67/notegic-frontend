@@ -1,18 +1,17 @@
+import { useAppCommand } from "@packages/components/hooks/useAppCommand";
 import {
   Command,
   CommandEmpty,
   CommandGroup,
   CommandInput,
-} from "@shared/components/shadcn/command";
+} from "@packages/components/shadcn/command";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { defaultFilter } from "cmdk";
 import { GripHorizontalIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
-import { useAppCommand } from "@/hooks/useAppCommand";
-import { useTranslation } from "@shared/hooks/useTranslation";
 import AppCommandContent from "./AppCommandContent";
 import AppCommandItem from "./AppCommandItem";
 import AppCommandPath from "./AppCommandPath";
-import "@/styles/app-command.css";
 
 const AppCommand = () => {
   const { t } = useTranslation();
@@ -79,103 +78,100 @@ const AppCommand = () => {
         </div>
       )}
       {open && (
-        <>
-          <div
-            id={panelId}
-            role="dialog"
-            aria-label={t("common.commandPalette")}
-            className="app-command-panel pointer-events-auto absolute overflow-hidden text-popover-foreground"
+        <div
+          id={panelId}
+          role="dialog"
+          aria-label={t("common.commandPalette")}
+          className="app-command-panel pointer-events-auto absolute overflow-hidden text-popover-foreground"
+        >
+          <Command
+            className="bg-transparent"
+            filter={(_value, search, keywords) =>
+              defaultFilter(keywords?.join(" ") ?? "", search)
+            }
           >
-            <Command
-              className="bg-transparent"
-              filter={(_value, search, keywords) =>
-                defaultFilter(keywords?.join(" ") ?? "", search)
-              }
-            >
-              <CommandInput
-                autoFocus
-                value={command.query}
-                onValueChange={command.setQuery}
-                placeholder={t("common.searchCommands")}
-              />
-              <AppCommandPath
-                path={command.path}
-                prompt={command.prompt}
-                onVisit={command.visit}
-              />
-              <AppCommandContent>
-                <CommandEmpty>{t("common.commandEmpty")}</CommandEmpty>
-                {(
-                  [
-                    "navigation",
-                    "domain",
-                    "settings",
-                    "operation",
-                    "instance",
-                  ] as const
-                ).map(group => {
-                  const title =
-                    group === "navigation"
-                      ? t("common.commandNavigation")
-                      : group === "settings"
-                        ? command.steps.some(
-                            step =>
-                              step.kind === "domain" &&
-                              (step.domain === "preferences" ||
-                                step.domain === "account")
-                          )
-                          ? t("common.commandQuickSettings")
-                          : t("common.commandSettings")
-                        : group === "operation"
-                          ? t("common.commandActions")
-                          : group === "domain" && command.steps.length === 0
-                            ? t("common.commandDomains")
-                            : t("common.commandSubdomains");
-                  const items = command.candidates.filter(
-                    item => item.group === group
-                  );
-                  const inSettings = command.steps.some(
-                    step =>
-                      step.kind === "domain" &&
-                      (step.domain === "preferences" ||
-                        step.domain === "account")
-                  );
-                  const visible =
-                    command.query.trim() === "" &&
-                    inSettings &&
-                    (group === "navigation" || group === "settings")
-                      ? items.slice(0, 8)
-                      : items;
-                  if (visible.length === 0) return null;
-                  return (
-                    <CommandGroup
-                      key={group}
-                      heading={title}
-                      className="overflow-visible p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-left [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-normal [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:gap-1"
-                    >
-                      {visible.map(item => (
-                        <AppCommandItem
-                          key={item.id}
-                          id={item.id}
-                          label={item.label}
-                          hint={item.hint}
-                          icon={item.icon}
-                          onSelect={() => {
-                            void Promise.resolve(command.choose(item.id)).then(
-                              finished => {
-                                if (finished) setOpen(false);
-                              }
-                            );
-                          }}
-                        />
-                      ))}
-                    </CommandGroup>
-                  );
-                })}
-              </AppCommandContent>
-            </Command>
-          </div>
-        </>
+            <CommandInput
+              autoFocus
+              value={command.query}
+              onValueChange={command.setQuery}
+              placeholder={t("common.searchCommands")}
+            />
+            <AppCommandPath
+              path={command.path}
+              prompt={command.prompt}
+              onVisit={command.visit}
+            />
+            <AppCommandContent>
+              <CommandEmpty>{t("common.commandEmpty")}</CommandEmpty>
+              {(
+                [
+                  "navigation",
+                  "domain",
+                  "settings",
+                  "operation",
+                  "instance",
+                ] as const
+              ).map(group => {
+                const title =
+                  group === "navigation"
+                    ? t("common.commandNavigation")
+                    : group === "settings"
+                      ? command.steps.some(
+                          step =>
+                            step.kind === "domain" &&
+                            (step.domain === "preferences" ||
+                              step.domain === "account")
+                        )
+                        ? t("common.commandQuickSettings")
+                        : t("common.commandSettings")
+                      : group === "operation"
+                        ? t("common.commandActions")
+                        : group === "domain" && command.steps.length === 0
+                          ? t("common.commandDomains")
+                          : t("common.commandSubdomains");
+                const items = command.candidates.filter(
+                  item => item.group === group
+                );
+                const inSettings = command.steps.some(
+                  step =>
+                    step.kind === "domain" &&
+                    (step.domain === "preferences" || step.domain === "account")
+                );
+                const visible =
+                  command.query.trim() === "" &&
+                  inSettings &&
+                  (group === "navigation" || group === "settings")
+                    ? items.slice(0, 8)
+                    : items;
+                if (visible.length === 0) return null;
+                return (
+                  <CommandGroup
+                    key={group}
+                    heading={title}
+                    className="overflow-visible p-0 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-left [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:font-normal [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:gap-1"
+                  >
+                    {visible.map(item => (
+                      <AppCommandItem
+                        key={item.id}
+                        id={item.id}
+                        label={item.label}
+                        hint={item.hint}
+                        icon={item.icon}
+                        onSelect={() => {
+                          void Promise.resolve(command.choose(item.id)).then(
+                            finished => {
+                              if (finished) setOpen(false);
+                            }
+                          );
+                        }}
+                      />
+                    ))}
+                  </CommandGroup>
+                );
+              })}
+            </AppCommandContent>
+          </Command>
+        </div>
       )}
     </div>
   );

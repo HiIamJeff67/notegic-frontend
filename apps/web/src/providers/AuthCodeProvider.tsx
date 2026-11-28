@@ -1,4 +1,4 @@
-import { AuthCodeBlockedSecond } from "@shared/lib/auth/oauthState.type";
+import { AuthCodeBlockedSecond } from "@packages/lib/auth/oauthState.type";
 import {
   createContext,
   type ReactNode,

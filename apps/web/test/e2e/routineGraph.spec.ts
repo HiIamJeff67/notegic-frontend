@@ -5,7 +5,7 @@ import {
   type Route,
   test,
 } from "@playwright/test";
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
 import { makeSerovalPlugin } from "@tanstack/router-core";
 import { fromJSON, toCrossJSONAsync } from "seroval";
 import { apiErrorSerializationAdapter } from "@/adapters/apiErrorSerialization.adapter";
@@ -37,7 +37,7 @@ const respondGraphSave = async (route: Route, page: Page) => {
     data: { body },
   } = fromJSON(route.request().postDataJSON()) as {
     data: {
-      body: import("@shared/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"];
+      body: import("@packages/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"];
     };
   };
   const graph = await page.evaluate(async body => {
@@ -290,7 +290,7 @@ test("real workspace Provider preserves the current Routine, sibling data and ex
   page,
 }) => {
   test.setTimeout(60_000);
-  const writes: import("@shared/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"][] =
+  const writes: import("@packages/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"][] =
     [];
   await page.route("**/_serverFn/**", async route => {
     if (route.request().method() !== "POST") return route.abort("failed");
@@ -636,7 +636,7 @@ test("layout Save submits final Start and Action positions only after an explici
 test("Start creation and later layout edits stay local until one atomic save", async ({
   page,
 }) => {
-  const writes: import("@shared/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"][] =
+  const writes: import("@packages/api/interfaces/routineTaskDependency.interface").UpdateRoutineTaskGraphByRoutineIdRequest["body"][] =
     [];
   await page.route("**/_serverFn/**", async route => {
     if (route.request().method() !== "POST") return route.abort("failed");
@@ -987,21 +987,7 @@ test("version conflicts preserve drafts and require review plus a separate atomi
     const { RoutineLocalSimulator } = await load(
       "/src/api/local/simulators/routine.simulator.ts"
     );
-    const { GetMyRoutineById } = await load(
-      "/src/api/functions/routine.serverFn.ts"
-    );
-    const { GetMyRoutineTasksByRoutineId } = await load(
-      "/src/api/functions/routineTask.serverFn.ts"
-    );
-    const { GetRoutineTaskDependenciesByRoutineId } = await load(
-      "/src/api/functions/routineTaskDependency.serverFn.ts"
-    );
     return {
-      urls: {
-        parent: GetMyRoutineById.url,
-        tasks: GetMyRoutineTasksByRoutineId.url,
-        dependencies: GetRoutineTaskDependenciesByRoutineId.url,
-      },
       parent: {
         ...(await RoutineLocalSimulator.simulateGetMyRoutineById({
           param: { routineId: "12345678-1234-4234-8234-123456789abc" },
@@ -1043,7 +1029,10 @@ test("version conflicts preserve drafts and require review plus a separate atomi
         ? JSON.parse(new URL(request.url()).searchParams.get("payload")!)
         : request.postDataJSON();
     const { data } = fromJSON(payload) as {
-      data: { body?: { expectedDefinitionVersion: number } };
+      data: {
+        body?: { expectedDefinitionVersion: number };
+        param?: { routineTaskId?: string };
+      };
     };
     if (data.body) {
       writes++;
@@ -1061,13 +1050,19 @@ test("version conflicts preserve drafts and require review plus a separate atomi
       return route.abort("failed");
     }
     const path = new URL(request.url()).pathname;
-    const parentRead =
-      path === new URL(fixture.urls.parent, request.url()).pathname;
-    const taskRead =
-      path === new URL(fixture.urls.tasks, request.url()).pathname;
-    const dependencyRead =
-      path === new URL(fixture.urls.dependencies, request.url()).pathname;
-    expect(parentRead || taskRead || dependencyRead).toBe(true);
+    const rpc = JSON.parse(
+      Buffer.from(path.split("/").at(-1)!, "base64url").toString()
+    ).export as string;
+    const parentRead = rpc.startsWith("GetMyRoutineByIdRpc_");
+    const taskRead = rpc.startsWith("GetMyRoutineTasksByRoutineIdRpc_");
+    const detailRead = rpc.startsWith("GetMyRoutineTaskByIdRpc_");
+    const dependencyRead = rpc.startsWith(
+      "GetRoutineTaskDependenciesByRoutineIdRpc_"
+    );
+    expect(
+      parentRead || taskRead || detailRead || dependencyRead,
+      `Unexpected graph read ${rpc}`
+    ).toBe(true);
     if (parentRead) parentReads++;
     const changedVersion =
       parentRead && parentReads % 2 === 0 && readFailure === "version";
@@ -1081,7 +1076,15 @@ test("version conflicts preserve drafts and require review plus a separate atomi
         result: {
           success: true,
           exception: null,
-          data: taskRead ? fixture.tasks : dependencyRead ? [] : parent,
+          data: detailRead
+            ? fixture.tasks.find(
+                (task: { id: string }) => task.id === data.param?.routineTaskId
+              )
+            : taskRead
+              ? fixture.tasks
+              : dependencyRead
+                ? []
+                : parent,
           embedded: { publicId: "editor-user" },
         },
       }),
@@ -1465,6 +1468,7 @@ test("SQLocal preserves a populated Routine graph, queue and draft across down/u
       migrationSqlModules
     );
     await localDB.ensureReady();
+    const webVersion = await localDB.getVersion();
     const { sql } = await importModule("/test/e2e/localDatabaseTestSupport.ts");
     const migrator = new Migrator(
       {
@@ -1491,7 +1495,7 @@ test("SQLocal preserves a populated Routine graph, queue and draft across down/u
       },
       migrations
     );
-    for (let version = migrations.length; version > 3; version--)
+    for (let version = webVersion; version > 3; version--)
       await migrator.down(version);
     await localDB.run(
       "INSERT INTO StationTable (id,name) VALUES ('graph-station','Graph station')"
@@ -1511,16 +1515,16 @@ test("SQLocal preserves a populated Routine graph, queue and draft across down/u
     await localDB.run(
       `INSERT INTO TransactionTable (owner_public_id,entity_type,action_type,body) VALUES ('graph-user','Routine','UPDATE','{"values":{"title":"Pending"}}')`
     );
-    await migrator.ensure({ currentVersion: 3 });
+    await migrator.ensure({ currentVersion: 3, targetVersion: webVersion });
     const before = await localDB.all(
       "SELECT id,kind,x,y,payload FROM RoutineTaskTable ORDER BY id"
     );
-    for (let version = migrations.length; version > 3; version--)
+    for (let version = webVersion; version > 3; version--)
       await migrator.down(version);
-    await migrator.ensure({ currentVersion: 3 });
+    await migrator.ensure({ currentVersion: 3, targetVersion: webVersion });
     return {
       before,
-      expectedVersion: migrations.length,
+      expectedVersion: webVersion,
       after: await localDB.all(
         "SELECT id,kind,x,y,payload FROM RoutineTaskTable ORDER BY id"
       ),

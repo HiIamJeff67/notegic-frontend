@@ -1,10 +1,11 @@
+import { TableHandlesExtension } from "@blocknote/core/extensions";
 import {
   createReactBlockSpec,
   type ReactCustomBlockRenderProps,
 } from "@blocknote/react";
 import { format } from "date-fns";
 import { CalendarDaysIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { DayPicker } from "react-day-picker";
 import styles from "react-day-picker/style.module.css";
 
@@ -45,11 +46,22 @@ const CalendarBlock = ({ block, editor }: CalendarBlockRenderProps) => {
     }
   };
 
+  const handleTableMouseEvent = (event: MouseEvent<HTMLDivElement>) => {
+    // DayPicker's table is widget UI, not an editable BlockNote table.
+    if (event.target instanceof Element && event.target.closest("table")) {
+      editor.getExtension(TableHandlesExtension)?.hideHandlesIfNotFrozen();
+      event.stopPropagation();
+    }
+  };
+
   return (
     <div
       className="not-prose my-2 overflow-hidden rounded-lg border bg-card"
       contentEditable={false}
       data-calendar-id={block.props.calendarId || undefined}
+      onMouseMoveCapture={handleTableMouseEvent}
+      onMouseDownCapture={handleTableMouseEvent}
+      onMouseUpCapture={handleTableMouseEvent}
     >
       <div className="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium">
         <CalendarDaysIcon className="size-4" aria-hidden="true" />

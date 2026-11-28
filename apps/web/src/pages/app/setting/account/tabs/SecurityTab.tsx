@@ -1,15 +1,15 @@
 import { Dialog } from "@radix-ui/react-dialog";
-import { UserRole } from "@shared/api/interfaces/enums";
-import { Button } from "@shared/components/shadcn/button";
+import { UserRole } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
 import {
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dialog";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import { useCallback, useState } from "react";
 import { getClientMutationHeaders } from "@/api/functions/headers/clientHeaders";
 import { useValidateEmail } from "@/api/hooks/auth.hook";
@@ -19,8 +19,8 @@ import SettingMenu from "@/components/menus/SettingMenu/SettingMenu";
 import SettingMenuButton from "@/components/menus/SettingMenu/SettingMenuButton";
 import SettingMenuItem from "@/components/menus/SettingMenu/SettingMenuItem";
 import { useLoading, useUser } from "@/hooks";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface SecurityTabProps {
   layout?: "panel" | "page";

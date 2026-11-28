@@ -1,4 +1,4 @@
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Background,
   Controls,
@@ -14,9 +14,9 @@ import {
   useStore,
 } from "@xyflow/react";
 import { Map as MapIcon, X } from "lucide-react";
-import { useScreen } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
+import { useScreen } from "@packages/hooks/useScreen";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
 import RoutineTaskGraphNode from "./RoutineTaskGraphNode";
 
 interface RoutineTaskDependencyGraphCanvasProps {

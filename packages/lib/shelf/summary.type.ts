@@ -1,6 +1,6 @@
 // This shelf summary structure maybe different from the backend,
 
-import { RootShelfNode } from "@shared/lib/shelf/shelfNodes.type";
+import { RootShelfNode } from "@packages/lib/shelf/shelfNodes.type";
 
 export enum AnalysisStatus {
   Explored = "Explored",

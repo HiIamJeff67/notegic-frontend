@@ -1,9 +1,9 @@
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
 import { lazy, Suspense } from "react";
 import RoutineMenuItemSkeleton from "@/components/menus/RoutineMenu/RoutineMenuItemSkeleton";
 import { useStationRoutine } from "@/hooks";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
-import type { StationNode } from "@/providers/StationRoutineProvider/stationNode.type";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import RoutineMenuItem from "./RoutineMenuItem";
 
 interface RoutineMenuProps {

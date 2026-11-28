@@ -1,22 +1,23 @@
 import path from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import { build } from "esbuild";
+import { PDFDocument } from "pdf-lib";
 
 // Real route, query hooks, viewers and PDF editing state; controlled API/PDF engine.
 const fixture = `
 import React, { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { getQueryClient } from '@shared/api/queryClient';
-import { queryKeys } from '@shared/api/queryKeys';
+import { getQueryClient } from '@packages/api/queryClient';
+import { queryKeys } from '@packages/api/queryKeys';
 import { invalidateDeletedResources } from '@/api/hooks/policies/deleted.policy';
-import { NotegicAPIError, NotegicException } from '@shared/api/exceptions';
+import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
 import { clearClientCSRFToken, setClientCSRFToken } from '@/api/functions/headers/csrfToken';
 import { useResolveMaterialObjectTicket } from '@/api/hooks/material.hook';
 import { PDFDocument } from 'pdf-lib';
 import { Route } from '@/routes/app.material-viewer.$materialId';
-import { LoadingProvider } from '@/providers/LoadingProvider';
-import { useLoading } from '@/hooks/useLoading';
+import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { useLoading } from '@packages/components/hooks/useLoading';
 import '@/i18n';
 
 window.ids = {
@@ -81,6 +82,7 @@ window.api = {
   save: async request => {
     window.state.saves++;
     if (window.failStage === 'save') throw new Error('Upload failed');
+    window.savedPdfBytes = Array.from(new Uint8Array(await request.body.contentFile.arrayBuffer()));
     window.material = { ...window.material, objectKey: window.material.objectKey || 'uploaded',
       contentType: request.body.contentFile.type, size: request.body.contentFile.size,
       updatedAt: new Date(window.material.updatedAt.getTime() + 1) };
@@ -144,6 +146,8 @@ window.mount = async overrides => {
 `;
 
 const mocks: Record<string, string> = {
+  "pdfjs-dist/build/pdf.worker.mjs?url": 'export default "pdf-worker-fixture";',
+  "@/api/functions/material.serverFn": `export const CreateMaterialObjectTicket = () => { throw new Error("Unexpected server function call"); }; export const CreateMyMaterial = () => { throw new Error("Unexpected server function call"); }; export const DeleteMyMaterialById = () => { throw new Error("Unexpected server function call"); }; export const DeleteMyMaterialsByIds = () => { throw new Error("Unexpected server function call"); }; export const GetMyMaterialAndItsParentById = () => { throw new Error("Unexpected server function call"); }; export const GetMyMaterialById = () => { throw new Error("Unexpected server function call"); }; export const GetMyMaterialsByParentSubShelfId = () => { throw new Error("Unexpected server function call"); }; export const GetMyMaterialsByRootShelfId = () => { throw new Error("Unexpected server function call"); }; export const HardDeleteMyMaterialsByIds = () => { throw new Error("Unexpected server function call"); }; export const MoveMyMaterialById = () => { throw new Error("Unexpected server function call"); }; export const ResolveMaterialObjectTicket = () => { throw new Error("Unexpected server function call"); }; export const RestoreMyMaterialById = () => { throw new Error("Unexpected server function call"); }; export const RestoreMyMaterialsByIds = () => { throw new Error("Unexpected server function call"); }; export const UpdateMyMaterialById = () => { throw new Error("Unexpected server function call"); };`,
   "@/api/local/simulators/material.simulator": `export class MaterialLocalSimulator {
     static async simulateGetMyMaterialById() { return null; }
     static async simulateGetMyMaterialAndItsParentById() { return null; }
@@ -165,7 +169,7 @@ const mocks: Record<string, string> = {
     export const useShelfItem = () => shelves;`,
   "@/pages/app/material-viewer/MaterialViewerNotFoundPage": `export default () => <p>Material not found</p>;`,
   "@/api/functions/material.clientFn": `export const SaveMyMaterialById = request => window.api.save(request);`,
-  "@shared/api/invokers/material.invoker": `
+  "@packages/api/invokers/material.invoker": `
     export const queryFnGetMyMaterialAndItsParentById = request => window.api.metadata(request);
     export const mutationFnCreateMaterialObjectTicket = request => window.api.ticket(request);
     export const queryFnResolveMaterialObjectTicket = request => window.api.resolve(request);
@@ -187,12 +191,12 @@ const mocks: Record<string, string> = {
           `export const ${name} = () => { throw new Error('Unexpected API call'); };`
       )
       .join("\n")}`,
-  "@shared/components/commons/DropFileZone/DropFileZone": `export default function DropFileZone({ onDrop }) {
+  "@packages/components/commons/DropFileZone/DropFileZone": `export default function DropFileZone({ onDrop }) {
     window.startImport = () => onDrop([new File(['replacement'], 'note.txt', { type: 'text/plain' })]);
     return null;
   }`,
   "@/components/paths/ItemPath/ItemPath": `export default () => null;`,
-  "@shared/components/shadcn/sidebar": `export const SidebarTrigger = () => null; export const useSidebar = () => ({ isMobile: false });`,
+  "@packages/components/shadcn/sidebar": `export const SidebarTrigger = () => null; export const useSidebar = () => ({ isMobile: false });`,
   "pdfjs-dist": `
     export const GlobalWorkerOptions = {};
     export const getDocument = ({ url }) => ({ promise: window.api.pdf(url), destroy: async () => {} });`,
@@ -713,6 +717,30 @@ describe("material file lifecycle in Chromium", () => {
       await page.evaluate(
         "state.files.every(url => url.includes('next-material'))"
       )
+    ).toBe(true);
+  });
+
+  it("saves Chinese PDF text annotations through the Web material binding", async () => {
+    await page.evaluate("void mount({ contentType: 'application/pdf' });");
+    await page.getByRole("radio", { name: "Text", exact: true }).click();
+    await page.locator("canvas").click({ position: { x: 30, y: 75 } });
+    await page.getByPlaceholder("Input text", { exact: true }).fill("中文註記");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "File", exact: true }).click();
+    await page
+      .getByRole("menuitem", { name: "Save annotations", exact: false })
+      .click();
+    await page.waitForFunction(
+      "window.savedPdfBytes?.length > 0 && state.pdfLoads.length === 2"
+    );
+    const bytes = await page.evaluate<number[]>("window.savedPdfBytes");
+    expect(
+      (await PDFDocument.load(Uint8Array.from(bytes))).getPageCount()
+    ).toBe(1);
+    expect(
+      await page
+        .getByRole("button", { name: "Clear annotations", exact: true })
+        .isDisabled()
     ).toBe(true);
   });
 

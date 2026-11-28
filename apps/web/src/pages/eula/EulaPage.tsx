@@ -1,4 +1,4 @@
-import { usePageTitle } from "@shared/hooks/usePageTitle";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 import eulaMarkdown from "../../../../../LICENSE.md?raw";
 

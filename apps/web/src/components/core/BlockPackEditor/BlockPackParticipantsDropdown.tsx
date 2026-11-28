@@ -1,51 +1,51 @@
 import type { UUID } from "node:crypto";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   FragmentedBasicPrivateRootShelfFragment,
   FragmentedBasicPublicUserFragment,
   FragmentedBasicPublicUserInfoFragment,
-} from "@shared/api/graphql/generated/graphql";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { UpsertRootShelfPermissionRequestSchema } from "@shared/api/interfaces/rootShelf.interface";
+} from "@packages/api/graphql/generated/graphql";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { UpsertRootShelfPermissionRequestSchema } from "@packages/api/interfaces/rootShelf.interface";
 import type {
   RealtimePresenceFrame,
   RealtimePresenceParticipant,
-} from "@shared/api/websocket";
+} from "@packages/api/websocket";
 import {
   Avatar,
   AvatarBadge,
   AvatarFallback,
   AvatarGroup,
   AvatarGroupCount,
-} from "@shared/components/shadcn/avatar";
-import { Button } from "@shared/components/shadcn/button";
+} from "@packages/components/shadcn/avatar";
+import { Button } from "@packages/components/shadcn/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@shared/components/shadcn/dropdown-menu";
-import { tError } from "@shared/i18n/error";
-import { cn } from "@shared/lib/classname/cn";
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dropdown-menu";
+import { tError } from "@packages/i18n/error";
+import { cn } from "@packages/lib/classname/cn";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import toast from "@packages/components/toast/toast";
 import { Plus, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
+import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
 import {
   useDeleteRootShelfPermissions,
   useUpsertRootShelfPermission,
 } from "@/api/hooks/rootShelf.hook";
 import AddShelfCollaboratorDialog, {
   type ShelfCollaboratorPermission,
-} from "@/components/dialogs/ShelfItemDialogs/AddShelfCollaboratorDialog/AddShelfCollaboratorDialog";
+} from "@packages/components/dialogs/AddShelfCollaboratorDialog/AddShelfCollaboratorDialog";
 import ShelfSharingOverviewDialog, {
   type ShelfSharingOverviewRow,
-} from "@/components/dialogs/ShelfItemDialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog";
-import PublicAvatarImage from "@/components/icons/PublicAvatarImage";
-import { useRealtime } from "@/hooks/useRealtime";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/dialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog";
+import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
+import { useRealtime } from "@packages/components/hooks/useRealtime";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 
 interface BlockPackParticipantsDropdownProps {

@@ -17,12 +17,12 @@ import {createRoot} from 'react-dom/client';
 import {ApolloClient, InMemoryCache, ApolloLink} from '@apollo/client';
 import {ApolloProvider} from '@apollo/client/react';
 import {QueryClientProvider} from '@tanstack/react-query';
-import {getQueryClient} from '@shared/api/queryClient';
-import {queryKeys} from '@shared/api/queryKeys';
-import {NotegicAPIError,NotegicException} from '@shared/api/exceptions';
-import {AccessControlPermission} from '@shared/api/interfaces/enums';
-import {SessionStorage} from '@shared/lib/storage/sessionStorage';
-import {SessionStorageKey} from '@shared/lib/storage/sessionStorage';
+import {getQueryClient} from '@packages/api/queryClient';
+import {queryKeys} from '@packages/api/queryKeys';
+import {NotegicAPIError,NotegicException} from '@packages/api/exceptions';
+import {AccessControlPermission} from '@packages/api/interfaces/enums';
+import {SessionStorage} from '@packages/lib/storage/sessionStorage';
+import {SessionStorageKey} from '@packages/lib/storage/sessionStorage';
 import { setClientCSRFToken } from '@/api/functions/headers/csrfToken';
 import {Route} from '@/routes/app.trash';
 import i18n from '@/i18n';
@@ -51,6 +51,7 @@ window.api=async (operation,request)=>{
   const stems={rootShelf:['RootShelf','RootShelves'],subShelf:['SubShelf','SubShelves'],material:['Material'],blockPack:['BlockPack'],station:['Station'],routine:['Routine']};
   const type=kinds.find(type=>stems[type].some(stem=>operation.includes(stem)));
   if(!type) throw new Error('Unknown fixture operation: '+operation);
+  if(window.duplicateName) throw new NotegicAPIError(new NotegicException({reason:'DuplicateName',domain:'Shelf',operation,message:'private fixture',retryable:false},409));
   if(window.failOperation) throw new NotegicAPIError(new NotegicException({reason:'InvalidDto',domain:'Trash',operation,message:'Invalid request',retryable:false}));
   if(window.networkFailure || window.networkFailureType===type) throw new TypeError('Failed to fetch');
   const item=window.records[type];
@@ -121,10 +122,11 @@ describe("Trash actions in Chromium", () => {
 
   beforeAll(async () => {
     const mocks: Record<string, string> = {
-      "@tanstack/react-router": `export const createFileRoute=id=>options=>({...options,id,useSearch:()=>({query:window.query}),useLoaderData:()=>window.data,useNavigate:()=>window.navigate});export const useRouter=()=>window.router;`,
-      "@shared/components/shadcn/sidebar": `export const SidebarTrigger=()=>null;export const useSidebar=()=>({isMobile:false});`,
+      "@/api/local/search": `export const simulateLocalSearch=async ()=>{throw new Error('Unexpected offline search');};`,
+      "@tanstack/react-router": `export const createFileRoute=id=>options=>({...options,id,useSearch:()=>({query:window.query}),useLoaderData:()=>window.data,useNavigate:()=>window.navigate});export const useRouter=()=>window.router;export const useSearch=()=>({query:window.query});export const useLoaderData=()=>window.data;export const useNavigate=()=>window.navigate;export const useRouterState=()=>({status:'idle',isLoading:false});`,
+      "@packages/components/shadcn/sidebar": `export const SidebarTrigger=()=>null;export const useSidebar=()=>({isMobile:false});`,
       "@/api/functions/material.clientFn": `export const SaveMyMaterialById=()=>{throw new Error('Unexpected save');};`,
-      "@shared/components/toast/toast": `export default {success:message=>window.messages.push({kind:'success',message}),error:message=>window.messages.push({kind:'error',message})};`,
+      "@packages/components/toast/toast": `export default {success:message=>window.messages.push({kind:'success',message}),error:message=>window.messages.push({kind:'error',message})};`,
     };
     for (const domain of [
       "rootShelf",
@@ -765,6 +767,19 @@ describe("Trash actions in Chromium", () => {
         "window.messages.some(message=>message.kind==='success')"
       )
     ).toBe(false);
+  });
+
+  it("shows the localized restore name conflict and keeps the item", async () => {
+    await page.evaluate("window.duplicateName=true");
+    const row = page
+      .locator("section > div")
+      .filter({ has: page.getByText("rootShelf fixture", { exact: true }) });
+    await row.getByRole("button", { name: "Restore", exact: true }).click();
+    await page.waitForFunction(
+      "window.messages.some(message=>message.message==='This name is already in use.')"
+    );
+    await browserExpect(row).toBeVisible();
+    expect(await page.evaluate("window.syncs.length")).toBe(0);
   });
 
   it.each([

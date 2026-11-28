@@ -1,7 +1,7 @@
 import {
   SidebarMenuSkeleton,
   SidebarMenuSubItem,
-} from "@shared/components/shadcn/sidebar";
+} from "@packages/components/shadcn/sidebar";
 
 const RoutineTaskMenuItemSkeleton = ({ number = 1 }: { number?: number }) => (
   <>

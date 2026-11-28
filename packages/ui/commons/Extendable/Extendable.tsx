@@ -2,7 +2,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuTrigger,
-} from "@shared/components/shadcn/dropdown-menu";
+} from "@packages/components/shadcn/dropdown-menu";
 import { EllipsisVerticalIcon } from "lucide-react";
 import { CSSProperties } from "react";
 

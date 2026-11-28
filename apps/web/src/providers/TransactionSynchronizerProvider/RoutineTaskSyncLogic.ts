@@ -5,10 +5,10 @@ import {
   HardDeleteMyRoutineTaskByIdRequestSchema,
   type UpdateMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdRequestSchema,
-} from "@shared/api/interfaces/routineTask.interface";
+} from "@packages/api/interfaces/routineTask.interface";
 import type { InferSelectModel } from "drizzle-orm";
-import { Transaction } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
+import { Transaction } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
 import type {
   PreparedSyncJobsResult,
   SyncHeader,

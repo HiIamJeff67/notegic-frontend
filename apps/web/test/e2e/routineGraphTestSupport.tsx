@@ -1,3 +1,14 @@
+import { useModal } from "@/hooks/useModal";
+import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
+import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
+import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
+import { useGetMyStationById } from "@/api/hooks/station.hook";
+import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
+import {
+  useGetRoutineTaskDependenciesByRoutineId,
+  useUpdateRoutineTaskGraphByRoutineId,
+} from "@/api/hooks/routineTaskDependency.hook";
+import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
 import {
   ApolloClient,
   ApolloLink,
@@ -5,44 +16,44 @@ import {
   InMemoryCache,
 } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
-import { SidebarProvider } from "@shared/components/shadcn/sidebar";
-import { DefaultStandardTheme } from "@shared/lib/theme/defaults";
-import { ScreenProvider } from "@shared/hooks/providers/ScreenProvider";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
+import { SidebarProvider } from "@packages/components/shadcn/sidebar";
+import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
+import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { ContextType } from "react";
-import { searchPaginationPolicy } from "@/api/hooks/graphql/policies/searchPagination.policy";
+import { searchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { useUpdateMyRoutineById } from "@/api/hooks/routine.hook";
 import { localDB } from "@/api/local/db";
 import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { LoadingContext } from "@/providers/LoadingProvider";
+import { LoadingContext } from "@packages/components/providers/LoadingProvider";
 import {
   defaultLocalPreferences,
   LocalPreferencesContext,
-} from "@/providers/LocalPreferencesProvider";
-import { RoutineTaskDependencyGraphDraftProvider } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
-import { getDefaultRoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+} from "@packages/hooks/providers/LocalPreferencesProvider";
+import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import { getDefaultRoutineNode } from "@packages/types/routineNode.type";
 import { getDefaultRoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import { getDefaultRoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
+import { getDefaultRoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import {
   StationRoutineContext,
   StationRoutineProvider,
 } from "@/providers/StationRoutineProvider/StationRoutineProvider";
-import { getDefaultStationNode } from "@/providers/StationRoutineProvider/stationNode.type";
-import { ThemeContext } from "@shared/hooks/providers/ThemeProvider";
+import { getDefaultStationNode } from "@packages/types/stationNode.type";
+import { ThemeContext } from "@packages/hooks/providers/ThemeProvider";
 import { TransactionSynchronizerProvider } from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import "@xyflow/react/dist/style.css";
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import { applyNodeChanges, type NodeChange } from "@xyflow/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import RoutineTaskDependencyGraphCanvas from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphCanvas";
 import RoutineTaskDependencyGraphToolbar from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar";
 import { ModalProvider } from "@/providers/ModalProvider";
-import type { RoutineTaskGraphNode as GraphNode } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
+import type { RoutineTaskGraphNode as GraphNode } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
 import { UserContext } from "@/providers/UserProvider";
 
 const RoutineGraphFixture = () => {
@@ -134,6 +145,58 @@ const RoutineGraphFixture = () => {
   );
 };
 
+const EditorView = () => {
+  const manager = useStationRoutine();
+  const modal = useModal();
+  return (
+    <RoutineTaskDependencyGraphEditor
+      stationRoutineManager={manager}
+      onCreateTask={values => modal.open("CreateRoutineTaskDialog", values)}
+      TaskInspector={RoutineTaskInspector}
+    />
+  );
+};
+const EditorDraft = ({ children }: { children: React.ReactNode }) => {
+  const stationRoutineManager = useStationRoutine();
+  const routineQuery = useGetMyRoutineById(
+    {
+      header: getClientRequestHeaders(navigator.userAgent),
+      param: { routineId: editorRoutineId },
+    },
+    { staleTime: 0, retry: false, refetchOnWindowFocus: true }
+  );
+  const stationQuery = useGetMyStationById();
+  const routineTasksQuery = useGetMyRoutineTasksByRoutineId(undefined, {
+    staleTime: 0,
+    retry: false,
+  });
+  const dependenciesQuery = useGetRoutineTaskDependenciesByRoutineId({
+    staleTime: 0,
+    retry: false,
+  });
+  const updateGraph = useUpdateRoutineTaskGraphByRoutineId();
+  return (
+    <RoutineTaskDependencyGraphDraftProvider
+      routineId={editorRoutineId}
+      client={localDB.isEnabled ? localDB : null}
+      ensureReady={async () => {
+        if (!localDB.isReady) await localDB.ensureReady();
+      }}
+      getClientRequestHeaders={getClientRequestHeaders}
+      stationRoutineManager={stationRoutineManager}
+      routineQuery={routineQuery}
+      stationQuery={stationQuery}
+      routineTasksQuery={routineTasksQuery}
+      dependenciesQuery={dependenciesQuery}
+      updateGraph={updateGraph}
+      applyGraph={
+        RoutineTaskDependencyLocalSynchronizer.syncUpdateRoutineTaskGraphByRoutineId
+      }
+    >
+      {children}
+    </RoutineTaskDependencyGraphDraftProvider>
+  );
+};
 export const mountRoutineGraph = () => {
   const container = document.createElement("div");
   container.id = "routine-graph-test-root";
@@ -245,7 +308,7 @@ const RoutineWorkspaceFixture = ({ children }: { children: ReactNode }) => {
         ),
         title: "Read routine",
         executionStatus:
-          "Running" as import("@shared/api/interfaces/enums").RoutineTaskRecordStatus,
+          "Running" as import("@packages/api/interfaces/enums").RoutineTaskRecordStatus,
       });
       const sibling = manager.upsertRoutineNode({
         ...getDefaultRoutineNode(
@@ -455,10 +518,10 @@ export const mountRoutineEditor = async (
     <ModalProvider>
       <SidebarProvider className="h-full min-h-0 flex-col">
         <TransactionSynchronizerProvider>
-          <RoutineTaskDependencyGraphDraftProvider routineId={editorRoutineId}>
+          <EditorDraft>
             <ActiveProbe />
-            <RoutineTaskDependencyGraphEditor />
-          </RoutineTaskDependencyGraphDraftProvider>
+            <EditorView />
+          </EditorDraft>
         </TransactionSynchronizerProvider>
       </SidebarProvider>
     </ModalProvider>

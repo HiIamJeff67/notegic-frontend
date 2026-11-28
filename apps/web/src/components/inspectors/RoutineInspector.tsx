@@ -1,9 +1,9 @@
-import { RoutinePeriod, RoutinePhase } from "@shared/api/interfaces/enums";
-import ContainableSelect from "@shared/components/commons/ContainableSelect/ContainableSelect";
-import MonthlyDayPicker from "@shared/components/commons/MonthlyDayPicker/MonthlyDayPicker";
-import { Button } from "@shared/components/shadcn/button";
-import { Input } from "@shared/components/shadcn/input";
-import { Label } from "@shared/components/shadcn/label";
+import { RoutinePeriod, RoutinePhase } from "@packages/api/interfaces/enums";
+import ContainableSelect from "@packages/components/commons/ContainableSelect/ContainableSelect";
+import MonthlyDayPicker from "@packages/components/commons/MonthlyDayPicker/MonthlyDayPicker";
+import { Button } from "@packages/components/shadcn/button";
+import { Input } from "@packages/components/shadcn/input";
+import { Label } from "@packages/components/shadcn/label";
 import {
   Sheet,
   SheetContent,
@@ -11,29 +11,29 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@shared/components/shadcn/sheet";
-import { Spinner } from "@shared/components/shadcn/spinner";
-import { Switch } from "@shared/components/shadcn/switch";
-import { Textarea } from "@shared/components/shadcn/textarea";
-import { tError } from "@shared/i18n/error";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/sheet";
+import { Spinner } from "@packages/components/shadcn/spinner";
+import { Switch } from "@packages/components/shadcn/switch";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { tError } from "@packages/i18n/error";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
-import DatePicker from "@shared/components/commons/DatePicker/DatePicker";
-import TimePicker from "@shared/components/commons/TimePicker/TimePicker";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
+import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
 import TimezoneSelector, {
   SupportedTimezones,
-} from "@shared/components/commons/TimezoneSelector/TimezoneSelector";
-import WeekdayPicker from "@shared/components/commons/WeekdayPicker/WeekdayPicker";
+} from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
+import WeekdayPicker from "@packages/components/commons/WeekdayPicker/WeekdayPicker";
 import { useStationRoutine } from "@/hooks";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
-import InspectorLoadingCover from "./InspectorLoadingCover";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface RoutineInspectorProps {
   routineId: UUID;

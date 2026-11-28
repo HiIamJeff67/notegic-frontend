@@ -1,6 +1,6 @@
-import { compareEntityNames } from "@shared/lib/comparisons/compareEntityNames";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
 import { lazy, Suspense } from "react";
-import type { RoutineTaskNode } from "@/providers/StationRoutineProvider/routineTaskNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import RoutineTaskMenuItemSkeleton from "./RoutineTaskMenuItemSkeleton";
 
 const RoutineTaskMenuItem = lazy(() => import("./RoutineTaskMenuItem"));

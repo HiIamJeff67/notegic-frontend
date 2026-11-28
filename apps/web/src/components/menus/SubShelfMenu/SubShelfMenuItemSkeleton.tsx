@@ -1,7 +1,7 @@
 import {
   SidebarMenuSkeleton,
   SidebarMenuSubItem,
-} from "@shared/components/shadcn/sidebar";
+} from "@packages/components/shadcn/sidebar";
 
 const SubShelfMenuItemSkeleton = ({ number = 1 }: { number?: number }) => {
   return (

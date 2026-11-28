@@ -2,7 +2,7 @@ import {
   RoutinePhase,
   RoutineTaskPurpose,
   RoutineTaskRecordStatus,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -10,28 +10,23 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
-import { tError } from "@shared/i18n/error";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import { routineTaskPurposeTKeys } from "@shared/i18n/tKeys/routineTaskPurpose.tKey";
-import { routineTaskRecordStatusTKeys } from "@shared/i18n/tKeys/routineTaskRecordStatus.tKey";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/context-menu";
+import { tError } from "@packages/i18n/error";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRecordStatus.tKey";
+import toast from "@packages/components/toast/toast";
 import { Handle, type NodeProps, Position } from "@xyflow/react";
-import type { UUID } from "crypto";
 import { SquarePen, Trash2 } from "lucide-react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useHardDeleteMyRoutineTaskById } from "@/api/hooks/routineTask.hook";
-import RoutineTaskStatusDot from "@/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
+import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
 
 const RoutineTaskGraphNode = ({
-  id,
   data,
   selected,
 }: NodeProps<RoutineTaskGraphNodeType>) => {
   const { t } = useTranslation();
-  const deleteRoutineTask = useHardDeleteMyRoutineTaskById();
   const isStart = data.kind === "Start";
   const isActive = data.payload.isActive !== false;
   const purpose = data.payload.purpose as RoutineTaskPurpose | undefined;
@@ -131,30 +126,13 @@ const RoutineTaskGraphNode = ({
         )}
         <ContextMenuSeparator />
         <ContextMenuItem
-          disabled={data.isSaving}
+          disabled={data.isSaving || !data.onDelete}
           className="text-destructive focus:text-destructive"
           onSelect={() => {
             void (async () => {
               try {
-                if (data.onDelete) {
-                  await data.onDelete();
-                  await data.onDeleted?.();
-                  return;
-                }
-                const response = await deleteRoutineTask.mutateAsync({
-                  header: getClientRequestHeaders(navigator.userAgent),
-                  body: {
-                    routineTaskId: id as UUID,
-                    expectedDefinitionVersion: data.expectedDefinitionVersion,
-                  },
-                });
-                if (response.success === false) {
-                  toast.error(tError(response.exception, t));
-                  await data.onDeleted?.();
-                  return;
-                }
+                await data.onDelete?.();
                 await data.onDeleted?.();
-                toast.success(t("workspace.routineTask.deleted"));
               } catch (error) {
                 toast.error(tError(error, t));
               }

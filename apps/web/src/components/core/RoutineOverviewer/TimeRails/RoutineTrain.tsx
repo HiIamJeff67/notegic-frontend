@@ -2,15 +2,15 @@ import {
   HoverCard,
   HoverCardContent,
   HoverCardTrigger,
-} from "@shared/components/shadcn/hover-card";
-import { routinePeriodTKeys } from "@shared/i18n/tKeys/routinePeriod.tKey";
-import { routinePhaseTKeys } from "@shared/i18n/tKeys/routinePhase.tKey";
-import { cn } from "@shared/lib/classname/cn";
+} from "@packages/components/shadcn/hover-card";
+import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
+import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+import { cn } from "@packages/lib/classname/cn";
 import { Bookmark } from "lucide-react";
 import type { PointerEvent } from "react";
 import HoverDetailCard from "@/components/commons/HoverDetailCard/HoverDetailCard";
-import { useTranslation } from "@shared/hooks/useTranslation";
-import type { RoutineNode } from "@/providers/StationRoutineProvider/routineNode.type";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineNode } from "@packages/types/routineNode.type";
 
 const RoutineTrain = ({
   routine,

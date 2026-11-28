@@ -904,6 +904,23 @@ export const KoreanWorkspaceTranslation = {
     reset: "재설정",
   },
   viewer: {
+    documentStorage: "문서 저장",
+    documentSaved: "기기에 저장됨",
+    documentSaving: "저장 중…",
+    documentSaveFailed: "저장되지 않음",
+    documentLoadFailed: "문서를 불러올 수 없습니다.",
+    mathAlignment: "정렬",
+    alignLeft: "왼쪽",
+    alignCenter: "가운데",
+    alignRight: "오른쪽",
+
+    copyBlocks: "복사",
+    duplicateBlocks: "복제",
+    moveBlockUp: "위로 이동",
+    moveBlockDown: "아래로 이동",
+    insertBlockAbove: "위에 빈 블록 삽입",
+    insertBlockBelow: "아래에 빈 블록 삽입",
+
     id: "ID",
     name: "이름",
     blockCount: "블록 수",

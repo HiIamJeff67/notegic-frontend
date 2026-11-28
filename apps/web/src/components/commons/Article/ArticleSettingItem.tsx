@@ -1,4 +1,4 @@
-import { cn } from "@shared/lib/classname/cn";
+import { cn } from "@packages/lib/classname/cn";
 import type { ReactNode } from "react";
 import {
   ArticleSubParagraphHeader,

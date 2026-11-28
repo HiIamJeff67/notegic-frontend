@@ -1,11 +1,11 @@
 import {
   ExceptionReasonDictionary,
   NotegicAPIError,
-} from "@shared/api/exceptions";
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+} from "@packages/api/exceptions";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { Suspense, useCallback, useState, useTransition } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useForgetPassword } from "@/api/hooks/auth.hook";
@@ -15,14 +15,14 @@ import {
 } from "@/api/tokens/turnstile";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
 import CloudflareTurnstile from "@/components/commons/CloudflareTurnstile/CloudflareTurnstile";
-import LoadingCover from "@/components/covers/LoadingCover/LoadingCover";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import AuthPanel from "@/components/panels/AuthPanel/AuthPanel";
 import { useAppRouter } from "@/hooks";
 import { useAuthCode } from "@/hooks/useAuthCode";
-import { useRegisterLoadingDependencies } from "@/hooks/useLoading";
-import { useNetwork } from "@shared/hooks/useNetwork";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
 
 const ForgetPasswordPage = () => {

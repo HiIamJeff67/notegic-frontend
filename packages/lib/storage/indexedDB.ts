@@ -1,12 +1,12 @@
 import type {
   BlockPackYjsDocumentCache,
   BlockPackYjsRejectedDraftCache,
-} from "@shared/lib/blockpack/localYjsDocumentStore";
+} from "@packages/lib/blockpack/localYjsDocumentStore";
 import type {
   ImageContent,
   ImageInfo,
   ImageThumbnailInfo,
-} from "@shared/types/imageInfo.type";
+} from "@packages/types/imageInfo.type";
 import type { UUID } from "crypto";
 import {
   clear,

@@ -27,7 +27,7 @@ test("a graph draft acknowledged during another transaction survives that transa
     )) as typeof import("../../src/api/local/db");
     const { RoutineTaskDependencyGraphDraft } = (await load(
       "/test/e2e/localDatabaseModules.ts"
-    )) as typeof import("@shared/api/local/schemas");
+    )) as typeof import("@packages/api/local/schemas");
     const routineId = "12345678-1234-4234-8234-123456789abc";
     await localDB.all(
       "SELECT count(*) FROM RoutineTaskDependencyGraphDraftTable"
@@ -106,7 +106,7 @@ test("raw, builder, prepared, relational and batch reads cannot see another tran
     )) as typeof import("../../src/api/local/db");
     const { Routine } = (await load(
       "/test/e2e/localDatabaseModules.ts"
-    )) as typeof import("@shared/api/local/schemas");
+    )) as typeof import("@packages/api/local/schemas");
     const original = await localDB
       .select({ title: Routine.title })
       .from(Routine);
