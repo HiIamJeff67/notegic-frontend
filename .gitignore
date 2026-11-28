@@ -16,6 +16,7 @@
 # testing
 /coverage
 /test-results/
+/test/e2e/logs/
 /apps/web/test-results/
 /apps/desktop/test/results/
 
@@ -34,6 +35,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!test/.env.local.example
 
 # typescript
 *.tsbuildinfo

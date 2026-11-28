@@ -1,0 +1,20 @@
+{
+  "productName": "Notegic E2E",
+  "identifier": "com.notegic.desktop.e2e",
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": ["default", "cross-platform-e2e"]
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+      "schemes": ["com.notegic.desktop"]
+      }
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}
