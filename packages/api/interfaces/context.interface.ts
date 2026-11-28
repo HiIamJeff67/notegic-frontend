@@ -1,7 +1,7 @@
 import {
   NotegicException,
   NotegicExceptionSchema,
-} from "@shared/api/exceptions";
+} from "@packages/api/exceptions";
 import { z } from "zod";
 
 export const NotegicRequestSchema = z.object({

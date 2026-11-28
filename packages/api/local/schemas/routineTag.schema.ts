@@ -1,4 +1,4 @@
-import { SupportedIcon } from "@shared/api/interfaces/enums";
+import { SupportedIcon } from "@packages/api/interfaces/enums";
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { RoutinesToTags } from "./routinesToTags.schema";

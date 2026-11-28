@@ -1,13 +1,27 @@
 import type { UUID } from "node:crypto";
 import { useApolloClient } from "@apollo/client/react";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
-import { toGraphQLRoutinePeriod } from "@shared/api/graphql/conversions";
-import { FragmentedBasicPrivateSearchableRoutineFragmentDoc } from "@shared/api/graphql/generated/graphql";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import { toGraphQLRoutinePeriod } from "@packages/api/graphql/conversions";
+import { FragmentedBasicPrivateSearchableRoutineFragmentDoc } from "@packages/api/graphql/generated/graphql";
+import { clearSearchItems } from "@packages/api/hooks/graphql/policies/searchItems.policy";
+import { readSearchFieldInput } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
+import {
+  refreshSearchFields,
+  routineSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import {
+  clearSearchRoutines,
+  placeSearchRoutine,
+  removeSearchRoutines,
+  routineSearchCursor,
+} from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import type {
   CreateRoutineByStationIdRequest,
   CreateRoutinesByStationIdsRequest,
@@ -40,13 +54,13 @@ import type {
   VisualizeMyRoutineScheduledStartAtCountResponse,
   VisualizeMyRoutineStatusCountRequest,
   VisualizeMyRoutineStatusCountResponse,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 import {
   CreateRoutineByStationIdRequestSchema,
   CreateRoutinesByStationIdsRequestSchema,
   UpdateMyRoutineByIdRequestSchema,
   UpdateMyRoutinesByIdsRequestSchema,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 import {
   mutationFnCreateRoutineByStationId,
   mutationFnCreateRoutinesByStationIds,
@@ -71,12 +85,12 @@ import {
   queryFnVisualizeMyRoutineScheduledEndAtCount,
   queryFnVisualizeMyRoutineScheduledStartAtCount,
   queryFnVisualizeMyRoutineStatusCount,
-} from "@shared/api/invokers/routine.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
-import { matchesSearch } from "@shared/lib/search/searchPage";
+} from "@packages/api/invokers/routine.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
+import { matchesSearch } from "@packages/lib/search/searchPage";
 import {
   type UseQueryOptions,
   useMutation,
@@ -108,16 +122,6 @@ import {
   VisualizeMyRoutineScheduledStartAtCount,
   VisualizeMyRoutineStatusCount,
 } from "@/api/functions/routine.serverFn";
-import { clearSearchItems } from "@/api/hooks/graphql/policies/searchItems.policy";
-import { readSearchFieldInput } from "@/api/hooks/graphql/policies/searchPagination.policy";
-import {
-  clearSearchRoutines,
-  placeSearchRoutine,
-  removeSearchRoutines,
-  routineSearchCursor,
-} from "@/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@/api/hooks/graphql/policies/searchRoutineTags.policy";
-import { clearSearchStations } from "@/api/hooks/graphql/policies/searchStations.policy";
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { RoutineLocalSimulator } from "@/api/local/simulators/routine.simulator";
 import { RoutineLocalSynchronizer } from "@/api/local/synchronizers/routine.synchronizer";
@@ -2047,6 +2051,9 @@ export const useRestoreMyRoutineById = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -2111,6 +2118,9 @@ export const useRestoreMyRoutinesByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -2177,6 +2187,9 @@ export const useDeleteMyRoutineById = (
       clearSearchStations(apolloClient.cache);
       clearSearchRoutineTags(apolloClient.cache);
       apolloClient.cache.gc();
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -2251,6 +2264,9 @@ export const useDeleteMyRoutinesByIds = (
       clearSearchStations(apolloClient.cache);
       clearSearchRoutineTags(apolloClient.cache);
       apolloClient.cache.gc();
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -2324,6 +2340,9 @@ export const useHardDeleteMyRoutineById = (
       clearSearchStations(apolloClient.cache);
       clearSearchRoutineTags(apolloClient.cache);
       apolloClient.cache.gc();
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -2399,6 +2418,9 @@ export const useHardDeleteMyRoutinesByIds = (
       clearSearchStations(apolloClient.cache);
       clearSearchRoutineTags(apolloClient.cache);
       apolloClient.cache.gc();
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 

@@ -4,7 +4,7 @@ import {
   ExceptionReasonDictionary,
   ExceptionSubDomainCodeShiftAmount,
   NotegicException,
-} from "@shared/api/exceptions";
+} from "@packages/api/exceptions";
 import { StatusCodes } from "http-status-codes";
 
 const LocalDatabaseClientExceptionDomainCode: ExceptionCode = 992;

@@ -1,7 +1,7 @@
 import {
   AccessControlPermission,
   SupportedIcon,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import type {
   CreateStationRequest,
   CreateStationResponse,
@@ -25,7 +25,7 @@ import type {
   UpdateMyStationByIdResponse,
   UpdateMyStationsByIdsRequest,
   UpdateMyStationsByIdsResponse,
-} from "@shared/api/interfaces/station.interface";
+} from "@packages/api/interfaces/station.interface";
 import { and, eq, exists, inArray, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -36,7 +36,7 @@ import {
   Station,
   User,
   UsersToStations,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
 
 export class StationLocalSynchronizer {
   private static getPassPermissionCheckSQL = (
@@ -173,7 +173,8 @@ export class StationLocalSynchronizer {
       deletedAt: Date | null;
       updatedAt: Date;
       createdAt: Date;
-    }>
+    }>,
+    ownerPublicId: string
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
     if (searchedStations.length === 0) return;
@@ -182,7 +183,7 @@ export class StationLocalSynchronizer {
       const loggedInUser = await tx.query.User.findFirst({
         where: eq(User.isLoggedIn, true),
       });
-      if (loggedInUser === undefined) return;
+      if (!loggedInUser || loggedInUser.publicId !== ownerPublicId) return;
 
       await tx
         .insert(Station)

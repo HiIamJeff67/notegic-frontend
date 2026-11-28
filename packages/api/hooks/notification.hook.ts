@@ -3,16 +3,16 @@ import type {
   GetUnreadNotificationCountRequest,
   ListNotificationsRequest,
   MarkNotificationsReadRequest,
-} from "@shared/api/interfaces/notification.interface";
+} from "@packages/api/interfaces/notification.interface";
 import {
   mutationFnDeleteNotifications,
   mutationFnMarkNotificationsRead,
   queryFnGetUnreadNotificationCount,
   queryFnListNotifications,
-} from "@shared/api/invokers/notification.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/notification.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 const queryOptions = {
@@ -52,6 +52,7 @@ export const useMarkNotificationsRead = (
   func: Parameters<typeof mutationFnMarkNotificationsRead>[1]
 ) => {
   const queryClient = getQueryClient();
+
   return useMutation({
     mutationFn: (request: MarkNotificationsReadRequest) =>
       mutationFnMarkNotificationsRead(request, func),
@@ -67,6 +68,7 @@ export const useDeleteNotifications = (
   func: Parameters<typeof mutationFnDeleteNotifications>[1]
 ) => {
   const queryClient = getQueryClient();
+
   return useMutation({
     mutationFn: (request: DeleteNotificationsRequest) =>
       mutationFnDeleteNotifications(request, func),

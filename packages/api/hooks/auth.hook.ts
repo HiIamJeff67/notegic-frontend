@@ -16,7 +16,7 @@ import type {
   ResetMeRequest,
   SendAuthCodeRequest,
   ValidateEmailRequest,
-} from "@shared/api/interfaces/auth.interface";
+} from "@packages/api/interfaces/auth.interface";
 import {
   mutationFnDeleteMe,
   mutationFnForgetPassword,
@@ -35,7 +35,7 @@ import {
   mutationFnResetMe,
   mutationFnSendAuthCode,
   mutationFnValidateEmail,
-} from "@shared/api/invokers/auth.invoker";
+} from "@packages/api/invokers/auth.invoker";
 import { useMutation } from "@tanstack/react-query";
 
 export const useRegister = (func: Parameters<typeof mutationFnRegister>[1]) =>

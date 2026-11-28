@@ -1,11 +1,11 @@
-import { LocalDatabaseClientExceptions } from "@shared/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
-import type { Client } from "@shared/api/local/client";
-import { Item, Transaction, UsersToShelves } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import type { Client } from "@packages/api/local/client";
+import { Item, Transaction, UsersToShelves } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import type {
   CreateItemInput,
@@ -46,6 +46,7 @@ const requireShelfWriter = async (
       )
     )
     .get();
+
   if (
     membership === undefined ||
     !allowedPermissions.has(membership.permission)
@@ -67,6 +68,7 @@ export class ItemRepository {
     input: CreateItemInput
   ): Promise<CreateItemOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       await tx
@@ -98,6 +100,7 @@ export class ItemRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -107,6 +110,7 @@ export class ItemRepository {
     input: UpdateItemInput
   ): Promise<UpdateItemOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       const current = await tx
@@ -130,6 +134,7 @@ export class ItemRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -139,6 +144,7 @@ export class ItemRepository {
     input: DeleteItemInput
   ): Promise<DeleteItemOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       const current = await tx
@@ -162,6 +168,7 @@ export class ItemRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -171,6 +178,7 @@ export class ItemRepository {
     input: GetManyItemsInput
   ): Promise<GetManyItemsOutput> {
     if (input.parentSubShelfIds.length === 0) return { items: [] };
+
     const rows = await client
       .select({
         id: Item.id,
@@ -189,6 +197,7 @@ export class ItemRepository {
         )
       )
       .all();
+
     return { items: rows };
   }
 
@@ -209,6 +218,7 @@ export class ItemRepository {
       .from(Item)
       .where(and(eq(Item.id, input.id), isNull(Item.deletedAt)))
       .get();
+
     return row;
   }
 
@@ -223,6 +233,7 @@ export class ItemRepository {
     ) {
       return [];
     }
+
     return await client
       .select({
         id: Item.id,
@@ -261,8 +272,10 @@ export class ItemRepository {
     input: UpsertObservedManyItemsInput
   ): Promise<boolean> {
     if (input.items.length === 0) return false;
+
     return await client.transaction(async tx => {
       let changed = false;
+
       for (const item of input.items) {
         const rows = await tx
           .insert(Item)
@@ -279,18 +292,21 @@ export class ItemRepository {
           .onConflictDoUpdate({
             target: Item.id,
             set: {
+              deletedAt: null,
               name: item.name,
               rootShelfId: item.rootShelfId,
               parentSubShelfId: item.parentSubShelfId,
               type: item.type,
               updatedAt: item.at,
             },
-            setWhere: sql`name is not excluded.name or root_shelf_id is not excluded.root_shelf_id or parent_sub_shelf_id is not excluded.parent_sub_shelf_id or type is not excluded.type or updated_at is not excluded.updated_at`,
+            setWhere: sql`(deleted_at is not excluded.deleted_at or name is not excluded.name or root_shelf_id is not excluded.root_shelf_id or parent_sub_shelf_id is not excluded.parent_sub_shelf_id or type is not excluded.type or updated_at is not excluded.updated_at) and not exists (select 1 from ${Transaction} where ${Transaction.entityType} = ${entityType(item.type)} and ${Transaction.status} <> ${OutboxStatus.accepted} and coalesce(json_extract(${Transaction.body}, '$.materialId'), json_extract(${Transaction.body}, '$.blockPackId'), json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
           })
           .returning({ id: Item.id })
           .all();
+
         if (rows.length > 0) changed = true;
       }
+
       return changed;
     });
   }

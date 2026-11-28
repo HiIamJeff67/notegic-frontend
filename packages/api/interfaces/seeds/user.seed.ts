@@ -1,5 +1,5 @@
-import { UserPlan, UserRole, UserStatus } from "@shared/api/interfaces/enums";
-import { User } from "@shared/api/interfaces/types/user.type";
+import { UserPlan, UserRole, UserStatus } from "@packages/api/interfaces/enums";
+import { User } from "@packages/api/interfaces/types/user.type";
 
 export const FakeUser: User = {
   publicId: "FAKE_PUBLIC_ID",

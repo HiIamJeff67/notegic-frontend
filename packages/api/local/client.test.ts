@@ -1,4 +1,4 @@
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
 import { sql } from "drizzle-orm";
 import { connectDefaultClient, defaultClient } from "./client";
 

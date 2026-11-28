@@ -1,10 +1,10 @@
-import { UserStatus } from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+import { UserStatus } from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import {
   DisplayNameSchema,
   UserDataSchema,
   UserSchema,
-} from "@shared/api/interfaces/types/user.type";
+} from "@packages/api/interfaces/types/user.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,

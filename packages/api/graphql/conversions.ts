@@ -1,17 +1,19 @@
 import {
+  MaterialContentType as GraphQLMaterialContentType,
   RoutinePeriod as GraphQLRoutinePeriod,
   RoutinePhase as GraphQLRoutinePhase,
   RoutineTaskPurpose as GraphQLRoutineTaskPurpose,
   SupportedIcon as GraphQLSupportedIcon,
   UserStatus as GraphQLUserStatus,
-} from "@shared/api/graphql/generated/graphql";
+} from "@packages/api/graphql/generated/graphql";
 import {
+  MaterialContentType,
   RoutinePeriod,
   RoutinePhase,
   RoutineTaskPurpose,
   SupportedIcon,
   UserStatus,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 
 const routinePeriodToGraphQL: Record<RoutinePeriod, GraphQLRoutinePeriod> = {
   [RoutinePeriod.Daily]: GraphQLRoutinePeriod.RoutinePeriodDaily,
@@ -140,3 +142,37 @@ export const toGraphQLUserStatus = (status: UserStatus | string) =>
 
 export const fromGraphQLUserStatus = (status: GraphQLUserStatus) =>
   graphQLUserStatusToLocal[status];
+
+const materialContentTypeToGraphQL: Record<
+  MaterialContentType,
+  GraphQLMaterialContentType
+> = {
+  [MaterialContentType.None]: GraphQLMaterialContentType.None,
+  [MaterialContentType.JSON]: GraphQLMaterialContentType.ApplicationJson,
+  [MaterialContentType.PDF]: GraphQLMaterialContentType.ApplicationPdf,
+  [MaterialContentType.Markdown]: GraphQLMaterialContentType.TextMarkdown,
+  [MaterialContentType.PlainText]: GraphQLMaterialContentType.TextPlain,
+  [MaterialContentType.HTML]: GraphQLMaterialContentType.TextHtml,
+  [MaterialContentType.PNG]: GraphQLMaterialContentType.ImagePng,
+  [MaterialContentType.JPG]: GraphQLMaterialContentType.ImageJpg,
+  [MaterialContentType.JPEG]: GraphQLMaterialContentType.ImageJpeg,
+  [MaterialContentType.GIF]: GraphQLMaterialContentType.ImageGif,
+  [MaterialContentType.SVG]: GraphQLMaterialContentType.ImageSvg,
+  [MaterialContentType.WebP]: GraphQLMaterialContentType.ImageWebP,
+  [MaterialContentType.MP4]: GraphQLMaterialContentType.VideoMp4,
+  [MaterialContentType.WebM]: GraphQLMaterialContentType.VideoWebM,
+  [MaterialContentType.MP3]: GraphQLMaterialContentType.AudioMpeg,
+};
+
+const graphQLMaterialContentTypeToLocal = Object.fromEntries(
+  Object.entries(materialContentTypeToGraphQL).map(([type, graphqlType]) => [
+    graphqlType,
+    type,
+  ])
+) as Record<GraphQLMaterialContentType, MaterialContentType>;
+
+export const toGraphQLMaterialContentType = (value: MaterialContentType) =>
+  materialContentTypeToGraphQL[value];
+export const fromGraphQLMaterialContentType = (
+  value: GraphQLMaterialContentType
+) => graphQLMaterialContentTypeToLocal[value];

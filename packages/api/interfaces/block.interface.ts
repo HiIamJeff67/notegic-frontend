@@ -1,8 +1,8 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/context.interface";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 
 export const PrivateBlockSchema = z.object({

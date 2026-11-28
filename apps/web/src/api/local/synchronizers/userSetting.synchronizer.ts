@@ -1,10 +1,10 @@
 import type {
   GetMySettingResponse,
   UserSetting as UserSettingData,
-} from "@shared/api/interfaces/userSetting.interface";
+} from "@packages/api/interfaces/userSetting.interface";
 import { eq } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
-import { UserSetting } from "@shared/api/local/schemas";
+import { UserSetting } from "@packages/api/local/schemas";
 
 export class UserSettingLocalSynchronizer {
   static getMySetting = async (

@@ -3,8 +3,8 @@ import {
   ExceptionPrefix,
   ExceptionSubDomainCodeShiftAmount,
   NotegicException,
-} from "@shared/api/exceptions";
-import { DatabaseException } from "@shared/api/exceptions/database.exception";
+} from "@packages/api/exceptions";
+import { DatabaseException } from "@packages/api/exceptions/database.exception";
 import { StatusCodes } from "http-status-codes";
 import { ExceptionReasonDictionary } from ".";
 

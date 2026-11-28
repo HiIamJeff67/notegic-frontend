@@ -1,4 +1,4 @@
-import { ItemType } from "@shared/api/interfaces/enums";
+import { ItemType } from "@packages/api/interfaces/enums";
 import { relations } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { RootShelf } from "./rootShelf.schema";

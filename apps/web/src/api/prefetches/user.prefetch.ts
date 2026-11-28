@@ -1,17 +1,17 @@
 import {
   GetMeRequest,
   GetUserDataRequest,
-} from "@shared/api/interfaces/user.interface";
+} from "@packages/api/interfaces/user.interface";
 import {
   queryFnGetMe,
   queryFnGetUserData,
-} from "@shared/api/invokers/user.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
+} from "@packages/api/invokers/user.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
 import {
   PrefetchQueryDefaultOptions,
   PresignedObjectURLStaleTime,
-} from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient } from "@tanstack/react-query";
 import { GetMe, GetUserData } from "@/api/functions/user.serverFn";
 

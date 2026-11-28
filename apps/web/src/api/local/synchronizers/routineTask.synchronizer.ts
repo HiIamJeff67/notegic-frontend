@@ -1,4 +1,4 @@
-import type { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import type { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import type {
   CreateRoutineTaskByRoutineIdRequest,
   CreateRoutineTaskByRoutineIdResponse,
@@ -9,8 +9,8 @@ import type {
   HardDeleteMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdResponse,
-} from "@shared/api/interfaces/routineTask.interface";
-import { parseRoutineTaskDefinition } from "@shared/api/interfaces/routineTask.interface";
+} from "@packages/api/interfaces/routineTask.interface";
+import { parseRoutineTaskDefinition } from "@packages/api/interfaces/routineTask.interface";
 import { and, eq, gte, type InferSelectModel, lt, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -20,8 +20,8 @@ import {
   RoutineTaskDependency,
   RoutineTaskDependencyGraphDraft,
   Transaction,
-} from "@shared/api/local/schemas";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.simulator";
 
 export class RoutineTaskLocalSynchronizer {

@@ -1,8 +1,8 @@
-import { GetMyRootShelfByIdRequest } from "@shared/api/interfaces/rootShelf.interface";
-import { queryFnGetMyRootShelfById } from "@shared/api/invokers/rootShelf.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PrefetchQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+import { GetMyRootShelfByIdRequest } from "@packages/api/interfaces/rootShelf.interface";
+import { queryFnGetMyRootShelfById } from "@packages/api/invokers/rootShelf.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PrefetchQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { GetMyRootShelfById } from "@/api/functions/rootShelf.serverFn";

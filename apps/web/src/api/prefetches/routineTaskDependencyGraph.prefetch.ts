@@ -1,8 +1,8 @@
-import { queryFnGetMyRoutineTasksByRoutineId } from "@shared/api/invokers/routineTask.invoker";
-import { queryFnGetRoutineTaskDependenciesByRoutineId } from "@shared/api/invokers/routineTaskDependency.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PrefetchQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+import { queryFnGetMyRoutineTasksByRoutineId } from "@packages/api/invokers/routineTask.invoker";
+import { queryFnGetRoutineTaskDependenciesByRoutineId } from "@packages/api/invokers/routineTaskDependency.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PrefetchQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { QueryClient } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";

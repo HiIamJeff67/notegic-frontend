@@ -10,8 +10,8 @@ import type {
   UnbindGoogleAccountRequest,
   UnbindXAccountRequest,
   UpdateMyAccountRequest,
-} from "@shared/api/interfaces/userAccount.interface";
-import { PrepareOAuthOperationRequestSchema } from "@shared/api/interfaces/userAccount.interface";
+} from "@packages/api/interfaces/userAccount.interface";
+import { PrepareOAuthOperationRequestSchema } from "@packages/api/interfaces/userAccount.interface";
 import {
   mutationFnBindDiscordAccount,
   mutationFnBindGithubAccount,
@@ -23,11 +23,11 @@ import {
   mutationFnUnbindXAccount,
   mutationFnUpdateMyAccount,
   queryFnGetMyAccount,
-} from "@shared/api/invokers/userAccount.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/userAccount.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 const refreshAccount = () => {

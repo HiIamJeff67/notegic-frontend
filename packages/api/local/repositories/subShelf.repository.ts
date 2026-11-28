@@ -1,14 +1,14 @@
-import { LocalDatabaseClientExceptions } from "@shared/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import type { Client } from "@shared/api/local/client";
+import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import type { Client } from "@packages/api/local/client";
 import {
   SubShelf,
   Transaction,
   UsersToShelves,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import type { UUID } from "crypto";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { OutboxStatus } from "./inputs/outbox.input";
@@ -50,6 +50,7 @@ const requireShelfWriter = async (
       )
     )
     .get();
+
   if (
     membership === undefined ||
     !allowedPermissions.has(membership.permission)
@@ -66,6 +67,7 @@ export class SubShelfRepository {
     input: CreateSubShelfInput
   ): Promise<CreateSubShelfOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       await tx
@@ -96,6 +98,7 @@ export class SubShelfRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -105,6 +108,7 @@ export class SubShelfRepository {
     input: UpdateSubShelfInput
   ): Promise<UpdateSubShelfOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       await tx
@@ -123,6 +127,7 @@ export class SubShelfRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -132,6 +137,7 @@ export class SubShelfRepository {
     input: DeleteSubShelfInput
   ): Promise<DeleteSubShelfOutput> {
     const at = input.at ?? new Date();
+
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       await tx
@@ -150,6 +156,7 @@ export class SubShelfRepository {
         })
         .returning({ sequence: Transaction.sequence })
         .get();
+
       return { id: input.id, sequence: outbox.sequence };
     });
   }
@@ -159,6 +166,7 @@ export class SubShelfRepository {
     input: GetManySubShelvesInput
   ): Promise<GetManySubShelvesOutput> {
     if (input.rootShelfIds.length === 0) return { shelves: [] };
+
     const rows = await client
       .select({
         id: SubShelf.id,
@@ -177,6 +185,7 @@ export class SubShelfRepository {
         )
       )
       .all();
+
     return {
       shelves: rows.map(row => ({
         ...row,
@@ -203,7 +212,9 @@ export class SubShelfRepository {
       .from(SubShelf)
       .where(and(eq(SubShelf.id, input.id), isNull(SubShelf.deletedAt)))
       .get();
+
     if (!row) return undefined;
+
     return {
       ...row,
       prevSubShelfId: row.prevSubShelfId ?? null,
@@ -218,6 +229,7 @@ export class SubShelfRepository {
     if (input.rootShelfId === undefined && input.prevSubShelfId === undefined) {
       return [];
     }
+
     const rows = await client
       .select({
         id: SubShelf.id,
@@ -241,6 +253,7 @@ export class SubShelfRepository {
         )
       )
       .all();
+
     return rows.map(row => ({
       ...row,
       prevSubShelfId: row.prevSubShelfId ?? null,
@@ -262,8 +275,10 @@ export class SubShelfRepository {
     input: UpsertObservedManySubShelvesInput
   ): Promise<boolean> {
     if (input.shelves.length === 0) return false;
+
     return await client.transaction(async tx => {
       let changed = false;
+
       for (const shelf of input.shelves) {
         const rows = await tx
           .insert(SubShelf)
@@ -280,18 +295,21 @@ export class SubShelfRepository {
           .onConflictDoUpdate({
             target: SubShelf.id,
             set: {
+              deletedAt: null,
               name: shelf.name,
               rootShelfId: shelf.rootShelfId,
               prevSubShelfId: shelf.prevSubShelfId,
               path: shelf.path as UUID[],
               updatedAt: shelf.at,
             },
-            setWhere: sql`name is not excluded.name or root_shelf_id is not excluded.root_shelf_id or prev_sub_shelf_id is not excluded.prev_sub_shelf_id or path is not excluded.path or updated_at is not excluded.updated_at`,
+            setWhere: sql`(deleted_at is not excluded.deleted_at or name is not excluded.name or root_shelf_id is not excluded.root_shelf_id or prev_sub_shelf_id is not excluded.prev_sub_shelf_id or path is not excluded.path or updated_at is not excluded.updated_at) and not exists (select 1 from ${Transaction} where ${Transaction.entityType} = ${TransactionEntityType.SubShelf} and ${Transaction.status} <> ${OutboxStatus.accepted} and coalesce(json_extract(${Transaction.body}, '$.subShelfId'), json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
           })
           .returning({ id: SubShelf.id })
           .all();
+
         if (rows.length > 0) changed = true;
       }
+
       return changed;
     });
   }

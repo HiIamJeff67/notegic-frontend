@@ -1,4 +1,4 @@
-import { queryKeys } from "@shared/api/queryKeys";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";

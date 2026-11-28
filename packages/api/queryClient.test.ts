@@ -1,7 +1,7 @@
-import { NotegicAPIError, NotegicException } from "@shared/api/exceptions";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { createQueryClient } from "@shared/api/queryClient";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { createQueryClient } from "@packages/api/queryClient";
 import { z } from "zod";
 
 describe("query retry policy", () => {

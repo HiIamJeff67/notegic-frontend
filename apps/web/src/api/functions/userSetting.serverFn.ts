@@ -1,12 +1,12 @@
-import { UserSettingExceptions } from "@shared/api/exceptions/userSetting.exception";
+import { UserSettingExceptions } from "@packages/api/exceptions/userSetting.exception";
 import {
   GetMySettingRequest,
   GetMySettingResponse,
   UpdateMySettingRequest,
   UpdateMySettingResponse,
-} from "@shared/api/interfaces/userSetting.interface";
-import { getRetryClient, minimumRetryDelayMs } from "@shared/api/retryClient";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userSetting.interface";
+import { getRetryClient, minimumRetryDelayMs } from "@packages/api/retryClient";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import {
   getRequest,

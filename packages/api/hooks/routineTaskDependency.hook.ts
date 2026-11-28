@@ -4,10 +4,10 @@ import {
   mutationFnUpdateRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskGraphByRoutineId,
   queryFnGetRoutineTaskDependenciesByRoutineId,
-} from "@shared/api/invokers/routineTaskDependency.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routineTaskDependency.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 

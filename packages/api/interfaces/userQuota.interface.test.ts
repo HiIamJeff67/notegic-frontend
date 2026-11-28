@@ -1,5 +1,5 @@
-import { GetMyAccountResponseSchema } from "@shared/api/interfaces/userAccount.interface";
-import { GetMyQuotaResponseSchema } from "@shared/api/interfaces/userQuota.interface";
+import { GetMyAccountResponseSchema } from "@packages/api/interfaces/userAccount.interface";
+import { GetMyQuotaResponseSchema } from "@packages/api/interfaces/userQuota.interface";
 
 describe("account and quota response contracts", () => {
   test("decodes account fields separately from quota counters", () => {

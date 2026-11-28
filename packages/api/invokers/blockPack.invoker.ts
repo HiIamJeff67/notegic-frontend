@@ -1,8 +1,8 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import {
   type CreateBlockPackRequest,
   CreateBlockPackRequestSchema,
@@ -64,8 +64,8 @@ import {
   UpdateMyBlockPacksByIdsRequestSchema,
   type UpdateMyBlockPacksByIdsResponse,
   UpdateMyBlockPacksByIdsResponseSchema,
-} from "@shared/api/interfaces/blockPack.interface";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/interfaces/blockPack.interface";
+import { parse } from "@packages/api/validation";
 import { ZodError } from "zod";
 
 export const queryFnGetMyBlockPackById = async (

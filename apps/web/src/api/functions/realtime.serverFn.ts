@@ -6,12 +6,12 @@ import type {
   CreateMyRealtimeConnectionTicketResponse,
   GetBlockPackParticipantsRequest,
   GetBlockPackParticipantsResponse,
-} from "@shared/api/interfaces/realtime.interface";
+} from "@packages/api/interfaces/realtime.interface";
 import {
   APIURLPathDictionary,
   CurrentAPIBaseURL,
   CurrentRealtimeBaseURL,
-} from "@shared/lib/url/api";
+} from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";

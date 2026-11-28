@@ -1,10 +1,10 @@
 import type {
   UpdateMySettingRequest,
   UpdateMySettingResponse,
-} from "@shared/api/interfaces/userSetting.interface";
-import { mutationFnUpdateMySetting } from "@shared/api/invokers/userSetting.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/interfaces/userSetting.interface";
+import { mutationFnUpdateMySetting } from "@packages/api/invokers/userSetting.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation } from "@tanstack/react-query";
 import { UpdateMySetting } from "@/api/functions/userSetting.serverFn";
 

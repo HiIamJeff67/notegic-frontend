@@ -1,3 +1,2 @@
-// Matches packages/api/local/schemaHead.ts. Lower this number to stop
-// before a newer shared migration.
+// Web keeps its IndexedDB document store and remains before 0008_block_pack_document.
 export const localSchemaVersion = 8;

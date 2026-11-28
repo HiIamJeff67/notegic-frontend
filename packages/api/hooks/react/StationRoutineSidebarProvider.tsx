@@ -1,17 +1,15 @@
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
 import {
   useCreateRoutineTag,
   useGetAllMyRoutineTags,
-} from "@shared/api/hooks/routineTag.hook";
+} from "@packages/api/hooks/routineTag.hook";
 import {
   useCreateStation,
   useDeleteMyStationById,
   useGetAllMyStations,
-} from "@shared/api/hooks/station.hook";
-import type { GetAllMyRoutineTagsRequest } from "@shared/api/interfaces/routineTag.interface";
-import type { GetAllMyStationsRequest } from "@shared/api/interfaces/station.interface";
-import { createContext, type ReactNode, useContext } from "react";
+} from "@packages/api/hooks/station.hook";
+import type { GetAllMyRoutineTagsRequest } from "@packages/api/interfaces/routineTag.interface";
+import type { GetAllMyStationsRequest } from "@packages/api/interfaces/station.interface";
+import { createContext, type ReactNode } from "react";
 
 export type SidebarStation = {
   id: string;
@@ -35,7 +33,7 @@ type StationRoutineSidebarValue = {
   createRoutineTag: (name: string) => Promise<void>;
 };
 
-const StationRoutineSidebarContext = createContext<
+export const StationRoutineSidebarContext = createContext<
   StationRoutineSidebarValue | undefined
 >(undefined);
 
@@ -69,6 +67,7 @@ export const StationRoutineSidebarProvider = ({
   const createStationMutation = useCreateStation(createStation);
   const deleteStationMutation = useDeleteMyStationById(deleteStation);
   const createTagMutation = useCreateRoutineTag(createRoutineTag);
+
   const stations = (stationsQuery.data?.data ?? [])
     .filter(station => station.deletedAt === null)
     .map(station => ({
@@ -77,6 +76,7 @@ export const StationRoutineSidebarProvider = ({
       icon: station.icon,
       routineCount: station.routineCount,
     }));
+
   const routineTags = (tagsQuery.data?.data ?? []).map(tag => ({
     id: tag.id,
     name: tag.name,
@@ -91,7 +91,9 @@ export const StationRoutineSidebarProvider = ({
         routineTags,
         createStation: async name => {
           const trimmed = name.trim();
+
           if (trimmed === "") return;
+
           await createStationMutation.mutateAsync({
             body: {
               name: trimmed,
@@ -106,7 +108,9 @@ export const StationRoutineSidebarProvider = ({
         },
         createRoutineTag: async name => {
           const trimmed = name.trim();
+
           if (trimmed === "") return;
+
           await createTagMutation.mutateAsync({
             body: { name: trimmed, color: "#64748b", icon: null },
           });
@@ -116,14 +120,4 @@ export const StationRoutineSidebarProvider = ({
       {children}
     </StationRoutineSidebarContext.Provider>
   );
-};
-
-export const useStationRoutineSidebar = () => {
-  const value = useContext(StationRoutineSidebarContext);
-  if (value === undefined) {
-    throw new NotegicValidationError(
-      ValidationClientException.ReceivedUndefinedRequest()
-    );
-  }
-  return value;
 };

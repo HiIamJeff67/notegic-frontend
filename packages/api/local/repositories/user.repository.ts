@@ -1,5 +1,5 @@
-import type { Client } from "@shared/api/local/client";
-import { User } from "@shared/api/local/schemas";
+import type { Client } from "@packages/api/local/client";
+import { User } from "@packages/api/local/schemas";
 import { and, eq, ne, sql } from "drizzle-orm";
 import type { UpsertLoggedInUserInput } from "./inputs/user.input";
 import type {
@@ -35,8 +35,10 @@ export class UserRepository {
         })
         .returning({ publicId: User.publicId })
         .all();
+
       return rows.length > 0;
     });
+
     return { publicId: input.publicId, changed };
   }
 
@@ -52,6 +54,7 @@ export class UserRepository {
       .where(eq(User.isLoggedIn, true))
       .limit(1)
       .all();
+
     return row ?? null;
   }
 }

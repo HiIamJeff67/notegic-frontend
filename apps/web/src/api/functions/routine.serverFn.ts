@@ -7,7 +7,7 @@ import type {
   VisualizeMyRoutineScheduledStartAtCountResponse,
   VisualizeMyRoutineStatusCountRequest,
   VisualizeMyRoutineStatusCountResponse,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 import {
   CreateRoutineByStationIdRequest,
   CreateRoutineByStationIdResponse,
@@ -47,8 +47,8 @@ import {
   UpdateMyRoutineByIdResponse,
   UpdateMyRoutinesByIdsRequest,
   UpdateMyRoutinesByIdsResponse,
-} from "@shared/api/interfaces/routine.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/routine.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { withoutPathParams } from "@/api/functions/helpers/body";

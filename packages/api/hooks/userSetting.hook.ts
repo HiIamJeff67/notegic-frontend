@@ -1,13 +1,14 @@
-import type { UpdateMySettingRequest } from "@shared/api/interfaces/userSetting.interface";
-import { mutationFnUpdateMySetting } from "@shared/api/invokers/userSetting.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+import type { UpdateMySettingRequest } from "@packages/api/interfaces/userSetting.interface";
+import { mutationFnUpdateMySetting } from "@packages/api/invokers/userSetting.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation } from "@tanstack/react-query";
 
 export const useUpdateMySetting = (
   func: Parameters<typeof mutationFnUpdateMySetting>[1]
 ) => {
   const queryClient = getQueryClient();
+
   return useMutation({
     mutationFn: (request: UpdateMySettingRequest) =>
       mutationFnUpdateMySetting(request, func),

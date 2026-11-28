@@ -14,11 +14,11 @@ const mockEnsureItem = jest.fn((_key: unknown, value: string | undefined) => {
 });
 
 jest.mock("@tanstack/react-query", () => ({ useQuery: mockUseQuery }));
-jest.mock("@shared/api/queryClient", () => ({
+jest.mock("@packages/api/queryClient", () => ({
   getQueryClient: () => ({ fetchQuery: mockFetchQuery }),
 }));
-jest.mock("@shared/lib/storage/sessionStorage", () => ({
-  ...jest.requireActual("@shared/lib/storage/sessionStorage"),
+jest.mock("@packages/lib/storage/sessionStorage", () => ({
+  ...jest.requireActual("@packages/lib/storage/sessionStorage"),
   SessionStorage: {
     getItemByKey: () => mockToken,
     ensureItem: mockEnsureItem,

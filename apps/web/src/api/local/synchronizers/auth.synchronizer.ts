@@ -7,9 +7,9 @@ import type {
   ResetEmailRequest,
   ResetEmailResponse,
   ResetMeResponse,
-} from "@shared/api/interfaces/auth.interface";
-import { UserStatus } from "@shared/api/interfaces/enums";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+} from "@packages/api/interfaces/auth.interface";
+import { UserStatus } from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -24,8 +24,8 @@ import {
   Station,
   UsersToShelves,
   UsersToStations,
-} from "@shared/api/local/schemas";
-import { User } from "@shared/api/local/schemas/user.schema";
+} from "@packages/api/local/schemas";
+import { User } from "@packages/api/local/schemas/user.schema";
 
 export class AuthLocalSynchronizer {
   static async syncRegister(

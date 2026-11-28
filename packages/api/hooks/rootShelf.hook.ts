@@ -1,6 +1,7 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { getApolloContext } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   CreateRootShelfRequest,
   CreateRootShelfResponse,
@@ -20,7 +21,12 @@ import type {
   UpdateMyRootShelfByIdResponse,
   UpdateMyRootShelvesByIdsRequest,
   UpsertRootShelfPermissionRequest,
-} from "@shared/api/interfaces/rootShelf.interface";
+} from "@packages/api/interfaces/rootShelf.interface";
+import {
+  CreateRootShelfRequestSchema,
+  DeleteMyRootShelfByIdRequestSchema,
+  UpdateMyRootShelfByIdRequestSchema,
+} from "@packages/api/interfaces/rootShelf.interface";
 import {
   mutationFnCreateRootShelf,
   mutationFnCreateRootShelves,
@@ -36,17 +42,22 @@ import {
   mutationFnUpdateMyRootShelvesByIds,
   mutationFnUpsertRootShelfPermission,
   queryFnGetMyRootShelfById,
-} from "@shared/api/invokers/rootShelf.invoker";
-import type { Client } from "@shared/api/local/client";
-import { OutboxStatus } from "@shared/api/local/repositories/inputs/outbox.input";
-import { OutboxRepository } from "@shared/api/local/repositories/outbox.repository";
-import { RootShelfRepository } from "@shared/api/local/repositories/rootShelf.repository";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/rootShelf.invoker";
+import type { Client } from "@packages/api/local/client";
+import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
+import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
+import { RootShelfRepository } from "@packages/api/local/repositories/rootShelf.repository";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "./graphql/policies/searchQueryFields.policy";
 
 export const useGetMyRootShelfById = (
   client: Client,
@@ -78,12 +89,16 @@ export const useGetMyRootShelfById = (
 
   useEffect(() => {
     if (!rootShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMyRootShelfById(request, func);
+
         if (cancelled || response.data.deletedAt) return;
+
         const changed = await RootShelfRepository.UpsertObserved(client, {
           id: response.data.id,
           name: response.data.name,
@@ -93,11 +108,14 @@ export const useGetMyRootShelfById = (
           itemCount: response.data.itemCount,
           at: response.data.updatedAt,
         });
+
         if (!changed || cancelled) return;
+
         const shelf = await RootShelfRepository.GetObserved(client, {
           id: response.data.id,
           ownerPublicId,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.rootShelf.oneById(rootShelfId as UUID, isDeleted),
@@ -112,9 +130,11 @@ export const useGetMyRootShelfById = (
         ) {
           return;
         }
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -134,10 +154,12 @@ export const useGetMyRootShelfById = (
 export const useCreateRootShelf = (
   client: Client,
   ownerPublicId: string,
-  func: (request: CreateRootShelfRequest) => Promise<CreateRootShelfResponse>
+  func: (request: CreateRootShelfRequest) => Promise<CreateRootShelfResponse>,
+  onCommitted?: (id: string, request: CreateRootShelfRequest) => void
 ) =>
   useMutation({
-    mutationFn: async (request: CreateRootShelfRequest) => {
+    mutationFn: async (input: CreateRootShelfRequest) => {
+      const request = parse(CreateRootShelfRequestSchema, input);
       const id = request.body.id ?? crypto.randomUUID();
       const committed = await RootShelfRepository.CreateOne(client, {
         id,
@@ -148,6 +170,8 @@ export const useCreateRootShelf = (
         ...request,
         body: { ...request.body, id },
       };
+      onCommitted?.(id, request);
+
       try {
         const response = await mutationFnCreateRootShelf(shelfRequest, func);
         await OutboxRepository.Settle(client, {
@@ -159,13 +183,21 @@ export const useCreateRootShelf = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
@@ -176,22 +208,28 @@ export const useUpdateMyRootShelfById = (
   ownerPublicId: string,
   func: (
     request: UpdateMyRootShelfByIdRequest
-  ) => Promise<UpdateMyRootShelfByIdResponse>
+  ) => Promise<UpdateMyRootShelfByIdResponse>,
+  onCommitted?: (id: string, request: UpdateMyRootShelfByIdRequest) => void
 ) =>
   useMutation({
-    mutationFn: async (request: UpdateMyRootShelfByIdRequest) => {
+    mutationFn: async (input: UpdateMyRootShelfByIdRequest) => {
+      const request = parse(UpdateMyRootShelfByIdRequestSchema, input);
       const name = request.body.values.name;
+
       if (name === undefined) {
         return {
           local: undefined,
           response: await mutationFnUpdateMyRootShelfById(request, func),
         };
       }
+
       const committed = await RootShelfRepository.UpdateOne(client, {
         id: request.body.rootShelfId,
         name,
         ownerPublicId,
       });
+      onCommitted?.(committed.id, request);
+
       try {
         const response = await mutationFnUpdateMyRootShelfById(request, func);
         await OutboxRepository.Settle(client, {
@@ -203,13 +241,21 @@ export const useUpdateMyRootShelfById = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
@@ -220,14 +266,20 @@ export const useDeleteMyRootShelfById = (
   ownerPublicId: string,
   func: (
     request: DeleteMyRootShelfByIdRequest
-  ) => Promise<DeleteMyRootShelfByIdResponse>
-) =>
-  useMutation({
-    mutationFn: async (request: DeleteMyRootShelfByIdRequest) => {
+  ) => Promise<DeleteMyRootShelfByIdResponse>,
+  onCommitted?: (id: string, request: DeleteMyRootShelfByIdRequest) => void
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: DeleteMyRootShelfByIdRequest) => {
+      const request = parse(DeleteMyRootShelfByIdRequestSchema, input);
       const committed = await RootShelfRepository.DeleteOne(client, {
         id: request.body.rootShelfId,
         ownerPublicId,
       });
+      onCommitted?.(committed.id, request);
+
       try {
         const response = await mutationFnDeleteMyRootShelfById(request, func);
         await OutboxRepository.Settle(client, {
@@ -239,17 +291,27 @@ export const useDeleteMyRootShelfById = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
+    onSuccess: () => refreshSearchFields(apollo, shelfSearchFields),
   });
+};
 
 const invalidateRootShelves = () => {
   void getQueryClient().invalidateQueries({
@@ -295,30 +357,48 @@ export const useDeleteRootShelfPermissions = (
 
 export const useRestoreMyRootShelfById = (
   func: Parameters<typeof mutationFnRestoreMyRootShelfById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: RestoreMyRootShelfByIdRequest) =>
       mutationFnRestoreMyRootShelfById(request, func),
-    onSuccess: invalidateRootShelves,
+    onSuccess: () => {
+      invalidateRootShelves();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};
 
 export const useRestoreMyRootShelvesByIds = (
   func: Parameters<typeof mutationFnRestoreMyRootShelvesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: RestoreMyRootShelvesByIdsRequest) =>
       mutationFnRestoreMyRootShelvesByIds(request, func),
-    onSuccess: invalidateRootShelves,
+    onSuccess: () => {
+      invalidateRootShelves();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};
 
 export const useDeleteMyRootShelvesByIds = (
   func: Parameters<typeof mutationFnDeleteMyRootShelvesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: DeleteMyRootShelvesByIdsRequest) =>
       mutationFnDeleteMyRootShelvesByIds(request, func),
-    onSuccess: invalidateRootShelves,
+    onSuccess: () => {
+      invalidateRootShelves();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};
 
 export const useTransferMyRootShelfOwnership = (
   func: Parameters<typeof mutationFnTransferMyRootShelfOwnership>[1]
@@ -340,9 +420,15 @@ export const useLeaveMyRootShelf = (
 
 export const useHardDeleteMyRootShelvesByIds = (
   func: Parameters<typeof mutationFnHardDeleteMyRootShelvesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: HardDeleteMyRootShelvesByIdsRequest) =>
       mutationFnHardDeleteMyRootShelvesByIds(request, func),
-    onSuccess: invalidateRootShelves,
+    onSuccess: () => {
+      invalidateRootShelves();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};

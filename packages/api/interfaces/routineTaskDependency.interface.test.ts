@@ -1,7 +1,7 @@
 import {
   UpdateRoutineTaskGraphByRoutineIdRequestSchema,
   UpdateRoutineTaskGraphByRoutineIdResponseSchema,
-} from "@shared/api/interfaces/routineTaskDependency.interface";
+} from "@packages/api/interfaces/routineTaskDependency.interface";
 
 const routineId = "12345678-1234-4234-8234-123456789abc";
 const taskId = "22345678-1234-4234-8234-123456789abc";

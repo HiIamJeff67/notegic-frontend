@@ -4,7 +4,7 @@ import {
   ExceptionSubDomainCodeShiftAmount,
   NotegicAPIError,
   NotegicException,
-} from "@shared/api/exceptions";
+} from "@packages/api/exceptions";
 import { StatusCodes } from "http-status-codes";
 import { ExceptionReasonDictionary } from ".";
 import { DatabaseException } from "./database.exception";

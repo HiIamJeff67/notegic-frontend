@@ -1,7 +1,7 @@
 import {
   AllRoutineTaskPurposes,
   RoutineTaskPurpose,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import { z } from "zod";
 
 export const RoutineTaskPayloadSizeSchema = z.any().refine(value => {

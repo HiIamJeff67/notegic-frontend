@@ -1,4 +1,4 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
+import { NotegicAPIError } from "@packages/api/exceptions";
 import type {
   DeleteNotificationsRequest,
   DeleteNotificationsResponse,
@@ -7,15 +7,15 @@ import type {
   ListNotificationsResponse,
   MarkNotificationsReadRequest,
   MarkNotificationsReadResponse,
-} from "@shared/api/interfaces/notification.interface";
+} from "@packages/api/interfaces/notification.interface";
 import {
   mutationFnDeleteNotifications,
   mutationFnMarkNotificationsRead,
   queryFnGetUnreadNotificationCount,
   queryFnListNotifications,
-} from "@shared/api/invokers/notification.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/notification.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { InfiniteData } from "@tanstack/react-query";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
 import {

@@ -3,7 +3,9 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@shared/api/*": ["./*"]
+      "@packages/api/*": ["./*"],
+      "@packages/hooks/*": ["../hooks/*"],
+      "@packages/lib/*": ["../lib/*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

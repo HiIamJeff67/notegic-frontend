@@ -3,7 +3,7 @@ import {
   getRetryAt,
   getRetryClient,
   minimumRetryDelayMs,
-} from "@shared/api/retryClient";
+} from "@packages/api/retryClient";
 
 describe("retry client", () => {
   const paused = (retryAt: number): never => {

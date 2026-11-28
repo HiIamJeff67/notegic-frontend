@@ -2,8 +2,8 @@ import {
   NotegicAPIError,
   NotegicException,
   NotegicExceptionSchema,
-} from "@shared/api/exceptions";
-import { isJsonResponse } from "@shared/lib/json/isJsonContext";
+} from "@packages/api/exceptions";
+import { isJsonResponse } from "@packages/lib/json/isJsonContext";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { setResponseHeader } from "@tanstack/start-server-core/request-response";
 import {

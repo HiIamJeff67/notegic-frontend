@@ -1,5 +1,5 @@
 import { useApolloClient } from "@apollo/client/react";
-import type { GetMyAccountResponse } from "@shared/api/interfaces/userAccount.interface";
+import type { GetMyAccountResponse } from "@packages/api/interfaces/userAccount.interface";
 import {
   mutationFnDeleteMe,
   mutationFnForgetPassword,
@@ -18,9 +18,9 @@ import {
   mutationFnResetMe,
   mutationFnSendAuthCode,
   mutationFnValidateEmail,
-} from "@shared/api/invokers/auth.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/auth.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import {
   type QueryKey,
   useMutation,
@@ -49,12 +49,12 @@ import {
   clearClientCSRFToken,
   setClientCSRFToken,
 } from "@/api/functions/headers/csrfToken";
-import { clearSearchItems } from "@/api/hooks/graphql/policies/searchItems.policy";
-import { clearSearchRootShelves } from "@/api/hooks/graphql/policies/searchRootShelves.policy";
-import { clearSearchRoutines } from "@/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@/api/hooks/graphql/policies/searchRoutineTags.policy";
-import { clearSearchRoutineTasks } from "@/api/hooks/graphql/policies/searchRoutineTasks.policy";
-import { clearSearchStations } from "@/api/hooks/graphql/policies/searchStations.policy";
+import { clearSearchItems } from "@packages/api/hooks/graphql/policies/searchItems.policy";
+import { clearSearchRootShelves } from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
+import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { clearSearchRoutineTasks } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import { AuthLocalSynchronizer } from "@/api/local/synchronizers/auth.synchronizer";
 
 export const useRegister = () => {

@@ -1,4 +1,4 @@
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -28,18 +28,19 @@ import {
   UpdateMySubShelfByIdResponse,
   UpdateMySubShelvesByIdsRequest,
   UpdateMySubShelvesByIdsResponse,
-} from "@shared/api/interfaces/subShelf.interface";
-import type { UUID } from "crypto";
-import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   BlockPack,
   Item,
   RootShelf,
   RoutinesToItems,
   SubShelf,
+  User,
   UsersToShelves,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
+import type { UUID } from "crypto";
+import { and, eq, exists, inArray, sql } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 export class SubShelfLocalSynchronizer {
   private static getPassPermissionCheckSQL = (
@@ -869,24 +870,31 @@ export class SubShelfLocalSynchronizer {
       deletedAt: Date | null;
       updatedAt: Date;
       createdAt: Date;
-    }[]
+    }[],
+    ownerPublicId: string
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
     if (subShelves.length === 0) return;
-    await localDB
-      .insert(SubShelf)
-      .values(subShelves)
-      .onConflictDoUpdate({
-        target: SubShelf.id,
-        set: {
-          name: sql`excluded.name`,
-          rootShelfId: sql`excluded.root_shelf_id`,
-          prevSubShelfId: sql`excluded.prev_sub_shelf_id`,
-          path: sql`excluded.path`,
-          deletedAt: sql`excluded.deleted_at`,
-          updatedAt: sql`excluded.updated_at`,
-          createdAt: sql`excluded.created_at`,
-        },
+    await localDB.transaction(async tx => {
+      const loggedInUser = await tx.query.User.findFirst({
+        where: eq(User.isLoggedIn, true),
       });
+      if (!loggedInUser || loggedInUser.publicId !== ownerPublicId) return;
+      await tx
+        .insert(SubShelf)
+        .values(subShelves)
+        .onConflictDoUpdate({
+          target: SubShelf.id,
+          set: {
+            name: sql`excluded.name`,
+            rootShelfId: sql`excluded.root_shelf_id`,
+            prevSubShelfId: sql`excluded.prev_sub_shelf_id`,
+            path: sql`excluded.path`,
+            deletedAt: sql`excluded.deleted_at`,
+            updatedAt: sql`excluded.updated_at`,
+            createdAt: sql`excluded.created_at`,
+          },
+        });
+    });
   };
 }

@@ -5,9 +5,9 @@ import {
   queryFnVisualizeMyRoutineTaskRecordPurposeCount,
   queryFnVisualizeMyRoutineTaskRecordScheduledAtCount,
   queryFnVisualizeMyRoutineTaskRecordStatusCount,
-} from "@shared/api/invokers/routineTaskRecord.invoker";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routineTaskRecord.invoker";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 

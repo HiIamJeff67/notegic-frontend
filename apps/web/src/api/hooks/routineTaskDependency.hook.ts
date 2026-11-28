@@ -1,8 +1,8 @@
 import type { UUID } from "node:crypto";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import type {
   CreateRoutineTaskDependencyByRoutineIdRequest,
   CreateRoutineTaskDependencyByRoutineIdResponse,
@@ -13,17 +13,17 @@ import type {
   UpdateRoutineTaskDependencyByRoutineIdRequest,
   UpdateRoutineTaskDependencyByRoutineIdResponse,
   UpdateRoutineTaskGraphByRoutineIdRequest,
-} from "@shared/api/interfaces/routineTaskDependency.interface";
+} from "@packages/api/interfaces/routineTaskDependency.interface";
 import {
   mutationFnCreateRoutineTaskDependencyByRoutineId,
   mutationFnDeleteRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskGraphByRoutineId,
   queryFnGetRoutineTaskDependenciesByRoutineId,
-} from "@shared/api/invokers/routineTaskDependency.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routineTaskDependency.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { type UseQueryOptions, useMutation } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";

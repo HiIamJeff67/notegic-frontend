@@ -1,7 +1,7 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { RealtimeError } from "@shared/api/exceptions/client/realtime.exception";
-import { RealtimePermissionSchema } from "@shared/api/interfaces/enums";
-import { RealtimeProtocolVersion } from "@shared/api/websocket/version";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { RealtimeError } from "@packages/api/exceptions/client/realtime.exception";
+import { RealtimePermissionSchema } from "@packages/api/interfaces/enums";
+import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
 import type { z } from "zod";
 
 export type RealtimePresenceParticipant = {

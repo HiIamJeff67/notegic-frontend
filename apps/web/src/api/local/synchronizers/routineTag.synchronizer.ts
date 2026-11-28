@@ -1,4 +1,4 @@
-import { SupportedIcon } from "@shared/api/interfaces/enums";
+import { SupportedIcon } from "@packages/api/interfaces/enums";
 import type {
   CreateRoutineTagRequest,
   CreateRoutineTagResponse,
@@ -14,10 +14,10 @@ import type {
   UpdateMyRoutineTagByIdResponse,
   UpdateMyRoutineTagsByIdsRequest,
   UpdateMyRoutineTagsByIdsResponse,
-} from "@shared/api/interfaces/routineTag.interface";
+} from "@packages/api/interfaces/routineTag.interface";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
-import { RoutinesToTags, RoutineTag, User } from "@shared/api/local/schemas";
+import { RoutinesToTags, RoutineTag, User } from "@packages/api/local/schemas";
 
 export class RoutineTagLocalSynchronizer {
   static syncGetMyRoutineTagById = async (
@@ -93,7 +93,8 @@ export class RoutineTagLocalSynchronizer {
       icon: SupportedIcon | null;
       updatedAt: Date;
       createdAt: Date;
-    }>
+    }>,
+    ownerPublicId: string
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
     if (searchedRoutineTags.length === 0) return;
@@ -102,7 +103,7 @@ export class RoutineTagLocalSynchronizer {
       const loggedInUser = await tx.query.User.findFirst({
         where: eq(User.isLoggedIn, true),
       });
-      if (loggedInUser === undefined) return;
+      if (!loggedInUser || loggedInUser.publicId !== ownerPublicId) return;
 
       await tx
         .insert(RoutineTag)

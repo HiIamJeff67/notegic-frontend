@@ -8,16 +8,16 @@ import type {
   GetMySubShelvesByPrevSubShelfIdResponse,
   GetMySubShelvesByRootShelfIdRequest,
   GetMySubShelvesByRootShelfIdResponse,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   queryFnGetMySubShelfById,
   queryFnGetMySubShelvesAndItemsByPrevSubShelfId,
   queryFnGetMySubShelvesByPrevSubShelfId,
   queryFnGetMySubShelvesByRootShelfId,
-} from "@shared/api/invokers/subShelf.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { QueryAsyncDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/subShelf.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { QueryAsyncDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { FetchQueryOptions, QueryClient } from "@tanstack/react-query";
 import {
   GetMySubShelfById,

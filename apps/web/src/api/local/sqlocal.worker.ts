@@ -1,7 +1,7 @@
 import {
   type Diagnostic,
   DiagnosticMessageType,
-} from "@shared/api/local/diagnostics";
+} from "@packages/api/local/diagnostics";
 import { SQLiteOpfsDriver, SQLocalProcessor } from "sqlocal";
 
 const workerScope = self as typeof self & {

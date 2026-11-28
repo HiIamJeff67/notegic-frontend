@@ -1,3 +1,4 @@
+import { getApolloContext } from "@apollo/client/react";
 import {
   mutationFnCreateRoutineByStationId,
   mutationFnCreateRoutinesByStationIds,
@@ -22,12 +23,17 @@ import {
   queryFnVisualizeMyRoutineScheduledEndAtCount,
   queryFnVisualizeMyRoutineScheduledStartAtCount,
   queryFnVisualizeMyRoutineStatusCount,
-} from "@shared/api/invokers/routine.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routine.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
+import { useContext } from "react";
+import {
+  refreshSearchFields,
+  routineSearchFields,
+} from "./graphql/policies/searchQueryFields.policy";
 
 const queryOptions = {
   staleTime: UseQueryDefaultOptions.staleTime,
@@ -276,60 +282,96 @@ export const useLinkRoutineItemsByIds = (
 
 export const useRestoreMyRoutineById = (
   func: Parameters<typeof mutationFnRestoreMyRoutineById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnRestoreMyRoutineById>[0]
     ) => mutationFnRestoreMyRoutineById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useRestoreMyRoutinesByIds = (
   func: Parameters<typeof mutationFnRestoreMyRoutinesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnRestoreMyRoutinesByIds>[0]
     ) => mutationFnRestoreMyRoutinesByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useDeleteMyRoutineById = (
   func: Parameters<typeof mutationFnDeleteMyRoutineById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnDeleteMyRoutineById>[0]
     ) => mutationFnDeleteMyRoutineById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useDeleteMyRoutinesByIds = (
   func: Parameters<typeof mutationFnDeleteMyRoutinesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnDeleteMyRoutinesByIds>[0]
     ) => mutationFnDeleteMyRoutinesByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useHardDeleteMyRoutineById = (
   func: Parameters<typeof mutationFnHardDeleteMyRoutineById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineById>[0]
     ) => mutationFnHardDeleteMyRoutineById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useHardDeleteMyRoutinesByIds = (
   func: Parameters<typeof mutationFnHardDeleteMyRoutinesByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutinesByIds>[0]
     ) => mutationFnHardDeleteMyRoutinesByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      invalidateRoutines();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};

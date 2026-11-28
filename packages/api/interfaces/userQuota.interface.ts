@@ -1,5 +1,5 @@
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
-import { UserQuotaSchema } from "@shared/api/interfaces/types/userQuota.type";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+import { UserQuotaSchema } from "@packages/api/interfaces/types/userQuota.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,

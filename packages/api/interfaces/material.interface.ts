@@ -1,9 +1,9 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
-import { AllMaterialContentTypes } from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/context.interface";
+import { AllMaterialContentTypes } from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import z from "zod";
 import { ItemNameSchema } from "./workspaceInput.schema";
 
@@ -225,6 +225,7 @@ export type GetMyMaterialsByRootShelfIdResponse = z.infer<
 export const CreateMyMaterialRequestSchema = NotegicRequestSchema.extend({
   header: RequestHeaderSchema.optional(),
   body: z.object({
+    id: z.uuidv4().optional(),
     parentSubShelfId: z.uuidv4(),
     name: ItemNameSchema,
   }),

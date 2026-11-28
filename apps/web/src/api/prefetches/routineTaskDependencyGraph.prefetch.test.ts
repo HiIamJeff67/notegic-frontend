@@ -10,11 +10,11 @@ jest.mock("@/api/functions/headers/clientHeaders", () => ({
   getClientRequestHeaders: mockGetClientRequestHeaders,
 }));
 
-jest.mock("@shared/api/invokers/routineTask.invoker", () => ({
+jest.mock("@packages/api/invokers/routineTask.invoker", () => ({
   queryFnGetMyRoutineTasksByRoutineId: mockGetMyRoutineTasksByRoutineId,
 }));
 
-jest.mock("@shared/api/invokers/routineTaskDependency.invoker", () => ({
+jest.mock("@packages/api/invokers/routineTaskDependency.invoker", () => ({
   queryFnGetRoutineTaskDependenciesByRoutineId:
     mockGetRoutineTaskDependenciesByRoutineId,
 }));
@@ -35,7 +35,7 @@ jest.mock(
   })
 );
 
-import { queryKeys } from "@shared/api/queryKeys";
+import { queryKeys } from "@packages/api/queryKeys";
 import { prefetchRoutineTaskDependencyGraph } from "@/api/prefetches/routineTaskDependencyGraph.prefetch";
 
 describe("RoutineTask dependency graph route prefetch", () => {

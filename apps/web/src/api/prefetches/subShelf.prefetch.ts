@@ -2,15 +2,15 @@ import {
   GetMySubShelfByIdRequest,
   GetMySubShelvesByPrevSubShelfIdRequest,
   GetMySubShelvesByRootShelfIdRequest,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   queryFnGetMySubShelfById,
   queryFnGetMySubShelvesByPrevSubShelfId,
   queryFnGetMySubShelvesByRootShelfId,
-} from "@shared/api/invokers/subShelf.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PrefetchQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/subShelf.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PrefetchQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import {

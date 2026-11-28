@@ -6,15 +6,15 @@ import type {
   GetMyBlockPacksByParentSubShelfIdResponse,
   GetMyBlockPacksByRootShelfIdRequest,
   GetMyBlockPacksByRootShelfIdResponse,
-} from "@shared/api/interfaces/blockPack.interface";
+} from "@packages/api/interfaces/blockPack.interface";
 import {
   queryFnGetMyBlockPackById,
   queryFnGetMyBlockPacksByParentSubShelfId,
   queryFnGetMyBlockPacksByRootShelfId,
-} from "@shared/api/invokers/blockPack.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { QueryAsyncDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/blockPack.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { QueryAsyncDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { FetchQueryOptions, QueryClient } from "@tanstack/react-query";
 import {
   GetMyBlockPackById,

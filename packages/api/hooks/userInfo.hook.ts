@@ -1,14 +1,14 @@
 import type {
   GetMyInfoRequest,
   UpdateMyInfoRequest,
-} from "@shared/api/interfaces/userInfo.interface";
+} from "@packages/api/interfaces/userInfo.interface";
 import {
   mutationFnUpdateMyInfo,
   queryFnGetMyInfo,
-} from "@shared/api/invokers/userInfo.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/userInfo.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 export const useGetMyInfo = (
@@ -28,6 +28,7 @@ export const useUpdateMyInfo = (
   func: Parameters<typeof mutationFnUpdateMyInfo>[1]
 ) => {
   const queryClient = getQueryClient();
+
   return useMutation({
     mutationFn: (request: UpdateMyInfoRequest) =>
       mutationFnUpdateMyInfo(request, func),

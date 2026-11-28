@@ -1,14 +1,14 @@
-import { NotegicError } from "@shared/api/exceptions/errors";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { NotegicError } from "@packages/api/exceptions/errors";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import {
   mutationFnLogin,
   mutationFnLoginViaGoogle,
   mutationFnRegister,
   mutationFnRegisterViaGoogle,
-} from "@shared/api/invokers/auth.invoker";
-import { createQueryClient } from "@shared/api/queryClient";
-import { resources, supportedLanguages } from "@shared/i18n";
-import { tError } from "@shared/i18n/error";
+} from "@packages/api/invokers/auth.invoker";
+import { createQueryClient } from "@packages/api/queryClient";
+import { resources, supportedLanguages } from "@packages/i18n";
+import { tError } from "@packages/i18n/error";
 import { createInstance } from "i18next";
 import {
   Login,

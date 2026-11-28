@@ -1,5 +1,5 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { createQueryClient } from "@shared/api/queryClient";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { createQueryClient } from "@packages/api/queryClient";
 
 const setResponseHeader = jest.fn();
 jest.mock(

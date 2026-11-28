@@ -1,19 +1,19 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import type { UpdateMeRequest } from "@shared/api/interfaces/user.interface";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import type { UpdateMeRequest } from "@packages/api/interfaces/user.interface";
 import {
   mutationFnUpdateMe,
   queryFnGetMe,
   queryFnGetUserData,
-} from "@shared/api/invokers/user.invoker";
-import type { Client } from "@shared/api/local/client";
-import type { UpsertLoggedInUserInput } from "@shared/api/local/repositories/inputs/user.input";
-import { UserRepository } from "@shared/api/local/repositories/user.repository";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/user.invoker";
+import type { Client } from "@packages/api/local/client";
+import type { UpsertLoggedInUserInput } from "@packages/api/local/repositories/inputs/user.input";
+import { UserRepository } from "@packages/api/local/repositories/user.repository";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
@@ -22,6 +22,7 @@ export const useUpsertLoggedInUser = (
   input: UpsertLoggedInUserInput
 ) => {
   const [ready, setReady] = useState(false);
+
   useEffect(() => {
     let cancelled = false;
     void UserRepository.UpsertLoggedIn(client, input).then(
@@ -30,10 +31,12 @@ export const useUpsertLoggedInUser = (
       },
       () => undefined
     );
+
     return () => {
       cancelled = true;
     };
   }, [client, input.displayName, input.email, input.name, input.publicId]);
+
   return ready;
 };
 
@@ -63,6 +66,7 @@ export const useGetMe = (
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMe(request, func);
         const written = await UserRepository.UpsertLoggedIn(client, {
           publicId: response.data.publicId,
@@ -70,14 +74,19 @@ export const useGetMe = (
           displayName: response.data.displayName,
           email: response.data.email,
         });
+
         if (!written.changed || cancelled) return;
+
         const account = await UserRepository.GetLoggedIn(client);
+
         if (!cancelled) queryClient.setQueryData(queryKeys.user.me(), account);
       } catch (error) {
         if (kept(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -106,6 +115,7 @@ export const useGetUserData = (
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetUserData(request, func);
         const written = await UserRepository.UpsertLoggedIn(client, {
           publicId: response.data.publicId,
@@ -113,15 +123,20 @@ export const useGetUserData = (
           displayName: response.data.displayName,
           email: response.data.email,
         });
+
         if (!written.changed || cancelled) return;
+
         const account = await UserRepository.GetLoggedIn(client);
+
         if (!cancelled)
           queryClient.setQueryData(queryKeys.user.data(), account);
       } catch (error) {
         if (kept(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -135,18 +150,25 @@ export const useUpdateMe = (
   func: Parameters<typeof mutationFnUpdateMe>[1]
 ) => {
   const queryClient = getQueryClient();
+
   return useMutation({
     mutationFn: (request: UpdateMeRequest) => mutationFnUpdateMe(request, func),
     onSuccess: async (_response, request) => {
       const displayName = request.body.values.displayName;
+
       if (displayName === undefined) return;
+
       const current = await UserRepository.GetLoggedIn(client);
+
       if (!current) return;
+
       const written = await UserRepository.UpsertLoggedIn(client, {
         ...current,
         displayName,
       });
+
       if (!written.changed) return;
+
       const account = await UserRepository.GetLoggedIn(client);
       queryClient.setQueryData(queryKeys.user.me(), account);
       queryClient.setQueryData(queryKeys.user.data(), account);

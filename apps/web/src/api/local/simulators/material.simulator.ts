@@ -1,10 +1,5 @@
-import {
-  MaterialContentType as GraphQLMaterialContentType,
-  type SearchMaterialInput,
-  type SearchMaterialsQuery,
-} from "@shared/api/graphql/generated/graphql";
-import { ItemType, MaterialContentType } from "@shared/api/interfaces/enums";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+import { ItemType, MaterialContentType } from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import type {
   CreateMyMaterialRequest,
   DeleteMyMaterialByIdRequest,
@@ -18,12 +13,7 @@ import type {
   RestoreMyMaterialByIdRequest,
   RestoreMyMaterialsByIdsRequest,
   UpdateMyMaterialByIdRequest,
-} from "@shared/api/interfaces/material.interface";
-import { matchesSearch, searchPage } from "@shared/lib/search/searchPage";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
-import type { UUID } from "crypto";
-import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/material.interface";
 import {
   Item,
   Material,
@@ -33,30 +23,14 @@ import {
   Transaction,
   User,
   UsersToShelves,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 
-const graphQLMaterialContentType: Record<
-  MaterialContentType,
-  GraphQLMaterialContentType
-> = {
-  [MaterialContentType.None]: GraphQLMaterialContentType.None,
-  [MaterialContentType.JSON]: GraphQLMaterialContentType.ApplicationJson,
-  [MaterialContentType.PDF]: GraphQLMaterialContentType.ApplicationPdf,
-  [MaterialContentType.Markdown]: GraphQLMaterialContentType.TextMarkdown,
-  [MaterialContentType.PlainText]: GraphQLMaterialContentType.TextPlain,
-  [MaterialContentType.HTML]: GraphQLMaterialContentType.TextHtml,
-  [MaterialContentType.PNG]: GraphQLMaterialContentType.ImagePng,
-  [MaterialContentType.JPG]: GraphQLMaterialContentType.ImageJpg,
-  [MaterialContentType.JPEG]: GraphQLMaterialContentType.ImageJpeg,
-  [MaterialContentType.GIF]: GraphQLMaterialContentType.ImageGif,
-  [MaterialContentType.SVG]: GraphQLMaterialContentType.ImageSvg,
-  [MaterialContentType.WebP]: GraphQLMaterialContentType.ImageWebP,
-  [MaterialContentType.MP4]: GraphQLMaterialContentType.VideoMp4,
-  [MaterialContentType.WebM]: GraphQLMaterialContentType.VideoWebM,
-  [MaterialContentType.MP3]: GraphQLMaterialContentType.AudioMpeg,
-};
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+
+import { and, eq, exists, inArray, sql } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 const materialColumns = {
   id: Material.id,
@@ -669,96 +643,5 @@ export class MaterialLocalSimulator {
         affected: null,
       });
     });
-  };
-
-  static simulateSearchMaterials = async (
-    input: SearchMaterialInput
-  ): Promise<SearchMaterialsQuery["searchMaterials"]> => {
-    const startedAt = performance.now();
-    if (!localDB.isReady) await localDB.ensureReady();
-    const loggedInUser = await localDB.query.User.findFirst({
-      where: eq(User.isLoggedIn, true),
-    });
-    const empty = {
-      __typename: "SearchMaterialConnection" as const,
-      searchEdges: [],
-      searchPageInfo: {
-        __typename: "SearchPageInfo" as const,
-        hasNextPage: false,
-        hasPreviousPage: false,
-        startEncodedSearchCursor: null,
-        endEncodedSearchCursor: null,
-      },
-      totalCount: 0,
-      searchTime: performance.now() - startedAt,
-    };
-    if (!loggedInUser) return empty;
-
-    const rows = await localDB
-      .select({
-        ...materialColumns,
-        rootShelfId: Material.rootShelfId,
-      })
-      .from(Material)
-      .where(
-        MaterialLocalSimulator.getPassPermissionCheckSQL(
-          localDB,
-          loggedInUser.publicId,
-          [
-            AccessControlPermission.Read,
-            AccessControlPermission.Write,
-            AccessControlPermission.Admin,
-            AccessControlPermission.Owner,
-          ]
-        )
-      );
-    const matched = rows.filter(row => {
-      if ((row.deletedAt !== null) !== (input.isDeletedAt === true)) {
-        return false;
-      }
-      if (
-        input.parentSubShelfId &&
-        row.parentSubShelfId !== input.parentSubShelfId
-      ) {
-        return false;
-      }
-      if (input.rootShelfId && row.rootShelfId !== input.rootShelfId) {
-        return false;
-      }
-      return matchesSearch(row.name, input.query);
-    });
-    const page = searchPage("materials", input, matched, {
-      RELEVANCE: row => row.name,
-      NAME: row => row.name,
-      CONTENT_TYPE: row => row.contentType,
-      SIZE: row => row.size,
-      LAST_UPDATE: row => row.updatedAt,
-      CREATED_AT: row => row.createdAt,
-    });
-
-    return {
-      __typename: "SearchMaterialConnection",
-      searchEdges: page.rows.map(material => ({
-        __typename: "SearchMaterialEdge" as const,
-        encodedSearchCursor: page.cursors.get(material.id)!,
-        node: {
-          __typename: "PrivateMaterial" as const,
-          id: material.id as UUID,
-          parentSubShelfId: material.parentSubShelfId as UUID,
-          name: material.name,
-          size: material.size,
-          contentType:
-            graphQLMaterialContentType[material.contentType] ??
-            GraphQLMaterialContentType.TextPlain,
-          parseMediaType: material.parseMediaType,
-          deletedAt: material.deletedAt,
-          updatedAt: material.updatedAt,
-          createdAt: material.createdAt,
-        },
-      })),
-      searchPageInfo: page.pageInfo,
-      totalCount: matched.length,
-      searchTime: performance.now() - startedAt,
-    };
   };
 }

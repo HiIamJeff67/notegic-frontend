@@ -2,14 +2,14 @@ import type {
   GetMyBlockByIdRequest,
   GetMyBlocksByBlockPackIdRequest,
   GetMyBlocksByIdsRequest,
-} from "@shared/api/interfaces/block.interface";
+} from "@packages/api/interfaces/block.interface";
 import {
   queryFnGetMyBlockById,
   queryFnGetMyBlocksByBlockPackId,
   queryFnGetMyBlocksByIds,
-} from "@shared/api/invokers/block.invoker";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/block.invoker";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 

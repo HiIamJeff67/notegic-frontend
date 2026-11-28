@@ -1,10 +1,10 @@
-import { User } from "@shared/api/local/schemas";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
+import { User } from "@packages/api/local/schemas";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 import type {
   ImageInfo,
   ImageThumbnailInfo,
-} from "@shared/types/imageInfo.type";
+} from "@packages/types/imageInfo.type";
 import { eq } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import { cleanupMaterialAttachmentCache } from "@/providers/MaterialAttachmentCacheProvider";

@@ -2,7 +2,7 @@ import {
   DisplayNameSchema,
   UserDataSchema,
   UserSchema,
-} from "@shared/api/interfaces/types/user.type";
+} from "@packages/api/interfaces/types/user.type";
 
 test("display-name input validation remains stricter than response validation", () => {
   expect(UserSchema.shape.displayName.parse("LettersOnly")).toBe("LettersOnly");

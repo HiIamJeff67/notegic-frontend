@@ -1,4 +1,4 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
+import { NotegicAPIError } from "@packages/api/exceptions";
 import {
   GetMeRequest,
   GetMeResponse,
@@ -7,9 +7,9 @@ import {
   GetUserDataResponseSchema,
   UpdateMeRequest,
   UpdateMeResponse,
-} from "@shared/api/interfaces/user.interface";
-import { isJsonResponse } from "@shared/lib/json/isJsonContext";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/user.interface";
+import { isJsonResponse } from "@packages/lib/json/isJsonContext";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";

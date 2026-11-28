@@ -1,11 +1,21 @@
 import type { UUID } from "node:crypto";
 import { useApolloClient } from "@apollo/client/react";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import {
+  clearSearchRootShelves,
+  prependMissingSearchRootShelves,
+  prependSearchRootShelves,
+  removeSearchRootShelves,
+} from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
 import type {
   CreateRootShelfRequest,
   CreateRootShelfResponse,
@@ -33,13 +43,13 @@ import type {
   UpdateMyRootShelvesByIdsResponse,
   UpsertRootShelfPermissionRequest,
   UpsertRootShelfPermissionResponse,
-} from "@shared/api/interfaces/rootShelf.interface";
+} from "@packages/api/interfaces/rootShelf.interface";
 import {
   CreateRootShelfRequestSchema,
   CreateRootShelvesRequestSchema,
   UpdateMyRootShelfByIdRequestSchema,
   UpdateMyRootShelvesByIdsRequestSchema,
-} from "@shared/api/interfaces/rootShelf.interface";
+} from "@packages/api/interfaces/rootShelf.interface";
 import {
   mutationFnCreateRootShelf,
   mutationFnCreateRootShelves,
@@ -55,11 +65,11 @@ import {
   mutationFnUpdateMyRootShelvesByIds,
   mutationFnUpsertRootShelfPermission,
   queryFnGetMyRootShelfById,
-} from "@shared/api/invokers/rootShelf.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/rootShelf.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import {
   type QueryKey,
   type UseQueryOptions,
@@ -83,12 +93,6 @@ import {
   UpdateMyRootShelvesByIds,
   UpsertRootShelfPermission,
 } from "@/api/functions/rootShelf.serverFn";
-import {
-  clearSearchRootShelves,
-  prependMissingSearchRootShelves,
-  prependSearchRootShelves,
-  removeSearchRootShelves,
-} from "@/api/hooks/graphql/policies/searchRootShelves.policy";
 import { RootShelfLocalSimulator } from "@/api/local/simulators/rootShelf.simulator";
 import { RootShelfLocalSynchronizer } from "@/api/local/synchronizers/rootShelf.synchronizer";
 
@@ -633,6 +637,9 @@ export const useRestoreMyRootShelfById = () => {
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -726,6 +733,9 @@ export const useRestoreMyRootShelvesByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -791,6 +801,9 @@ export const useDeleteMyRootShelfById = () => {
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -800,6 +813,7 @@ export const useDeleteMyRootShelfById = () => {
 export const useDeleteMyRootShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -854,6 +868,9 @@ export const useDeleteMyRootShelvesByIds = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -954,6 +971,7 @@ export const useLeaveMyRootShelf = (
 export const useHardDeleteMyRootShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
   return useMutation({
     mutationFn: async (
@@ -1004,6 +1022,9 @@ export const useHardDeleteMyRootShelvesByIds = (
             "Failed to refresh permanently deleted objects",
             update.reason
           );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 };

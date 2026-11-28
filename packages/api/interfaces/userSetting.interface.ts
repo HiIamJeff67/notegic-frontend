@@ -2,8 +2,8 @@ import {
   Language,
   UserSettingDensity,
   UserSettingStartSurface,
-} from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,

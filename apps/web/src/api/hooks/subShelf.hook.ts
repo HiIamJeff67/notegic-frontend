@@ -1,10 +1,15 @@
 import type { UUID } from "node:crypto";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { useApolloClient } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import type {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -36,13 +41,13 @@ import type {
   UpdateMySubShelfByIdResponse,
   UpdateMySubShelvesByIdsRequest,
   UpdateMySubShelvesByIdsResponse,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   CreateSubShelfByRootShelfIdRequestSchema,
   CreateSubShelvesByRootShelfIdsRequestSchema,
   UpdateMySubShelfByIdRequestSchema,
   UpdateMySubShelvesByIdsRequestSchema,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   mutationFnCreateSubShelfByRootShelfId,
   mutationFnCreateSubShelvesByRootShelfIds,
@@ -60,11 +65,11 @@ import {
   queryFnGetMySubShelvesAndItemsByPrevSubShelfId,
   queryFnGetMySubShelvesByPrevSubShelfId,
   queryFnGetMySubShelvesByRootShelfId,
-} from "@shared/api/invokers/subShelf.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/subShelf.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import {
   type QueryKey,
   type UseQueryOptions,
@@ -911,6 +916,7 @@ export const useMoveMySubShelvesByRootShelfIds = (
 };
 
 export const useRestoreMySubShelfById = () => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -961,6 +967,9 @@ export const useRestoreMySubShelfById = () => {
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -969,6 +978,7 @@ export const useRestoreMySubShelfById = () => {
 export const useRestoreMySubShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1038,6 +1048,9 @@ export const useRestoreMySubShelvesByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -1045,6 +1058,7 @@ export const useRestoreMySubShelvesByIds = (
 };
 
 export const useDeleteMySubShelfById = () => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1094,6 +1108,9 @@ export const useDeleteMySubShelfById = () => {
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -1103,6 +1120,7 @@ export const useDeleteMySubShelfById = () => {
 export const useDeleteMySubShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1168,6 +1186,9 @@ export const useDeleteMySubShelvesByIds = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -1177,6 +1198,7 @@ export const useDeleteMySubShelvesByIds = (
 export const useHardDeleteMySubShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
   return useMutation({
     mutationFn: async (
@@ -1227,6 +1249,9 @@ export const useHardDeleteMySubShelvesByIds = (
             "Failed to refresh permanently deleted objects",
             update.reason
           );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 };

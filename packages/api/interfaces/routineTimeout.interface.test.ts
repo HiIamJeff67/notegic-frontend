@@ -5,7 +5,7 @@ import {
   GetMyRoutinesByTimeRangeResponseSchema,
   RestoreMyRoutineByIdResponseSchema,
   RestoreMyRoutinesByIdsResponseSchema,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 
 const body = {
   stationId: "00000000-0000-4000-8000-000000000001",

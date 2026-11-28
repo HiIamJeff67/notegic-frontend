@@ -1,13 +1,13 @@
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   GetMyQuotaRequest,
   GetMyQuotaResponse,
-} from "@shared/api/interfaces/userQuota.interface";
-import { queryFnGetMyQuota } from "@shared/api/invokers/userQuota.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/interfaces/userQuota.interface";
+import { queryFnGetMyQuota } from "@packages/api/invokers/userQuota.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { type UseQueryOptions, useQuery } from "@tanstack/react-query";
 import { GetMyQuota } from "@/api/functions/userQuota.serverFn";
 

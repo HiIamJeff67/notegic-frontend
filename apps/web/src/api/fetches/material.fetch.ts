@@ -8,16 +8,16 @@ import type {
   GetMyMaterialsByParentSubShelfIdResponse,
   GetMyMaterialsByRootShelfIdRequest,
   GetMyMaterialsByRootShelfIdResponse,
-} from "@shared/api/interfaces/material.interface";
+} from "@packages/api/interfaces/material.interface";
 import {
   queryFnGetMyMaterialAndItsParentById,
   queryFnGetMyMaterialById,
   queryFnGetMyMaterialsByParentSubShelfId,
   queryFnGetMyMaterialsByRootShelfId,
-} from "@shared/api/invokers/material.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { QueryAsyncDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/material.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { QueryAsyncDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { FetchQueryOptions, QueryClient } from "@tanstack/react-query";
 import {
   GetMyMaterialAndItsParentById,

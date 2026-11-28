@@ -1,4 +1,4 @@
-import { GetMyRoutineTaskRecordsByRoutineTaskIdResponseSchema } from "@shared/api/interfaces/routineTaskRecord.interface";
+import { GetMyRoutineTaskRecordsByRoutineTaskIdResponseSchema } from "@packages/api/interfaces/routineTaskRecord.interface";
 
 const response = {
   success: true,

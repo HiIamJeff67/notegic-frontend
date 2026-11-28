@@ -1,8 +1,8 @@
 import {
   SaveMyMaterialByIdRequest,
   SaveMyMaterialByIdResponse,
-} from "@shared/api/interfaces/material.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/material.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getClientCSRFToken } from "@/api/functions/headers/csrfToken";
 import { format } from "@/api/functions/helpers/format";
 

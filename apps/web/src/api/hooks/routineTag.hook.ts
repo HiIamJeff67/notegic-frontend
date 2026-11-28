@@ -1,11 +1,11 @@
 import type { UUID } from "node:crypto";
 import { useApolloClient } from "@apollo/client/react";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import type {
   CreateRoutineTagRequest,
   CreateRoutineTagsRequest,
@@ -17,7 +17,7 @@ import type {
   HardDeleteMyRoutineTagsByIdsRequest,
   UpdateMyRoutineTagByIdRequest,
   UpdateMyRoutineTagsByIdsRequest,
-} from "@shared/api/interfaces/routineTag.interface";
+} from "@packages/api/interfaces/routineTag.interface";
 import {
   mutationFnCreateRoutineTag,
   mutationFnCreateRoutineTags,
@@ -27,10 +27,10 @@ import {
   mutationFnUpdateMyRoutineTagsByIds,
   queryFnGetAllMyRoutineTags,
   queryFnGetMyRoutineTagById,
-} from "@shared/api/invokers/routineTag.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routineTag.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import {
   type UseQueryOptions,
   useMutation,
@@ -47,8 +47,8 @@ import {
   UpdateMyRoutineTagById,
   UpdateMyRoutineTagsByIds,
 } from "@/api/functions/routineTag.serverFn";
-import { clearSearchRoutines } from "@/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
 import { RoutineTagLocalSimulator } from "@/api/local/simulators/routineTag.simulator";
 import { RoutineTagLocalSynchronizer } from "@/api/local/synchronizers/routineTag.synchronizer";
 

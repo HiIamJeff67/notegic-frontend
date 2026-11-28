@@ -1,7 +1,7 @@
 import {
   DiagnosticManager,
   type Diagnostics,
-} from "@shared/api/local/diagnostics";
+} from "@packages/api/local/diagnostics";
 
 const createStorage = () => {
   const values = new Map<string, string>();

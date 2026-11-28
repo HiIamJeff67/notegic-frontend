@@ -1,11 +1,11 @@
 import type {
   GetMyInfoRequest,
   GetMyInfoResponse,
-} from "@shared/api/interfaces/userInfo.interface";
-import { queryFnGetMyInfo } from "@shared/api/invokers/userInfo.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PresignedObjectURLStaleTime } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/interfaces/userInfo.interface";
+import { queryFnGetMyInfo } from "@packages/api/invokers/userInfo.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PresignedObjectURLStaleTime } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import type { FetchQueryOptions, QueryClient } from "@tanstack/react-query";
 import { GetMyInfo } from "@/api/functions/userInfo.serverFn";
 

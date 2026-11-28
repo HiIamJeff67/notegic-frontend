@@ -1,3 +1,4 @@
+import { getApolloContext } from "@apollo/client/react";
 import {
   mutationFnCreateStation,
   mutationFnCreateStations,
@@ -14,12 +15,17 @@ import {
   queryFnGetAllMyStations,
   queryFnGetMyStationById,
   queryFnVisualizeMyTotalCount,
-} from "@shared/api/invokers/station.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/station.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
+import { useContext } from "react";
+import {
+  refreshSearchFields,
+  routineSearchFields,
+} from "./graphql/policies/searchQueryFields.policy";
 
 const queryOptions = {
   staleTime: UseQueryDefaultOptions.staleTime,
@@ -123,63 +129,99 @@ export const useUpdateMyStationsByIds = (
 
 export const useRestoreMyStationById = (
   func: Parameters<typeof mutationFnRestoreMyStationById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnRestoreMyStationById>[0]
     ) => mutationFnRestoreMyStationById(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useRestoreMyStationsByIds = (
   func: Parameters<typeof mutationFnRestoreMyStationsByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnRestoreMyStationsByIds>[0]
     ) => mutationFnRestoreMyStationsByIds(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useDeleteMyStationById = (
   func: Parameters<typeof mutationFnDeleteMyStationById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnDeleteMyStationById>[0]
     ) => mutationFnDeleteMyStationById(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useDeleteMyStationsByIds = (
   func: Parameters<typeof mutationFnDeleteMyStationsByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnDeleteMyStationsByIds>[0]
     ) => mutationFnDeleteMyStationsByIds(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useHardDeleteMyStationById = (
   func: Parameters<typeof mutationFnHardDeleteMyStationById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyStationById>[0]
     ) => mutationFnHardDeleteMyStationById(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useHardDeleteMyStationsByIds = (
   func: Parameters<typeof mutationFnHardDeleteMyStationsByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyStationsByIds>[0]
     ) => mutationFnHardDeleteMyStationsByIds(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      invalidateStations();
+      refreshSearchFields(apollo, routineSearchFields);
+    },
   });
+};
 
 export const useTransferMyStationOwnership = (
   func: Parameters<typeof mutationFnTransferMyStationOwnership>[1]

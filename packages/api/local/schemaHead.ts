@@ -1,3 +1,2 @@
-// user_version after 0007_outbox_status. Raise this only when the
-// shared migration chain grows. Each app keeps its own version.
-export const localSchemaHead = 8;
+// Shared migration head; each app explicitly caps its storage schema.
+export const localSchemaHead = 10;

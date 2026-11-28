@@ -31,8 +31,8 @@ import {
   UpdateMySubShelfByIdResponse,
   UpdateMySubShelvesByIdsRequest,
   UpdateMySubShelvesByIdsResponse,
-} from "@shared/api/interfaces/subShelf.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/subShelf.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { withoutPathParams } from "@/api/functions/helpers/body";

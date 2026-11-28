@@ -1,22 +1,22 @@
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   GetMeRequest,
   GetMeResponse,
   GetUserDataRequest,
   GetUserDataResponse,
-} from "@shared/api/interfaces/user.interface";
+} from "@packages/api/interfaces/user.interface";
 import {
   mutationFnUpdateMe,
   queryFnGetMe,
   queryFnGetUserData,
-} from "@shared/api/invokers/user.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
+} from "@packages/api/invokers/user.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
 import {
   PresignedObjectURLStaleTime,
   UseQueryDefaultOptions,
-} from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import {
   type UseQueryOptions,
   useMutation,

@@ -1,12 +1,12 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
+} from "@packages/api/interfaces/context.interface";
 import {
   AccessControlPermission,
   AllAccessControlPermissions,
-} from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import z from "zod";
 import { ItemNameSchema } from "./workspaceInput.schema";
 

@@ -1,5 +1,5 @@
-import { UserGender } from "@shared/api/interfaces/enums";
-import { UserInfo } from "@shared/api/interfaces/types/user.type";
+import { UserGender } from "@packages/api/interfaces/enums";
+import { UserInfo } from "@packages/api/interfaces/types/user.type";
 
 export const FakeUserInfo: UserInfo = {
   avatarURL: null,

@@ -2,7 +2,7 @@ import {
   AccessControlPermission,
   RoutinePeriod,
   RoutinePhase,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import type {
   CreateRoutineByStationIdRequest,
   CreateRoutineByStationIdResponse,
@@ -35,7 +35,7 @@ import type {
   UpdateMyRoutineByIdResponse,
   UpdateMyRoutinesByIdsRequest,
   UpdateMyRoutinesByIdsResponse,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 import { and, eq, exists, inArray, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -49,7 +49,7 @@ import {
   Station,
   User,
   UsersToStations,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
 
 export class RoutineLocalSynchronizer {
   private static getPassPermissionCheckSQL = (
@@ -344,7 +344,8 @@ export class RoutineLocalSynchronizer {
       tagIds: string[];
       taskIds: string[];
       itemIds: string[];
-    }>
+    }>,
+    ownerPublicId: string
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
     if (searchedRoutines.length === 0) return;
@@ -353,7 +354,7 @@ export class RoutineLocalSynchronizer {
       const loggedInUser = await tx.query.User.findFirst({
         where: eq(User.isLoggedIn, true),
       });
-      if (loggedInUser === undefined) return;
+      if (!loggedInUser || loggedInUser.publicId !== ownerPublicId) return;
 
       await tx
         .insert(Routine)

@@ -1,7 +1,7 @@
-import type { GetBlockPackParticipantsRequest } from "@shared/api/interfaces/realtime.interface";
-import { queryFnGetBlockPackParticipants } from "@shared/api/invokers/realtime.invoker";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+import type { GetBlockPackParticipantsRequest } from "@packages/api/interfaces/realtime.interface";
+import { queryFnGetBlockPackParticipants } from "@packages/api/invokers/realtime.invoker";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 

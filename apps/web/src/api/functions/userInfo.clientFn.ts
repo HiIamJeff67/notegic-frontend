@@ -1,8 +1,8 @@
 import type {
   UpdateMyInfoRequest,
   UpdateMyInfoResponse,
-} from "@shared/api/interfaces/userInfo.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userInfo.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getClientCSRFToken } from "@/api/functions/headers/csrfToken";
 import { format } from "@/api/functions/helpers/format";
 

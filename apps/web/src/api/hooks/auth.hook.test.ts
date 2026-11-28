@@ -1,12 +1,12 @@
 const mockUseMutation = jest.fn((options: { retry?: boolean }) => options);
 jest.mock("@tanstack/react-query", () => ({ useMutation: mockUseMutation }));
 jest.mock("@apollo/client/react", () => ({ useApolloClient: jest.fn() }));
-jest.mock("@shared/api/queryClient", () => ({ getQueryClient: jest.fn() }));
+jest.mock("@packages/api/queryClient", () => ({ getQueryClient: jest.fn() }));
 jest.mock("@/api/functions/headers/csrfToken", () => ({
   clearClientCSRFToken: jest.fn(),
   setClientCSRFToken: jest.fn(),
 }));
-jest.mock("@shared/api/invokers/auth.invoker", () => ({
+jest.mock("@packages/api/invokers/auth.invoker", () => ({
   mutationFnLogin: jest.fn(),
   mutationFnLoginViaGoogle: jest.fn(),
 }));

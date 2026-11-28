@@ -1,4 +1,4 @@
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import {
   clearNativeAuthorizationRequest,
   desktopCallback,
@@ -8,6 +8,10 @@ import {
   readNativeAuthorizationRequest,
   storeNativeAuthorizationRequest,
 } from "./nativeAuthorization";
+
+jest.mock("@packages/lib/url/web", () => ({
+  WebURLPathDictionary: { nativeAuthorize: "native/authorize" },
+}));
 
 class MemoryStorage {
   private readonly values = new Map<string, string>();

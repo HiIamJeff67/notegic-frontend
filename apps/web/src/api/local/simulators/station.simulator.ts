@@ -1,15 +1,7 @@
-import { toGraphQLSupportedIcon } from "@shared/api/graphql/conversions";
-import {
-  type SearchStationInput,
-  type SearchStationsQuery,
-  UserPlan,
-  UserRole,
-  UserStatus,
-} from "@shared/api/graphql/generated/graphql";
 import {
   AccessControlPermission,
   AllAccessControlPermissions,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import type {
   CreateStationRequest,
   CreateStationsRequest,
@@ -25,11 +17,7 @@ import type {
   TransferMyStationOwnershipRequest,
   UpdateMyStationByIdRequest,
   UpdateMyStationsByIdsRequest,
-} from "@shared/api/interfaces/station.interface";
-import { matchesSearch, searchPage } from "@shared/lib/search/searchPage";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
-import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/station.interface";
 import {
   Routine,
   RoutinesToItems,
@@ -39,9 +27,13 @@ import {
   Transaction,
   User,
   UsersToStations,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+import { and, eq, exists, inArray, sql } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 export class StationLocalSimulator {
   private static getPassPermissionCheckSQL = (
@@ -61,108 +53,6 @@ export class StationLocalSimulator {
           )
         )
     );
-
-  static simulateSearchStations = async (
-    input: SearchStationInput
-  ): Promise<SearchStationsQuery["searchStations"]> => {
-    const startedAt = performance.now();
-    if (!localDB.isReady) await localDB.ensureReady();
-    const loggedInUser = await localDB.query.User.findFirst({
-      where: eq(User.isLoggedIn, true),
-    });
-
-    if (loggedInUser === undefined) {
-      return {
-        __typename: "SearchStationConnection",
-        searchEdges: [],
-        searchPageInfo: {
-          __typename: "SearchPageInfo",
-          hasNextPage: false,
-          hasPreviousPage: false,
-          startEncodedSearchCursor: null,
-          endEncodedSearchCursor: null,
-        },
-        totalCount: 0,
-        searchTime: performance.now() - startedAt,
-      };
-    }
-
-    const accessibleStations = await localDB
-      .select({
-        id: Station.id,
-        name: Station.name,
-        icon: Station.icon,
-        headerBackgroundURL: Station.headerBackgroundURL,
-        permission: UsersToStations.permission,
-        routineCount: Station.routineCount,
-        deletedAt: Station.deletedAt,
-        updatedAt: Station.updatedAt,
-        createdAt: Station.createdAt,
-      })
-      .from(Station)
-      .innerJoin(
-        UsersToStations,
-        and(
-          eq(UsersToStations.stationId, Station.id),
-          eq(UsersToStations.userPublicId, loggedInUser.publicId),
-          inArray(UsersToStations.permission, AllAccessControlPermissions)
-        )
-      );
-
-    const stations = accessibleStations.filter(station => {
-      if ((station.deletedAt !== null) !== (input.isDeletedAt === true))
-        return false;
-      return matchesSearch(station.name, input.query);
-    });
-
-    const page = searchPage("stations", input, stations, {
-      RELEVANCE: row => row.name,
-      NAME: row => row.name,
-      LAST_UPDATE: row => row.updatedAt,
-      CREATED_AT: row => row.createdAt,
-      ROUTINE_COUNT: row => row.routineCount,
-    });
-    const pagedStations = page.rows;
-
-    return {
-      __typename: "SearchStationConnection",
-      searchEdges: pagedStations.map(station => {
-        const icon = toGraphQLSupportedIcon(station.icon);
-
-        return {
-          __typename: "SearchStationEdge",
-          encodedSearchCursor: page.cursors.get(station.id)!,
-          node: {
-            __typename: "PrivateSearchableStation",
-            id: station.id,
-            name: station.name,
-            icon,
-            headerBackgroundURL: station.headerBackgroundURL,
-            permission: station.permission,
-            routineCount: station.routineCount,
-            deletedAt: station.deletedAt,
-            updatedAt: station.updatedAt,
-            createdAt: station.createdAt,
-            owner: {
-              __typename: "PublicUser",
-              publicId: loggedInUser.publicId,
-              name: loggedInUser.name,
-              displayName: loggedInUser.displayName,
-              role: UserRole.Normal,
-              plan: UserPlan.Free,
-              status: loggedInUser.status as UserStatus,
-              createdAt: loggedInUser.createdAt,
-            },
-            sharers: [],
-            routines: [],
-          },
-        };
-      }),
-      searchPageInfo: page.pageInfo,
-      totalCount: pagedStations.length,
-      searchTime: performance.now() - startedAt,
-    } as unknown as SearchStationsQuery["searchStations"];
-  };
 
   static simulateGetMyStationById = async (
     request: GetMyStationByIdRequest

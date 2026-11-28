@@ -2,16 +2,16 @@ import {
   GetMyMaterialByIdRequest,
   GetMyMaterialsByParentSubShelfIdRequest,
   GetMyMaterialsByRootShelfIdRequest,
-} from "@shared/api/interfaces/material.interface";
+} from "@packages/api/interfaces/material.interface";
 import {
   queryFnGetMyMaterialAndItsParentById,
   queryFnGetMyMaterialById,
   queryFnGetMyMaterialsByParentSubShelfId,
   queryFnGetMyMaterialsByRootShelfId,
-} from "@shared/api/invokers/material.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PrefetchQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/material.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PrefetchQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import {

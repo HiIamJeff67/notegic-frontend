@@ -2,15 +2,15 @@ import {
   GetMyBlockPackByIdRequest,
   GetMyBlockPacksByParentSubShelfIdRequest,
   GetMyBlockPacksByRootShelfIdRequest,
-} from "@shared/api/interfaces/blockPack.interface";
+} from "@packages/api/interfaces/blockPack.interface";
 import {
   queryFnGetMyBlockPackById,
   queryFnGetMyBlockPacksByParentSubShelfId,
   queryFnGetMyBlockPacksByRootShelfId,
-} from "@shared/api/invokers/blockPack.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { PrefetchQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/blockPack.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { PrefetchQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { QueryClient } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import {

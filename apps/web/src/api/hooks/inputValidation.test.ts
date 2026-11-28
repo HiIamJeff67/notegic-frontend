@@ -1,5 +1,5 @@
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { mutationFnCreateBlockPack } from "@shared/api/invokers/blockPack.invoker";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { mutationFnCreateBlockPack } from "@packages/api/invokers/blockPack.invoker";
 import { useCreateBlockPack } from "@/api/hooks/blockPack.hook";
 import { BlockPackLocalSimulator } from "@/api/local/simulators/blockPack.simulator";
 
@@ -9,8 +9,8 @@ const mockUseMutation = jest.fn(
 jest.mock("@tanstack/react-query", () => ({
   useMutation: (options: never) => mockUseMutation(options),
 }));
-jest.mock("@shared/api/queryClient", () => ({ getQueryClient: jest.fn() }));
-jest.mock("@shared/api/invokers/blockPack.invoker", () => ({
+jest.mock("@packages/api/queryClient", () => ({ getQueryClient: jest.fn() }));
+jest.mock("@packages/api/invokers/blockPack.invoker", () => ({
   mutationFnCreateBlockPack: jest.fn(),
 }));
 jest.mock("@/api/local/synchronizers/blockPack.synchronizer", () => ({

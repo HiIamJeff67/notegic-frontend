@@ -2,7 +2,7 @@ import {
   Language,
   UserSettingDensity,
   UserSettingStartSurface,
-} from "@shared/api/interfaces/enums";
+} from "@packages/api/interfaces/enums";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { User } from "./user.schema";
 

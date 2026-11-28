@@ -3,13 +3,13 @@ jest.mock("@/api/functions/userSetting.serverFn", () => ({
   UpdateMySetting: jest.fn(),
 }));
 
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { UserSettingExceptions } from "@shared/api/exceptions/userSetting.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { UserSettingExceptions } from "@packages/api/exceptions/userSetting.exception";
 import {
   mutationFnUpdateMySetting,
   queryFnGetMySetting,
-} from "@shared/api/invokers/userSetting.invoker";
-import { minimumRetryDelayMs } from "@shared/api/retryClient";
+} from "@packages/api/invokers/userSetting.invoker";
+import { minimumRetryDelayMs } from "@packages/api/retryClient";
 import {
   GetMySetting,
   UpdateMySetting,

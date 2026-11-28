@@ -1,5 +1,5 @@
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { mutationFnCreateMyAPIKey } from "@shared/api/invokers/apiKey.invoker";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { mutationFnCreateMyAPIKey } from "@packages/api/invokers/apiKey.invoker";
 import {
   mutationFnDeleteMe,
   mutationFnForgetPassword,
@@ -7,44 +7,44 @@ import {
   mutationFnResetMe,
   mutationFnSendAuthCode,
   mutationFnValidateEmail,
-} from "@shared/api/invokers/auth.invoker";
+} from "@packages/api/invokers/auth.invoker";
 import {
   mutationFnCreateBlockPack,
   mutationFnUpdateMyBlockPackById,
-} from "@shared/api/invokers/blockPack.invoker";
-import { mutationFnSubmitFeedbackReport } from "@shared/api/invokers/feedback.invoker";
+} from "@packages/api/invokers/blockPack.invoker";
+import { mutationFnSubmitFeedbackReport } from "@packages/api/invokers/feedback.invoker";
 import {
   mutationFnCreateMyMaterial,
   mutationFnUpdateMyMaterialById,
-} from "@shared/api/invokers/material.invoker";
+} from "@packages/api/invokers/material.invoker";
 import {
   mutationFnCreateRootShelf,
   mutationFnUpdateMyRootShelfById,
   mutationFnUpsertRootShelfPermission,
-} from "@shared/api/invokers/rootShelf.invoker";
+} from "@packages/api/invokers/rootShelf.invoker";
 import {
   mutationFnCreateRoutineByStationId,
   mutationFnUpdateMyRoutineById,
-} from "@shared/api/invokers/routine.invoker";
+} from "@packages/api/invokers/routine.invoker";
 import {
   mutationFnCreateRoutineTaskByRoutineId,
   mutationFnUpdateMyRoutineTaskById,
-} from "@shared/api/invokers/routineTask.invoker";
-import { mutationFnUpdateRoutineTaskGraphByRoutineId } from "@shared/api/invokers/routineTaskDependency.invoker";
+} from "@packages/api/invokers/routineTask.invoker";
+import { mutationFnUpdateRoutineTaskGraphByRoutineId } from "@packages/api/invokers/routineTaskDependency.invoker";
 import {
   mutationFnCreateStation,
   mutationFnUpdateMyStationById,
-} from "@shared/api/invokers/station.invoker";
+} from "@packages/api/invokers/station.invoker";
 import {
   mutationFnCreateSubShelfByRootShelfId,
   mutationFnUpdateMySubShelfById,
-} from "@shared/api/invokers/subShelf.invoker";
-import { mutationFnUpdateMe } from "@shared/api/invokers/user.invoker";
-import { mutationFnUpdateMyAccount } from "@shared/api/invokers/userAccount.invoker";
-import { mutationFnUpdateMyInfo } from "@shared/api/invokers/userInfo.invoker";
-import { createQueryClient } from "@shared/api/queryClient";
-import { resources, supportedLanguages } from "@shared/i18n";
-import { tError } from "@shared/i18n/error";
+} from "@packages/api/invokers/subShelf.invoker";
+import { mutationFnUpdateMe } from "@packages/api/invokers/user.invoker";
+import { mutationFnUpdateMyAccount } from "@packages/api/invokers/userAccount.invoker";
+import { mutationFnUpdateMyInfo } from "@packages/api/invokers/userInfo.invoker";
+import { createQueryClient } from "@packages/api/queryClient";
+import { resources, supportedLanguages } from "@packages/i18n";
+import { tError } from "@packages/i18n/error";
 import { createInstance } from "i18next";
 import * as apiKeyAPI from "@/api/functions/apiKey.serverFn";
 import { CreateMyAPIKey } from "@/api/functions/apiKey.serverFn";

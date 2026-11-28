@@ -1,21 +1,22 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { client } from "@shared/api/local/client";
-import { getSQLiteDriver } from "@shared/api/local/driver";
-import { type MigrationEntry, Migrator } from "@shared/api/local/migrator";
-import { OutboxRepository } from "@shared/api/local/repositories/outbox.repository";
-import { RootShelfRepository } from "@shared/api/local/repositories/rootShelf.repository";
-import { localSchemaHead } from "@shared/api/local/schemaHead";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { client } from "@packages/api/local/client";
+import { getSQLiteDriver } from "@packages/api/local/driver";
+import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
+import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
+import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
+import { RootShelfRepository } from "@packages/api/local/repositories/rootShelf.repository";
+import { localSchemaHead } from "@packages/api/local/schemaHead";
 import {
   RootShelf,
   Transaction,
   User,
   UsersToShelves,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -116,6 +117,45 @@ const readRootShelf = (db: ReturnType<typeof drizzle>, id: string) =>
   db.select().from(RootShelf).where(eq(RootShelf.id, id)).get();
 
 describe("root shelf repository", () => {
+  it("keeps pending local names and applies an observed restore after settlement", async () => {
+    const { opened } = await openFixture();
+    const created = await RootShelfRepository.CreateOne(opened.client, {
+      id: shelfId,
+      name: "Local",
+      ownerPublicId,
+      at: timestamp,
+    });
+    const observed = {
+      id: shelfId,
+      name: "Server",
+      ownerPublicId,
+      permission: AccessControlPermission.Owner,
+      subShelfCount: 0,
+      itemCount: 0,
+      at: timestamp,
+    };
+    await RootShelfRepository.UpsertObserved(opened.client, observed);
+    expect(readRootShelf(opened.db, shelfId)?.name).toBe("Local");
+    await OutboxRepository.Settle(opened.client, {
+      sequence: created.sequence,
+      status: OutboxStatus.accepted,
+    });
+    const deleted = await RootShelfRepository.DeleteOne(opened.client, {
+      id: shelfId,
+      ownerPublicId,
+      at: timestamp,
+    });
+    await OutboxRepository.Settle(opened.client, {
+      sequence: deleted.sequence,
+      status: OutboxStatus.accepted,
+    });
+    await RootShelfRepository.UpsertObserved(opened.client, observed);
+    expect(readRootShelf(opened.db, shelfId)).toMatchObject({
+      name: "Server",
+      deletedAt: null,
+    });
+    opened.close();
+  });
   it("writes the shelf and one pending outbox row without passing the schema version", async () => {
     const { opened, version } = await openFixture();
     const committed = await RootShelfRepository.CreateOne(opened.client, {

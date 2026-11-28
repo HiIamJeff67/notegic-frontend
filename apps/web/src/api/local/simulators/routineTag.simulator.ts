@@ -1,11 +1,3 @@
-import { toGraphQLSupportedIcon } from "@shared/api/graphql/conversions";
-import {
-  type SearchRoutineTagInput,
-  type SearchRoutineTagsQuery,
-  UserPlan,
-  UserRole,
-  UserStatus,
-} from "@shared/api/graphql/generated/graphql";
 import type {
   CreateRoutineTagRequest,
   CreateRoutineTagsRequest,
@@ -15,96 +7,21 @@ import type {
   HardDeleteMyRoutineTagsByIdsRequest,
   UpdateMyRoutineTagByIdRequest,
   UpdateMyRoutineTagsByIdsRequest,
-} from "@shared/api/interfaces/routineTag.interface";
-import { matchesSearch, searchPage } from "@shared/lib/search/searchPage";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
-import { and, eq, inArray } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/routineTag.interface";
 import {
-  Routine,
   RoutinesToTags,
   RoutineTag,
   Transaction,
   User,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+import { and, eq, inArray } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 export class RoutineTagLocalSimulator {
-  static simulateSearchRoutineTags = async (
-    input: SearchRoutineTagInput
-  ): Promise<SearchRoutineTagsQuery["searchRoutineTags"]> => {
-    const startedAt = performance.now();
-    if (!localDB.isReady) await localDB.ensureReady();
-    const loggedInUser = await localDB.query.User.findFirst({
-      where: eq(User.isLoggedIn, true),
-    });
-
-    if (loggedInUser === undefined) {
-      return {
-        __typename: "SearchRoutineTagConnection",
-        searchEdges: [],
-        searchPageInfo: {
-          __typename: "SearchPageInfo",
-          hasNextPage: false,
-          hasPreviousPage: false,
-          startEncodedSearchCursor: null,
-          endEncodedSearchCursor: null,
-        },
-        totalCount: 0,
-        searchTime: performance.now() - startedAt,
-      };
-    }
-
-    const accessibleTags = await localDB
-      .select({
-        id: RoutineTag.id,
-        name: RoutineTag.name,
-        color: RoutineTag.color,
-        icon: RoutineTag.icon,
-        updatedAt: RoutineTag.updatedAt,
-        createdAt: RoutineTag.createdAt,
-      })
-      .from(RoutineTag)
-      .where(eq(RoutineTag.ownerPublicId, loggedInUser.publicId));
-
-    const tags = accessibleTags.filter(tag => {
-      return matchesSearch(tag.name, input.query);
-    });
-
-    const page = searchPage("routineTags", input, tags, {
-      RELEVANCE: row => row.name,
-      NAME: row => row.name,
-      LAST_UPDATE: row => row.updatedAt,
-      CREATED_AT: row => row.createdAt,
-    });
-    const pagedTags = page.rows;
-
-    return {
-      __typename: "SearchRoutineTagConnection",
-      searchEdges: pagedTags.map(tag => {
-        const icon = toGraphQLSupportedIcon(tag.icon);
-
-        return {
-          __typename: "SearchRoutineTagEdge",
-          encodedSearchCursor: page.cursors.get(tag.id)!,
-          node: {
-            __typename: "PrivateRoutineTag",
-            id: tag.id,
-            name: tag.name,
-            color: tag.color,
-            icon,
-            updatedAt: tag.updatedAt,
-            createdAt: tag.createdAt,
-          },
-        };
-      }),
-      searchPageInfo: page.pageInfo,
-      totalCount: pagedTags.length,
-      searchTime: performance.now() - startedAt,
-    } as unknown as SearchRoutineTagsQuery["searchRoutineTags"];
-  };
-
   static simulateGetMyRoutineTagById = async (
     request: GetMyRoutineTagByIdRequest
   ) => {

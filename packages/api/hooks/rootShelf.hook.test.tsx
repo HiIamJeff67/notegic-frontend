@@ -1,23 +1,32 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
+import { ApolloProvider } from "@apollo/client/react";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
 import type {
   CreateRootShelfResponse,
+  DeleteMyRootShelfByIdResponse,
   UpdateMyRootShelfByIdResponse,
-} from "@shared/api/interfaces/rootShelf.interface";
-import { client } from "@shared/api/local/client";
-import { type MigrationEntry, Migrator } from "@shared/api/local/migrator";
-import { localSchemaHead } from "@shared/api/local/schemaHead";
-import { RootShelf, Transaction, User } from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { getSQLiteDriver } from "@shared/api/local/driver";
-import { createQueryClient } from "@shared/api/queryClient";
+} from "@packages/api/interfaces/rootShelf.interface";
+import { client } from "@packages/api/local/client";
+import { getSQLiteDriver } from "@packages/api/local/driver";
+import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
+import { RootShelfRepository } from "@packages/api/local/repositories/rootShelf.repository";
+import { localSchemaHead } from "@packages/api/local/schemaHead";
+import { RootShelf, Transaction, User } from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { createQueryClient } from "@packages/api/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { renderToString } from "react-dom/server";
-import { useCreateRootShelf, useUpdateMyRootShelfById } from "./rootShelf.hook";
+import {
+  useCreateRootShelf,
+  useDeleteMyRootShelfById,
+  useUpdateMyRootShelfById,
+} from "./rootShelf.hook";
 
 const ownerPublicId = "33333333-3333-4333-8333-333333333333";
 const shelfId = "44444444-4444-4444-8444-444444444444";
@@ -120,7 +129,103 @@ const renamedResponse = (): UpdateMyRootShelfByIdResponse => ({
   embedded: { publicId: ownerPublicId },
 });
 
+const deletedResponse = (): DeleteMyRootShelfByIdResponse => ({
+  success: true,
+  data: { deletedAt: new Date("2026-01-03T00:00:00.000Z") },
+  exception: null,
+  embedded: { publicId: ownerPublicId },
+});
+
 describe("root shelf hooks", () => {
+  it("publishes a committed shelf while the remote request is still pending", async () => {
+    const fixture = await openFixture();
+    let finishRemote!: () => void;
+    const remote = new Promise<void>(resolve => {
+      finishRemote = resolve;
+    });
+    let committed!: () => void;
+    const local = new Promise<void>(resolve => {
+      committed = resolve;
+    });
+    let create!: ReturnType<typeof useCreateRootShelf>["mutateAsync"];
+    const onCommitted = jest.fn(() => committed());
+    function Harness() {
+      create = useCreateRootShelf(
+        fixture.client,
+        ownerPublicId,
+        async () => {
+          expect(onCommitted).toHaveBeenCalledWith(shelfId, expect.anything());
+          await remote;
+          return createdResponse(shelfId);
+        },
+        onCommitted
+      ).mutateAsync;
+      return null;
+    }
+    renderToString(
+      <QueryClientProvider client={createQueryClient()}>
+        <Harness />
+      </QueryClientProvider>
+    );
+    const pending = create({ body: { id: shelfId, name: "Desk" } });
+    await local;
+    expect(fixture.db.select().from(RootShelf).all()).toMatchObject([
+      { id: shelfId, name: "Desk" },
+    ]);
+    expect(fixture.db.select().from(Transaction).all()).toMatchObject([
+      { status: "pending" },
+    ]);
+    finishRemote();
+    await pending;
+    expect(fixture.db.select().from(Transaction).all()).toMatchObject([
+      { status: "accepted" },
+    ]);
+    fixture.close();
+  });
+
+  it("rejects invalid input before writing locally and retains a rejected server operation", async () => {
+    const fixture = await openFixture();
+    const func = jest.fn(async () => {
+      throw new NotegicAPIError(
+        new NotegicException(
+          {
+            reason: "PermissionDenied",
+            domain: "Core",
+            operation: "Create",
+            message: "Refused",
+            retryable: false,
+          },
+          403
+        )
+      );
+    });
+    let create!: ReturnType<typeof useCreateRootShelf>["mutateAsync"];
+    function Harness() {
+      create = useCreateRootShelf(
+        fixture.client,
+        ownerPublicId,
+        func
+      ).mutateAsync;
+      return null;
+    }
+    renderToString(
+      <QueryClientProvider client={createQueryClient()}>
+        <Harness />
+      </QueryClientProvider>
+    );
+    await expect(
+      create({ body: { id: shelfId, name: " " } })
+    ).rejects.toThrow();
+    expect(fixture.db.select().from(RootShelf).all()).toEqual([]);
+    expect(func).not.toHaveBeenCalled();
+    await expect(
+      create({ body: { id: shelfId, name: "Desk" } })
+    ).rejects.toBeInstanceOf(NotegicAPIError);
+    expect(fixture.db.select().from(Transaction).all()).toMatchObject([
+      { status: "rejected" },
+    ]);
+    fixture.close();
+  });
   it("writes the shelf before the remote create and then settles it", async () => {
     const { db, client: local, close } = await openFixture();
     const seen: string[] = [];
@@ -232,5 +337,67 @@ describe("root shelf hooks", () => {
         expect.objectContaining({ actionType: "UPDATE", status: "accepted" }),
       ])
     );
+  });
+
+  it("soft-deletes locally before the remote request and settles one outbox row", async () => {
+    const fixture = await openFixture();
+    await RootShelfRepository.CreateOne(fixture.client, {
+      id: shelfId,
+      name: "Desk",
+      ownerPublicId,
+    });
+    await fixture.client.delete(Transaction).run();
+    const remote = jest.fn(async () => {
+      expect(
+        fixture.db
+          .select()
+          .from(RootShelf)
+          .where(eq(RootShelf.id, shelfId))
+          .get()?.deletedAt
+      ).not.toBeNull();
+      expect(fixture.db.select().from(Transaction).all()).toMatchObject([
+        {
+          actionType: "DELETE",
+          entityType: "RootShelf",
+          status: "pending",
+          body: { rootShelfId: shelfId },
+        },
+      ]);
+      return deletedResponse();
+    });
+    const apollo = new ApolloClient({
+      cache: new InMemoryCache(),
+      link: new ApolloLink(() => null),
+    });
+    let remove!: ReturnType<typeof useDeleteMyRootShelfById>["mutateAsync"];
+    function Harness() {
+      remove = useDeleteMyRootShelfById(
+        fixture.client,
+        ownerPublicId,
+        remote
+      ).mutateAsync;
+      return null;
+    }
+    renderToString(
+      <ApolloProvider client={apollo}>
+        <QueryClientProvider client={createQueryClient()}>
+          <Harness />
+        </QueryClientProvider>
+      </ApolloProvider>
+    );
+
+    try {
+      await remove({
+        body: { rootShelfId: shelfId },
+        affected: { subShelfIds: [], materialIds: [] },
+      });
+      expect(remote).toHaveBeenCalledTimes(1);
+      expect(fixture.db.select().from(Transaction).all()).toMatchObject([
+        { actionType: "DELETE", status: "accepted" },
+      ]);
+    } finally {
+      fixture.close();
+      await apollo.stop();
+    }
   });
 });

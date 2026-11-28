@@ -29,8 +29,8 @@ import {
   RestoreMyMaterialsByIdsResponse,
   UpdateMyMaterialByIdRequest,
   UpdateMyMaterialByIdResponse,
-} from "@shared/api/interfaces/material.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/material.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { withoutPathParams } from "@/api/functions/helpers/body";

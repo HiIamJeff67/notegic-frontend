@@ -1,11 +1,11 @@
 import type { UUID } from "node:crypto";
 import { useApolloClient } from "@apollo/client/react";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import type {
   CreateRoutineTaskByRoutineIdRequest,
   CreateRoutineTaskByRoutineIdResponse,
@@ -22,7 +22,7 @@ import type {
   UpdateMyRoutineTaskByIdResponse,
   VisualizeMyRoutineTaskPurposeCountRequest,
   VisualizeMyRoutineTaskPurposeCountResponse,
-} from "@shared/api/interfaces/routineTask.interface";
+} from "@packages/api/interfaces/routineTask.interface";
 import {
   mutationFnCreateRoutineTaskByRoutineId,
   mutationFnHardDeleteMyRoutineTaskById,
@@ -32,11 +32,11 @@ import {
   queryFnGetMyRoutineTaskById,
   queryFnGetMyRoutineTasksByRoutineId,
   queryFnVisualizeMyRoutineTaskPurposeCount,
-} from "@shared/api/invokers/routineTask.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
+} from "@packages/api/invokers/routineTask.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
 import {
   type UseQueryOptions,
   useMutation,
@@ -54,11 +54,11 @@ import {
   UpdateMyRoutineTaskById,
   VisualizeMyRoutineTaskPurposeCount,
 } from "@/api/functions/routineTask.serverFn";
-import { clearSearchRoutines } from "@/api/hooks/graphql/policies/searchRoutines.policy";
+import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
 import {
   clearSearchRoutineTasks,
   removeSearchRoutineTasks,
-} from "@/api/hooks/graphql/policies/searchRoutineTasks.policy";
+} from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.simulator";
 import { RoutineTaskLocalSynchronizer } from "@/api/local/synchronizers/routineTask.synchronizer";

@@ -1,7 +1,7 @@
-import { CountryCode } from "@shared/api/interfaces/enums";
-import type { GetMyAccountResponse } from "@shared/api/interfaces/userAccount.interface";
-import { createQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+import { CountryCode } from "@packages/api/interfaces/enums";
+import type { GetMyAccountResponse } from "@packages/api/interfaces/userAccount.interface";
+import { createQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import {
   onlineManager,
   QueryClientProvider,

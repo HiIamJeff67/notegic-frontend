@@ -5,13 +5,13 @@ import {
   ApolloClient,
   InMemoryCache,
 } from "@apollo/client-integration-tanstack-start";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { tap } from "rxjs";
 import {
   getClientCSRFToken,
   setClientCSRFToken,
 } from "@/api/functions/headers/csrfToken";
-import { searchQueryFieldPolicies } from "./hooks/graphql/policies/searchQueryFields.policy";
+import { searchQueryFieldPolicies } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const createApolloClient = () => {
   const apiDomainURL = APIURLPathDictionary.origin();

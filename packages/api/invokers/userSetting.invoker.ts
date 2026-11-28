@@ -1,9 +1,9 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { UserSettingExceptions } from "@shared/api/exceptions/userSetting.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { UserSettingExceptions } from "@packages/api/exceptions/userSetting.exception";
 import {
   GetMySettingRequest,
   GetMySettingRequestSchema,
@@ -13,8 +13,8 @@ import {
   UpdateMySettingRequestSchema,
   UpdateMySettingResponse,
   UpdateMySettingResponseSchema,
-} from "@shared/api/interfaces/userSetting.interface";
-import { getRetryClient, minimumRetryDelayMs } from "@shared/api/retryClient";
+} from "@packages/api/interfaces/userSetting.interface";
+import { getRetryClient, minimumRetryDelayMs } from "@packages/api/retryClient";
 import { ZodError } from "zod";
 
 export const queryFnGetMySetting = async (

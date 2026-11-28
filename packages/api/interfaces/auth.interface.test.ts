@@ -1,11 +1,11 @@
 import {
   LoginRequestSchema,
   RegisterRequestSchema,
-} from "@shared/api/interfaces/auth.interface";
+} from "@packages/api/interfaces/auth.interface";
 import {
   UserDataSchema,
   UserSchema,
-} from "@shared/api/interfaces/types/user.type";
+} from "@packages/api/interfaces/types/user.type";
 
 describe("login credentials", () => {
   test.each([

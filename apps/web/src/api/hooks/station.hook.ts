@@ -1,11 +1,18 @@
 import type { UUID } from "node:crypto";
 import { useApolloClient } from "@apollo/client/react";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import {
+  refreshSearchFields,
+  routineSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { clearSearchRoutineTasks } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import type {
   CreateStationRequest,
   CreateStationsRequest,
@@ -27,13 +34,13 @@ import type {
   UpdateMyStationsByIdsRequest,
   VisualizeMyTotalCountRequest,
   VisualizeMyTotalCountResponse,
-} from "@shared/api/interfaces/station.interface";
+} from "@packages/api/interfaces/station.interface";
 import {
   CreateStationRequestSchema,
   CreateStationsRequestSchema,
   UpdateMyStationByIdRequestSchema,
   UpdateMyStationsByIdsRequestSchema,
-} from "@shared/api/interfaces/station.interface";
+} from "@packages/api/interfaces/station.interface";
 import {
   mutationFnCreateStation,
   mutationFnCreateStations,
@@ -50,11 +57,11 @@ import {
   queryFnGetAllMyStations,
   queryFnGetMyStationById,
   queryFnVisualizeMyTotalCount,
-} from "@shared/api/invokers/station.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/station.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import {
   type UseQueryOptions,
   useMutation,
@@ -78,9 +85,6 @@ import {
   UpdateMyStationsByIds,
   VisualizeMyTotalCount,
 } from "@/api/functions/station.serverFn";
-import { clearSearchRoutines } from "@/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTasks } from "@/api/hooks/graphql/policies/searchRoutineTasks.policy";
-import { clearSearchStations } from "@/api/hooks/graphql/policies/searchStations.policy";
 import { StationLocalSimulator } from "@/api/local/simulators/station.simulator";
 import { StationLocalSynchronizer } from "@/api/local/synchronizers/station.synchronizer";
 import { useVisualizeQuery } from "./visualize.hook";
@@ -536,6 +540,9 @@ export const useRestoreMyStationById = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -599,6 +606,9 @@ export const useRestoreMyStationsByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -654,6 +664,9 @@ export const useDeleteMyStationById = (
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncDeleteMyStationById(request, response);
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -717,6 +730,9 @@ export const useDeleteMyStationsByIds = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -780,6 +796,9 @@ export const useHardDeleteMyStationById = (
         request,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 
@@ -842,6 +861,9 @@ export const useHardDeleteMyStationsByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, routineSearchFields);
     },
   });
 

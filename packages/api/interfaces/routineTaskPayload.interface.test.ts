@@ -1,9 +1,9 @@
-import { RoutineTaskPurpose } from "@shared/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import {
   parseRoutineTaskDefinition,
   UpdateMyRoutineTaskByIdRequestSchema,
-} from "@shared/api/interfaces/routineTask.interface";
-import { RoutineTaskPayloadSchema } from "@shared/api/interfaces/routineTaskPayload.interface";
+} from "@packages/api/interfaces/routineTask.interface";
+import { RoutineTaskPayloadSchema } from "@packages/api/interfaces/routineTaskPayload.interface";
 
 const block = {
   id: "73b3a848-bca0-44e4-8fb4-cf6cc6ca6aee",

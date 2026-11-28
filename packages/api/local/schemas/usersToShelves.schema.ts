@@ -1,4 +1,4 @@
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import { relations, sql } from "drizzle-orm";
 import {
   index,

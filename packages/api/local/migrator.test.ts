@@ -2,7 +2,7 @@ import {
   type MigrationEntry,
   Migrator,
   type MigratorClient,
-} from "@shared/api/local/migrator";
+} from "@packages/api/local/migrator";
 
 const migration = (
   versionNumber: number,

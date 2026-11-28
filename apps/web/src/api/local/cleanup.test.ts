@@ -1,5 +1,5 @@
-jest.mock("@shared/lib/storage/indexedDB", () => ({
-  ...jest.requireActual("@shared/lib/storage/indexedDB"),
+jest.mock("@packages/lib/storage/indexedDB", () => ({
+  ...jest.requireActual("@packages/lib/storage/indexedDB"),
   IndexedDB: {
     getItemByKey: jest.fn(),
     updateItem: jest.fn(),
@@ -19,7 +19,7 @@ jest.mock("@/api/local/db", () => ({
   },
 }));
 
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 import { cleanupLocalData } from "@/api/local/cleanup";
 
 const getItemByKey = jest.mocked(IndexedDB.getItemByKey);

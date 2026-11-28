@@ -1,4 +1,4 @@
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";

@@ -1,7 +1,7 @@
 import {
   SessionStorage,
   SessionStorageKey,
-} from "@shared/lib/storage/sessionStorage";
+} from "@packages/lib/storage/sessionStorage";
 
 const getCSRFCookieName = () =>
   window.location.protocol === "https:"

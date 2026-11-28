@@ -1,7 +1,7 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { mutationFnCreateMyMaterial } from "@shared/api/invokers/material.invoker";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { mutationFnCreateMyMaterial } from "@packages/api/invokers/material.invoker";
 import {
   useCreateMyMaterial,
   useUpdateMyMaterialById,
@@ -14,8 +14,8 @@ const mockUseMutation = jest.fn(
 jest.mock("@tanstack/react-query", () => ({
   useMutation: (options: never) => mockUseMutation(options),
 }));
-jest.mock("@shared/api/queryClient", () => ({ getQueryClient: jest.fn() }));
-jest.mock("@shared/api/invokers/material.invoker", () => ({
+jest.mock("@packages/api/queryClient", () => ({ getQueryClient: jest.fn() }));
+jest.mock("@packages/api/invokers/material.invoker", () => ({
   mutationFnCreateMyMaterial: jest.fn(),
 }));
 jest.mock("@/api/functions/material.clientFn", () => ({

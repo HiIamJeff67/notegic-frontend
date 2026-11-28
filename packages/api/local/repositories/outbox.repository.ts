@@ -1,5 +1,5 @@
-import type { Client } from "@shared/api/local/client";
-import { Transaction } from "@shared/api/local/schemas";
+import type { Client } from "@packages/api/local/client";
+import { Transaction } from "@packages/api/local/schemas";
 import { eq } from "drizzle-orm";
 import type { SettleOutboxInput } from "./inputs/outbox.input";
 import type { SettleOutboxOutput } from "./outputs/outbox.output";
@@ -18,6 +18,7 @@ export class OutboxRepository {
       })
       .where(eq(Transaction.sequence, input.sequence))
       .run();
+
     return { sequence: input.sequence, status: input.status };
   }
 }

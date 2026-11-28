@@ -1,25 +1,32 @@
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import {
   useCreateBlockPack,
   useCreateMyMaterial,
+  useDeleteMyBlockPackById,
   useDeleteMyMaterialById,
+  useUpdateMyBlockPackById,
   useUpdateMyMaterialById,
-} from "@shared/api/hooks/item.hook";
+} from "@packages/api/hooks/item.hook";
 import {
   useCreateRootShelf,
   useDeleteMyRootShelfById,
   useUpdateMyRootShelfById,
-} from "@shared/api/hooks/rootShelf.hook";
+} from "@packages/api/hooks/rootShelf.hook";
 import {
   useCreateSubShelfByRootShelfId,
   useDeleteMySubShelfById,
   useUpdateMySubShelfById,
-} from "@shared/api/hooks/subShelf.hook";
+} from "@packages/api/hooks/subShelf.hook";
 import type {
   CreateBlockPackRequest,
   CreateBlockPackResponse,
-} from "@shared/api/interfaces/blockPack.interface";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
+  DeleteMyBlockPackByIdRequest,
+  DeleteMyBlockPackByIdResponse,
+  UpdateMyBlockPackByIdRequest,
+  UpdateMyBlockPackByIdResponse,
+} from "@packages/api/interfaces/blockPack.interface";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import type {
   CreateMyMaterialRequest,
   CreateMyMaterialResponse,
@@ -27,7 +34,7 @@ import type {
   DeleteMyMaterialByIdResponse,
   UpdateMyMaterialByIdRequest,
   UpdateMyMaterialByIdResponse,
-} from "@shared/api/interfaces/material.interface";
+} from "@packages/api/interfaces/material.interface";
 import type {
   CreateRootShelfRequest,
   CreateRootShelfResponse,
@@ -35,7 +42,7 @@ import type {
   DeleteMyRootShelfByIdResponse,
   UpdateMyRootShelfByIdRequest,
   UpdateMyRootShelfByIdResponse,
-} from "@shared/api/interfaces/rootShelf.interface";
+} from "@packages/api/interfaces/rootShelf.interface";
 import type {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -43,14 +50,15 @@ import type {
   DeleteMySubShelfByIdResponse,
   UpdateMySubShelfByIdRequest,
   UpdateMySubShelfByIdResponse,
-} from "@shared/api/interfaces/subShelf.interface";
-import { queryFnGetMyBlockPacksByRootShelfId } from "@shared/api/invokers/blockPack.invoker";
-import { queryFnGetMyMaterialsByRootShelfId } from "@shared/api/invokers/material.invoker";
-import { queryFnGetMySubShelvesByRootShelfId } from "@shared/api/invokers/subShelf.invoker";
-import type { Client } from "@shared/api/local/client";
-import { ItemRepository } from "@shared/api/local/repositories/item.repository";
-import { RootShelfRepository } from "@shared/api/local/repositories/rootShelf.repository";
-import { SubShelfRepository } from "@shared/api/local/repositories/subShelf.repository";
+} from "@packages/api/interfaces/subShelf.interface";
+import { queryFnGetMyBlockPacksByRootShelfId } from "@packages/api/invokers/blockPack.invoker";
+import { queryFnGetMyMaterialsByRootShelfId } from "@packages/api/invokers/material.invoker";
+import { queryFnGetMySubShelvesByRootShelfId } from "@packages/api/invokers/subShelf.invoker";
+import type { Client } from "@packages/api/local/client";
+import { ItemRepository } from "@packages/api/local/repositories/item.repository";
+import { RootShelfRepository } from "@packages/api/local/repositories/rootShelf.repository";
+import { SubShelfRepository } from "@packages/api/local/repositories/subShelf.repository";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
 import {
   createContext,
   type ReactNode,
@@ -69,6 +77,7 @@ export type ShelfItemNode = {
 export type SubShelfTree = {
   id: string;
   name: string;
+  open?: boolean;
   items: ShelfItemNode[];
 };
 
@@ -79,14 +88,21 @@ export type RootShelfTree = {
   subShelves: SubShelfTree[];
 };
 
+export type ShelfExpansion = {
+  rootShelfIds?: readonly string[];
+  subShelfIds?: readonly string[];
+};
+
 export type ShelfItemContextValue = {
   shelvesRef: RefObject<RootShelfTree[]>;
   editingId: string | undefined;
   editName: string;
   setEditName: (name: string) => void;
+  refresh: (expansion?: ShelfExpansion) => void;
   startRenaming: (id: string, name: string) => void;
   cancelRenaming: () => void;
   toggleRootShelf: (id: string) => void;
+  toggleSubShelf: (rootShelfId: string, id: string) => void;
   createRootShelf: (name: string) => Promise<void>;
   renameEditing: () => Promise<void>;
   deleteRootShelf: (id: string) => Promise<void>;
@@ -122,6 +138,8 @@ export const ShelfItemProvider = ({
   updateMaterial,
   deleteMaterial,
   createBlockPack,
+  updateBlockPack,
+  deleteBlockPack,
   online,
   searchRootShelves,
   getSubShelves,
@@ -161,6 +179,12 @@ export const ShelfItemProvider = ({
   createBlockPack: (
     request: CreateBlockPackRequest
   ) => Promise<CreateBlockPackResponse>;
+  updateBlockPack: (
+    request: UpdateMyBlockPackByIdRequest
+  ) => Promise<UpdateMyBlockPackByIdResponse>;
+  deleteBlockPack: (
+    request: DeleteMyBlockPackByIdRequest
+  ) => Promise<DeleteMyBlockPackByIdResponse>;
   online?: () => Promise<boolean>;
   searchRootShelves?: () => Promise<
     Array<{
@@ -181,66 +205,194 @@ export const ShelfItemProvider = ({
   const createRootShelfManager = useCreateRootShelf(
     client,
     ownerPublicId,
-    createRootShelfFunc
+    createRootShelfFunc,
+    (id, request) => {
+      publish([
+        ...shelvesRef.current,
+        { id: id, name: request.body.name, open: true, subShelves: [] },
+      ]);
+    }
   );
+
   const updateMyRootShelfById = useUpdateMyRootShelfById(
     client,
     ownerPublicId,
-    updateRootShelf
+    updateRootShelf,
+    (id, request) => {
+      const name = request.body.values.name;
+
+      if (name !== undefined) applyName(id, name);
+    }
   );
+
   const deleteMyRootShelfById = useDeleteMyRootShelfById(
     client,
     ownerPublicId,
-    deleteRootShelfFunc
+    deleteRootShelfFunc,
+    id => publish(shelvesRef.current.filter(shelf => shelf.id !== id))
   );
+
   const createSubShelfByRootShelfId = useCreateSubShelfByRootShelfId(
     client,
     ownerPublicId,
-    createSubShelfFunc
+    createSubShelfFunc,
+    (id, request) => {
+      publish(
+        shelvesRef.current.map(shelf =>
+          shelf.id === request.body.rootShelfId
+            ? {
+                ...shelf,
+                open: true,
+                subShelves: [
+                  ...shelf.subShelves,
+                  { id: id, name: request.body.name, items: [] },
+                ],
+              }
+            : shelf
+        )
+      );
+    }
   );
+
   const updateMySubShelfById = useUpdateMySubShelfById(
     client,
     ownerPublicId,
-    updateSubShelf
+    updateSubShelf,
+    (id, request) => {
+      const name = request.body.values.name;
+
+      if (name !== undefined) applyName(id, name);
+    }
   );
+
   const deleteMySubShelfById = useDeleteMySubShelfById(
     client,
     ownerPublicId,
-    deleteSubShelfFunc
+    deleteSubShelfFunc,
+    (id, request) =>
+      publish(
+        shelvesRef.current.map(shelf =>
+          shelf.id === request.affected?.rootShelfId
+            ? {
+                ...shelf,
+                subShelves: shelf.subShelves.filter(entry => entry.id !== id),
+              }
+            : shelf
+        )
+      )
   );
+
   const createMyMaterial = useCreateMyMaterial(
     client,
     ownerPublicId,
-    createMaterial
+    createMaterial,
+    (id, request) => applyItem(id, request, ItemType.Material)
   );
+
   const updateMyMaterialById = useUpdateMyMaterialById(
     client,
     ownerPublicId,
-    updateMaterial
+    updateMaterial,
+    (id, request) => {
+      const name = request.body.values.name;
+
+      if (name !== undefined) applyName(id, name);
+    }
   );
+
   const deleteMyMaterialById = useDeleteMyMaterialById(
     client,
     ownerPublicId,
-    deleteMaterial
+    deleteMaterial,
+    removeItem
   );
+
   const createBlockPackManager = useCreateBlockPack(
     client,
     ownerPublicId,
-    createBlockPack
+    createBlockPack,
+    (id, request) => applyItem(id, request, ItemType.BlockPack)
   );
+
   const shelvesRef = useRef<RootShelfTree[]>([]);
-  const [, setRevision] = useState(0);
+
+  const updateMyBlockPackById = useUpdateMyBlockPackById(
+    client,
+    ownerPublicId,
+    updateBlockPack,
+    (id, request) => {
+      const name = request.body.values.name;
+
+      if (name !== undefined) applyName(id, name);
+    }
+  );
+
+  const deleteMyBlockPackById = useDeleteMyBlockPackById(
+    client,
+    ownerPublicId,
+    deleteBlockPack,
+    removeItem
+  );
+  const forceUpdate = useStateTrigger();
   const [observedRevision, setObservedRevision] = useState(0);
+  const [remoteRevision, setRemoteRevision] = useState(0);
+  const expansion = useRef<ShelfExpansion>({});
   const [editingId, setEditingId] = useState<string | undefined>();
   const [editName, setEditName] = useState("");
 
   const publish = (shelves: RootShelfTree[]) => {
     shelvesRef.current = shelves;
-    setRevision(revision => revision + 1);
+    forceUpdate();
+  };
+
+  const applyName = (id: string, name: string) => {
+    publish(
+      shelvesRef.current.map(shelf => ({
+        ...shelf,
+        name: shelf.id === id ? name : shelf.name,
+        subShelves: shelf.subShelves.map(entry => ({
+          ...entry,
+          name: entry.id === id ? name : entry.name,
+          items: entry.items.map(itemNode =>
+            itemNode.id === id ? { ...itemNode, name } : itemNode
+          ),
+        })),
+      }))
+    );
+    setEditingId(undefined);
+    setEditName("");
+  };
+
+  const applyItem = (
+    id: string,
+    request: CreateMyMaterialRequest | CreateBlockPackRequest,
+    type: ItemType
+  ) => {
+    publish(
+      shelvesRef.current.map(shelf =>
+        shelf.id === request.affected.rootShelfId
+          ? {
+              ...shelf,
+              subShelves: shelf.subShelves.map(entry =>
+                entry.id === request.body.parentSubShelfId
+                  ? {
+                      ...entry,
+                      items: [
+                        ...entry.items,
+                        { id: id, name: request.body.name, type },
+                      ],
+                    }
+                  : entry
+              ),
+            }
+          : shelf
+      )
+    );
   };
 
   useEffect(() => {
     let cancelled = false;
+
     const load = async () => {
       const roots = await RootShelfRepository.GetMany(client, {
         ownerPublicId,
@@ -251,17 +403,29 @@ export const ShelfItemProvider = ({
       const items = await ItemRepository.GetMany(client, {
         parentSubShelfIds: subs.shelves.map(shelf => shelf.id),
       });
+
       if (cancelled) return;
+
       publish(
         roots.shelves.map(shelf => ({
           id: shelf.id,
           name: shelf.name,
-          open: false,
+          open:
+            expansion.current.rootShelfIds?.includes(shelf.id) ||
+            (shelvesRef.current.find(current => current.id === shelf.id)
+              ?.open ??
+              false),
           subShelves: subs.shelves
             .filter(sub => sub.rootShelfId === shelf.id)
             .map(sub => ({
               id: sub.id,
               name: sub.name,
+              open:
+                expansion.current.subShelfIds?.includes(sub.id) ||
+                (shelvesRef.current
+                  .find(current => current.id === shelf.id)
+                  ?.subShelves.find(current => current.id === sub.id)?.open ??
+                  false),
               items: items.items
                 .filter(entry => entry.parentSubShelfId === sub.id)
                 .map(entry => ({
@@ -272,12 +436,15 @@ export const ShelfItemProvider = ({
             })),
         }))
       );
+      expansion.current = {};
     };
+
     void load();
+
     return () => {
       cancelled = true;
     };
-  }, [client, observedRevision, ownerPublicId]);
+  }, [client, observedRevision, ownerPublicId, remoteRevision]);
 
   useEffect(() => {
     if (
@@ -288,14 +455,21 @@ export const ShelfItemProvider = ({
       !getBlockPacks
     )
       return;
+
     let cancelled = false;
     void (async () => {
+      let changed = false;
+
       try {
         if (!(await online())) return;
+
         const roots = await searchRootShelves();
-        let changed = false;
+
         for (const shelf of roots) {
+          if (cancelled) return;
+
           if (shelf.deletedAt) continue;
+
           changed =
             (await RootShelfRepository.UpsertObserved(client, {
               id: shelf.id,
@@ -306,6 +480,19 @@ export const ShelfItemProvider = ({
               itemCount: shelf.itemCount,
               at: shelf.updatedAt,
             })) || changed;
+        }
+
+        if (!cancelled && changed) {
+          setObservedRevision(revision => revision + 1);
+
+          changed = false;
+        }
+
+        for (const shelf of roots) {
+          if (cancelled) return;
+
+          if (shelf.deletedAt) continue;
+
           const subs = await queryFnGetMySubShelvesByRootShelfId(
             { param: { rootShelfId: shelf.id, areDeleted: false } },
             getSubShelves
@@ -357,12 +544,14 @@ export const ShelfItemProvider = ({
               ],
             })) || changed;
         }
-        if (!cancelled && changed)
-          setObservedRevision(revision => revision + 1);
       } catch {
         return;
+      } finally {
+        if (!cancelled && changed)
+          setObservedRevision(revision => revision + 1);
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -374,31 +563,43 @@ export const ShelfItemProvider = ({
     online,
     ownerPublicId,
     searchRootShelves,
+    remoteRevision,
   ]);
+
+  const onMutationError = (error: unknown) => {
+    if (!(error instanceof NotegicFetchError)) throw error;
+
+    setObservedRevision(revision => revision + 1);
+  };
 
   const createRootShelf = async (name: string) => {
     const trimmed = name.trim();
+
     if (trimmed === "") return;
-    const created = await createRootShelfManager.mutateAsync({
-      body: { name: trimmed },
-    });
-    publish([
-      ...shelvesRef.current,
-      { id: created.local.id, name: trimmed, open: true, subShelves: [] },
-    ]);
+
+    await createRootShelfManager
+      .mutateAsync({
+        body: { name: trimmed },
+      })
+      .catch(onMutationError);
   };
 
   const renameEditing = async () => {
     const id = editingId;
     const name = editName.trim();
+
     if (id === undefined || name === "") {
       setEditingId(undefined);
+
       return;
     }
+
     const root = shelvesRef.current.find(shelf => shelf.id === id);
+
     const sub = shelvesRef.current
       .flatMap(shelf => shelf.subShelves.map(entry => ({ shelf, entry })))
       .find(entry => entry.entry.id === id);
+
     const foundItem = shelvesRef.current
       .flatMap(shelf =>
         shelf.subShelves.flatMap(entry =>
@@ -406,6 +607,7 @@ export const ShelfItemProvider = ({
         )
       )
       .find(entry => entry.itemNode.id === id);
+
     if (root !== undefined) {
       await updateMyRootShelfById.mutateAsync({
         body: { rootShelfId: id, values: { name } },
@@ -426,22 +628,18 @@ export const ShelfItemProvider = ({
           parentSubShelfId: foundItem.entry.id,
         },
       });
+    } else if (
+      foundItem !== undefined &&
+      foundItem.itemNode.type === ItemType.BlockPack
+    ) {
+      await updateMyBlockPackById.mutateAsync({
+        body: { blockPackId: id, values: { name } },
+        affected: {
+          rootShelfId: foundItem.shelf.id,
+          parentSubShelfId: foundItem.entry.id,
+        },
+      });
     }
-    publish(
-      shelvesRef.current.map(shelf => ({
-        ...shelf,
-        name: shelf.id === id ? name : shelf.name,
-        subShelves: shelf.subShelves.map(entry => ({
-          ...entry,
-          name: entry.id === id ? name : entry.name,
-          items: entry.items.map(itemNode =>
-            itemNode.id === id ? { ...itemNode, name } : itemNode
-          ),
-        })),
-      }))
-    );
-    setEditingId(undefined);
-    setEditName("");
   };
 
   const deleteRootShelf = async (id: string) => {
@@ -449,30 +647,19 @@ export const ShelfItemProvider = ({
       body: { rootShelfId: id },
       affected: { subShelfIds: [], materialIds: [] },
     });
-    publish(shelvesRef.current.filter(shelf => shelf.id !== id));
   };
 
   const createSubShelf = async (rootShelfId: string, name: string) => {
     const trimmed = name.trim();
+
     if (trimmed === "") return;
-    const created = await createSubShelfByRootShelfId.mutateAsync({
-      body: { name: trimmed, rootShelfId, prevSubShelfId: null },
-      affected: { rootShelfId, prevSubShelfId: null },
-    });
-    publish(
-      shelvesRef.current.map(shelf =>
-        shelf.id === rootShelfId
-          ? {
-              ...shelf,
-              open: true,
-              subShelves: [
-                ...shelf.subShelves,
-                { id: created.local.id, name: trimmed, items: [] },
-              ],
-            }
-          : shelf
-      )
-    );
+
+    await createSubShelfByRootShelfId
+      .mutateAsync({
+        body: { name: trimmed, rootShelfId, prevSubShelfId: null },
+        affected: { rootShelfId, prevSubShelfId: null },
+      })
+      .catch(onMutationError);
   };
 
   const deleteSubShelf = async (rootShelfId: string, id: string) => {
@@ -480,16 +667,6 @@ export const ShelfItemProvider = ({
       body: { subShelfId: id },
       affected: { rootShelfId, prevSubShelfId: null },
     });
-    publish(
-      shelvesRef.current.map(shelf =>
-        shelf.id === rootShelfId
-          ? {
-              ...shelf,
-              subShelves: shelf.subShelves.filter(entry => entry.id !== id),
-            }
-          : shelf
-      )
-    );
   };
 
   const createItem = async (
@@ -499,60 +676,37 @@ export const ShelfItemProvider = ({
     type: ItemType
   ) => {
     const trimmed = name.trim();
+
     if (trimmed === "") return;
-    const created =
-      type === ItemType.BlockPack
-        ? await createBlockPackManager.mutateAsync({
-            body: {
-              name: trimmed,
-              parentSubShelfId,
-              icon: null,
-              headerBackgroundURL: null,
-            },
-            affected: { rootShelfId, parentSubShelfId },
-          })
-        : await createMyMaterial.mutateAsync({
-            body: { name: trimmed, parentSubShelfId },
-            affected: { rootShelfId, parentSubShelfId },
-          });
-    publish(
-      shelvesRef.current.map(shelf =>
-        shelf.id === rootShelfId
-          ? {
-              ...shelf,
-              subShelves: shelf.subShelves.map(entry =>
-                entry.id === parentSubShelfId
-                  ? {
-                      ...entry,
-                      items: [
-                        ...entry.items,
-                        { id: created.local.id, name: trimmed, type },
-                      ],
-                    }
-                  : entry
-              ),
-            }
-          : shelf
-      )
-    );
+
+    await (type === ItemType.BlockPack
+      ? createBlockPackManager.mutateAsync({
+          body: {
+            name: trimmed,
+            parentSubShelfId,
+            icon: null,
+            headerBackgroundURL: null,
+          },
+          affected: { rootShelfId, parentSubShelfId },
+        })
+      : createMyMaterial.mutateAsync({
+          body: { name: trimmed, parentSubShelfId },
+          affected: { rootShelfId, parentSubShelfId },
+        })
+    ).catch(onMutationError);
   };
 
-  const deleteItem = async (
-    rootShelfId: string,
-    parentSubShelfId: string,
-    id: string
-  ) => {
-    await deleteMyMaterialById.mutateAsync({
-      body: { materialId: id },
-      affected: { rootShelfId, parentSubShelfId },
-    });
+  function removeItem(
+    id: string,
+    request: DeleteMyMaterialByIdRequest | DeleteMyBlockPackByIdRequest
+  ) {
     publish(
       shelvesRef.current.map(shelf =>
-        shelf.id === rootShelfId
+        shelf.id === request.affected.rootShelfId
           ? {
               ...shelf,
               subShelves: shelf.subShelves.map(entry =>
-                entry.id === parentSubShelfId
+                entry.id === request.affected.parentSubShelfId
                   ? {
                       ...entry,
                       items: entry.items.filter(itemNode => itemNode.id !== id),
@@ -563,6 +717,30 @@ export const ShelfItemProvider = ({
           : shelf
       )
     );
+  }
+
+  const deleteItem = async (
+    rootShelfId: string,
+    parentSubShelfId: string,
+    id: string
+  ) => {
+    const item = shelvesRef.current
+      .find(shelf => shelf.id === rootShelfId)
+      ?.subShelves.find(shelf => shelf.id === parentSubShelfId)
+      ?.items.find(item => item.id === id);
+
+    if (!item) return;
+
+    if (item.type === ItemType.BlockPack) {
+      await deleteMyBlockPackById.mutateAsync({
+        body: { blockPackId: id },
+        affected: { rootShelfId, parentSubShelfId },
+      });
+    } else
+      await deleteMyMaterialById.mutateAsync({
+        body: { materialId: id },
+        affected: { rootShelfId, parentSubShelfId },
+      });
   };
 
   return (
@@ -588,6 +766,25 @@ export const ShelfItemProvider = ({
           );
         },
         createRootShelf,
+        toggleSubShelf: (rootShelfId, id) => {
+          publish(
+            shelvesRef.current.map(shelf =>
+              shelf.id === rootShelfId
+                ? {
+                    ...shelf,
+                    subShelves: shelf.subShelves.map(sub =>
+                      sub.id === id ? { ...sub, open: !sub.open } : sub
+                    ),
+                  }
+                : shelf
+            )
+          );
+        },
+        refresh: (target = {}) => {
+          expansion.current = target;
+
+          setRemoteRevision(revision => revision + 1);
+        },
         renameEditing,
         deleteRootShelf,
         createSubShelf,

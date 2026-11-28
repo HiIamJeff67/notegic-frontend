@@ -1,12 +1,12 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { CreateRootShelfResponse } from "@shared/api/interfaces/rootShelf.interface";
-import { client } from "@shared/api/local/client";
-import { type MigrationEntry, Migrator } from "@shared/api/local/migrator";
-import { localSchemaHead } from "@shared/api/local/schemaHead";
-import { RootShelf, User } from "@shared/api/local/schemas";
-import { getSQLiteDriver } from "@shared/api/local/driver";
+import type { CreateRootShelfResponse } from "@packages/api/interfaces/rootShelf.interface";
+import { client } from "@packages/api/local/client";
+import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
+import { localSchemaHead } from "@packages/api/local/schemaHead";
+import { RootShelf, User } from "@packages/api/local/schemas";
+import { getSQLiteDriver } from "@packages/api/local/driver";
 import { QueryClientProvider } from "@tanstack/react-query";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -149,6 +149,12 @@ describe("shelf item provider", () => {
             throw new Error("unused");
           }}
           createBlockPack={async () => {
+            throw new Error("unused");
+          }}
+          updateBlockPack={async () => {
+            throw new Error("unused");
+          }}
+          deleteBlockPack={async () => {
             throw new Error("unused");
           }}
         >

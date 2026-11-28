@@ -1,4 +1,4 @@
-import { NotegicException } from "@shared/api/exceptions";
+import { NotegicException } from "@packages/api/exceptions";
 import { NotegicError } from ".";
 
 export class NotegicFetchError extends NotegicError {

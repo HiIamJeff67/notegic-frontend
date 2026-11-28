@@ -4,7 +4,7 @@ import {
   RoutineAdmissionStates,
   UpdateMyRoutineByIdRequestSchema,
   UpdateMyRoutineByIdResponseSchema,
-} from "@shared/api/interfaces/routine.interface";
+} from "@packages/api/interfaces/routine.interface";
 
 const routine = {
   id: "09311e30-6adc-4979-84e1-2912dd200fa4",

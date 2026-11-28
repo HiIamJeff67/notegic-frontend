@@ -1,6 +1,6 @@
 import type { UUID } from "node:crypto";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   GetMyBlockByIdRequest,
   GetMyBlockByIdResponse,
@@ -8,16 +8,16 @@ import type {
   GetMyBlocksByBlockPackIdResponse,
   GetMyBlocksByIdsRequest,
   GetMyBlocksByIdsResponse,
-} from "@shared/api/interfaces/block.interface";
-import { duplicateResponse } from "@shared/api/interfaces/context.interface";
+} from "@packages/api/interfaces/block.interface";
+import { duplicateResponse } from "@packages/api/interfaces/context.interface";
 import {
   queryFnGetMyBlockById,
   queryFnGetMyBlocksByBlockPackId,
   queryFnGetMyBlocksByIds,
-} from "@shared/api/invokers/block.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/block.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { type UseQueryOptions, useQuery } from "@tanstack/react-query";
 import {
   GetMyBlockById,

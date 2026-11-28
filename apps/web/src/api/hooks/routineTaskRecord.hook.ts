@@ -1,10 +1,10 @@
 import type { UUID } from "node:crypto";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import type {
   GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
   GetMyRoutineTaskRecordsByRoutineTaskIdResponse,
@@ -18,7 +18,7 @@ import type {
   VisualizeMyRoutineTaskRecordScheduledAtCountResponse,
   VisualizeMyRoutineTaskRecordStatusCountRequest,
   VisualizeMyRoutineTaskRecordStatusCountResponse,
-} from "@shared/api/interfaces/routineTaskRecord.interface";
+} from "@packages/api/interfaces/routineTaskRecord.interface";
 import {
   queryFnGetMyRoutineTaskRecordsByRoutineTaskId,
   queryFnVisualizeMyRoutineTaskRecordActualEndedAtCount,
@@ -26,10 +26,10 @@ import {
   queryFnVisualizeMyRoutineTaskRecordPurposeCount,
   queryFnVisualizeMyRoutineTaskRecordScheduledAtCount,
   queryFnVisualizeMyRoutineTaskRecordStatusCount,
-} from "@shared/api/invokers/routineTaskRecord.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/routineTaskRecord.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { type UseQueryOptions, useQuery } from "@tanstack/react-query";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";
 import {

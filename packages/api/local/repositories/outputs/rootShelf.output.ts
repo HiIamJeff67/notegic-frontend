@@ -1,4 +1,4 @@
-import type { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+import type { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 
 export type CreateRootShelfOutput = {
   id: string;

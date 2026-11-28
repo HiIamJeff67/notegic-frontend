@@ -1,4 +1,4 @@
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import {
   CreateRootShelfRequest,
   CreateRootShelfResponse,
@@ -19,16 +19,16 @@ import {
   UpdateMyRootShelfByIdResponse,
   UpdateMyRootShelvesByIdsRequest,
   UpdateMyRootShelvesByIdsResponse,
-} from "@shared/api/interfaces/rootShelf.interface";
-import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/rootShelf.interface";
 import {
   Item,
   RootShelf,
   RoutinesToItems,
   User,
   UsersToShelves,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
+import { and, eq, exists, inArray, sql } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 export class RootShelfLocalSynchronizer {
   private static getPassPermissionCheckSQL = (
@@ -105,7 +105,8 @@ export class RootShelfLocalSynchronizer {
       updatedAt: Date;
       createdAt: Date;
       permission: AccessControlPermission;
-    }>
+    }>,
+    ownerPublicId: string
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
 
@@ -124,7 +125,7 @@ export class RootShelfLocalSynchronizer {
       const loggedInUser = await tx.query.User.findFirst({
         where: eq(User.isLoggedIn, true),
       });
-      if (loggedInUser === undefined) return;
+      if (!loggedInUser || loggedInUser.publicId !== ownerPublicId) return;
       const usersToShelves = searchedRootShelves.map(rootShelf => ({
         userPublicId: loggedInUser.publicId,
         rootShelfId: rootShelf.id,

@@ -1,4 +1,4 @@
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 
 export type CreateItemInput = {
   id: string;

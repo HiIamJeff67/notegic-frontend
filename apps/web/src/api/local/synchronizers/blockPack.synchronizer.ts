@@ -26,9 +26,9 @@ import {
   UpdateMyBlockPackByIdResponse,
   UpdateMyBlockPacksByIdsRequest,
   UpdateMyBlockPacksByIdsResponse,
-} from "@shared/api/interfaces/blockPack.interface";
-import { ItemType } from "@shared/api/interfaces/enums";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
+} from "@packages/api/interfaces/blockPack.interface";
+import { ItemType } from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
 import { and, eq, exists, inArray, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -38,7 +38,7 @@ import {
   RoutinesToItems,
   SubShelf,
   UsersToShelves,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
 
 export class BlockPackLocalSynchronizer {
   private static getPassPermissionCheckSQL = (

@@ -1,14 +1,14 @@
-import { LocalDatabaseClientExceptions } from "@shared/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@shared/api/interfaces/enums/accessControlPermission.enum";
-import type { Client } from "@shared/api/local/client";
+import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import type { Client } from "@packages/api/local/client";
 import {
   RootShelf,
   Transaction,
   UsersToShelves,
-} from "@shared/api/local/schemas";
-import { TransactionActionType } from "@shared/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@shared/api/local/schemas/enums/transaction_entity_type.enum";
+} from "@packages/api/local/schemas";
+import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { OutboxStatus } from "./inputs/outbox.input";
 import type {
@@ -47,6 +47,7 @@ export class RootShelfRepository {
     const created = await RootShelfRepository.CreateMany(client, {
       shelves: [input],
     });
+
     return created.shelves[0];
   }
 
@@ -55,13 +56,16 @@ export class RootShelfRepository {
     input: CreateManyRootShelvesInput
   ): Promise<CreateManyRootShelvesOutput> {
     if (input.shelves.length === 0) return { shelves: [] };
+
     const at = new Date();
+
     const shelves = input.shelves.map(shelf => ({
       id: shelf.id,
       name: shelf.name,
       ownerPublicId: shelf.ownerPublicId,
       at: shelf.at ?? at,
     }));
+
     return await client.transaction(async tx => {
       await tx
         .insert(RootShelf)
@@ -98,6 +102,7 @@ export class RootShelfRepository {
         )
         .returning({ sequence: Transaction.sequence })
         .all();
+
       return {
         shelves: shelves.map((shelf, index) => ({
           id: shelf.id,
@@ -112,6 +117,7 @@ export class RootShelfRepository {
     input: GetRootShelfInput
   ): Promise<GetRootShelfOutput> {
     const read = await RootShelfRepository.GetMany(client, { ids: [input.id] });
+
     return read.shelves[0];
   }
 
@@ -141,7 +147,9 @@ export class RootShelfRepository {
       )
       .where(eq(RootShelf.id, input.id))
       .get();
+
     if (!row) return undefined;
+
     return { ...row, deletedAt: row.deletedAt ?? null };
   }
 
@@ -171,6 +179,7 @@ export class RootShelfRepository {
         )
         .where(isNull(RootShelf.deletedAt))
         .all();
+
       return {
         shelves: rows.map(row => ({
           ...row,
@@ -178,8 +187,10 @@ export class RootShelfRepository {
         })),
       };
     }
+
     if (input.ids === undefined || input.ids.length === 0)
       return { shelves: [] };
+
     const rows = await client
       .select({
         id: RootShelf.id,
@@ -195,10 +206,13 @@ export class RootShelfRepository {
       .where(inArray(RootShelf.id, input.ids))
       .all();
     const shelvesById = new Map(rows.map(row => [row.id, row]));
+
     return {
       shelves: input.ids.flatMap(id => {
         const row = shelvesById.get(id);
+
         if (row === undefined) return [];
+
         return [{ ...row, deletedAt: row.deletedAt ?? null }];
       }),
     };
@@ -211,6 +225,7 @@ export class RootShelfRepository {
     const updated = await RootShelfRepository.UpdateMany(client, {
       shelves: [input],
     });
+
     return updated.shelves[0];
   }
 
@@ -223,14 +238,18 @@ export class RootShelfRepository {
       AccessControlPermission.Admin,
       AccessControlPermission.Write,
     ]);
+
     if (input.shelves.length === 0) return { shelves: [] };
+
     const at = new Date();
+
     const shelves = input.shelves.map(shelf => ({
       id: shelf.id,
       name: shelf.name,
       ownerPublicId: shelf.ownerPublicId,
       at: shelf.at ?? at,
     }));
+
     return await client.transaction(async tx => {
       await RootShelfRepository.requirePermissions(
         tx,
@@ -262,11 +281,13 @@ export class RootShelfRepository {
         )
         .returning({ id: RootShelf.id })
         .all();
+
       if (updated.length !== shelves.length) {
         throw new NotegicLocalDatabaseError(
           LocalDatabaseClientExceptions.NotPermitted()
         );
       }
+
       const outbox = await tx
         .insert(Transaction)
         .values(
@@ -283,6 +304,7 @@ export class RootShelfRepository {
         )
         .returning({ sequence: Transaction.sequence })
         .all();
+
       return {
         shelves: shelves.map((shelf, index) => ({
           id: shelf.id,
@@ -299,6 +321,7 @@ export class RootShelfRepository {
     const deleted = await RootShelfRepository.DeleteMany(client, {
       shelves: [input],
     });
+
     return deleted.shelves[0];
   }
 
@@ -310,13 +333,17 @@ export class RootShelfRepository {
       AccessControlPermission.Owner,
       AccessControlPermission.Admin,
     ]);
+
     if (input.shelves.length === 0) return { shelves: [] };
+
     const at = new Date();
+
     const shelves = input.shelves.map(shelf => ({
       id: shelf.id,
       ownerPublicId: shelf.ownerPublicId,
       at: shelf.at ?? at,
     }));
+
     return await client.transaction(async tx => {
       await RootShelfRepository.requirePermissions(
         tx,
@@ -344,11 +371,13 @@ export class RootShelfRepository {
         )
         .returning({ id: RootShelf.id })
         .all();
+
       if (deleted.length !== shelves.length) {
         throw new NotegicLocalDatabaseError(
           LocalDatabaseClientExceptions.NotPermitted()
         );
       }
+
       const outbox = await tx
         .insert(Transaction)
         .values(
@@ -362,6 +391,7 @@ export class RootShelfRepository {
         )
         .returning({ sequence: Transaction.sequence })
         .all();
+
       return {
         shelves: shelves.map((shelf, index) => ({
           id: shelf.id,
@@ -378,6 +408,7 @@ export class RootShelfRepository {
     const restored = await RootShelfRepository.RestoreMany(client, {
       shelves: [input],
     });
+
     return restored.shelves[0];
   }
 
@@ -390,13 +421,17 @@ export class RootShelfRepository {
       AccessControlPermission.Admin,
       AccessControlPermission.Write,
     ]);
+
     if (input.shelves.length === 0) return { shelves: [] };
+
     const at = new Date();
+
     const shelves = input.shelves.map(shelf => ({
       id: shelf.id,
       ownerPublicId: shelf.ownerPublicId,
       at: shelf.at ?? at,
     }));
+
     return await client.transaction(async tx => {
       await RootShelfRepository.requirePermissions(
         tx,
@@ -424,11 +459,13 @@ export class RootShelfRepository {
         )
         .returning({ id: RootShelf.id })
         .all();
+
       if (restored.length !== shelves.length) {
         throw new NotegicLocalDatabaseError(
           LocalDatabaseClientExceptions.NotPermitted()
         );
       }
+
       const outbox = await tx
         .insert(Transaction)
         .values(
@@ -442,6 +479,7 @@ export class RootShelfRepository {
         )
         .returning({ sequence: Transaction.sequence })
         .all();
+
       return {
         shelves: shelves.map((shelf, index) => ({
           id: shelf.id,
@@ -471,12 +509,13 @@ export class RootShelfRepository {
         .onConflictDoUpdate({
           target: RootShelf.id,
           set: {
+            deletedAt: null,
             name: input.name,
             subShelfCount: input.subShelfCount,
             itemCount: input.itemCount,
             updatedAt: input.at,
           },
-          setWhere: sql`name is not excluded.name or sub_shelf_count is not excluded.sub_shelf_count or item_count is not excluded.item_count or updated_at is not excluded.updated_at`,
+          setWhere: sql`(deleted_at is not excluded.deleted_at or name is not excluded.name or sub_shelf_count is not excluded.sub_shelf_count or item_count is not excluded.item_count or updated_at is not excluded.updated_at) and not exists (select 1 from ${Transaction} where ${Transaction.entityType} = ${TransactionEntityType.RootShelf} and ${Transaction.status} <> ${OutboxStatus.accepted} and coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
         })
         .returning({ id: RootShelf.id })
         .all();
@@ -499,6 +538,7 @@ export class RootShelfRepository {
         })
         .returning({ rootShelfId: UsersToShelves.rootShelfId })
         .all();
+
       return shelves.length > 0 || memberships.length > 0;
     });
   }
@@ -528,11 +568,13 @@ export class RootShelfRepository {
         membership.permission,
       ])
     );
+
     const permitted = shelves.every(shelf =>
       allowedPermissions.has(
         permissionByMembership.get(`${shelf.ownerPublicId}:${shelf.id}`) ?? ""
       )
     );
+
     if (!permitted) {
       throw new NotegicLocalDatabaseError(
         LocalDatabaseClientExceptions.NotPermitted()

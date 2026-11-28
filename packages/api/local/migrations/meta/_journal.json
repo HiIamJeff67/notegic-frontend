@@ -57,6 +57,20 @@
       "when": 1795087069095,
       "tag": "0007_outbox_status",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1795580806145,
+      "tag": "0008_block_pack_document",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1795650000000,
+      "tag": "0009_block_pack_rejected_draft",
+      "breakpoints": true
     }
   ]
 }

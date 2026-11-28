@@ -1,4 +1,4 @@
-import { RecoveryManager } from "@shared/api/local/recovery";
+import { RecoveryManager } from "@packages/api/local/recovery";
 
 describe("local database recovery policy", () => {
   it("recognizes missing OPFS database files through wrapped errors", () => {

@@ -1,11 +1,11 @@
 import {
   ExceptionReasonDictionary,
   NotegicAPIError,
-} from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+} from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import {
   type GetMeRequest,
   GetMeRequestSchema,
@@ -19,8 +19,8 @@ import {
   UpdateMeRequestSchema,
   type UpdateMeResponse,
   UpdateMeResponseSchema,
-} from "@shared/api/interfaces/user.interface";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/interfaces/user.interface";
+import { parse } from "@packages/api/validation";
 import { ZodError } from "zod";
 
 export const queryFnGetUserData = async (

@@ -1,12 +1,10 @@
-import { AllAccessControlPermissions } from "@shared/api/interfaces/enums";
+import { AllAccessControlPermissions } from "@packages/api/interfaces/enums";
 import type {
   CreateRoutineTaskDependencyByRoutineIdRequest,
   DeleteRoutineTaskDependencyByRoutineIdRequest,
   GetRoutineTaskDependenciesByRoutineIdRequest,
   UpdateRoutineTaskDependencyByRoutineIdRequest,
-} from "@shared/api/interfaces/routineTaskDependency.interface";
-import { and, eq, exists, inArray, isNull, sql } from "drizzle-orm";
-import { localDB } from "@/api/local/db";
+} from "@packages/api/interfaces/routineTaskDependency.interface";
 import {
   Routine,
   RoutineTask,
@@ -14,7 +12,9 @@ import {
   Station,
   User,
   UsersToStations,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
+import { and, eq, exists, inArray, isNull, sql } from "drizzle-orm";
+import { localDB } from "@/api/local/db";
 
 export class RoutineTaskDependencyLocalSimulator {
   private static getPassPermissionCheckSQL = (userPublicId: string) =>

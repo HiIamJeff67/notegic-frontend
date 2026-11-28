@@ -1,10 +1,15 @@
 import type { UUID } from "node:crypto";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { useApolloClient } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import {
   type CreateMaterialObjectTicketRequest,
   type CreateMaterialObjectTicketResponse,
@@ -29,7 +34,7 @@ import {
   SaveMyMaterialByIdRequestSchema,
   SaveMyMaterialByIdResponseSchema,
   UpdateMyMaterialByIdRequestSchema,
-} from "@shared/api/interfaces/material.interface";
+} from "@packages/api/interfaces/material.interface";
 import {
   mutationFnCreateMaterialObjectTicket,
   mutationFnCreateMyMaterial,
@@ -45,11 +50,11 @@ import {
   queryFnGetMyMaterialsByParentSubShelfId,
   queryFnGetMyMaterialsByRootShelfId,
   queryFnResolveMaterialObjectTicket,
-} from "@shared/api/invokers/material.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/material.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import {
   type QueryKey,
   type UseQueryOptions,
@@ -701,6 +706,7 @@ export const useMoveMyMaterialById = (
 export const useRestoreMyMaterialById = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -752,6 +758,9 @@ export const useRestoreMyMaterialById = (
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
     onError: error => {},
   });
@@ -762,6 +771,7 @@ export const useRestoreMyMaterialById = (
 export const useRestoreMyMaterialsByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -824,6 +834,9 @@ export const useRestoreMyMaterialsByIds = (
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
     onError: error => {},
   });
@@ -834,6 +847,7 @@ export const useRestoreMyMaterialsByIds = (
 export const useDeleteMyMaterialById = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -891,6 +905,9 @@ export const useDeleteMyMaterialById = (
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
     onError: error => {},
   });
@@ -901,6 +918,7 @@ export const useDeleteMyMaterialById = (
 export const useDeleteMyMaterialsByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -969,6 +987,9 @@ export const useDeleteMyMaterialsByIds = (
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
     onError: error => {},
   });
@@ -979,6 +1000,7 @@ export const useDeleteMyMaterialsByIds = (
 export const useHardDeleteMyMaterialsByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1034,6 +1056,9 @@ export const useHardDeleteMyMaterialsByIds = (
             "Failed to refresh permanently deleted materials",
             update.reason
           );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 };

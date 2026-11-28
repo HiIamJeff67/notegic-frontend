@@ -1,4 +1,5 @@
 export * from "./blockPack.schema";
+export * from "./blockPackDocument.schema";
 export * from "./item.schema";
 export * from "./material.schema";
 export * from "./rootShelf.schema";

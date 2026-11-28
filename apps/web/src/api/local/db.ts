@@ -1,23 +1,23 @@
-import currentLocalSchemaSql from "@shared/api/local/bootstrap.sql?raw";
+import currentLocalSchemaSql from "@packages/api/local/bootstrap.sql?raw";
 import {
   DiagnosticManager,
   type Diagnostics,
   type DiagnosticTransition,
   isDiagnosticMessage,
-} from "@shared/api/local/diagnostics";
+} from "@packages/api/local/diagnostics";
 import {
   migrationJournal,
   migrationSqlModules,
-} from "@shared/api/local/migrationCatalog";
-import { Migrator } from "@shared/api/local/migrator";
-import type { Phase } from "@shared/api/local/phase";
-import { RecoveryManager } from "@shared/api/local/recovery";
-import type { Result } from "@shared/api/local/result";
-import * as schema from "@shared/api/local/schemas";
-import { LocalYjsDocumentStore } from "@shared/lib/blockpack/localYjsDocumentStore";
-import { requiresCrossOriginIsolation } from "@shared/lib/browser/crossOriginIsolation";
-import { IndexedDB, IndexedDBKey } from "@shared/lib/storage/indexedDB";
-import { isLocalPreferenceEnabled } from "@shared/lib/storage/localPreference";
+} from "@packages/api/local/migrationCatalog";
+import { Migrator } from "@packages/api/local/migrator";
+import type { Phase } from "@packages/api/local/phase";
+import { RecoveryManager } from "@packages/api/local/recovery";
+import type { Result } from "@packages/api/local/result";
+import * as schema from "@packages/api/local/schemas";
+import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { requiresCrossOriginIsolation } from "@packages/lib/browser/crossOriginIsolation";
+import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
+import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { SQLocalDrizzle } from "sqlocal/drizzle";

@@ -1,4 +1,4 @@
-import { ItemType, MaterialContentType } from "@shared/api/interfaces/enums";
+import { ItemType, MaterialContentType } from "@packages/api/interfaces/enums";
 import type {
   CreateMyMaterialRequest,
   CreateMyMaterialResponse,
@@ -8,7 +8,7 @@ import type {
   GetMyMaterialsByRootShelfIdResponse,
   HardDeleteMyMaterialsByIdsRequest,
   HardDeleteMyMaterialsByIdsResponse,
-} from "@shared/api/interfaces/material.interface";
+} from "@packages/api/interfaces/material.interface";
 import { eq, inArray, sql } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
 import {
@@ -17,7 +17,7 @@ import {
   RoutinesToItems,
   SubShelf,
   Transaction,
-} from "@shared/api/local/schemas";
+} from "@packages/api/local/schemas";
 
 // Only rewrite entity references, never matching names, URLs or other user content.
 export const replaceMaterialId = <T>(

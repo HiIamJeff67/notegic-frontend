@@ -1,9 +1,9 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
-import { CountryCode } from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/context.interface";
+import { CountryCode } from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import z from "zod";
 import { AuthCodeSchema } from "./auth.interface";
 import { AuthProviderTypeSchema, UserAccountSchema } from "./types/user.type";

@@ -1,4 +1,4 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
+import { NotegicAPIError } from "@packages/api/exceptions";
 import type {
   CreateMyAPIKeyRequest,
   CreateMyAPIKeyResponse,
@@ -6,14 +6,14 @@ import type {
   ListMyAPIKeysResponse,
   RevokeMyAPIKeyRequest,
   RevokeMyAPIKeyResponse,
-} from "@shared/api/interfaces/apiKey.interface";
+} from "@packages/api/interfaces/apiKey.interface";
 import {
   mutationFnCreateMyAPIKey,
   mutationFnRevokeMyAPIKey,
   queryFnListMyAPIKeys,
-} from "@shared/api/invokers/apiKey.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/apiKey.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
   CreateMyAPIKey,

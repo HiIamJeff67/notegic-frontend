@@ -1,13 +1,13 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
+} from "@packages/api/interfaces/context.interface";
 import {
   AllItemTypes,
   AllRoutinePeriods,
   AllRoutinePhases,
-} from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 import {
   VisualizePermissionRequestSchema,

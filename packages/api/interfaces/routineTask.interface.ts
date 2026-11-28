@@ -1,10 +1,10 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@shared/api/interfaces/context.interface";
-import { AllRoutineTaskPurposes } from "@shared/api/interfaces/enums";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/interfaces/context.interface";
+import { AllRoutineTaskPurposes } from "@packages/api/interfaces/enums";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+import { parse } from "@packages/api/validation";
 import { z } from "zod";
 import {
   RoutineTaskPayloadSchema,

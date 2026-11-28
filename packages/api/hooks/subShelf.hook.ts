@@ -1,8 +1,9 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
+import { getApolloContext } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import type {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -23,7 +24,12 @@ import type {
   UpdateMySubShelfByIdRequest,
   UpdateMySubShelfByIdResponse,
   UpdateMySubShelvesByIdsRequest,
-} from "@shared/api/interfaces/subShelf.interface";
+} from "@packages/api/interfaces/subShelf.interface";
+import {
+  CreateSubShelfByRootShelfIdRequestSchema,
+  DeleteMySubShelfByIdRequestSchema,
+  UpdateMySubShelfByIdRequestSchema,
+} from "@packages/api/interfaces/subShelf.interface";
 import {
   mutationFnCreateSubShelfByRootShelfId,
   mutationFnCreateSubShelvesByRootShelfIds,
@@ -41,28 +47,38 @@ import {
   queryFnGetMySubShelvesAndItemsByPrevSubShelfId,
   queryFnGetMySubShelvesByPrevSubShelfId,
   queryFnGetMySubShelvesByRootShelfId,
-} from "@shared/api/invokers/subShelf.invoker";
-import type { Client } from "@shared/api/local/client";
-import { OutboxStatus } from "@shared/api/local/repositories/inputs/outbox.input";
-import { ItemRepository } from "@shared/api/local/repositories/item.repository";
-import { OutboxRepository } from "@shared/api/local/repositories/outbox.repository";
-import { SubShelfRepository } from "@shared/api/local/repositories/subShelf.repository";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/subShelf.invoker";
+import type { Client } from "@packages/api/local/client";
+import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
+import { ItemRepository } from "@packages/api/local/repositories/item.repository";
+import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
+import { SubShelfRepository } from "@packages/api/local/repositories/subShelf.repository";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "./graphql/policies/searchQueryFields.policy";
 
 export const useCreateSubShelfByRootShelfId = (
   client: Client,
   ownerPublicId: string,
   func: (
     request: CreateSubShelfByRootShelfIdRequest
-  ) => Promise<CreateSubShelfByRootShelfIdResponse>
+  ) => Promise<CreateSubShelfByRootShelfIdResponse>,
+  onCommitted?: (
+    id: string,
+    request: CreateSubShelfByRootShelfIdRequest
+  ) => void
 ) =>
   useMutation({
-    mutationFn: async (request: CreateSubShelfByRootShelfIdRequest) => {
+    mutationFn: async (input: CreateSubShelfByRootShelfIdRequest) => {
+      const request = parse(CreateSubShelfByRootShelfIdRequestSchema, input);
       const id = request.body.id ?? crypto.randomUUID();
       const committed = await SubShelfRepository.CreateOne(client, {
         id,
@@ -71,6 +87,8 @@ export const useCreateSubShelfByRootShelfId = (
         ownerPublicId,
         prevSubShelfId: request.body.prevSubShelfId,
       });
+      onCommitted?.(id, request);
+
       try {
         const response = await mutationFnCreateSubShelfByRootShelfId(
           {
@@ -88,13 +106,21 @@ export const useCreateSubShelfByRootShelfId = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
@@ -105,23 +131,29 @@ export const useUpdateMySubShelfById = (
   ownerPublicId: string,
   func: (
     request: UpdateMySubShelfByIdRequest
-  ) => Promise<UpdateMySubShelfByIdResponse>
+  ) => Promise<UpdateMySubShelfByIdResponse>,
+  onCommitted?: (id: string, request: UpdateMySubShelfByIdRequest) => void
 ) =>
   useMutation({
-    mutationFn: async (request: UpdateMySubShelfByIdRequest) => {
+    mutationFn: async (input: UpdateMySubShelfByIdRequest) => {
+      const request = parse(UpdateMySubShelfByIdRequestSchema, input);
       const name = request.body.values.name;
+
       if (name === undefined || request.affected?.rootShelfId === undefined) {
         return {
           local: undefined,
           response: await mutationFnUpdateMySubShelfById(request, func),
         };
       }
+
       const committed = await SubShelfRepository.UpdateOne(client, {
         id: request.body.subShelfId,
         name,
         rootShelfId: request.affected.rootShelfId,
         ownerPublicId,
       });
+      onCommitted?.(committed.id, request);
+
       try {
         const response = await mutationFnUpdateMySubShelfById(request, func);
         await OutboxRepository.Settle(client, {
@@ -133,13 +165,21 @@ export const useUpdateMySubShelfById = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
@@ -150,22 +190,30 @@ export const useDeleteMySubShelfById = (
   ownerPublicId: string,
   func: (
     request: DeleteMySubShelfByIdRequest
-  ) => Promise<DeleteMySubShelfByIdResponse>
-) =>
-  useMutation({
-    mutationFn: async (request: DeleteMySubShelfByIdRequest) => {
+  ) => Promise<DeleteMySubShelfByIdResponse>,
+  onCommitted?: (id: string, request: DeleteMySubShelfByIdRequest) => void
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: DeleteMySubShelfByIdRequest) => {
+      const request = parse(DeleteMySubShelfByIdRequestSchema, input);
       const rootShelfId = request.affected?.rootShelfId;
+
       if (rootShelfId === undefined) {
         return {
           local: undefined,
           response: await mutationFnDeleteMySubShelfById(request, func),
         };
       }
+
       const committed = await SubShelfRepository.DeleteOne(client, {
         id: request.body.subShelfId,
         rootShelfId,
         ownerPublicId,
       });
+      onCommitted?.(committed.id, request);
+
       try {
         const response = await mutationFnDeleteMySubShelfById(request, func);
         await OutboxRepository.Settle(client, {
@@ -177,17 +225,27 @@ export const useDeleteMySubShelfById = (
             ? { lastError: response.exception.message }
             : {}),
         });
+
         return { local: committed, response };
       } catch (error) {
         await OutboxRepository.Settle(client, {
           sequence: committed.sequence,
-          status: OutboxStatus.unplaced,
+          status:
+            error instanceof NotegicAPIError &&
+            error.unWrap.status >= 400 &&
+            error.unWrap.status < 500 &&
+            error.unWrap.status !== 429
+              ? OutboxStatus.rejected
+              : OutboxStatus.unplaced,
           ...(error instanceof Error ? { lastError: error.message } : {}),
         });
+
         throw error;
       }
     },
+    onSuccess: () => refreshSearchFields(apollo, shelfSearchFields),
   });
+};
 
 const keepsLocalRow = (error: unknown) =>
   error instanceof NotegicAPIError ||
@@ -223,12 +281,16 @@ export const useGetMySubShelfById = (
 
   useEffect(() => {
     if (!request || !subShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMySubShelfById(request, func);
+
         if (cancelled || response.data.deletedAt) return;
+
         const changed = await SubShelfRepository.UpsertObserved(client, {
           id: response.data.id,
           name: response.data.name,
@@ -237,10 +299,13 @@ export const useGetMySubShelfById = (
           path: response.data.path,
           at: response.data.updatedAt,
         });
+
         if (!changed || cancelled) return;
+
         const shelf = await SubShelfRepository.GetObserved(client, {
           id: response.data.id,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.subShelf.oneById(subShelfId as UUID, isDeleted),
@@ -249,9 +314,11 @@ export const useGetMySubShelfById = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -284,15 +351,19 @@ export const useGetMySubShelvesByPrevSubShelfId = (
 
   useEffect(() => {
     if (!request || !prevSubShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMySubShelvesByPrevSubShelfId(
           request,
           func
         );
+
         if (cancelled) return;
+
         const changed = await SubShelfRepository.UpsertObservedMany(client, {
           shelves: response.data
             .filter(shelf => shelf.deletedAt === null)
@@ -305,10 +376,13 @@ export const useGetMySubShelvesByPrevSubShelfId = (
               at: shelf.updatedAt,
             })),
         });
+
         if (!changed || cancelled) return;
+
         const shelves = await SubShelfRepository.GetObservedMany(client, {
           prevSubShelfId,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.subShelf.manyByPrevSubShelfId(
@@ -320,9 +394,11 @@ export const useGetMySubShelvesByPrevSubShelfId = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -355,15 +431,19 @@ export const useGetMySubShelvesByRootShelfId = (
 
   useEffect(() => {
     if (!request || !rootShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMySubShelvesByRootShelfId(
           request,
           func
         );
+
         if (cancelled) return;
+
         const changed = await SubShelfRepository.UpsertObservedMany(client, {
           shelves: response.data
             .filter(shelf => shelf.deletedAt === null)
@@ -376,10 +456,13 @@ export const useGetMySubShelvesByRootShelfId = (
               at: shelf.updatedAt,
             })),
         });
+
         if (!changed || cancelled) return;
+
         const shelves = await SubShelfRepository.GetObservedMany(client, {
           rootShelfId,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.subShelf.manyByRootShelfId(
@@ -391,9 +474,11 @@ export const useGetMySubShelvesByRootShelfId = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -425,6 +510,7 @@ export const useGetMySubShelvesAndItemsByPrevSubShelfId = (
       const items = await ItemRepository.GetObservedMany(client, {
         parentSubShelfId: prevSubShelfId ?? "",
       });
+
       return { shelves, items };
     },
     ...queryOptions,
@@ -432,15 +518,19 @@ export const useGetMySubShelvesAndItemsByPrevSubShelfId = (
 
   useEffect(() => {
     if (!request || !prevSubShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMySubShelvesAndItemsByPrevSubShelfId(
           request,
           func
         );
+
         if (cancelled) return;
+
         const shelvesChanged = await SubShelfRepository.UpsertObservedMany(
           client,
           {
@@ -490,19 +580,24 @@ export const useGetMySubShelvesAndItemsByPrevSubShelfId = (
                     })),
                 ],
               });
+
         if ((!shelvesChanged && !itemsChanged) || cancelled) return;
+
         const shelves = await SubShelfRepository.GetObservedMany(client, {
           prevSubShelfId,
         });
         const items = await ItemRepository.GetObservedMany(client, {
           parentSubShelfId: prevSubShelfId,
         });
+
         if (!cancelled) queryClient.setQueryData(queryKey, { shelves, items });
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -515,12 +610,15 @@ const useRemoteSubShelfMutation = <Request>(
   mutate: (request: Request) => Promise<unknown>
 ) => {
   const queryClient = getQueryClient();
+  const apollo = useContext(getApolloContext()).client;
+
   return useMutation({
     mutationFn: mutate,
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: queryKeys.subShelf.all(),
       });
+      refreshSearchFields(apollo, shelfSearchFields);
     },
   });
 };

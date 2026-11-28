@@ -1,7 +1,8 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@shared/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { getApolloContext } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   CreateBlockPacksRequest,
   DeleteMyBlockPackByIdRequest,
@@ -17,8 +18,8 @@ import type {
   RestoreMyBlockPacksByIdsRequest,
   UpdateMyBlockPackByIdRequest,
   UpdateMyBlockPacksByIdsRequest,
-} from "@shared/api/interfaces/blockPack.interface";
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
+} from "@packages/api/interfaces/blockPack.interface";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import {
   mutationFnCreateBlockPacks,
   mutationFnDeleteMyBlockPackById,
@@ -34,16 +35,20 @@ import {
   queryFnGetMyBlockPackById,
   queryFnGetMyBlockPacksByParentSubShelfId,
   queryFnGetMyBlockPacksByRootShelfId,
-} from "@shared/api/invokers/blockPack.invoker";
-import type { Client } from "@shared/api/local/client";
-import { ItemRepository } from "@shared/api/local/repositories/item.repository";
-import { SubShelfRepository } from "@shared/api/local/repositories/subShelf.repository";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
+} from "@packages/api/invokers/blockPack.invoker";
+import type { Client } from "@packages/api/local/client";
+import { ItemRepository } from "@packages/api/local/repositories/item.repository";
+import { SubShelfRepository } from "@packages/api/local/repositories/subShelf.repository";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "./graphql/policies/searchQueryFields.policy";
 
 const keepsLocalRow = (error: unknown) =>
   error instanceof NotegicAPIError ||
@@ -79,12 +84,16 @@ export const useGetMyBlockPackById = (
 
   useEffect(() => {
     if (!request || !blockPackId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMyBlockPackById(request, func);
+
         if (cancelled || response.data.deletedAt) return;
+
         const changed = await ItemRepository.UpsertObserved(client, {
           id: response.data.id,
           name: response.data.name,
@@ -93,10 +102,13 @@ export const useGetMyBlockPackById = (
           type: ItemType.BlockPack,
           at: response.data.updatedAt,
         });
+
         if (!changed || cancelled) return;
+
         const item = await ItemRepository.GetObserved(client, {
           id: response.data.id,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.blockPack.oneById(blockPackId as UUID, isDeleted),
@@ -105,9 +117,11 @@ export const useGetMyBlockPackById = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -141,10 +155,12 @@ export const useGetMyBlockPacksByParentSubShelfId = (
 
   useEffect(() => {
     if (!request || !parentSubShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMyBlockPacksByParentSubShelfId(
           request,
           func
@@ -152,7 +168,9 @@ export const useGetMyBlockPacksByParentSubShelfId = (
         const parent = await SubShelfRepository.GetObserved(client, {
           id: parentSubShelfId,
         });
+
         if (cancelled || !parent) return;
+
         const changed = await ItemRepository.UpsertObservedMany(client, {
           items: response.data
             .filter(item => item.deletedAt === null)
@@ -165,11 +183,14 @@ export const useGetMyBlockPacksByParentSubShelfId = (
               at: item.updatedAt,
             })),
         });
+
         if (!changed || cancelled) return;
+
         const items = await ItemRepository.GetObservedMany(client, {
           parentSubShelfId,
           type: ItemType.BlockPack,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.blockPack.manyByParentSubShelfId(
@@ -181,9 +202,11 @@ export const useGetMyBlockPacksByParentSubShelfId = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -217,15 +240,19 @@ export const useGetMyBlockPacksByRootShelfId = (
 
   useEffect(() => {
     if (!request || !rootShelfId) return;
+
     let cancelled = false;
     void (async () => {
       try {
         if (!(await online())) return;
+
         const response = await queryFnGetMyBlockPacksByRootShelfId(
           request,
           func
         );
+
         if (cancelled) return;
+
         const changed = await ItemRepository.UpsertObservedMany(client, {
           items: response.data
             .filter(item => item.deletedAt === null)
@@ -238,11 +265,14 @@ export const useGetMyBlockPacksByRootShelfId = (
               at: item.updatedAt,
             })),
         });
+
         if (!changed || cancelled) return;
+
         const items = await ItemRepository.GetObservedMany(client, {
           rootShelfId,
           type: ItemType.BlockPack,
         });
+
         if (!cancelled) {
           queryClient.setQueryData(
             queryKeys.blockPack.manyByRootShelfId(
@@ -254,9 +284,11 @@ export const useGetMyBlockPacksByRootShelfId = (
         }
       } catch (error) {
         if (keepsLocalRow(error)) return;
+
         throw error;
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -277,15 +309,6 @@ export const useCreateBlockPacks = (
   useMutation({
     mutationFn: (request: CreateBlockPacksRequest) =>
       mutationFnCreateBlockPacks(request, func),
-    onSuccess: invalidateBlockPacks,
-  });
-
-export const useUpdateMyBlockPackById = (
-  func: Parameters<typeof mutationFnUpdateMyBlockPackById>[1]
-) =>
-  useMutation({
-    mutationFn: (request: UpdateMyBlockPackByIdRequest) =>
-      mutationFnUpdateMyBlockPackById(request, func),
     onSuccess: invalidateBlockPacks,
   });
 
@@ -327,45 +350,60 @@ export const useMoveMyBlockPacksByParentSubShelfIds = (
 
 export const useRestoreMyBlockPackById = (
   func: Parameters<typeof mutationFnRestoreMyBlockPackById>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: RestoreMyBlockPackByIdRequest) =>
       mutationFnRestoreMyBlockPackById(request, func),
-    onSuccess: invalidateBlockPacks,
+    onSuccess: () => {
+      invalidateBlockPacks();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};
 
 export const useRestoreMyBlockPacksByIds = (
   func: Parameters<typeof mutationFnRestoreMyBlockPacksByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: RestoreMyBlockPacksByIdsRequest) =>
       mutationFnRestoreMyBlockPacksByIds(request, func),
-    onSuccess: invalidateBlockPacks,
+    onSuccess: () => {
+      invalidateBlockPacks();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
-
-export const useDeleteMyBlockPackById = (
-  func: Parameters<typeof mutationFnDeleteMyBlockPackById>[1]
-) =>
-  useMutation({
-    mutationFn: (request: DeleteMyBlockPackByIdRequest) =>
-      mutationFnDeleteMyBlockPackById(request, func),
-    onSuccess: invalidateBlockPacks,
-  });
+};
 
 export const useDeleteMyBlockPacksByIds = (
   func: Parameters<typeof mutationFnDeleteMyBlockPacksByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: DeleteMyBlockPacksByIdsRequest) =>
       mutationFnDeleteMyBlockPacksByIds(request, func),
-    onSuccess: invalidateBlockPacks,
+    onSuccess: () => {
+      invalidateBlockPacks();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};
 
 export const useHardDeleteMyBlockPacksByIds = (
   func: Parameters<typeof mutationFnHardDeleteMyBlockPacksByIds>[1]
-) =>
-  useMutation({
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
     mutationFn: (request: HardDeleteMyBlockPacksByIdsRequest) =>
       mutationFnHardDeleteMyBlockPacksByIds(request, func),
-    onSuccess: invalidateBlockPacks,
+    onSuccess: () => {
+      invalidateBlockPacks();
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
+};

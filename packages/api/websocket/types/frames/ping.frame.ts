@@ -1,4 +1,4 @@
-import { RealtimeProtocolVersion } from "@shared/api/websocket/version";
+import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
 
 export type RealtimePingFrame = {
   version: typeof RealtimeProtocolVersion;

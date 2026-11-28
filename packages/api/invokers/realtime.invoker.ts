@@ -1,8 +1,8 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import {
   type CreateMyBlockPackChannelTicketRequest,
   CreateMyBlockPackChannelTicketRequestSchema,
@@ -16,7 +16,7 @@ import {
   GetBlockPackParticipantsRequestSchema,
   type GetBlockPackParticipantsResponse,
   GetBlockPackParticipantsResponseSchema,
-} from "@shared/api/interfaces/realtime.interface";
+} from "@packages/api/interfaces/realtime.interface";
 import { ZodError } from "zod";
 
 export const mutationFnCreateMyRealtimeConnectionTicket = async (

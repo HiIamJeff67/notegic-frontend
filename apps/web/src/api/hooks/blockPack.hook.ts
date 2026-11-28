@@ -1,10 +1,15 @@
 import type { UUID } from "node:crypto";
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@shared/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@shared/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@shared/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@shared/api/exceptions/network.exception";
+import { useApolloClient } from "@apollo/client/react";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import {
+  refreshSearchFields,
+  shelfSearchFields,
+} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import type {
   CreateBlockPackRequest,
   CreateBlockPackResponse,
@@ -34,13 +39,13 @@ import type {
   UpdateMyBlockPackByIdResponse,
   UpdateMyBlockPacksByIdsRequest,
   UpdateMyBlockPacksByIdsResponse,
-} from "@shared/api/interfaces/blockPack.interface";
+} from "@packages/api/interfaces/blockPack.interface";
 import {
   CreateBlockPackRequestSchema,
   CreateBlockPacksRequestSchema,
   UpdateMyBlockPackByIdRequestSchema,
   UpdateMyBlockPacksByIdsRequestSchema,
-} from "@shared/api/interfaces/blockPack.interface";
+} from "@packages/api/interfaces/blockPack.interface";
 import {
   mutationFnCreateBlockPack,
   mutationFnCreateBlockPacks,
@@ -57,11 +62,11 @@ import {
   queryFnGetMyBlockPackById,
   queryFnGetMyBlockPacksByParentSubShelfId,
   queryFnGetMyBlockPacksByRootShelfId,
-} from "@shared/api/invokers/blockPack.invoker";
-import { getQueryClient } from "@shared/api/queryClient";
-import { UseQueryDefaultOptions } from "@shared/api/queryHookOptions";
-import { queryKeys } from "@shared/api/queryKeys";
-import { parse } from "@shared/api/validation";
+} from "@packages/api/invokers/blockPack.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
+import { queryKeys } from "@packages/api/queryKeys";
+import { parse } from "@packages/api/validation";
 import {
   type QueryKey,
   type UseQueryOptions,
@@ -820,6 +825,7 @@ export const useMoveMyBlockPacksByParentSubShelfIds = (
 };
 
 export const useRestoreMyBlockPackById = () => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -870,6 +876,9 @@ export const useRestoreMyBlockPackById = () => {
         variables,
         response
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -879,6 +888,7 @@ export const useRestoreMyBlockPackById = () => {
 export const useRestoreMyBlockPacksByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -947,6 +957,9 @@ export const useRestoreMyBlockPacksByIds = (
       ).catch(error =>
         console.error("Failed to refresh confirmed Trash action", error)
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -954,6 +967,7 @@ export const useRestoreMyBlockPacksByIds = (
 };
 
 export const useDeleteMyBlockPackById = () => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1006,6 +1020,9 @@ export const useDeleteMyBlockPackById = () => {
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -1015,6 +1032,7 @@ export const useDeleteMyBlockPackById = () => {
 export const useDeleteMyBlockPacksByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
 
   const perform = async (
@@ -1087,6 +1105,9 @@ export const useDeleteMyBlockPacksByIds = (
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 
@@ -1096,6 +1117,7 @@ export const useDeleteMyBlockPacksByIds = (
 export const useHardDeleteMyBlockPacksByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
+  const apolloClient = useApolloClient();
   const queryClient = getQueryClient();
   return useMutation({
     mutationFn: async (
@@ -1153,6 +1175,9 @@ export const useHardDeleteMyBlockPacksByIds = (
             "Failed to refresh permanently deleted objects",
             update.reason
           );
+
+      if (!isRemoteUnavailable())
+        refreshSearchFields(apolloClient, shelfSearchFields);
     },
   });
 };

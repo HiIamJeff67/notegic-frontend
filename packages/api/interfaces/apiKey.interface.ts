@@ -6,8 +6,8 @@ import {
   APIKeySecretSchema,
   APIKeySummarySchema,
   APIKeyTimestampSchema,
-} from "@shared/api/interfaces/types/apiKey.type";
-import { RequestHeaderSchema } from "@shared/api/interfaces/types/requestHeader.type";
+} from "@packages/api/interfaces/types/apiKey.type";
+import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,
