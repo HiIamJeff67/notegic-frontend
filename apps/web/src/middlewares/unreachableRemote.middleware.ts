@@ -1,5 +1,5 @@
-import { NotegicAPIError } from "@shared/api/exceptions";
-import { FetchClientExceptions } from "@shared/api/exceptions/client/fetch.exception";
+import { NotegicAPIError } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
 import { createMiddleware } from "@tanstack/react-start";
 
 export const unreachableRemoteMiddleware = createMiddleware({
