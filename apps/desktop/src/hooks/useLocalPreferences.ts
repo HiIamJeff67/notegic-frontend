@@ -1,12 +1,14 @@
 import { useContext } from "react";
-import { LocalPreferencesContext } from "../providers/LocalPreferencesProvider";
+import { LocalPreferencesContext } from "@packages/hooks/providers/LocalPreferencesProvider";
+import type { LocalPreferencesContextValue } from "../providers/LocalPreferencesProvider";
 
 export const useLocalPreferences = () => {
   const context = useContext(LocalPreferencesContext);
-  if (!context) {
+
+  if (!context)
     throw new Error(
       "useLocalPreferences must be used within LocalPreferencesProvider."
     );
-  }
-  return context;
+
+  return context as LocalPreferencesContextValue;
 };

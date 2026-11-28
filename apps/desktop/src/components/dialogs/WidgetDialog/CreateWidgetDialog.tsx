@@ -4,9 +4,9 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
+} from "@packages/components/shadcn/dialog";
 import { useEffect } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   BasicPreviewWidgets,
   GuidePreviewWidgets,
@@ -55,11 +55,14 @@ const CreateWidgetDialog = ({
       description: t("workspace.widgets.videoGuideDescription"),
     },
   };
+
   useEffect(() => {
     if (open || typeof document === "undefined") return;
+
     const timerId = window.setTimeout(() => {
       document.body.style.pointerEvents = "";
     }, 0);
+
     return () => window.clearTimeout(timerId);
   }, [open]);
 

@@ -1,11 +1,35 @@
-@import "../../../packages/ui/styles/globals.css";
+@import "@packages/styles/globals.css";
 @source ".";
-@source "../../web/src";
-@source "../../../shared";
+
+:root {
+  --app-toolbar-title-size: 1.75rem;
+  --app-toolbar-title-line-height: 2rem;
+}
+
+[data-slot="sidebar-inset"]:has(
+    > [data-slot="document-surface"],
+    > :is(main, div) > [data-slot="document-surface"]
+  ) {
+  --desktop-content-top-inset: 0px;
+}
+
+[data-slot="sidebar-inset"] > [data-slot="document-surface"] > header,
+[data-slot="sidebar-inset"]
+  > :is(main, div)
+  > [data-slot="document-surface"]
+  > header {
+  height: calc(var(--app-toolbar-height) + var(--desktop-titlebar-height));
+  padding-top: calc(0.375rem + var(--desktop-titlebar-height));
+}
 
 html,
 body,
 #root {
   height: 100%;
   overflow: hidden;
+}
+
+[data-slot="sidebar-wrapper"][data-resizing] [data-slot="sidebar-gap"],
+[data-slot="sidebar-wrapper"][data-resizing] [data-slot="sidebar-container"] {
+  transition: none;
 }

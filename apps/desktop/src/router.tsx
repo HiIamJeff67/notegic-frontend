@@ -1,5 +1,7 @@
-import { Toaster } from "@shared/components/shadcn/toaster";
-import { ScreenProvider } from "@shared/hooks/providers/ScreenProvider";
+import AccountSettingsPage from "./pages/app/setting/account/AccountSettingsPage";
+import PreferencesPage from "./pages/app/setting/preferences/PreferencesPage";
+import { Toaster } from "@packages/components/shadcn/toaster";
+import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
 import {
   createRootRoute,
   createRoute,
@@ -14,10 +16,12 @@ import BlockPackPage from "./pages/app/block-packs/BlockPackPage";
 import DashboardLayout from "./pages/app/dashboard/DashboardLayout";
 import DashboardPage from "./pages/app/dashboard/DashboardPage";
 import MaterialPage from "./pages/app/materials/MaterialPage";
+import ReportPage from "./pages/app/report/ReportPage";
 import RoutineOverviewPage from "./pages/app/routines/RoutineOverviewPage";
-import RoutinePage from "./pages/app/routines/RoutinePage";
+import RoutineTaskDependencyGraphEditorPage from "./pages/app/routines/RoutineTaskDependencyGraphEditorPage";
 import ShelfPage from "./pages/app/shelves/ShelfPage";
 import StationPage from "./pages/app/stations/StationPage";
+import TrashPage from "./pages/app/trash/TrashPage";
 import { RootNotFoundPage } from "./pages/RootNotFoundPage";
 
 const dashboardPath = "/app/dashboard";
@@ -79,12 +83,14 @@ const materialRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/materials/$materialId",
   component: MaterialPage,
+  remountDeps: ({ params }) => params.materialId,
 });
 
 const blockPackRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/block-packs/$blockPackId",
   component: BlockPackPage,
+  remountDeps: ({ params }) => params.blockPackId,
 });
 
 const stationRoute = createRoute({
@@ -102,7 +108,36 @@ const routineOverviewRoute = createRoute({
 const routineRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/routines/$routineId",
-  component: RoutinePage,
+  component: RoutineTaskDependencyGraphEditorPage,
+});
+const routineGraphRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/routines/$routineId/dependency-graph-editor",
+  component: RoutineTaskDependencyGraphEditorPage,
+});
+
+const trashRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/trash",
+  component: TrashPage,
+});
+
+const accountRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/setting/account",
+  component: AccountSettingsPage,
+});
+
+const preferencesRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/setting/preferences",
+  component: PreferencesPage,
+});
+
+const reportRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/report",
+  component: ReportPage,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -115,6 +150,11 @@ const routeTree = rootRoute.addChildren([
     stationRoute,
     routineOverviewRoute,
     routineRoute,
+    routineGraphRoute,
+    trashRoute,
+    reportRoute,
+    preferencesRoute,
+    accountRoute,
   ]),
 ]);
 

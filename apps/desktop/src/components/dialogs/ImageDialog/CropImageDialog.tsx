@@ -1,12 +1,12 @@
-import ImageCropper from "@shared/components/commons/ImageCropper/ImageCropper";
+import ImageCropper from "@packages/components/commons/ImageCropper/ImageCropper";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/dialog";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface CropImageDialogProps {
   open: boolean;
@@ -28,6 +28,7 @@ const CropImageDialog = ({
   onCancel,
 }: CropImageDialogProps) => {
   const { t } = useTranslation();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md shadow-xl rounded-xl p-6 flex flex-col items-center gap-4 data-[state=open]:zoom-in-100! data-[state=closed]:zoom-out-100!">

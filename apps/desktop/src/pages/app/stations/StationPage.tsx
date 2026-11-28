@@ -1,13 +1,13 @@
-import { useGetMyRoutinesByStationId } from "@shared/api/hooks/routine.hook";
-import { useGetMyStationById } from "@shared/api/hooks/station.hook";
-import { Button } from "@shared/components/shadcn/button";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useGetMyRoutinesByStationId } from "@packages/api/hooks/routine.hook";
+import { useGetMyStationById } from "@packages/api/hooks/station.hook";
+import { Button } from "@packages/components/shadcn/button";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { GetMyRoutinesByStationId } from "../../../api/functions/routine.function";
 import { GetMyStationById } from "../../../api/functions/station.function";
-import { useDesktopSession } from "../../../providers/DesktopSessionProvider";
 
-const StationBody = ({ stationId }: { stationId: string }) => {
+export default function StationPage() {
+  const { stationId } = useParams({ from: "/app/stations/$stationId" });
   const { t } = useTranslation();
   const navigate = useNavigate();
   const station = useGetMyStationById(GetMyStationById, {
@@ -16,6 +16,7 @@ const StationBody = ({ stationId }: { stationId: string }) => {
   const routines = useGetMyRoutinesByStationId(GetMyRoutinesByStationId, {
     param: { stationId, areDeleted: false },
   });
+
   return (
     <main className="min-w-0 p-6">
       <h1 className="truncate text-lg font-medium">
@@ -41,18 +42,4 @@ const StationBody = ({ stationId }: { stationId: string }) => {
       </ul>
     </main>
   );
-};
-
-export default function StationPage() {
-  const { t } = useTranslation();
-  const { stationId } = useParams({ from: "/app/stations/$stationId" });
-  const session = useDesktopSession();
-  if (!session.account) {
-    return (
-      <main className="min-w-0 p-6">
-        <h1 className="text-lg font-medium">{t("auth.login")}</h1>
-      </main>
-    );
-  }
-  return <StationBody stationId={stationId} />;
 }

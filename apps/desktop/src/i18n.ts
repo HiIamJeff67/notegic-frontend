@@ -2,7 +2,7 @@ import {
   isSupportedLanguage,
   resources,
   supportedLanguages,
-} from "@shared/i18n";
+} from "@packages/i18n";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 
@@ -24,6 +24,7 @@ export const syncStoredLanguage = () => {
 if (typeof window !== "undefined") {
   i18n.on("languageChanged", language => {
     if (!isSupportedLanguage(language)) return;
+
     document.documentElement.lang = language;
   });
 }

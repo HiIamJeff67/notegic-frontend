@@ -1,7 +1,7 @@
-import { Slider } from "@shared/components/shadcn/slider";
-import { Switch } from "@shared/components/shadcn/switch";
+import { Slider } from "@packages/components/shadcn/slider";
+import { Switch } from "@packages/components/shadcn/switch";
 import { Dispatch, SetStateAction } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
@@ -19,6 +19,7 @@ const EditTimerWidgetDialogContent = ({
   setSetting,
 }: EditTimerWidgetDialogContentProps) => {
   const { t } = useTranslation();
+
   return (
     <EditWidgetDialogContent title={t("workspace.widgets.editTimer")}>
       <EditWidgetDialogOption

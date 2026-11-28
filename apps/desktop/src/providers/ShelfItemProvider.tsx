@@ -1,12 +1,13 @@
-import { ShelfItemProvider as SharedShelfItemProvider } from "@shared/api/hooks/react/ShelfItemProvider";
-import { useGetMe, useUpsertLoggedInUser } from "@shared/api/hooks/user.hook";
-import type { Client } from "@shared/api/local/client";
+import { ShelfItemProvider as SharedShelfItemProvider } from "@packages/api/hooks/react/ShelfItemProvider";
+import { useGetMe, useUpsertLoggedInUser } from "@packages/api/hooks/user.hook";
+import type { Client } from "@packages/api/local/client";
 import { type ReactNode, useEffect } from "react";
 
-const meRequest = {};
 import {
   CreateBlockPack,
   GetMyBlockPacksByRootShelfId,
+  UpdateMyBlockPackById,
+  DeleteMyBlockPackById,
 } from "../api/functions/blockPack.function";
 import {
   CreateMyMaterial,
@@ -29,6 +30,8 @@ import {
 import { GetMe } from "../api/functions/user.function";
 import { readNetworkOnline } from "../invocations/network.invocation";
 
+const meRequest = {};
+
 export const ShelfItemProvider = ({
   client,
   owner,
@@ -50,11 +53,14 @@ export const ShelfItemProvider = ({
   }) => void;
   children: ReactNode;
 }) => {
-  useUpsertLoggedInUser(client, owner);
+  const ready = useUpsertLoggedInUser(client, owner);
   const account = useGetMe(client, readNetworkOnline, GetMe, meRequest);
+
   useEffect(() => {
     const next = account.data;
-    if (!next) return;
+
+    if (!next || next.publicId !== owner.publicId) return;
+
     if (
       next.publicId === owner.publicId &&
       next.name === owner.name &&
@@ -63,8 +69,12 @@ export const ShelfItemProvider = ({
     ) {
       return;
     }
+
     onObservedUser?.(next);
   }, [account.data, onObservedUser, owner]);
+
+  if (!ready) return null;
+
   return (
     <SharedShelfItemProvider
       ownerPublicId={owner.publicId}
@@ -79,6 +89,8 @@ export const ShelfItemProvider = ({
       updateMaterial={UpdateMyMaterialById}
       deleteMaterial={DeleteMyMaterialById}
       createBlockPack={CreateBlockPack}
+      updateBlockPack={UpdateMyBlockPackById}
+      deleteBlockPack={DeleteMyBlockPackById}
       online={readNetworkOnline}
       searchRootShelves={SearchRootShelves}
       getSubShelves={GetMySubShelvesByRootShelfId}

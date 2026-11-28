@@ -1,17 +1,17 @@
-import Closeable from "@shared/components/commons/Closeable/Closeable";
-import DropFileZone from "@shared/components/commons/DropFileZone/DropFileZone";
-import Image from "@shared/components/commons/Image/Image";
-import { Button } from "@shared/components/shadcn/button";
+import Closeable from "@packages/components/commons/Closeable/Closeable";
+import DropFileZone from "@packages/components/commons/DropFileZone/DropFileZone";
+import Image from "@packages/components/commons/Image/Image";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Spinner } from "@shared/components/shadcn/spinner";
+} from "@packages/components/shadcn/dialog";
+import { Spinner } from "@packages/components/shadcn/spinner";
 import { useEffect, useState } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface UploadImageDialogProps {
   open: boolean;
@@ -46,7 +46,9 @@ const UploadImageDialog: React.FC<UploadImageDialogProps> = ({
       file,
       url: URL.createObjectURL(file),
     }));
+
     setPreviews(nextPreviews);
+
     return () => {
       for (const preview of nextPreviews) URL.revokeObjectURL(preview.url);
     };
@@ -67,23 +69,28 @@ const UploadImageDialog: React.FC<UploadImageDialogProps> = ({
   const handleOnDrop = async (files: File[]) => {
     if (files.length > maxCount) {
       setError(t("workspace.dialogs.maxImages", { count: maxCount }));
+
       return;
     }
 
     if (maxCount === 1) {
       await uploadImages(files);
+
       return;
     }
 
     setSelectedFiles(prev => [...prev, ...files]);
+
     setError("");
   };
 
   const handleOnUpload = async () => {
     if (uploadedImages.length === 0) {
       setError(t("workspace.dialogs.selectAtLeastOneImage"));
+
       return;
     }
+
     await uploadImages(uploadedImages);
   };
 

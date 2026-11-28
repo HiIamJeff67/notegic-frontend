@@ -1,0 +1,33 @@
+[
+  {
+    "id": "paragraph",
+    "type": "paragraph",
+    "content": ""
+  },
+  {
+    "id": "code",
+    "type": "codeBlock",
+    "props": {
+      "language": "typescript"
+    },
+    "content": "const value = 1;"
+  },
+  {
+    "id": "math",
+    "type": "mathBlock",
+    "content": "E = mc^2"
+  },
+  {
+    "id": "diagram",
+    "type": "diagram",
+    "content": "graph TD\n  A-->B"
+  },
+  {
+    "id": "calendar",
+    "type": "calendar",
+    "props": {
+      "anchorDate": "2026-01-01",
+      "timezone": "UTC"
+    }
+  }
+]

@@ -1,9 +1,9 @@
-import { Checkbox } from "@shared/components/shadcn/checkbox";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import {
   CheckCircle2,
   ChevronDown,
@@ -11,8 +11,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WidgetProps } from "../widget";
 import { GuideData, getDefaultGuideData } from "./data/guideData";
 
@@ -217,6 +217,7 @@ const GuideWidget = ({
             className="inline-flex size-8 items-center justify-center rounded-md border border-border text-muted-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
             onClick={() => {
               setPageIndex(index => Math.max(0, index - 1));
+
               setExpandedStepId(null);
             }}
             disabled={pageIndex === 0}
@@ -229,6 +230,7 @@ const GuideWidget = ({
             className="inline-flex size-8 items-center justify-center rounded-md border border-border text-muted-foreground transition hover:bg-muted disabled:pointer-events-none disabled:opacity-40"
             onClick={() => {
               setPageIndex(index => Math.min(pages.length - 1, index + 1));
+
               setExpandedStepId(null);
             }}
             disabled={pageIndex === pages.length - 1}

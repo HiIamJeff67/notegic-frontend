@@ -1,4 +1,4 @@
-import CalendarWidget from "@shared/components/widgets/basic/CalendarWidget/CalendarWidget";
+import CalendarWidget from "@packages/components/widgets/basic/CalendarWidget/CalendarWidget";
 import { getDefaultGuideData } from "../guide/data/guideData";
 import GuideWidget from "../guide/GuideWidget";
 import VideoGuideWidget from "../guide/VideoGuideWidget";

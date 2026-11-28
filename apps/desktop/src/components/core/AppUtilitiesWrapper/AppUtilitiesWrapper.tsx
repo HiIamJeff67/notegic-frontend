@@ -1,13 +1,49 @@
-import type { ReactNode } from "react";
+import {
+  SidebarProvider,
+  SidebarTrigger,
+} from "@packages/components/shadcn/sidebar";
+import type { CSSProperties, ReactNode } from "react";
+import { useDesktopSidebarWidth } from "@/hooks/useDesktopSidebarWidth";
+import { useLocalPreferences } from "@/hooks/useLocalPreferences";
+import { AppCommandProvider } from "../../../providers/AppCommandProvider";
+import AppCommand from "./AppCommand/AppCommand";
 import AppSidebar from "./AppSidebar/AppSidebar";
 import AppSidebarInset from "./AppSidebar/AppSidebarInset";
+import { WindowTitleBar, windowTitleBarHeight } from "./WindowTitleBar";
 
 const AppUtilitiesWrapper = ({ children }: { children: ReactNode }) => {
+  const sidebarWidth = useDesktopSidebarWidth();
+  const { preferences } = useLocalPreferences();
+  const sidebarProviderStyle = {
+    ...sidebarWidth.style,
+    "--desktop-titlebar-height": `calc(${windowTitleBarHeight}px / ${preferences.zoomFactor})`,
+  } as CSSProperties;
+
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
-      <AppSidebar />
-      <AppSidebarInset>{children}</AppSidebarInset>
-    </div>
+    <SidebarProvider
+      className="h-full min-h-0"
+      mobile={false}
+      data-resizing={sidebarWidth.dragging ? "" : undefined}
+      style={sidebarProviderStyle}
+    >
+      <AppCommandProvider>
+        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+          <AppCommand />
+          <WindowTitleBar zoomFactor={preferences.zoomFactor}>
+            <SidebarTrigger className="size-5 bg-transparent p-0 text-foreground hover:bg-transparent" />
+          </WindowTitleBar>
+          <AppSidebar
+            sidebarResize={{
+              style: sidebarWidth.style,
+              width: sidebarWidth.width,
+              onMouseDown: sidebarWidth.onMouseDown,
+              onDoubleClick: sidebarWidth.onDoubleClick,
+            }}
+          />
+          <AppSidebarInset>{children}</AppSidebarInset>
+        </div>
+      </AppCommandProvider>
+    </SidebarProvider>
   );
 };
 

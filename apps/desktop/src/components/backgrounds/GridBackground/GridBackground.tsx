@@ -1,5 +1,5 @@
 import React from "react";
-import { useTheme } from "@shared/hooks/useTheme";
+import { useTheme } from "@packages/hooks/useTheme";
 
 interface GridBackgroundProps {
   className?: string;

@@ -1,4 +1,4 @@
-import { clamp } from "@shared/lib/math/clamp";
+import { clamp } from "@packages/lib/math/clamp";
 import {
   CSSProperties,
   MouseEvent as ReactMouseEvent,
@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTheme } from "@shared/hooks/useTheme";
+import { useTheme } from "@packages/hooks/useTheme";
 
 interface XYResizableProps {
   children?: React.ReactNode;
@@ -65,9 +65,11 @@ const XYResizable = ({
   // will not update their value if the props changed either inside or outside, so we have to make them references and use a useEffect hook to listen to their current values
   const widthRef = useRef(width);
   const heightRef = useRef(height);
+
   useEffect(() => {
     widthRef.current = width;
   }, [width]);
+
   useEffect(() => {
     heightRef.current = height;
   }, [height]);
@@ -75,7 +77,9 @@ const XYResizable = ({
   const handleMouseDown = useCallback(
     (e: ReactMouseEvent) => {
       e.preventDefault();
+
       if (onBeforeResize) onBeforeResize();
+
       const startX = e.clientX;
       const startY = e.clientY;
       const startWidth = widthRef.current;
@@ -87,11 +91,13 @@ const XYResizable = ({
         const deltaY = ev.clientY - startY;
         const newWidth = clamp(startWidth + deltaX, minWidth, maxWidth);
         const newHeight = clamp(startHeight + deltaY, minHeight, maxHeight);
+
         if (onResize) {
           const availableSize = onResize(newWidth, newHeight);
           setActualWidth(availableSize.availableWidth);
           setActualHeight(availableSize.availableHeight);
         }
+
         setWidth(newWidth);
         setHeight(newHeight);
         document.body.style.cursor = "nwse-resize";
@@ -102,12 +108,15 @@ const XYResizable = ({
         setIsResizing(false);
         window.removeEventListener("mousemove", move);
         window.removeEventListener("mouseup", up);
+
         if (onResize) {
           const availableSize = onResize(widthRef.current, heightRef.current);
           setWidth(availableSize.availableWidth);
           setHeight(availableSize.availableHeight);
         }
+
         if (onAfterResize) onAfterResize(widthRef.current, heightRef.current);
+
         document.body.style.cursor = "";
         document.body.style.userSelect = "";
       };

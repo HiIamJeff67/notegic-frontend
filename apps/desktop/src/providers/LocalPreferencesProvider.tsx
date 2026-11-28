@@ -1,15 +1,19 @@
+import toast from "@packages/components/toast/toast";
+import {
+  LocalPreferencesContext,
+  type PreferenceChangeListener,
+} from "@packages/hooks/providers/LocalPreferencesProvider";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import { isQuietHours } from "@shared/lib/time/timeString";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
-import React, { createContext, useEffect, useState } from "react";
-import {
-  DashboardWidthFrameCountStep,
-  MaxDashboardWidthFrameCount,
-  MinDashboardWidthFrameCount,
-} from "../components/widgets/layout";
+} from "@packages/lib/storage/localStorage";
+import { isQuietHours } from "@packages/lib/time/timeString";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
+import { isTauri } from "@tauri-apps/api/core";
+import { getCurrentWebview } from "@tauri-apps/api/webview";
+import React, { useEffect, useState } from "react";
 
 export type PreferencePage =
   | "appearance"
@@ -34,44 +38,14 @@ export type StorageEstimate = {
   usage: number;
 };
 
-export type LocalPreferences = {
-  density: Density;
-  reduceMotion: boolean;
-  tactileFeedback: boolean;
-  sidebarHoverDelay: number;
-  startSurface: StartSurface;
-  editorWidth: EditorWidth;
-  manualDashboardWidth: boolean;
-  dashboardWidthFrameCount: number;
-  editorFontSize: number;
-  lineWrap: boolean;
-  spellcheck: boolean;
-  quickInsert: boolean;
-  blockDragHandle: boolean;
-  localVault: boolean;
-  offlineQueue: boolean;
-  cacheAttachments: boolean;
-  cleanupAfterDays: number;
-  privatePreviews: boolean;
-  clipboardGuard: boolean;
-  clipboardGuardPatterns: string[];
-  desktopNotifications: boolean;
-  routineNudges: boolean;
-  syncNotifications: boolean;
-  quietMode: boolean;
-  quietModeStart: string;
-  quietModeEnd: string;
-};
+export type LocalPreferences =
+  import("@packages/hooks/providers/LocalPreferencesProvider").LocalPreferences & {
+    zoomFactor: number;
+  };
 
-type UpdatePreference = <Key extends keyof LocalPreferences>(
-  key: Key,
-  value: LocalPreferences[Key]
-) => void;
-
-export type PreferenceChangeListener = <Key extends keyof LocalPreferences>(
-  key: Key,
-  value: LocalPreferences[Key]
-) => void;
+type UpdatePreference =
+  import("@packages/hooks/providers/LocalPreferencesProvider").LocalPreferencesContextValue["updatePreference"] &
+    ((key: "zoomFactor", value: number) => void);
 
 export type LocalPreferencesContextValue = {
   preferences: LocalPreferences;
@@ -97,6 +71,7 @@ export const MaxSidebarHoverDelay = 3000;
 export const SidebarHoverDelayStep = 250;
 
 export const defaultLocalPreferences: LocalPreferences = {
+  zoomFactor: 1,
   density: "balanced",
   reduceMotion: false,
   tactileFeedback: true,
@@ -104,7 +79,7 @@ export const defaultLocalPreferences: LocalPreferences = {
   startSurface: "dashboard",
   editorWidth: "standard",
   manualDashboardWidth: false,
-  dashboardWidthFrameCount: MinDashboardWidthFrameCount,
+  dashboardWidthFrameCount: 4,
   editorFontSize: 15,
   lineWrap: true,
   spellcheck: true,
@@ -144,29 +119,31 @@ const localPreferenceStorageKeys = [
 ] as const satisfies ReadonlyArray<keyof LocalPreferences>;
 
 const getLocalPreferenceStorageValue = (
-  preferences: Partial<LocalPreferences>
+  preferences: Partial<LocalPreferences>,
+  persistAll: boolean
 ): Partial<LocalPreferences> => {
   const value: Partial<LocalPreferences> = {};
-  for (const key of localPreferenceStorageKeys) {
+  const keys = persistAll
+    ? (Object.keys(defaultLocalPreferences) as (keyof LocalPreferences)[])
+    : localPreferenceStorageKeys;
+
+  for (const key of keys) {
     if (preferences[key] !== undefined) {
       Object.assign(value, { [key]: preferences[key] });
     }
   }
+
   return value;
 };
 
-export const LocalPreferencesContext: React.Context<
-  LocalPreferencesContextValue | undefined
-> =
-  import.meta.hot?.data.context ??
-  createContext<LocalPreferencesContextValue | undefined>(undefined);
-if (import.meta.hot) import.meta.hot.data.context = LocalPreferencesContext;
-
 export const LocalPreferencesProvider = ({
   children,
+  persistAll = true,
 }: {
   children: React.ReactNode;
+  persistAll?: boolean;
 }) => {
+  const { t } = useTranslation();
   const [preferences, setPreferences] = useState<LocalPreferences>(
     defaultLocalPreferences
   );
@@ -183,15 +160,26 @@ export const LocalPreferencesProvider = ({
   );
 
   useEffect(() => {
-    const saved = LocalStorage.getItemByKey(LocalStorageKey.localPreferences);
+    const saved =
+      LocalStorage.getItemByKey(LocalStorageKey.desktopPreferences) ??
+      LocalStorage.getItemByKey(LocalStorageKey.localPreferences);
 
     if (saved && typeof saved === "object" && !Array.isArray(saved)) {
       const savedPreferences = saved as Partial<LocalPreferences>;
-      const storedLocalPreferences =
-        getLocalPreferenceStorageValue(savedPreferences);
+      const storedLocalPreferences = getLocalPreferenceStorageValue(
+        savedPreferences,
+        persistAll
+      );
       setPreferences({
         ...defaultLocalPreferences,
         ...storedLocalPreferences,
+        zoomFactor:
+          typeof storedLocalPreferences.zoomFactor === "number" &&
+          Number.isFinite(storedLocalPreferences.zoomFactor) &&
+          storedLocalPreferences.zoomFactor >= 0.5 &&
+          storedLocalPreferences.zoomFactor <= 2
+            ? storedLocalPreferences.zoomFactor
+            : 1,
         sidebarHoverDelay:
           typeof storedLocalPreferences.sidebarHoverDelay === "number" &&
           Number.isInteger(storedLocalPreferences.sidebarHoverDelay) &&
@@ -204,14 +192,9 @@ export const LocalPreferencesProvider = ({
           storedLocalPreferences.manualDashboardWidth === true,
         dashboardWidthFrameCount:
           typeof storedLocalPreferences.dashboardWidthFrameCount === "number" &&
-          storedLocalPreferences.dashboardWidthFrameCount >=
-            MinDashboardWidthFrameCount &&
-          storedLocalPreferences.dashboardWidthFrameCount <=
-            MaxDashboardWidthFrameCount &&
-          (storedLocalPreferences.dashboardWidthFrameCount -
-            MinDashboardWidthFrameCount) %
-            DashboardWidthFrameCountStep ===
-            0
+          storedLocalPreferences.dashboardWidthFrameCount >= 4 &&
+          storedLocalPreferences.dashboardWidthFrameCount <= 16 &&
+          (storedLocalPreferences.dashboardWidthFrameCount - 4) % 2 === 0
             ? storedLocalPreferences.dashboardWidthFrameCount
             : defaultLocalPreferences.dashboardWidthFrameCount,
       });
@@ -235,15 +218,16 @@ export const LocalPreferencesProvider = ({
     }
 
     setIsReady(true);
-  }, []);
+  }, [persistAll]);
 
   useEffect(() => {
     if (!isReady) return;
+
     LocalStorage.setItem(
-      LocalStorageKey.localPreferences,
-      getLocalPreferenceStorageValue(preferences)
+      LocalStorageKey.desktopPreferences,
+      getLocalPreferenceStorageValue(preferences, persistAll)
     );
-  }, [isReady, preferences]);
+  }, [isReady, preferences, persistAll]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -253,10 +237,13 @@ export const LocalPreferencesProvider = ({
 
     const handlePointerUp = (event: PointerEvent) => {
       const target = event.target;
+
       if (!(target instanceof Element)) return;
+
       if (!target.closest("button, a, [role='button'], input, select")) {
         return;
       }
+
       navigator.vibrate(8);
     };
 
@@ -281,21 +268,33 @@ export const LocalPreferencesProvider = ({
     preferences.tactileFeedback,
   ]);
 
-  const updatePreference: UpdatePreference = React.useCallback((key, value) => {
-    setPreferences(prev =>
-      Object.is(prev[key], value)
-        ? prev
-        : {
-            ...prev,
-            [key]: value,
-          }
-    );
-    preferenceChangeListeners.current.forEach(listener => listener(key, value));
-  }, []);
+  const updatePreference: UpdatePreference = React.useCallback(
+    (
+      key: keyof LocalPreferences,
+      value: LocalPreferences[keyof LocalPreferences]
+    ) => {
+      setPreferences(prev =>
+        Object.is(prev[key], value)
+          ? prev
+          : {
+              ...prev,
+              [key]: value,
+            }
+      );
+
+      if (key !== "zoomFactor") {
+        preferenceChangeListeners.current.forEach(listener =>
+          listener(key, value)
+        );
+      }
+    },
+    []
+  );
 
   const subscribePreferenceChanges = React.useCallback(
     (listener: PreferenceChangeListener) => {
       preferenceChangeListeners.current.add(listener);
+
       return () => {
         preferenceChangeListeners.current.delete(listener);
       };
@@ -313,6 +312,7 @@ export const LocalPreferencesProvider = ({
       if (typeof navigator === "undefined" || !navigator.clipboard) {
         throw new Error("Clipboard is not available.");
       }
+
       await navigator.clipboard.writeText(JSON.stringify(preferences, null, 2));
       setClipboardState("copied");
     } catch {
@@ -337,15 +337,55 @@ export const LocalPreferencesProvider = ({
   const requestNotificationPermission = async () => {
     if (typeof window === "undefined" || !("Notification" in window)) {
       setNotificationPermission("unknown");
+
       return;
     }
 
     const permission = await Notification.requestPermission();
     setNotificationPermission(permission);
+
     if (permission === "granted") {
       updatePreference("desktopNotifications", true);
     }
   };
+
+  useEffect(() => {
+    if (!isReady || !isTauri()) return;
+
+    void getCurrentWebview()
+      .setZoom(preferences.zoomFactor)
+      .catch(error => toast.error(tError(error, t)));
+  }, [isReady, preferences.zoomFactor, t]);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+
+      if (!["+", "=", "-", "0"].includes(event.key)) return;
+
+      event.preventDefault();
+
+      setPreferences(current => ({
+        ...current,
+        zoomFactor:
+          event.key === "0"
+            ? 1
+            : Math.min(
+                2,
+                Math.max(
+                  0.5,
+                  Math.round(
+                    (current.zoomFactor + (event.key === "-" ? -0.1 : 0.1)) * 10
+                  ) / 10
+                )
+              ),
+      }));
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   const storageUsagePercent =
     storageEstimate && storageEstimate.quota > 0

@@ -2,14 +2,14 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
-import Draggable from "@shared/components/commons/Draggable/Draggable";
-import Extendable from "@shared/components/commons/Extendable/Extendable";
-import Image from "@shared/components/commons/Image/Image";
-import { Button } from "@shared/components/shadcn/button";
-import { DropdownMenuItem } from "@shared/components/shadcn/dropdown-menu";
-import { useScreen } from "@shared/hooks/useScreen";
-import { FrameCountPosition, FrameCountSize } from "@shared/types/cord";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
+import Draggable from "@packages/components/commons/Draggable/Draggable";
+import Extendable from "@packages/components/commons/Extendable/Extendable";
+import Image from "@packages/components/commons/Image/Image";
+import { Button } from "@packages/components/shadcn/button";
+import { DropdownMenuItem } from "@packages/components/shadcn/dropdown-menu";
+import { useScreen } from "@packages/hooks/useScreen";
+import { FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import type { UUID } from "crypto";
 import {
   CheckIcon,
@@ -27,11 +27,6 @@ import XYResizable from "../../../components/commons/Resizable/XYResizable";
 import CreateWidgetDialog from "../../../components/dialogs/WidgetDialog/CreateWidgetDialog";
 import ModifyImageHover from "../../../components/hovers/ModifyImageHover/ModifyImageHover";
 import {
-  DashboardWidthFrameCountStep,
-  MaxDashboardWidthFrameCount,
-  MinDashboardWidthFrameCount,
-} from "../../../components/widgets/layout";
-import {
   getPositionValue,
   getSizeValue,
   getWidgetWidthFrameCount,
@@ -39,13 +34,17 @@ import {
   toWidget,
   Widget,
 } from "../../../components/widgets/widget";
-import { useBackgroundImages } from "../../../hooks/useBackgroundImages";
-import { useLocalPreferences } from "../../../hooks/useLocalPreferences";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useModal } from "../../../hooks/useModal";
-import { usePageTitle } from "@shared/hooks/usePageTitle";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { useWidget } from "../../../hooks/useWidget";
 import { pageTitle } from "../../../seo/pageTitle";
+
+const MinDashboardWidthFrameCount = 4;
+const MaxDashboardWidthFrameCount = 16;
+const DashboardWidthFrameCountStep = 2;
 
 const DashboardElementZIndexes = {
   headerBackgroundImage: 50,
@@ -99,6 +98,7 @@ const DashboardPage = () => {
     useMemo(() => {
       let widthTotalFrameCount = MinDashboardWidthFrameCount;
       const frameGap = screenManager.breakpoint === "xl" ? 6 : 4;
+
       if (preferences.manualDashboardWidth) {
         widthTotalFrameCount = preferences.dashboardWidthFrameCount;
       } else {
@@ -123,12 +123,14 @@ const DashboardPage = () => {
       }
 
       let heightTotalFrameCount = 0;
+
       widgetManager.getWidgets().forEach(widget => {
         heightTotalFrameCount = Math.max(
           heightTotalFrameCount,
           widget.position.topFrameCount + widget.size.heightFrameCount
         );
       });
+
       return {
         widthTotalFrameCount: widthTotalFrameCount,
         heightTotalFrameCount: heightTotalFrameCount,
@@ -172,6 +174,7 @@ const DashboardPage = () => {
     if (headerBackgroundImageRef.current !== null) {
       const { width, height } =
         headerBackgroundImageRef.current.getBoundingClientRect();
+
       if (width && height) setCropperAspectRatio(width / height);
     }
   }, [backgroundImagesManager.currentBackgroundImage]);
@@ -182,8 +185,10 @@ const DashboardPage = () => {
         previewWidget.layoutMode === "full-width"
           ? widthTotalFrameCount
           : previewWidget.size.widthFrameCount;
+
       if (createWidgetAtBottom) {
         let availableTopFrameCount = 0;
+
         widgetManager.getWidgets().forEach(widget => {
           if (
             previewWidget.layoutMode === "full-width" ||
@@ -195,6 +200,7 @@ const DashboardPage = () => {
             );
           }
         });
+
         widgetManager.append(
           toWidget(previewWidget, {
             leftFrameCount: 0,
@@ -205,12 +211,14 @@ const DashboardPage = () => {
         const createdFramePosition: FrameCountPosition = {
           ...currentFramePosition,
         };
+
         if (
           createdFramePosition.leftFrameCount + previewWidthFrameCount >
           widthTotalFrameCount
         ) {
           createdFramePosition.leftFrameCount = 0;
           let availableTopFrameCount = 0;
+
           widgetManager.getWidgets().forEach(widget => {
             if (
               previewWidget.layoutMode === "full-width" ||
@@ -222,13 +230,17 @@ const DashboardPage = () => {
               );
             }
           });
+
           createdFramePosition.topFrameCount = availableTopFrameCount;
         }
+
         if (previewWidget.layoutMode === "full-width") {
           createdFramePosition.leftFrameCount = 0;
         }
+
         widgetManager.append(toWidget(previewWidget, createdFramePosition));
       }
+
       setCreateWidgetDialogOpen(false);
       setCreateWidgetAtBottom(false);
     },
@@ -349,6 +361,7 @@ const DashboardPage = () => {
         Math.pow(result.size.availableWidth - width, 2) +
           Math.pow(result.size.availableHeight - height, 2)
       );
+
       compatibleSizes.forEach(compatibleSize => {
         const currentDistance = Math.sqrt(
           Math.pow(
@@ -365,6 +378,7 @@ const DashboardPage = () => {
               2
             )
         );
+
         if (currentDistance < resultDistance) {
           resultDistance = currentDistance;
           result = {
@@ -403,12 +417,15 @@ const DashboardPage = () => {
           ? a.position.leftFrameCount - b.position.leftFrameCount
           : a.position.topFrameCount - b.position.topFrameCount
     );
+
     let currentLeftFrameCount = 0,
       currentTopFrameCount = 0;
+
     const isOccupied: (UUID | undefined)[][] = Array.from(
       { length: heightTotalFrameCount },
       () => Array(widthTotalFrameCount).fill(undefined)
     );
+
     const placedWidgets = new Map<UUID, Widget>();
     const orderedWidgets: Widget[] = [];
 
@@ -417,16 +434,20 @@ const DashboardPage = () => {
         widget,
         widthTotalFrameCount
       );
+
       if (
         currentLeftFrameCount + widgetWidthFrameCount > widthTotalFrameCount ||
         isOccupied[currentTopFrameCount]?.[currentLeftFrameCount] !== undefined
       ) {
         let reservedTopFrameCount = currentTopFrameCount + 1;
+
         for (let j = 0; j < widgetWidthFrameCount; j++) {
           const occupyingId = isOccupied[currentTopFrameCount]?.[j];
+
           if (occupyingId === undefined) continue;
 
           const placedWidget = placedWidgets.get(occupyingId as UUID);
+
           if (placedWidget === undefined) continue;
 
           reservedTopFrameCount = Math.max(
@@ -435,9 +456,11 @@ const DashboardPage = () => {
               placedWidget.size.heightFrameCount
           );
         }
+
         currentTopFrameCount = reservedTopFrameCount;
         currentLeftFrameCount = 0;
       }
+
       const orderedWidget: Widget = {
         ...widget,
         position: {
@@ -454,6 +477,7 @@ const DashboardPage = () => {
         if (!isOccupied[i]) {
           isOccupied[i] = Array(widthTotalFrameCount).fill(undefined);
         }
+
         for (
           let j = currentLeftFrameCount;
           j < currentLeftFrameCount + widgetWidthFrameCount;
@@ -557,13 +581,16 @@ const DashboardPage = () => {
             ): { widthFrameCount: number; heightFrameCount: number } => {
               if (!monitor.canDrop())
                 return { widthFrameCount: 0, heightFrameCount: 0 };
+
               return (
                 // make sure we return the size of the current widget from widgetManager.widgets
                 (() => {
                   const draggedWidget = widgetManager
                     .getWidgets()
                     .find(widget => widget.id === draggedItem.id);
+
                   if (draggedWidget === undefined) return draggedItem.size;
+
                   return {
                     widthFrameCount: getWidgetWidthFrameCount(
                       draggedWidget,
@@ -583,7 +610,9 @@ const DashboardPage = () => {
               const draggedWidget = widgetManager
                 .getWidgets()
                 .find(widget => widget.id === draggedItem.id);
+
               if (draggedWidget === undefined) return false;
+
               const nextPosition = {
                 ...position,
                 leftFrameCount:
@@ -591,6 +620,7 @@ const DashboardPage = () => {
                     ? 0
                     : position.leftFrameCount,
               };
+
               return !isWidgetConflicted({
                 ...draggedWidget,
                 position: nextPosition,
@@ -604,7 +634,9 @@ const DashboardPage = () => {
               const draggedWidget = widgetManager
                 .getWidgets()
                 .find(widget => widget.id === draggedItem.id);
+
               if (draggedWidget === undefined) return;
+
               const nextPosition = {
                 ...position,
                 leftFrameCount:
@@ -747,12 +779,14 @@ const DashboardPage = () => {
                   const resizedWidget = widgetManager
                     .getWidgets()
                     .find(currentWidget => currentWidget.id === widget.id); // make sure we get the current widget from the widgetManager.widgets
+
                   if (resizedWidget === undefined) {
                     return {
                       availableWidth: 0,
                       availableHeight: 0,
                     };
                   }
+
                   return handleWidgetOnResize(width, height, resizedWidget)
                     .size;
                 }}
@@ -760,7 +794,9 @@ const DashboardPage = () => {
                   const resizedWidget = widgetManager
                     .getWidgets()
                     .find(currentWidget => currentWidget.id === widget.id); // make sure we get the current widget from the widgetManager.widgets
+
                   if (resizedWidget === undefined) return;
+
                   const resizedFrameCount = handleWidgetOnResize(
                     width,
                     height,

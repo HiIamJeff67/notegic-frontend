@@ -1,8 +1,8 @@
-import { Input } from "@shared/components/shadcn/input";
-import { clamp } from "@shared/lib/math/clamp";
+import { Input } from "@packages/components/shadcn/input";
+import { clamp } from "@packages/lib/math/clamp";
 import { useEffect, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WidgetProps } from "../../widget";
 import { getDefaultTimerData, TimerData, TimerRecord } from "./data/timerData";
 import EditTimerWidgetDialog from "./EditTimerWidgetDialog";
@@ -25,6 +25,7 @@ const formatTime = (ms: number) => {
   const pad = (num: number) => num.toString().padStart(2, "0");
 
   if (h > 0) return `${pad(h)}:${pad(m)}:${pad(s)}`;
+
   return `${pad(m)}:${pad(s)}`;
 };
 
@@ -51,11 +52,13 @@ const TimerWidget = ({
 
   const [status, setStatus] = useState(data.current?.status || "initialized");
   const [endTime, setEndTime] = useState<number | null>(null);
+
   const [remainingMs, setRemainingMs] = useState<number>(() =>
     getDurationMs(
       data.current?.duration || getDefaultTimerData().current.duration
     )
   );
+
   const [isEditingDuration, setIsEditingDuration] = useState(false);
   const [editDuration, setEditDuration] = useState(data.current.duration);
 
@@ -64,6 +67,7 @@ const TimerWidget = ({
       ...prev,
       current: { ...prev.current, duration: editDuration },
     }));
+
     setRemainingMs(getDurationMs(editDuration));
     setIsEditingDuration(false);
     sync();
@@ -99,6 +103,7 @@ const TimerWidget = ({
 
   const pause = () => {
     setStatus("paused");
+
     setData(prev => ({
       ...prev,
       current: { ...prev.current, status: "paused" },
@@ -108,6 +113,7 @@ const TimerWidget = ({
   const resume = () => {
     setEndTime(Date.now() + remainingMs);
     setStatus("running");
+
     setData(prev => ({
       ...prev,
       current: { ...prev.current, status: "running" },
@@ -118,6 +124,7 @@ const TimerWidget = ({
     const ms = getDurationMs(data.current.duration);
     setRemainingMs(ms);
     setStatus("initialized");
+
     setData(prev => ({
       ...prev,
       current: { ...prev.current, status: "initialized" },
@@ -136,6 +143,7 @@ const TimerWidget = ({
 
         if (timeLeft === 0) {
           setStatus("ended");
+
           setData(prev => ({
             ...prev,
             current: { ...prev.current, status: "ended" },

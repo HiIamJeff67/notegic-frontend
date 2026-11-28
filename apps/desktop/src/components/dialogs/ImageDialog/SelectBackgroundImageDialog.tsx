@@ -2,23 +2,23 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import Closeable from "@shared/components/commons/Closeable/Closeable";
-import Image from "@shared/components/commons/Image/Image";
-import { Button } from "@shared/components/shadcn/button";
+import Closeable from "@packages/components/commons/Closeable/Closeable";
+import Image from "@packages/components/commons/Image/Image";
+import { Button } from "@packages/components/shadcn/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { tError } from "@shared/i18n/error";
-import toast from "@shared/components/toast/toast";
+} from "@packages/components/shadcn/dialog";
+import { tError } from "@packages/i18n/error";
+import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useCallback, useEffect, useState, useTransition } from "react";
-import { useBackgroundImages } from "../../../hooks/useBackgroundImages";
-import { useRegisterLoadingDependencies } from "../../../hooks/useLoading";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { ModalProps } from "../../../providers/ModalProvider";
 import GridBackground from "../../backgrounds/GridBackground/GridBackground";
 import CropImageDialog from "./CropImageDialog";
@@ -61,8 +61,10 @@ const SelectBackgroundImageDialog = ({
   useEffect(() => {
     const currentId =
       backgroundImagesManager.currentBackgroundImage?.id ?? null;
+
     if (currentId && thumbnails.some(thumb => thumb.id === currentId)) {
       setSelectedBackgroundImageId(currentId);
+
       return;
     }
 
@@ -70,6 +72,7 @@ const SelectBackgroundImageDialog = ({
       setSelectedBackgroundImageId(
         backgroundImagesManager.defaultBackgroundImageId
       );
+
       return;
     }
 
@@ -135,6 +138,7 @@ const SelectBackgroundImageDialog = ({
   const handleBackgroundOnSelect = useCallback(
     async (id: string) => {
       setSelectedBackgroundImageId(id);
+
       try {
         if (
           id === dashboardHeaderBackgroundImageNoneId ||
@@ -160,6 +164,7 @@ const SelectBackgroundImageDialog = ({
         const remainingIds = thumbnails
           .filter(thumb => thumb.id !== id)
           .map(thumb => thumb.id);
+
         const fallbackId =
           remainingIds.length > 0
             ? remainingIds[remainingIds.length - 1]
@@ -167,6 +172,7 @@ const SelectBackgroundImageDialog = ({
 
         await backgroundImagesManager.remove([id as UUID]);
         setSelectedBackgroundImageId(fallbackId);
+
         if (
           fallbackId === dashboardHeaderBackgroundImageNoneId ||
           fallbackId.startsWith("default-")
@@ -215,6 +221,7 @@ const SelectBackgroundImageDialog = ({
           title={t("workspace.dialogs.uploadBackgroundImages")}
           onUpload={async (files: File[]) => {
             const uploadedIds = await backgroundImagesManager.upload(files);
+
             if (uploadedIds.length > 0) {
               const lastUploadedId = uploadedIds[uploadedIds.length - 1];
               setSelectedBackgroundImageId(lastUploadedId);

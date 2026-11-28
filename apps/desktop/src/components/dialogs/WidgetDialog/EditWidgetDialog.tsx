@@ -3,8 +3,8 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@shared/components/shadcn/dialog";
-import { Skeleton } from "@shared/components/shadcn/skeleton";
+} from "@packages/components/shadcn/dialog";
+import { Skeleton } from "@packages/components/shadcn/skeleton";
 import React, { CSSProperties, useEffect } from "react";
 import WrapPlaceholder from "../../holders/WrapPlaceholder";
 
@@ -21,9 +21,11 @@ export const EditWidgetDialog = ({
 }: EditWidgetDialogProps) => {
   useEffect(() => {
     if (open || typeof document === "undefined") return;
+
     const timerId = window.setTimeout(() => {
       document.body.style.pointerEvents = "";
     }, 100);
+
     return () => window.clearTimeout(timerId);
   }, [open]);
 

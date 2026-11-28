@@ -1,0 +1,74 @@
+import { useModal } from "@/hooks/useModal";
+import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
+import { defaultClient } from "@packages/api/local/client";
+import { useParams } from "@tanstack/react-router";
+import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
+import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
+import { useGetMyStationById } from "@/api/hooks/station.hook";
+import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
+import {
+  useGetRoutineTaskDependenciesByRoutineId,
+  useUpdateRoutineTaskGraphByRoutineId,
+} from "@/api/hooks/routineTaskDependency.hook";
+import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
+import type { UUID } from "crypto";
+import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
+import { RoutineTaskDependencyGraphDraftProvider } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
+import { pageTitle } from "@/seo/pageTitle";
+
+const RoutineTaskDependencyGraphEditorPage = () => {
+  const routineId = useParams({ strict: false }).routineId as UUID;
+  const manager = useStationRoutine();
+  const modal = useModal();
+  const { stations } = manager;
+  const routineQuery = useGetMyRoutineById(
+    {
+      header: getClientRequestHeaders(navigator.userAgent),
+      param: { routineId },
+    },
+    { staleTime: 0, retry: false, refetchOnWindowFocus: true }
+  );
+  const stationQuery = useGetMyStationById();
+  const routineTasksQuery = useGetMyRoutineTasksByRoutineId(undefined, {
+    staleTime: 0,
+    retry: false,
+  });
+  const dependenciesQuery = useGetRoutineTaskDependenciesByRoutineId({
+    staleTime: 0,
+    retry: false,
+  });
+  const updateGraph = useUpdateRoutineTaskGraphByRoutineId();
+  const routineTitle = stations
+    .flatMap(station => station.routines)
+    .find(routine => routine.id === routineId)?.title;
+
+  usePageTitle(pageTitle(routineTitle || "Dependency Graph"));
+
+  return (
+    <RoutineTaskDependencyGraphDraftProvider
+      key={routineId}
+      routineId={routineId}
+      client={defaultClient}
+      getClientRequestHeaders={getClientRequestHeaders}
+      stationRoutineManager={manager}
+      routineQuery={routineQuery}
+      stationQuery={stationQuery}
+      routineTasksQuery={routineTasksQuery}
+      dependenciesQuery={dependenciesQuery}
+      updateGraph={updateGraph}
+      applyGraph={
+        RoutineTaskDependencyLocalSynchronizer.syncUpdateRoutineTaskGraphByRoutineId
+      }
+    >
+      <RoutineTaskDependencyGraphEditor
+        stationRoutineManager={manager}
+        onCreateTask={values => modal.open("CreateRoutineTaskDialog", values)}
+        TaskInspector={RoutineTaskInspector}
+      />
+    </RoutineTaskDependencyGraphDraftProvider>
+  );
+};
+
+export default RoutineTaskDependencyGraphEditorPage;

@@ -14,18 +14,19 @@
     "noFallthroughCasesInSwitch": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["../web/src/*"],
-      "@assets/*": ["../web/assets/*"],
+      "@wdio/tauri-plugin": ["./src/wdioPlugin.stub.ts"],
+      "@assets/*": ["./assets/*"],
       "@widgets/*": ["./src/components/widgets/*"],
-      "@shared/api/*": ["../../packages/api/*"],
-      "@shared/components/*": ["../../packages/ui/*"],
-      "@shared/hooks/*": ["../../packages/hooks/*"],
-      "@shared/i18n": ["../../packages/i18n/index.ts"],
-      "@shared/i18n/*": ["../../packages/i18n/*"],
-      "@shared/lib/*": ["../../packages/lib/*"],
-      "@shared/reducers/*": ["../../packages/lib/reducers/*"],
-      "@shared/styles/*": ["../../packages/ui/styles/*"],
-      "@shared/types/*": ["../../packages/lib/types/*"]
+      "@packages/api/*": ["../../packages/api/*"],
+      "@packages/components/*": ["../../packages/ui/*"],
+      "@packages/hooks/*": ["../../packages/hooks/*"],
+      "@packages/i18n": ["../../packages/i18n/index.ts"],
+      "@packages/i18n/*": ["../../packages/i18n/*"],
+      "@packages/lib/*": ["../../packages/lib/*"],
+      "@packages/reducers/*": ["../../packages/lib/reducers/*"],
+      "@packages/styles/*": ["../../packages/ui/styles/*"],
+      "@packages/types/*": ["../../packages/lib/types/*"],
+      "@/*": ["./src/*"]
     }
   },
   "include": ["src", "test"]

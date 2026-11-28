@@ -1,7 +1,7 @@
-import { formatTimezone } from "@shared/lib/time/timezone";
+import { formatTimezone } from "@packages/lib/time/timezone";
 import { useEffect, useMemo, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WidgetProps } from "../../widget";
 import { TimeZones } from "./data/timeZones";
 import EditClockWidgetDialog from "./EditClockWidgetDialog";
@@ -16,7 +16,9 @@ const ClockWidget = ({
   setSetting: setRawSetting,
 }: WidgetProps) => {
   const { i18n } = useTranslation();
+
   const [time, setTime] = useState(() => new Date());
+
   const [setting, setSetting] = useAnyTypeState<ClockSetting>(
     [rawSetting, setRawSetting],
     getDefaultClockSetting()
@@ -24,6 +26,7 @@ const ClockWidget = ({
 
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), setting.timerInterval);
+
     return () => clearInterval(timer);
   }, []);
 
@@ -31,9 +34,11 @@ const ClockWidget = ({
     const timeZone = TimeZones.find(
       tz => tz.locale === setting.selectedTimeZone.locale
     );
+
     if (!timeZone) return time;
 
     const utcTime = time.getTime() + time.getTimezoneOffset() * 60000;
+
     return new Date(utcTime + timeZone.offset * 3600000);
   }, [time, setting]);
 

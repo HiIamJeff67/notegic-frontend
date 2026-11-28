@@ -1,6 +1,6 @@
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
-import Droppable from "@shared/components/commons/Droppable/Droppable";
-import { FrameCountPosition, FrameCountSize } from "@shared/types/cord";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
+import Droppable from "@packages/components/commons/Droppable/Droppable";
+import { FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import { DropTargetMonitor } from "react-dnd";
 import { getPositionValue, getSizeValue } from "../../widgets/widget";
 
@@ -54,6 +54,7 @@ const PlaceableFrame = ({
       type={droppableProps.type}
       hover={(item: any, monitor: DropTargetMonitor): void => {
         if (droppableProps.hover === undefined) return;
+
         droppableProps.hover(item, monitor);
       }}
       canDrop={(item: any, monitor: DropTargetMonitor): boolean => {

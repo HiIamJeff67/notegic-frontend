@@ -1,14 +1,13 @@
-import { DNDType } from "@shared/components/commons/DNDable/dnd.type";
-import { Cord, FrameCountPosition, FrameCountSize } from "@shared/types/cord";
+import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
+import { useTheme } from "@packages/hooks/useTheme";
+import { Cord, FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { DropTargetMonitor } from "react-dnd";
-import { useTheme } from "@shared/hooks/useTheme";
-import {
-  DefaultHeightTotalFrameCount,
-  DefaultWidthTotalFrameCount,
-} from "../../widgets/layout";
 import { getPositionValue, getSizeValue, Widget } from "../../widgets/widget";
 import PlaceableFrame from "./PlaceableFrame";
+
+const DefaultWidthTotalFrameCount = 4;
+const DefaultHeightTotalFrameCount = 12;
 
 interface PlaceableBackgroundProps {
   className?: string;
@@ -69,21 +68,30 @@ const PlaceableBackground = ({
 
   // the reference of the background element which will be used to define the base size
   const backgroundRef = useRef<HTMLDivElement>(null);
+  const frameSizeRef = useRef(frameSize);
+  frameSizeRef.current = frameSize;
 
   useEffect(() => {
     const target = backgroundRef.current;
+
     if (target === null) return;
 
     let timeout: NodeJS.Timeout;
     let hasRendered = false;
+    let frameKey = "";
 
     const handleResize = () => {
-      const width = backgroundRef.current
-        ? backgroundRef.current.clientWidth - rightInset
+      const element = backgroundRef.current;
+      // offsetWidth stays put when this scroller's own scrollbar appears.
+      // clientWidth shrinks by that gutter and feeds the next frame size.
+      const border = element ? getComputedStyle(element) : undefined;
+      const width = element
+        ? element.offsetWidth -
+          (Number.parseFloat(border?.borderLeftWidth ?? "") || 0) -
+          (Number.parseFloat(border?.borderRightWidth ?? "") || 0) -
+          rightInset
         : window.innerWidth;
-      const height = backgroundRef.current
-        ? backgroundRef.current.offsetHeight
-        : window.innerHeight;
+      const height = element ? element.offsetHeight : window.innerHeight;
 
       let horizontal = widthTotalFrameCount;
       let vertical = heightTotalFrameCount;
@@ -101,24 +109,38 @@ const PlaceableBackground = ({
         Math.floor(width / horizontal),
         Math.floor(height / vertical)
       );
+
       if (frameSizeSource === "horizontal") {
         newFrameSize = Math.floor(width / horizontal);
       } else if (frameSizeSource === "vertical") {
         newFrameSize = Math.floor(height / vertical) - 2 * frameProps.gap;
       }
-      setFrameSize(newFrameSize);
+
+      if (newFrameSize !== frameSizeRef.current) {
+        frameSizeRef.current = newFrameSize;
+        setFrameSize(newFrameSize);
+      }
+
+      const nextKey = `${horizontal}x${vertical}`;
+
+      if (nextKey === frameKey) return;
+
+      frameKey = nextKey;
       const frames = [];
+
       for (let y = 0; y < vertical; y++) {
         for (let x = 0; x < horizontal; x++) {
           frames.push([x, y] as Cord);
         }
       }
+
       setFrames(frames);
     };
 
     const resizeObserver = new ResizeObserver(() => {
       if (!hasRendered) {
         hasRendered = true;
+
         return;
       }
 
@@ -198,6 +220,7 @@ const PlaceableBackground = ({
               ...frameProps.droppableProps,
               hover: (draggedItem: Widget, monitor: DropTargetMonitor) => {
                 if (frameProps.droppableProps.hover === undefined) return;
+
                 const newSize = frameProps.droppableProps.hover(
                   draggedItem,
                   monitor
@@ -221,8 +244,10 @@ const PlaceableBackground = ({
                         position
                       )
                     : true;
+
                 // disabled the drop placeholder if the user is trying to drop on a non droppable position
                 if (!canDrop) setDropPlaceholderSize(undefined);
+
                 return canDrop;
               },
               drop: (

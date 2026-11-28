@@ -1,6 +1,9 @@
-import { SidebarTrigger, useSidebar } from "@shared/components/shadcn/sidebar";
+import {
+  SidebarTrigger,
+  useSidebar,
+} from "@packages/components/shadcn/sidebar";
 import type { ReactNode } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WidgetProvider } from "../../../providers/WidgetProvider";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {

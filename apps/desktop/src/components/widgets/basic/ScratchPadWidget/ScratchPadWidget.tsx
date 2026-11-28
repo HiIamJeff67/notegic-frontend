@@ -1,12 +1,12 @@
 // src/components/widgets/basic/ScratchPadWidget/ScratchPadWidget.tsx
 
-import { Button } from "@shared/components/shadcn/button";
+import { Button } from "@packages/components/shadcn/button";
 import DOMPurify from "dompurify";
 import { CheckIcon } from "lucide-react";
 import { marked } from "marked";
 import { useEffect, useRef, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WidgetProps } from "../../widget";
 import { getDefaultScratchPadData } from "./data/scratchPadData";
 import EditScratchPadWidgetDialog from "./EditScratchPadWidgetDialog";
@@ -48,6 +48,7 @@ const ScratchPadWidget = ({
   const renderMarkdown = (text: string) => {
     const rawHtml = marked.parse(text) as string;
     const cleanHtml = DOMPurify.sanitize(rawHtml);
+
     return { __html: cleanHtml };
   };
 
@@ -70,6 +71,7 @@ const ScratchPadWidget = ({
         target.selectionStart = target.selectionEnd = start + 4;
       });
     }
+
     setHasChanged(true);
   };
 

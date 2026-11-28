@@ -1,19 +1,19 @@
-import { generateDynamicDNDType } from "@shared/components/commons/DNDable/dnd.type";
-import { VerticalDNDable } from "@shared/components/commons/DNDable/VerticalDNDable";
-import { Button } from "@shared/components/shadcn/button";
-import { Checkbox } from "@shared/components/shadcn/checkbox";
-import { Input } from "@shared/components/shadcn/input";
+import { generateDynamicDNDType } from "@packages/components/commons/DNDable/dnd.type";
+import { VerticalDNDable } from "@packages/components/commons/DNDable/VerticalDNDable";
+import { Button } from "@packages/components/shadcn/button";
+import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Input } from "@packages/components/shadcn/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@shared/components/shadcn/popover";
-import { generateUUID } from "@shared/lib/uuid/uuidv4.type";
+} from "@packages/components/shadcn/popover";
+import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
 import type { UUID } from "crypto";
 import { CheckIcon, GripVertical, LinkIcon, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
-import { useAnyTypeState } from "@shared/hooks/useAnyTypeState";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import DebouncedInput from "../../../inputs/DebouncedInput";
 import { WidgetProps } from "../../widget";
 import { getDefaultTodoData, TodoData, TodoItem } from "./data/todoData";
@@ -61,6 +61,7 @@ const TodoWidget = ({
         },
       ],
     }));
+
     setHasChanged(true);
   };
 
@@ -73,11 +74,13 @@ const TodoWidget = ({
       ...prev,
       items: prev.items.map(t => (t.id === id ? { ...t, [field]: value } : t)),
     }));
+
     setHasChanged(true);
   };
 
   const remove = (id: UUID) => {
     setData(prev => ({ ...prev, items: prev.items.filter(t => t.id !== id) }));
+
     setHasChanged(true);
   };
 
@@ -87,8 +90,10 @@ const TodoWidget = ({
         const newItems = [...prev.items];
         const [draggedItem] = newItems.splice(dragIndex, 1);
         newItems.splice(hoverIndex, 0, draggedItem);
+
         return { ...prev, items: newItems };
       });
+
       setHasChanged(true);
     },
     [setData]
@@ -121,6 +126,7 @@ const TodoWidget = ({
               value={data.title}
               onValueChange={newTitle => {
                 setData(prev => ({ ...prev, title: newTitle }));
+
                 setHasTitleChanged(true);
               }}
               autoFocus

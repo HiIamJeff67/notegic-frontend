@@ -1,5 +1,5 @@
-import { Input } from "@shared/components/shadcn/input";
-import { useDebounceCallback } from "@shared/hooks/useDebounce";
+import { Input } from "@packages/components/shadcn/input";
+import { useDebounceCallback } from "@packages/hooks/useDebounce";
 import React, { useEffect, useState } from "react";
 
 interface DebouncedInputProps
@@ -32,6 +32,7 @@ const DebouncedInput = React.forwardRef<HTMLInputElement, DebouncedInputProps>(
 
     const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
       onValueChange(localValue);
+
       if (onBlur) onBlur(e);
     };
 

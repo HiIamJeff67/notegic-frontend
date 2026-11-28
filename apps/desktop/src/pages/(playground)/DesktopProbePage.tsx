@@ -1,6 +1,6 @@
 import { BlockNoteView } from "@blocknote/shadcn";
-import { queryKeys } from "@shared/api/queryKeys";
-import { NotegicBlockPackEditor } from "@shared/lib/blockpack/editor";
+import { queryKeys } from "@packages/api/queryKeys";
+import { NotegicBlockPackEditor } from "@packages/lib/blockpack/editor";
 import { useQuery } from "@tanstack/react-query";
 import { invoke } from "@tauri-apps/api/core";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
@@ -20,6 +20,7 @@ type SidecarProbe = {
 
 export const DesktopProbePage = () => {
   const editor = useMemo(() => NotegicBlockPackEditor.create({}), []);
+
   const [draftToken, setDraftToken] = useState("");
   const [sidecar, setSidecar] = useState<SidecarProbe | null>(null);
   const account = useQuery({
@@ -31,12 +32,14 @@ export const DesktopProbePage = () => {
 
   useEffect(() => {
     let cancelled = false;
+
     const probe = async () => {
       const session = await invoke<SidecarSession>("sidecar_session");
       const denied = await fetch(`http://127.0.0.1:${session.port}/`);
       const accepted = await fetch(`http://127.0.0.1:${session.port}/`, {
         headers: { Authorization: `Bearer ${session.token}` },
       });
+
       if (!cancelled) {
         setSidecar({
           denied: denied.status,
@@ -44,9 +47,11 @@ export const DesktopProbePage = () => {
         });
       }
     };
+
     probe().catch(() => {
       if (!cancelled) setSidecar(null);
     });
+
     return () => {
       cancelled = true;
     };
@@ -55,7 +60,9 @@ export const DesktopProbePage = () => {
   const loadAccount = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setAccessToken(draftToken);
+
     if (getAccessToken().length === 0) return;
+
     void account.refetch();
   };
 

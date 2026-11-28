@@ -1,6 +1,6 @@
-import { Slider } from "@shared/components/shadcn/slider";
+import { Slider } from "@packages/components/shadcn/slider";
 import { Dispatch, SetStateAction } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
@@ -18,6 +18,7 @@ const EditTodoWidgetDialogContent = ({
   setSetting,
 }: EditTodoWidgetDialogContentProps) => {
   const { t } = useTranslation();
+
   return (
     <EditWidgetDialogContent title={t("workspace.widgets.editTodo")}>
       <EditWidgetDialogOption

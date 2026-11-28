@@ -1,0 +1,509 @@
+import type { PayloadSearch } from "../PayloadSearchPickers";
+import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { Button } from "@packages/components/shadcn/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@packages/components/shadcn/dialog";
+import { Label } from "@packages/components/shadcn/label";
+import { Textarea } from "@packages/components/shadcn/textarea";
+import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
+import {
+  NotegicBlockPackEditor,
+  notegicBlockPackSchema,
+} from "@packages/lib/blockpack";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { PatternBlock } from "../../../BlockPackEditor/PatternToggleButton";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import type { RoutineTaskTemplatePattern } from "../TemplatePatternEditor";
+import CreateBlockPackPayloadEditorSidebar from "./CreateBlockPackPayloadEditorSidebar";
+import CreateBlockPackPayloadTemplateEditor from "./CreateBlockPackPayloadTemplateEditor";
+// @ts-ignore allow side-effect import of BlockNote
+import "@blocknote/core/style.css";
+
+interface CreateBlockPackPayloadEditorProps {
+  search: PayloadSearch;
+  isOpen: boolean;
+  purpose: RoutineTaskPurpose;
+  initialPayload: string;
+  onClose: () => void;
+  onConfirm: (payload: string) => void;
+}
+
+const CreateBlockPackPayloadEditor = ({
+  search,
+  isOpen,
+  purpose,
+  initialPayload,
+  onClose,
+  onConfirm,
+}: CreateBlockPackPayloadEditorProps) => {
+  const { t } = useTranslation();
+  const didInitializeOpenDialogRef = useRef(false);
+
+  const parsedInitialPayload = useMemo(() => {
+    try {
+      return initialPayload.trim().length === 0
+        ? {}
+        : JSON.parse(initialPayload);
+    } catch {
+      return {};
+    }
+  }, [initialPayload]);
+
+  const [targetSubShelfId, setTargetSubShelfId] = useState<string>(
+    typeof parsedInitialPayload.targetSubShelfId === "string"
+      ? parsedInitialPayload.targetSubShelfId
+      : ""
+  );
+  const [templateName, setTemplateName] = useState<string>(
+    typeof parsedInitialPayload.template?.name === "string"
+      ? parsedInitialPayload.template.name
+      : t("workspace.payloadEditor.defaultBlockPackName")
+  );
+  const [templatePattern, setTemplatePattern] =
+    useState<RoutineTaskTemplatePattern>(
+      parsedInitialPayload.pattern &&
+        typeof parsedInitialPayload.pattern === "object"
+        ? parsedInitialPayload.pattern
+        : {}
+    );
+  const [rawPayload, setRawPayload] = useState<string>(
+    JSON.stringify(parsedInitialPayload, null, 2)
+  );
+  const [selectedPatternIds, setSelectedPatternIds] = useState<Set<string>>(
+    new Set()
+  );
+  const [patternBlocks, setPatternBlocks] = useState<PatternBlock[]>([]);
+  const [payloadPreview, setPayloadPreview] = useState<string>(
+    JSON.stringify(parsedInitialPayload, null, 2)
+  );
+  const [editorVersion, setEditorVersion] = useState(0);
+  const [dialogElement, setDialogElement] = useState<HTMLDivElement | null>(
+    null
+  );
+
+  const editor = useMemo(
+    () =>
+      NotegicBlockPackEditor.create({
+        schema: notegicBlockPackSchema,
+        initialContent: [
+          {
+            id: crypto.randomUUID(),
+            type: "paragraph",
+            content: [],
+          },
+        ],
+        trailingBlock: true,
+      }),
+    []
+  );
+
+  const usesBlockLiteEditor = purpose === RoutineTaskPurpose.CreateBlockPack;
+  const usesPayloadSidebar = usesBlockLiteEditor;
+
+  const availablePatternBlocks = useMemo(() => {
+    const patternBlocksFromEditor: PatternBlock[] = [];
+    const blocks: any[] = [...editor.document];
+
+    while (blocks.length > 0) {
+      const block = blocks.shift();
+
+      if (!block) continue;
+
+      patternBlocksFromEditor.push({
+        id: block.id,
+        type: block.type,
+        props: block.props ?? {},
+        label: Array.isArray(block.content)
+          ? block.content
+              .map((content: any) => {
+                if (content.type === "text") {
+                  return content.text;
+                }
+
+                if (content.type === "link" && Array.isArray(content.content)) {
+                  return content.content
+                    .map((linkContent: any) => linkContent.text ?? "")
+                    .join("");
+                }
+
+                return "";
+              })
+              .join("")
+              .trim()
+          : "",
+      });
+
+      if (Array.isArray(block.children)) {
+        blocks.unshift(...block.children);
+      }
+    }
+
+    return patternBlocksFromEditor;
+  }, [editor, editorVersion]);
+
+  const livePatternBlocks = useMemo(
+    () =>
+      patternBlocks.map(
+        patternBlock =>
+          availablePatternBlocks.find(
+            availablePatternBlock =>
+              availablePatternBlock.id === patternBlock.id
+          ) ?? patternBlock
+      ),
+    [availablePatternBlocks, patternBlocks]
+  );
+
+  const addPatternBlock = (nextPatternBlock: PatternBlock) => {
+    setPatternBlocks(previousPatternBlocks => {
+      if (
+        previousPatternBlocks.some(
+          patternBlock => patternBlock.id === nextPatternBlock.id
+        )
+      ) {
+        return previousPatternBlocks;
+      }
+
+      return [...previousPatternBlocks, nextPatternBlock];
+    });
+  };
+
+  const removePatternBlock = (blockId: string) => {
+    setPatternBlocks(previousPatternBlocks =>
+      previousPatternBlocks.filter(patternBlock => patternBlock.id !== blockId)
+    );
+
+    setSelectedPatternIds(previousSelectedPatternIds => {
+      if (!previousSelectedPatternIds.has(blockId)) {
+        return previousSelectedPatternIds;
+      }
+
+      const nextSelectedPatternIds = new Set(previousSelectedPatternIds);
+      nextSelectedPatternIds.delete(blockId);
+
+      return nextSelectedPatternIds;
+    });
+  };
+
+  useEffect(() => {
+    if (!isOpen) {
+      didInitializeOpenDialogRef.current = false;
+
+      return;
+    }
+
+    if (didInitializeOpenDialogRef.current) return;
+
+    didInitializeOpenDialogRef.current = true;
+
+    setTargetSubShelfId(
+      typeof parsedInitialPayload.targetSubShelfId === "string"
+        ? parsedInitialPayload.targetSubShelfId
+        : ""
+    );
+    setTemplateName(
+      typeof parsedInitialPayload.template?.name === "string"
+        ? parsedInitialPayload.template.name
+        : t("workspace.payloadEditor.defaultBlockPackName")
+    );
+    setTemplatePattern(
+      parsedInitialPayload.pattern &&
+        typeof parsedInitialPayload.pattern === "object"
+        ? parsedInitialPayload.pattern
+        : {}
+    );
+    setRawPayload(JSON.stringify(parsedInitialPayload, null, 2));
+    setSelectedPatternIds(new Set());
+    const nextPatternBlocks: PatternBlock[] = [];
+    const blockStack = Array.isArray(parsedInitialPayload.template?.blocks)
+      ? [...parsedInitialPayload.template.blocks]
+      : [];
+
+    while (blockStack.length > 0) {
+      const rawBlock = blockStack.shift();
+      const block = rawBlock?.arborizedEditableBlock ?? rawBlock;
+
+      if (!block) continue;
+
+      if (block.props?.template === true) {
+        nextPatternBlocks.push({
+          id: block.id ?? crypto.randomUUID(),
+          type: block.type ?? "block",
+          props: block.props ?? {},
+          label: Array.isArray(block.content)
+            ? block.content
+                .map((content: any) => content.text ?? "")
+                .join("")
+                .trim()
+            : "",
+        });
+      }
+
+      if (Array.isArray(block.children)) blockStack.unshift(...block.children);
+    }
+
+    setPatternBlocks(nextPatternBlocks);
+    setPayloadPreview(JSON.stringify(parsedInitialPayload, null, 2));
+
+    const templateBlocks =
+      purpose === RoutineTaskPurpose.CreateBlockPack &&
+      Array.isArray(parsedInitialPayload.template?.blocks)
+        ? (parsedInitialPayload.template.blocks as Array<{
+            arborizedEditableBlock?: unknown;
+          }>)
+        : [];
+
+    const loadedBlocks = templateBlocks.map(
+      (rawBlock: { arborizedEditableBlock?: unknown }) =>
+        rawBlock.arborizedEditableBlock ?? rawBlock
+    );
+
+    const blocks = loadedBlocks.filter(
+      (block: { id?: unknown }) =>
+        typeof block.id === "string" && block.id.trim().length > 0
+    );
+
+    if (blocks.length === 0) {
+      blocks.push({
+        id: crypto.randomUUID(),
+        type: "paragraph",
+        content: [],
+      });
+    }
+
+    editor.replaceBlocks(
+      editor.document.map(block => block.id),
+      blocks
+    );
+
+    setEditorVersion(version => version + 1);
+  }, [editor, isOpen, parsedInitialPayload, purpose]);
+
+  useEffect(() => {
+    if (!isOpen || !usesBlockLiteEditor) return;
+
+    return editor.onChange(() => {
+      setEditorVersion(version => version + 1);
+    });
+  }, [editor, isOpen, purpose, usesBlockLiteEditor]);
+
+  const createEditableBlock = (block: any): any => {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    const isTemplateBlock = patternBlocks.some(
+      patternBlock => patternBlock.id === block.id
+    );
+
+    return {
+      id: uuidRegex.test(block.id) ? block.id : crypto.randomUUID(),
+      type: block.type,
+      props: isTemplateBlock
+        ? { ...(block.props ?? {}), template: true }
+        : (block.props ?? {}),
+      content: block.content ?? [],
+      children: Array.isArray(block.children)
+        ? block.children.map((child: any) => createEditableBlock(child))
+        : [],
+    };
+  };
+
+  const createBlockPayload = async () => {
+    const jsonBlob = new Blob([JSON.stringify(editor.document)], {
+      type: "application/json",
+    });
+    const blocks = JSON.parse(await jsonBlob.text());
+
+    const editableBlocks = blocks.map((block: any) =>
+      createEditableBlock(block)
+    );
+
+    if (purpose === RoutineTaskPurpose.CreateBlockPack) {
+      const templateBlocks = editableBlocks.map(
+        (block: any, index: number) => ({
+          clientId: block.id,
+          prevClientId: index === 0 ? null : editableBlocks[index - 1].id,
+          arborizedEditableBlock: block,
+        })
+      );
+
+      return {
+        targetSubShelfId,
+        template: {
+          name:
+            templateName.trim() ||
+            t("workspace.payloadEditor.defaultBlockPackName"),
+          icon: null,
+          headerBackgroundURL: null,
+          blocks: templateBlocks,
+        },
+        ...(Object.keys(templatePattern).length > 0 && {
+          pattern: templatePattern,
+        }),
+      };
+    }
+
+    return {};
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let isCanceled = false;
+    void (async () => {
+      if (usesBlockLiteEditor) {
+        const payload = JSON.stringify(await createBlockPayload(), null, 2);
+
+        if (!isCanceled) setPayloadPreview(payload);
+
+        return;
+      }
+
+      try {
+        setPayloadPreview(JSON.stringify(JSON.parse(rawPayload), null, 2));
+      } catch {
+        setPayloadPreview(rawPayload);
+      }
+    })();
+
+    return () => {
+      isCanceled = true;
+    };
+  }, [
+    editorVersion,
+    isOpen,
+    patternBlocks,
+    rawPayload,
+    targetSubShelfId,
+    templateName,
+    templatePattern,
+    usesBlockLiteEditor,
+  ]);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
+      <DialogContent
+        id="block-pack-payload-editor-dialog"
+        ref={setDialogElement}
+        className={
+          usesPayloadSidebar
+            ? "notegic-block-editor z-[180] h-[92dvh] max-h-[92dvh] !w-[min(1600px,97vw)] !max-w-none flex flex-col gap-0 overflow-hidden rounded-sm bg-card p-0 md:h-auto"
+            : "max-h-[90vh] overflow-visible rounded-sm bg-card sm:max-w-xl"
+        }
+      >
+        <DialogHeader
+          className={
+            usesPayloadSidebar ? "shrink-0 border-b bg-secondary px-5 py-4" : ""
+          }
+        >
+          <DialogTitle>{t("workspace.payloadEditor.title")}</DialogTitle>
+          <DialogDescription>
+            {t("workspace.payloadEditor.generatedJson", {
+              purpose: `${t(routineTaskPurposeTKeys[purpose].action)} · ${t(routineTaskPurposeTKeys[purpose].target)}`,
+            })}
+          </DialogDescription>
+        </DialogHeader>
+
+        {usesPayloadSidebar ? (
+          <div className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)_minmax(0,1fr)] grid-cols-1 overflow-hidden md:grid-rows-1 md:grid-cols-[minmax(0,500px)_minmax(0,1fr)]">
+            <CreateBlockPackPayloadEditorSidebar
+              search={search}
+              purpose={purpose}
+              targetSubShelfId={targetSubShelfId}
+              setTargetSubShelfId={setTargetSubShelfId}
+              templateName={templateName}
+              setTemplateName={setTemplateName}
+              templatePattern={templatePattern}
+              setTemplatePattern={setTemplatePattern}
+              patternBlocks={livePatternBlocks}
+              availablePatternBlocks={availablePatternBlocks}
+              setPatternBlocks={setPatternBlocks}
+              onAddPatternBlock={addPatternBlock}
+              selectedPatternIds={selectedPatternIds}
+              setSelectedPatternIds={setSelectedPatternIds}
+              payloadPreview={payloadPreview}
+            />
+            {usesBlockLiteEditor ? (
+              dialogElement && (
+                <CreateBlockPackPayloadTemplateEditor
+                  editor={editor}
+                  portalElement={dialogElement}
+                  purpose={purpose}
+                  payloadPreview={payloadPreview}
+                  patternBlockIds={
+                    new Set(patternBlocks.map(patternBlock => patternBlock.id))
+                  }
+                  onAddPatternBlock={addPatternBlock}
+                  onRemovePatternBlock={removePatternBlock}
+                  onClose={onClose}
+                  onConfirm={onConfirm}
+                  isSaveDisabled={
+                    purpose === RoutineTaskPurpose.CreateBlockPack &&
+                    targetSubShelfId.trim().length === 0
+                  }
+                />
+              )
+            ) : (
+              <main className="flex max-h-[72vh] min-h-0 flex-col overflow-hidden bg-card">
+                <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                  <Label>{t("workspace.payloadEditor.payloadPreview")}</Label>
+                  <pre className="mt-2 min-h-64 whitespace-pre-wrap break-words rounded-sm border bg-background p-3 font-mono text-xs">
+                    {payloadPreview}
+                  </pre>
+                </div>
+                <DialogFooter className="min-h-10 border-t bg-secondary px-4 py-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      onConfirm(payloadPreview);
+                      onClose();
+                    }}
+                  >
+                    {t("common.save")}
+                  </Button>
+                </DialogFooter>
+              </main>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="flex flex-col gap-2">
+              <Label>{t("workspace.payloadEditor.rawJsonPayload")}</Label>
+              <Textarea
+                value={rawPayload}
+                onChange={event => setRawPayload(event.currentTarget.value)}
+                className="min-h-64 font-mono text-xs"
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="destructive" onClick={onClose}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  JSON.parse(payloadPreview);
+                  onConfirm(
+                    JSON.stringify(JSON.parse(payloadPreview), null, 2)
+                  );
+                  onClose();
+                }}
+              >
+                {t("common.confirm")}
+              </Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+export default CreateBlockPackPayloadEditor;

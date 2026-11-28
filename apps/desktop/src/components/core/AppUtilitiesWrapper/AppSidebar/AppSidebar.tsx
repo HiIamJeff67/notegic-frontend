@@ -1,20 +1,18 @@
-import { useStationRoutineSidebar } from "@shared/api/hooks/react/StationRoutineSidebarProvider";
-import { useShelfItem } from "@shared/api/hooks/react/useShelfItem";
-import { useGetMyRoutinesByStationId } from "@shared/api/hooks/routine.hook";
-import { ItemType } from "@shared/api/interfaces/enums/itemType.enum";
-import { WorkspaceSidebar } from "@shared/components/commons/WorkspaceSidebar/WorkspaceSidebar";
-import AvatarIcon from "@shared/components/icons/AvatarIcon";
+import { useShelfItem } from "@packages/api/hooks/react/useShelfItem";
+import { useGetMyRoutinesByStationId } from "@packages/api/hooks/routine.hook";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import AvatarIcon from "@packages/components/icons/AvatarIcon";
 import {
   BlockPackIcon,
   MaterialIcon,
   RoutineIcon,
   StationIcon,
-} from "@shared/components/icons/WorkspaceEntityIcons";
+} from "@packages/components/icons/WorkspaceEntityIcons";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from "@shared/components/shadcn/collapsible";
+} from "@packages/components/shadcn/collapsible";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -26,7 +24,7 @@ import {
   ContextMenuSubContent,
   ContextMenuSubTrigger,
   ContextMenuTrigger,
-} from "@shared/components/shadcn/context-menu";
+} from "@packages/components/shadcn/context-menu";
 import {
   SidebarMenu,
   SidebarMenuButton,
@@ -35,8 +33,10 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
   useSidebar,
-} from "@shared/components/shadcn/sidebar";
-import { useTranslation } from "@shared/hooks/useTranslation";
+} from "@packages/components/shadcn/sidebar";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import { useNavigate } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import {
@@ -47,10 +47,14 @@ import {
   LogIn,
   PackagePlus,
   Pencil,
+  SquarePen,
   Trash2,
   UserRoundPlus,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
+import { useUser } from "@/hooks/useUser";
+import { useWindow } from "@/hooks/useWindow";
 import { GetMyRoutinesByStationId } from "../../../../api/functions/routine.function";
 import { setAccessToken } from "../../../../api/tokens/accessToken";
 import { useModal } from "../../../../hooks/useModal";
@@ -60,69 +64,112 @@ import {
   startNativeRegister,
 } from "../../../../invocations/nativeAuth.invocation";
 import { useDesktopSession } from "../../../../providers/DesktopSessionProvider";
+import { NotificationPopover } from "../../../popovers/NotificationPopover";
+import {
+  WorkspaceSidebar,
+  type WorkspaceSidebarProps,
+} from "../WorkspaceSidebar/WorkspaceSidebar";
 
-export function AppSidebar() {
+export function AppSidebar({
+  sidebarResize,
+}: {
+  sidebarResize: NonNullable<WorkspaceSidebarProps["resize"]>;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const session = useDesktopSession();
-  const account = session.account;
-  const [createRootSignal, setCreateRootSignal] = useState(0);
-  const [createStationSignal, setCreateStationSignal] = useState(0);
-  const [createTagSignal, setCreateTagSignal] = useState(0);
+  const window = useWindow();
+  const userManager = useUser();
+  const account = session.client ? session.account : null;
+  const accountName =
+    userManager.userData?.displayName ||
+    account?.displayName ||
+    userManager.userData?.name ||
+    account?.name ||
+    t("workspace.navigation.userName");
+  const modal = useModal();
+  const openCreateRootShelf = useRef<(() => void) | null>(null);
 
   return (
     <WorkspaceSidebar
+      titleBar={
+        <div
+          className="w-full shrink-0"
+          style={{ height: "var(--desktop-titlebar-height)" }}
+        />
+      }
+      collapsible="offcanvas"
+      headerTrigger={false}
+      resize={sidebarResize}
+      onContentMouseDown={window.onDragRegionMouseDown}
       dashboardLabel={t("workspace.navigation.dashboard")}
       onDashboard={() => void navigate({ to: "/app/dashboard" })}
       routinesLabel={t("workspace.navigation.routinesOverview")}
       onRoutines={
         account ? () => void navigate({ to: "/app/routines" }) : undefined
       }
+      trashLabel={t("workspace.navigation.trash")}
+      onTrash={account ? () => void navigate({ to: "/app/trash" }) : undefined}
+      reportLabel={t("workspace.navigation.report")}
+      onReport={
+        account ? () => void navigate({ to: "/app/report" }) : undefined
+      }
       shelvesLabel={t("workspace.navigation.shelves")}
       createShelfLabel={t("workspace.navigation.createRootShelf")}
       onCreateShelf={
-        account ? () => setCreateRootSignal(value => value + 1) : undefined
+        account ? () => openCreateRootShelf.current?.() : undefined
       }
       shelfMenu={
-        account ? <DesktopShelfMenu createSignal={createRootSignal} /> : null
+        account ? (
+          <DesktopShelfMenu openCreateRootShelf={openCreateRootShelf} />
+        ) : null
       }
       stationsLabel={t("workspace.navigation.stations")}
       createStationLabel={t("workspace.navigation.createStation")}
       onCreateStation={
-        account ? () => setCreateStationSignal(value => value + 1) : undefined
+        account ? () => modal.open("CreateStationDialog", {}) : undefined
       }
-      stationMenu={
-        account ? (
-          <DesktopStationMenu createSignal={createStationSignal} />
-        ) : null
-      }
+      stationMenu={account ? <DesktopStationMenu /> : null}
       routineTagsLabel={t("workspace.navigation.routineTags")}
       createRoutineTagLabel={t("workspace.navigation.createRoutineTag")}
       onCreateRoutineTag={
-        account ? () => setCreateTagSignal(value => value + 1) : undefined
+        account ? () => modal.open("CreateRoutineTagDialog", {}) : undefined
       }
-      routineTagMenu={
-        account ? (
-          <DesktopRoutineTagMenu createSignal={createTagSignal} />
-        ) : null
-      }
+      routineTagMenu={account ? <DesktopRoutineTagMenu /> : null}
       account={
         account
           ? {
-              name: account.displayName || account.name,
-              status: account.email,
+              name: accountName,
+              status:
+                userManager.userData?.status ||
+                t("workspace.navigation.offline"),
               avatar: (
                 <AvatarIcon
-                  avatarURL={null}
-                  fallbackText={account.displayName || account.name}
+                  avatarURL={
+                    userManager.userInfo?.avatarURL ||
+                    userManager.userData?.avatarURL ||
+                    null
+                  }
+                  fallbackText={accountName}
                   size={30}
                 />
               ),
             }
           : undefined
       }
+      notifications={
+        account && !session.offline
+          ? mobile => <NotificationPopover mobile={mobile} />
+          : undefined
+      }
       settingsLabel={t("workspace.navigation.settings")}
+      onAccount={
+        account
+          ? () => void navigate({ to: "/app/setting/account" })
+          : undefined
+      }
       accountLabel={t("workspace.navigation.account")}
+      onPreferences={() => void navigate({ to: "/app/setting/preferences" })}
       preferencesLabel={t("workspace.navigation.preferences")}
       logoutLabel={t("auth.logout")}
       onLogout={
@@ -143,6 +190,7 @@ const SignedOutMenu = () => {
   const { t } = useTranslation();
   const sidebar = useSidebar();
   const expanded = sidebar.open || sidebar.isMobile;
+
   return (
     <SidebarMenu className={expanded ? "px-1 py-1" : "items-center px-1 py-1"}>
       <SidebarMenuItem>
@@ -150,7 +198,11 @@ const SignedOutMenu = () => {
           className={`flex w-full items-center select-none hover:bg-primary ${
             expanded ? "justify-start" : "justify-center"
           }`}
-          onClick={() => void startNativeLogin()}
+          onClick={() =>
+            void startNativeLogin().catch(error =>
+              toast.error(tError(error, t))
+            )
+          }
         >
           <LogIn />
           {expanded ? (
@@ -163,7 +215,11 @@ const SignedOutMenu = () => {
           className={`flex w-full items-center select-none hover:bg-primary ${
             expanded ? "justify-start" : "justify-center"
           }`}
-          onClick={() => void startNativeRegister()}
+          onClick={() =>
+            void startNativeRegister().catch(error =>
+              toast.error(tError(error, t))
+            )
+          }
         >
           <UserRoundPlus />
           {expanded ? (
@@ -209,25 +265,35 @@ const NameField = ({
   </div>
 );
 
-const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
+const DesktopShelfMenu = ({
+  openCreateRootShelf,
+}: {
+  openCreateRootShelf: { current: (() => void) | null };
+}) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const modal = useModal();
   const shelfItem = useShelfItem();
-  const seenSignal = useRef(0);
   const shelves = shelfItem.shelvesRef.current;
 
-  useEffect(() => {
-    if (createSignal === seenSignal.current) return;
-    seenSignal.current = createSignal;
+  openCreateRootShelf.current = () => {
     modal.open("CreateShelfItemDialog", {
       dialogHeader: t("workspace.navigation.createRootShelfDialog"),
       dialogDescription: t("workspace.navigation.typeRootShelfName"),
       inputPlaceholder: t("workspace.navigation.typeNewName"),
       onCancel: modal.close,
-      onCreate: name => shelfItem.createRootShelf(name),
+      onCreate: async name => {
+        try {
+          await shelfItem.createRootShelf(name);
+          toast.success(
+            t("workspace.notifications.created", { name: name.trim() })
+          );
+        } catch (error) {
+          toast.error(tError(error, t));
+        }
+      },
     });
-  }, [createSignal, modal, shelfItem, t]);
+  };
 
   return (
     <SidebarMenu>
@@ -248,13 +314,7 @@ const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
                   <CollapsibleTrigger asChild>
                     <SidebarMenuButton
                       className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap"
-                      onClick={() => {
-                        shelfItem.toggleRootShelf(shelf.id);
-                        void navigate({
-                          to: "/app/shelves/$rootShelfId",
-                          params: { rootShelfId: shelf.id },
-                        });
-                      }}
+                      onClick={() => shelfItem.toggleRootShelf(shelf.id)}
                     >
                       {shelf.open ? <ChevronDownIcon /> : <ChevronRightIcon />}
                       <span>{shelf.name}</span>
@@ -265,20 +325,17 @@ const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
                   <ContextMenuLabel>{t("workspace.menu.add")}</ContextMenuLabel>
                   <ContextMenuGroup>
                     <ContextMenuItem
-                      onSelect={() =>
-                        modal.open("CreateShelfItemDialog", {
-                          dialogHeader: t("workspace.menu.newSubShelf"),
-                          dialogDescription: t(
-                            "workspace.navigation.typeNewName"
-                          ),
-                          inputPlaceholder: t(
-                            "workspace.navigation.typeNewName"
-                          ),
-                          onCancel: modal.close,
-                          onCreate: name =>
-                            shelfItem.createSubShelf(shelf.id, name),
-                        })
-                      }
+                      onSelect={() => {
+                        const name = t("workspace.menu.newSubShelf");
+                        void shelfItem
+                          .createSubShelf(shelf.id, name)
+                          .then(() =>
+                            toast.success(
+                              t("workspace.notifications.created", { name })
+                            )
+                          )
+                          .catch(error => toast.error(tError(error, t)));
+                      }}
                     >
                       <FolderPlus className="mr-2 size-4" />
                       {t("workspace.menu.subShelf")}
@@ -299,7 +356,11 @@ const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
                     </ContextMenuItem>
                     <ContextMenuItem
                       className="text-destructive focus:text-destructive"
-                      onSelect={() => void shelfItem.deleteRootShelf(shelf.id)}
+                      onSelect={() =>
+                        void shelfItem
+                          .deleteRootShelf(shelf.id)
+                          .catch(error => toast.error(tError(error, t)))
+                      }
                     >
                       <Trash2 className="mr-2 size-4" />
                       {t("workspace.menu.delete")}
@@ -311,185 +372,218 @@ const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
             <CollapsibleContent>
               <SidebarMenuSub>
                 {shelf.subShelves.map(subShelf => (
-                  <SidebarMenuItem key={subShelf.id}>
-                    {shelfItem.editingId === subShelf.id ? (
-                      <NameField
-                        label={t("workspace.navigation.typeNewName")}
-                        value={shelfItem.editName}
-                        onChange={shelfItem.setEditName}
-                        onSubmit={() => void shelfItem.renameEditing()}
-                        onCancel={shelfItem.cancelRenaming}
-                      />
-                    ) : (
-                      <ContextMenu>
-                        <ContextMenuTrigger asChild>
-                          <SidebarMenuButton className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap">
-                            <ChevronRightIcon />
-                            <span>{subShelf.name}</span>
-                          </SidebarMenuButton>
-                        </ContextMenuTrigger>
-                        <ContextMenuContent>
-                          <ContextMenuLabel>
-                            {t("workspace.menu.add")}
-                          </ContextMenuLabel>
-                          <ContextMenuGroup>
-                            <ContextMenuSub>
-                              <ContextMenuSubTrigger>
-                                <PackagePlus className="mr-2 size-4" />
-                                {t("workspace.menu.items")}
-                              </ContextMenuSubTrigger>
-                              <ContextMenuSubContent>
-                                <ContextMenuItem
-                                  onSelect={() =>
-                                    modal.open("CreateShelfItemDialog", {
-                                      dialogHeader: t(
+                  <Collapsible
+                    key={subShelf.id}
+                    open={subShelf.open ?? false}
+                    onOpenChange={() =>
+                      shelfItem.toggleSubShelf(shelf.id, subShelf.id)
+                    }
+                    asChild
+                  >
+                    <SidebarMenuItem>
+                      {shelfItem.editingId === subShelf.id ? (
+                        <NameField
+                          label={t("workspace.navigation.typeNewName")}
+                          value={shelfItem.editName}
+                          onChange={shelfItem.setEditName}
+                          onSubmit={() => void shelfItem.renameEditing()}
+                          onCancel={shelfItem.cancelRenaming}
+                        />
+                      ) : (
+                        <ContextMenu>
+                          <ContextMenuTrigger asChild>
+                            <CollapsibleTrigger asChild>
+                              <SidebarMenuButton className="group/sub-shelf w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap">
+                                <ChevronRightIcon className="group-aria-expanded/sub-shelf:rotate-90" />
+                                <span>{subShelf.name}</span>
+                              </SidebarMenuButton>
+                            </CollapsibleTrigger>
+                          </ContextMenuTrigger>
+                          <ContextMenuContent>
+                            <ContextMenuLabel>
+                              {t("workspace.menu.add")}
+                            </ContextMenuLabel>
+                            <ContextMenuGroup>
+                              <ContextMenuSub>
+                                <ContextMenuSubTrigger>
+                                  <PackagePlus className="mr-2 size-4" />
+                                  {t("workspace.menu.items")}
+                                </ContextMenuSubTrigger>
+                                <ContextMenuSubContent>
+                                  <ContextMenuItem
+                                    onSelect={() => {
+                                      const name = t(
                                         "workspace.menu.newMaterial"
-                                      ),
-                                      dialogDescription: t(
-                                        "workspace.navigation.typeNewName"
-                                      ),
-                                      inputPlaceholder: t(
-                                        "workspace.navigation.typeNewName"
-                                      ),
-                                      onCancel: modal.close,
-                                      onCreate: name =>
-                                        shelfItem.createItem(
+                                      );
+                                      void shelfItem
+                                        .createItem(
                                           shelf.id,
                                           subShelf.id,
                                           name,
                                           ItemType.Material
-                                        ),
-                                    })
-                                  }
-                                >
-                                  <MaterialIcon className="mr-2 size-4" />
-                                  {t("workspace.menu.material")}
-                                </ContextMenuItem>
-                                <ContextMenuItem
-                                  onSelect={() =>
-                                    modal.open("CreateShelfItemDialog", {
-                                      dialogHeader: t(
+                                        )
+                                        .then(() =>
+                                          toast.success(
+                                            t(
+                                              "workspace.notifications.created",
+                                              {
+                                                name,
+                                              }
+                                            )
+                                          )
+                                        )
+                                        .catch(error =>
+                                          toast.error(tError(error, t))
+                                        );
+                                    }}
+                                  >
+                                    <MaterialIcon className="mr-2 size-4" />
+                                    {t("workspace.menu.material")}
+                                  </ContextMenuItem>
+                                  <ContextMenuItem
+                                    onSelect={() => {
+                                      const name = t(
                                         "workspace.menu.newBlockPack"
-                                      ),
-                                      dialogDescription: t(
-                                        "workspace.navigation.typeNewName"
-                                      ),
-                                      inputPlaceholder: t(
-                                        "workspace.navigation.typeNewName"
-                                      ),
-                                      onCancel: modal.close,
-                                      onCreate: name =>
-                                        shelfItem.createItem(
+                                      );
+                                      void shelfItem
+                                        .createItem(
                                           shelf.id,
                                           subShelf.id,
                                           name,
                                           ItemType.BlockPack
-                                        ),
-                                    })
-                                  }
-                                >
-                                  <BlockPackIcon className="mr-2 size-4" />
-                                  {t("workspace.menu.blockPack")}
-                                </ContextMenuItem>
-                              </ContextMenuSubContent>
-                            </ContextMenuSub>
-                          </ContextMenuGroup>
-                          <ContextMenuSeparator />
-                          <ContextMenuLabel>
-                            {t("workspace.menu.edit")}
-                          </ContextMenuLabel>
-                          <ContextMenuGroup>
-                            <ContextMenuItem
-                              onSelect={() =>
-                                shelfItem.startRenaming(
-                                  subShelf.id,
-                                  subShelf.name
-                                )
-                              }
-                            >
-                              <Pencil className="mr-2 size-4" />
-                              {t("workspace.menu.rename")}
-                            </ContextMenuItem>
-                            <ContextMenuItem
-                              className="text-destructive focus:text-destructive"
-                              onSelect={() =>
-                                void shelfItem.deleteSubShelf(
-                                  shelf.id,
-                                  subShelf.id
-                                )
-                              }
-                            >
-                              <Trash2 className="mr-2 size-4" />
-                              {t("workspace.menu.delete")}
-                            </ContextMenuItem>
-                          </ContextMenuGroup>
-                        </ContextMenuContent>
-                      </ContextMenu>
-                    )}
-                    {subShelf.items.map(item => (
-                      <SidebarMenuItem key={item.id}>
-                        {shelfItem.editingId === item.id ? (
-                          <NameField
-                            label={t("workspace.navigation.typeNewName")}
-                            value={shelfItem.editName}
-                            onChange={shelfItem.setEditName}
-                            onSubmit={() => void shelfItem.renameEditing()}
-                            onCancel={shelfItem.cancelRenaming}
-                          />
-                        ) : (
-                          <ContextMenu>
-                            <ContextMenuTrigger asChild>
-                              <SidebarMenuButton
-                                className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap"
-                                onClick={() =>
-                                  void navigate({
-                                    to:
-                                      item.type === ItemType.BlockPack
-                                        ? "/app/block-packs/$blockPackId"
-                                        : "/app/materials/$materialId",
-                                    params:
-                                      item.type === ItemType.BlockPack
-                                        ? { blockPackId: item.id }
-                                        : { materialId: item.id },
-                                  })
+                                        )
+                                        .then(() =>
+                                          toast.success(
+                                            t(
+                                              "workspace.notifications.created",
+                                              {
+                                                name,
+                                              }
+                                            )
+                                          )
+                                        )
+                                        .catch(error =>
+                                          toast.error(tError(error, t))
+                                        );
+                                    }}
+                                  >
+                                    <BlockPackIcon className="mr-2 size-4" />
+                                    {t("workspace.menu.blockPack")}
+                                  </ContextMenuItem>
+                                </ContextMenuSubContent>
+                              </ContextMenuSub>
+                            </ContextMenuGroup>
+                            <ContextMenuSeparator />
+                            <ContextMenuLabel>
+                              {t("workspace.menu.edit")}
+                            </ContextMenuLabel>
+                            <ContextMenuGroup>
+                              <ContextMenuItem
+                                onSelect={() =>
+                                  shelfItem.startRenaming(
+                                    subShelf.id,
+                                    subShelf.name
+                                  )
                                 }
                               >
-                                <span>{item.name}</span>
-                              </SidebarMenuButton>
-                            </ContextMenuTrigger>
-                            <ContextMenuContent>
-                              <ContextMenuLabel>
-                                {t("workspace.menu.edit")}
-                              </ContextMenuLabel>
-                              <ContextMenuGroup>
-                                <ContextMenuItem
-                                  onSelect={() =>
-                                    shelfItem.startRenaming(item.id, item.name)
-                                  }
-                                >
-                                  <Pencil className="mr-2 size-4" />
-                                  {t("workspace.menu.rename")}
-                                </ContextMenuItem>
-                                <ContextMenuItem
-                                  className="text-destructive focus:text-destructive"
-                                  onSelect={() =>
-                                    void shelfItem.deleteItem(
-                                      shelf.id,
-                                      subShelf.id,
-                                      item.id
+                                <Pencil className="mr-2 size-4" />
+                                {t("workspace.menu.rename")}
+                              </ContextMenuItem>
+                              <ContextMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onSelect={() =>
+                                  void shelfItem
+                                    .deleteSubShelf(shelf.id, subShelf.id)
+                                    .catch(error =>
+                                      toast.error(tError(error, t))
                                     )
+                                }
+                              >
+                                <Trash2 className="mr-2 size-4" />
+                                {t("workspace.menu.delete")}
+                              </ContextMenuItem>
+                            </ContextMenuGroup>
+                          </ContextMenuContent>
+                        </ContextMenu>
+                      )}
+                      <CollapsibleContent>
+                        <SidebarMenuSub>
+                          {subShelf.items.map(item => (
+                            <SidebarMenuItem key={item.id}>
+                              {shelfItem.editingId === item.id ? (
+                                <NameField
+                                  label={t("workspace.navigation.typeNewName")}
+                                  value={shelfItem.editName}
+                                  onChange={shelfItem.setEditName}
+                                  onSubmit={() =>
+                                    void shelfItem.renameEditing()
                                   }
-                                >
-                                  <Trash2 className="mr-2 size-4" />
-                                  {t("workspace.menu.delete")}
-                                </ContextMenuItem>
-                              </ContextMenuGroup>
-                            </ContextMenuContent>
-                          </ContextMenu>
-                        )}
-                      </SidebarMenuItem>
-                    ))}
-                  </SidebarMenuItem>
+                                  onCancel={shelfItem.cancelRenaming}
+                                />
+                              ) : (
+                                <ContextMenu>
+                                  <ContextMenuTrigger asChild>
+                                    <SidebarMenuButton
+                                      className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap"
+                                      onClick={() =>
+                                        void navigate({
+                                          to:
+                                            item.type === ItemType.BlockPack
+                                              ? "/app/block-packs/$blockPackId"
+                                              : "/app/materials/$materialId",
+                                          params:
+                                            item.type === ItemType.BlockPack
+                                              ? { blockPackId: item.id }
+                                              : { materialId: item.id },
+                                        })
+                                      }
+                                    >
+                                      <span>{item.name}</span>
+                                    </SidebarMenuButton>
+                                  </ContextMenuTrigger>
+                                  <ContextMenuContent>
+                                    <ContextMenuLabel>
+                                      {t("workspace.menu.edit")}
+                                    </ContextMenuLabel>
+                                    <ContextMenuGroup>
+                                      <ContextMenuItem
+                                        onSelect={() =>
+                                          shelfItem.startRenaming(
+                                            item.id,
+                                            item.name
+                                          )
+                                        }
+                                      >
+                                        <Pencil className="mr-2 size-4" />
+                                        {t("workspace.menu.rename")}
+                                      </ContextMenuItem>
+                                      <ContextMenuItem
+                                        className="text-destructive focus:text-destructive"
+                                        onSelect={() =>
+                                          void shelfItem
+                                            .deleteItem(
+                                              shelf.id,
+                                              subShelf.id,
+                                              item.id
+                                            )
+                                            .catch(error =>
+                                              toast.error(tError(error, t))
+                                            )
+                                        }
+                                      >
+                                        <Trash2 className="mr-2 size-4" />
+                                        {t("workspace.menu.delete")}
+                                      </ContextMenuItem>
+                                    </ContextMenuGroup>
+                                  </ContextMenuContent>
+                                </ContextMenu>
+                              )}
+                            </SidebarMenuItem>
+                          ))}
+                        </SidebarMenuSub>
+                      </CollapsibleContent>
+                    </SidebarMenuItem>
+                  </Collapsible>
                 ))}
               </SidebarMenuSub>
             </CollapsibleContent>
@@ -500,19 +594,13 @@ const DesktopShelfMenu = ({ createSignal }: { createSignal: number }) => {
   );
 };
 
-const DesktopStationMenu = ({ createSignal }: { createSignal: number }) => {
+const DesktopStationMenu = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const modal = useModal();
-  const sidebar = useStationRoutineSidebar();
-  const seenSignal = useRef(0);
+  const sidebar = useStationRoutine();
+  const inspector = useStationRoutine();
   const [openStationId, setOpenStationId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (createSignal === seenSignal.current) return;
-    seenSignal.current = createSignal;
-    modal.open("CreateStationDialog", {});
-  }, [createSignal, modal]);
 
   return (
     <SidebarMenu>
@@ -527,7 +615,7 @@ const DesktopStationMenu = ({ createSignal }: { createSignal: number }) => {
               <ContextMenuTrigger asChild>
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
-                    className="w-full rounded-sm pr-24"
+                    className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap"
                     onClick={() =>
                       void navigate({
                         to: "/app/stations/$stationId",
@@ -564,6 +652,17 @@ const DesktopStationMenu = ({ createSignal }: { createSignal: number }) => {
                   >
                     <StationIcon className="mr-2 size-4" />
                     {t("workspace.menu.viewInOverview")}
+                  </ContextMenuItem>
+                  <ContextMenuItem
+                    onSelect={() =>
+                      inspector.openInspector({
+                        type: "station",
+                        id: station.id,
+                      })
+                    }
+                  >
+                    <SquarePen className="mr-2 size-4" />
+                    {t("workspace.menu.openInspector")}
                   </ContextMenuItem>
                 </ContextMenuGroup>
                 <ContextMenuSeparator />
@@ -614,12 +713,13 @@ const StationRoutines = ({ stationId }: { stationId: string }) => {
   const routines = useGetMyRoutinesByStationId(GetMyRoutinesByStationId, {
     param: { stationId, areDeleted: false },
   });
+
   return (
     <SidebarMenuSub>
       {(routines.data?.data ?? []).map(routine => (
         <SidebarMenuSubItem key={routine.id}>
           <SidebarMenuSubButton
-            className="cursor-pointer select-none"
+            className="w-full overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-none"
             onClick={() =>
               void navigate({
                 to: "/app/routines/$routineId",
@@ -638,17 +738,8 @@ const StationRoutines = ({ stationId }: { stationId: string }) => {
   );
 };
 
-const DesktopRoutineTagMenu = ({ createSignal }: { createSignal: number }) => {
-  const { t } = useTranslation();
-  const modal = useModal();
-  const sidebar = useStationRoutineSidebar();
-  const seenSignal = useRef(0);
-
-  useEffect(() => {
-    if (createSignal === seenSignal.current) return;
-    seenSignal.current = createSignal;
-    modal.open("CreateRoutineTagDialog", {});
-  }, [createSignal, modal]);
+const DesktopRoutineTagMenu = () => {
+  const sidebar = useStationRoutine();
 
   return (
     <SidebarMenu>

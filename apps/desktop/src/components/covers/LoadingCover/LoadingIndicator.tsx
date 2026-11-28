@@ -18,6 +18,7 @@ interface LoadingIndicatorProps {
 const LoadingIndicator = ({ label }: LoadingIndicatorProps) => {
   const { t } = useTranslation();
   const loadingLabel = label ?? t("common.loading");
+
   return (
     <div
       className="flex flex-col items-center justify-center px-4 text-center"
@@ -63,4 +64,4 @@ const LoadingIndicator = ({ label }: LoadingIndicatorProps) => {
 
 export default LoadingIndicator;
 
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";

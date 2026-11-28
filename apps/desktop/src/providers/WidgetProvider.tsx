@@ -1,14 +1,14 @@
-import { useStateTrigger } from "@shared/hooks/useStateTrigger";
-import { tError } from "@shared/i18n/error";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
+import { tError } from "@packages/i18n/error";
 import {
   LocalStorage,
   LocalStorageKey,
-} from "@shared/lib/storage/localStorage";
-import toast from "@shared/components/toast/toast";
+} from "@packages/lib/storage/localStorage";
+import toast from "@packages/components/toast/toast";
 import { createContext, useCallback, useEffect, useRef } from "react";
 import { DashboardPreviewWidgets } from "../components/widgets/basic/basic";
 import { toWidget, Widget } from "../components/widgets/widget";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface WidgetContextType {
   hasChanged: boolean;
@@ -52,11 +52,13 @@ export const WidgetProvider = ({ children }: WidgetProviderProps) => {
       const widgetsEncoded = LocalStorage.getItemByKey(
         LocalStorageKey.dashboardWidgets
       );
+
       if (widgetsEncoded !== null) {
         try {
           widgetsRef.current = (JSON.parse(widgetsEncoded) as any[])
             .map(widget => {
               const previewWidget = DashboardPreviewWidgets[widget.name];
+
               if (
                 previewWidget !== undefined &&
                 (widget.name === "guide" || widget.name === "videoGuide")
@@ -66,14 +68,17 @@ export const WidgetProvider = ({ children }: WidgetProviderProps) => {
                     size.widthFrameCount === widget.size?.widthFrameCount &&
                     size.heightFrameCount === widget.size?.heightFrameCount
                 );
+
                 const wasFullWidth = widget.layoutMode === "full-width";
                 widget.availableSizes = previewWidget.availableSizes;
                 widget.minSize = previewWidget.minSize;
                 widget.maxSize = previewWidget.maxSize;
                 widget.layoutMode = undefined;
+
                 if (wasFullWidth || !sizeIsAvailable) {
                   widget.size = previewWidget.size;
                 }
+
                 if (
                   wasFullWidth ||
                   (widget.name === "videoGuide" &&
@@ -101,6 +106,7 @@ export const WidgetProvider = ({ children }: WidgetProviderProps) => {
         } catch (error) {
           toast.error(tError(error, t));
         }
+
         return;
       }
 
@@ -140,6 +146,7 @@ export const WidgetProvider = ({ children }: WidgetProviderProps) => {
   const replace = useCallback(
     (index: number, widget: Widget) => {
       if (index < 0 || index >= widgetsRef.current.length) return;
+
       widgetsRef.current[index] = widget;
       hasChangedRef.current = true;
       forceUpdate();
@@ -150,6 +157,7 @@ export const WidgetProvider = ({ children }: WidgetProviderProps) => {
   const update = useCallback(
     (index: number, field: keyof Widget, newValue: Widget[keyof Widget]) => {
       if (index < 0 || index >= widgetsRef.current.length) return;
+
       widgetsRef.current[index] = {
         ...widgetsRef.current[index],
         [field]: newValue,

@@ -36,6 +36,31 @@ describe("desktop shell boundary", () => {
     );
     expect(routerSource).not.toContain("@/pages");
     expect(routerSource).not.toContain("@/providers");
+    const config = readFileSync(
+      path.resolve(__dirname, "../../tsconfig.json"),
+      "utf8"
+    );
+    const vite = readFileSync(
+      path.resolve(__dirname, "../../vite.config.ts"),
+      "utf8"
+    );
+    expect(config).not.toContain("../web/src");
+    expect(vite).not.toContain("../web/src");
+    expect(vite).not.toContain("../web/assets");
+    expect(JSON.parse(config).compilerOptions.paths["@/*"]).toEqual([
+      "./src/*",
+    ]);
+    expect(vite).toContain('"@": path.resolve(desktopRoot, "src")');
+    const escapingImports = sourceFiles(sourceRoot).flatMap(file => {
+      const source = readFileSync(file, "utf8");
+      return [...source.matchAll(/["'](@\/[^"']+)["']/g)].flatMap(match => {
+        const target = path.resolve(sourceRoot, match[1].slice(2));
+        return target.startsWith(`${sourceRoot}${path.sep}`)
+          ? []
+          : [path.relative(sourceRoot, file)];
+      });
+    });
+    expect(escapingImports).toEqual([]);
     expect(routerSource).not.toContain("LoginPage");
     expect(routerSource).not.toContain("HomePage");
   });

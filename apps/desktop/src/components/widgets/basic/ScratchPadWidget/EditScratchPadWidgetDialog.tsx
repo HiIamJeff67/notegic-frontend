@@ -1,6 +1,6 @@
-import { DeferredSuspense } from "@shared/components/commons/DeferredSuspense/DeferredSuspense";
+import { DeferredSuspense } from "@packages/components/commons/DeferredSuspense/DeferredSuspense";
 import { Dispatch, lazy, SetStateAction } from "react";
-import { useTranslation } from "@shared/hooks/useTranslation";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialog,
   EditWidgetDialogContentSkeleton,
@@ -25,6 +25,7 @@ const EditScratchPadWidgetDialog = ({
   setSetting,
 }: EditScratchPadWidgetDialogProps) => {
   const { t } = useTranslation();
+
   return (
     <EditWidgetDialog open={open} onOpenChange={onOpenChange}>
       <DeferredSuspense

@@ -1,59 +1,80 @@
-import { StationRoutineSidebarProvider } from "@shared/api/hooks/react/StationRoutineSidebarProvider";
-import { getQueryClient } from "@shared/api/queryClient";
-import { SidebarProvider } from "@shared/components/shadcn/sidebar";
-import { ThemeProvider } from "@shared/hooks/providers/ThemeProvider";
+import { getQueryClient } from "@packages/api/queryClient";
+import { LoadingProvider } from "@packages/components/providers/LoadingProvider";
+import { BackgroundImagesProvider } from "@packages/hooks/providers/BackgroundImagesProvider";
+import { ThemeProvider } from "@packages/hooks/providers/ThemeProvider";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Outlet } from "@tanstack/react-router";
+import { Outlet, useRouterState } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import {
-  CreateRoutineTag,
-  GetAllMyRoutineTags,
-} from "../../api/functions/routineTag.function";
-import {
-  CreateStation,
-  DeleteMyStationById,
-  GetAllMyStations,
-} from "../../api/functions/station.function";
+import SettingsSheet from "@/components/sheets/SettingsSheet/SettingsSheet";
+import { AppRouterProvider } from "@/providers/AppRouterProvider";
+import { SettingsDisplayProvider } from "@/providers/SettingsDisplayProvider";
+import { StationRoutineProvider } from "@/providers/StationRoutineProvider/StationRoutineProvider";
+import { UserProvider } from "@/providers/UserProvider";
 import AppUtilitiesWrapper from "../../components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
-import { BackgroundImagesProvider } from "../../providers/BackgroundImagesProvider";
+import StationRoutineInspectorHost from "../../components/inspectors/StationRoutineInspectorHost";
 import {
   DesktopSessionProvider,
   useDesktopSession,
 } from "../../providers/DesktopSessionProvider";
-import { LoadingProvider } from "../../providers/LoadingProvider";
+import { GraphQLProvider } from "../../providers/GraphQLProvider";
 import { LocalPreferencesProvider } from "../../providers/LocalPreferencesProvider";
 import { ModalProvider } from "../../providers/ModalProvider";
 import { ShelfItemProvider } from "../../providers/ShelfItemProvider";
 
-const AppFrame = ({ children }: { children: ReactNode }) => (
-  <SidebarProvider className="h-full min-h-0">
-    <AppUtilitiesWrapper>{children}</AppUtilitiesWrapper>
-  </SidebarProvider>
-);
-
 const SignedInFrame = ({ children }: { children: ReactNode }) => {
   const session = useDesktopSession();
+  const path = useRouterState({ select: state => state.location.pathname });
+  const { t } = useTranslation();
+
   if (!session.client || !session.account) {
-    return <AppFrame>{children}</AppFrame>;
+    return (
+      <ModalProvider>
+        <UserProvider>
+          <AppUtilitiesWrapper>
+            {path === "/app/dashboard" ? (
+              children
+            ) : (
+              <main className="p-6">
+                <h1>{t("auth.login")}</h1>
+              </main>
+            )}
+          </AppUtilitiesWrapper>
+        </UserProvider>
+      </ModalProvider>
+    );
   }
+
   return (
-    <ShelfItemProvider
+    <GraphQLProvider
+      key={session.account.publicId}
       client={session.client}
-      owner={session.account}
-      onObservedUser={session.setAccount}
+      ownerPublicId={session.account.publicId}
+      offline={session.offline}
     >
-      <StationRoutineSidebarProvider
-        getAllStations={GetAllMyStations}
-        createStation={CreateStation}
-        deleteStation={DeleteMyStationById}
-        getAllRoutineTags={GetAllMyRoutineTags}
-        createRoutineTag={CreateRoutineTag}
+      <ShelfItemProvider
+        key={session.account.publicId}
+        client={session.client}
+        owner={session.account}
+        onObservedUser={session.setAccount}
       >
-        <AppFrame>{children}</AppFrame>
-      </StationRoutineSidebarProvider>
-    </ShelfItemProvider>
+        <UserProvider key={session.account.publicId} autoFetchUserData>
+          <StationRoutineProvider>
+            <SettingsDisplayProvider>
+              <ModalProvider>
+                <AppUtilitiesWrapper>
+                  {children}
+                  <StationRoutineInspectorHost />
+                  <SettingsSheet />
+                </AppUtilitiesWrapper>
+              </ModalProvider>
+            </SettingsDisplayProvider>
+          </StationRoutineProvider>
+        </UserProvider>
+      </ShelfItemProvider>
+    </GraphQLProvider>
   );
 };
 
@@ -61,17 +82,17 @@ export default function AppLayout() {
   return (
     <QueryClientProvider client={getQueryClient()}>
       <ThemeProvider>
-        <LocalPreferencesProvider>
+        <LocalPreferencesProvider persistAll>
           <LoadingProvider>
             <BackgroundImagesProvider>
               <DndProvider backend={HTML5Backend}>
-                <ModalProvider>
+                <AppRouterProvider>
                   <DesktopSessionProvider>
                     <SignedInFrame>
                       <Outlet />
                     </SignedInFrame>
                   </DesktopSessionProvider>
-                </ModalProvider>
+                </AppRouterProvider>
               </DndProvider>
             </BackgroundImagesProvider>
           </LoadingProvider>

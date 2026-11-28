@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useBackgroundImages } from "../../../hooks/useBackgroundImages";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 
 interface ProgressiveBackgroundProps
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -22,7 +22,9 @@ export const ProgressiveBackground = React.forwardRef<
 
   const thumbnailURL = useMemo(() => {
     const currentId = backgroundImagesManager.currentBackgroundImage?.id;
+
     if (!currentId || !backgroundImagesManager.thumbnails) return "";
+
     return (
       backgroundImagesManager.thumbnails.contents.find(t => t.id === currentId)
         ?.thumbnailURL || ""
@@ -36,6 +38,7 @@ export const ProgressiveBackground = React.forwardRef<
     if (backgroundImagesManager.currentBackgroundImage === null) {
       setHeightResolutionImageURL(null);
       setIsLoaded(false);
+
       return;
     }
 
@@ -50,11 +53,13 @@ export const ProgressiveBackground = React.forwardRef<
     const preloadImage = new Image();
     preloadImage.onload = () => {
       if (loadingTaskTokenRef.current !== currentToken) return;
+
       setHeightResolutionImageURL(nextObjectURL);
       setIsLoaded(true);
     };
     preloadImage.onerror = () => {
       if (loadingTaskTokenRef.current !== currentToken) return;
+
       setHeightResolutionImageURL(null);
       setIsLoaded(false);
     };
