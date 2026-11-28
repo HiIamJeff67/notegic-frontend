@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   CreateRoutineTaskByRoutineIdRequest,
   CreateRoutineTaskByRoutineIdResponse,
@@ -15,8 +16,8 @@ import type {
   UpdateMyRoutineTaskByIdResponse,
   VisualizeMyRoutineTaskPurposeCountRequest,
   VisualizeMyRoutineTaskPurposeCountResponse,
-} from "@shared/api/interfaces/routineTask.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/routineTask.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 import { withoutPathParams } from "./helpers/body";
 
@@ -26,11 +27,13 @@ export const VisualizeMyRoutineTaskPurposeCount = async (
   const path =
     APIURLPathDictionary.routineTask.visualizeMyRoutineTaskPurposeCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -38,13 +41,16 @@ export const VisualizeMyRoutineTaskPurposeCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -53,7 +59,7 @@ export const VisualizeMyRoutineTaskPurposeCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -67,6 +73,7 @@ export const VisualizeMyRoutineTaskPurposeCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskPurposeCountResponse;
 };
 
@@ -78,14 +85,17 @@ export const GetMyRoutineTaskById = async (
       (acc, [key, value]) => {
         if (key !== "routineTaskId" && value !== undefined && value !== null)
           acc[key] = String(value);
+
         return acc;
       },
       {}
     )
   );
+
   if (request.param?.isDeleted === undefined) {
     params.set("isDeleted", "false");
   }
+
   const query = params.toString();
   const url =
     APIURLPathDictionary.origin() +
@@ -100,7 +110,7 @@ export const GetMyRoutineTaskById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -135,7 +145,7 @@ export const GetMyRoutineTasksByRoutineId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -167,7 +177,7 @@ export const GetAllMyRoutineTasks = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -197,7 +207,7 @@ export const CreateRoutineTaskByRoutineId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "POST",
     headers: {
       ...(getAccessToken()
@@ -228,7 +238,7 @@ export const UpdateMyRoutineTaskById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PUT",
     headers: {
       ...(getAccessToken()
@@ -259,7 +269,7 @@ export const HardDeleteMyRoutineTaskById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()
@@ -288,7 +298,7 @@ export const HardDeleteMyRoutineTasksByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()

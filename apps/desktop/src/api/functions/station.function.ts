@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   CreateStationRequest,
   CreateStationResponse,
@@ -29,8 +30,8 @@ import type {
   UpdateMyStationsByIdsResponse,
   VisualizeMyTotalCountRequest,
   VisualizeMyTotalCountResponse,
-} from "@shared/api/interfaces/station.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/station.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 import { withoutPathParams } from "./helpers/body";
 
@@ -39,11 +40,13 @@ export const VisualizeMyTotalCount = async (
 ): Promise<VisualizeMyTotalCountResponse> => {
   const path = APIURLPathDictionary.station.visualizeMyTotalCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -51,13 +54,16 @@ export const VisualizeMyTotalCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -66,7 +72,7 @@ export const VisualizeMyTotalCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -80,13 +86,14 @@ export const VisualizeMyTotalCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyTotalCountResponse;
 };
 
 export const TransferMyStationOwnership = async (
   request: TransferMyStationOwnershipRequest
 ): Promise<TransferMyStationOwnershipResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.transferOwnership(request.param.stationId as import("node:crypto").UUID)}`,
     {
       method: "POST",
@@ -106,13 +113,14 @@ export const TransferMyStationOwnership = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as TransferMyStationOwnershipResponse;
 };
 
 export const LeaveMyStation = async (
   request: LeaveMyStationRequest
 ): Promise<LeaveMyStationResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.leave(request.param.stationId as import("node:crypto").UUID)}`,
     {
       method: "DELETE",
@@ -132,6 +140,7 @@ export const LeaveMyStation = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as LeaveMyStationResponse;
 };
 
@@ -143,14 +152,17 @@ export const GetMyStationById = async (
       (acc, [key, value]) => {
         if (key !== "stationId" && value !== undefined && value !== null)
           acc[key] = String(value);
+
         return acc;
       },
       {}
     )
   );
+
   if (request.param?.isDeleted === undefined) {
     params.set("isDeleted", "false");
   }
+
   const query = params.toString();
   const url =
     APIURLPathDictionary.origin() +
@@ -163,7 +175,7 @@ export const GetMyStationById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -193,7 +205,7 @@ export const GetAllMyStations = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -220,7 +232,7 @@ export const CreateStation = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "POST",
     headers: {
       ...(getAccessToken()
@@ -248,7 +260,7 @@ export const CreateStations = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "POST",
     headers: {
       ...(getAccessToken()
@@ -276,7 +288,7 @@ export const UpdateMyStationById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PUT",
     headers: {
       ...(getAccessToken()
@@ -305,7 +317,7 @@ export const UpdateMyStationsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PUT",
     headers: {
       ...(getAccessToken()
@@ -333,7 +345,7 @@ export const RestoreMyStationById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PATCH",
     headers: {
       ...(getAccessToken()
@@ -362,7 +374,7 @@ export const RestoreMyStationsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PATCH",
     headers: {
       ...(getAccessToken()
@@ -390,7 +402,7 @@ export const DeleteMyStationById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()
@@ -419,7 +431,7 @@ export const DeleteMyStationsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()
@@ -450,7 +462,7 @@ export const HardDeleteMyStationById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()
@@ -479,7 +491,7 @@ export const HardDeleteMyStationsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()

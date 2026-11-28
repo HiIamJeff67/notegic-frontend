@@ -1,0 +1,143 @@
+import { NotegicAPIError } from "@packages/api/exceptions";
+import type {
+  DeleteNotificationsRequest,
+  DeleteNotificationsResponse,
+  GetUnreadNotificationCountResponse,
+  ListNotificationsRequest,
+  ListNotificationsResponse,
+  MarkNotificationsReadRequest,
+  MarkNotificationsReadResponse,
+} from "@packages/api/interfaces/notification.interface";
+import {
+  mutationFnDeleteNotifications,
+  mutationFnMarkNotificationsRead,
+  queryFnGetUnreadNotificationCount,
+  queryFnListNotifications,
+} from "@packages/api/invokers/notification.invoker";
+import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
+import type { InfiniteData } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
+
+import {
+  DeleteNotifications,
+  GetUnreadNotificationCount,
+  ListNotifications,
+  MarkNotificationsRead,
+} from "../functions/notification.function";
+
+export const useNotifications = (enabled = true) =>
+  useInfiniteQuery<
+    ListNotificationsResponse,
+    Error,
+    InfiniteData<ListNotificationsResponse>,
+    ReturnType<typeof queryKeys.notification.list>,
+    string | undefined
+  >({
+    queryKey: queryKeys.notification.list(),
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam }) => {
+      const request: ListNotificationsRequest = {
+        header: { csrfToken: "" },
+        param: { first: 20, ...(pageParam ? { after: pageParam } : {}) },
+      };
+
+      return queryFnListNotifications(request, ListNotifications);
+    },
+    getNextPageParam: lastPage =>
+      lastPage.data.searchPageInfo.hasNextPage
+        ? (lastPage.data.searchPageInfo.endEncodedSearchCursor ?? undefined)
+        : undefined,
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    networkMode: "always",
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      error instanceof NotegicAPIError &&
+      error.unWrap.retryable === true,
+    enabled,
+  });
+
+export const useUnreadNotificationCount = (enabled = true) =>
+  useQuery<GetUnreadNotificationCountResponse, Error>({
+    queryKey: queryKeys.notification.unreadCount(),
+    queryFn: () =>
+      queryFnGetUnreadNotificationCount(
+        {
+          header: { csrfToken: "" },
+        },
+        GetUnreadNotificationCount
+      ),
+    staleTime: 6 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnMount: true,
+    networkMode: "always",
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      error instanceof NotegicAPIError &&
+      error.unWrap.retryable === true,
+    enabled,
+  });
+
+export const useMarkNotificationsRead = () => {
+  const queryClient = getQueryClient();
+
+  return useMutation<
+    MarkNotificationsReadResponse,
+    Error,
+    Omit<MarkNotificationsReadRequest, "header">
+  >({
+    mutationFn: request =>
+      mutationFnMarkNotificationsRead(
+        {
+          ...request,
+          header: { csrfToken: "" },
+        },
+        MarkNotificationsRead
+      ),
+    onSuccess: response => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notification.list(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notification.unreadCount(),
+      });
+    },
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      error instanceof NotegicAPIError &&
+      error.unWrap.retryable === true,
+  });
+};
+
+export const useDeleteNotifications = () => {
+  const queryClient = getQueryClient();
+
+  return useMutation<
+    DeleteNotificationsResponse,
+    Error,
+    Omit<DeleteNotificationsRequest, "header">
+  >({
+    mutationFn: request =>
+      mutationFnDeleteNotifications(
+        {
+          ...request,
+          header: { csrfToken: "" },
+        },
+        DeleteNotifications
+      ),
+    onSuccess: response => {
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notification.list(),
+      });
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.notification.unreadCount(),
+      });
+    },
+    retry: (failureCount, error) =>
+      failureCount < 1 &&
+      error instanceof NotegicAPIError &&
+      error.unWrap.retryable === true,
+  });
+};

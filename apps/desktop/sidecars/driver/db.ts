@@ -3,25 +3,12 @@ import path from "node:path";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import {
-  type MigrationEntry,
-  Migrator,
-} from "../../../../packages/api/local/migrator";
-import * as schemas from "../../../../packages/api/local/schemas";
-import {
-  BlockPackDocument,
-  ensureBlockPackDocumentTable,
-} from "./blockPackDocument";
+import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
+import * as schemas from "@packages/api/local/schemas";
+import { initializeBlockPackDocuments } from "./blockPackDocument";
 import { localSchemaVersion } from "./schemaVersion";
 
-export const SharedSchemaWithBlockPackDocument = {
-  ...schemas,
-  BlockPackDocument,
-};
-
-export type DriverDB = ReturnType<
-  typeof drizzle<typeof SharedSchemaWithBlockPackDocument>
->;
+export type DriverDB = ReturnType<typeof drizzle<typeof schemas>>;
 
 const readMigrations = (migrationsDirectory: string): MigrationEntry[] => {
   const journal = JSON.parse(
@@ -48,6 +35,7 @@ const readMigrations = (migrationsDirectory: string): MigrationEntry[] => {
         "utf8"
       );
       const [prefix] = entry.tag.split("_");
+
       return {
         idx: entry.idx,
         tag: entry.tag,
@@ -68,21 +56,27 @@ const migrationClient = (sqlite: Database.Database) => ({
     }) => Promise<T>
   ) => {
     sqlite.exec("BEGIN");
+
     try {
       const result = await operation({
         run: async query => {
           const statement = query.trim();
+
           if (/^pragma\s+user_version$/i.test(statement)) {
             return [sqlite.prepare(statement).get()];
           }
+
           sqlite.exec(statement);
+
           return [];
         },
       });
       sqlite.exec("COMMIT");
+
       return result;
     } catch (error) {
       sqlite.exec("ROLLBACK");
+
       throw error;
     }
   },
@@ -107,10 +101,10 @@ export const initialize = async (
     currentVersion,
     targetVersion: localSchemaVersion,
   });
-  ensureBlockPackDocumentTable(sqlite);
+  initializeBlockPackDocuments(sqlite);
   sqlite.pragma("foreign_keys = ON");
   const db = drizzle(sqlite, {
-    schema: SharedSchemaWithBlockPackDocument,
+    schema: schemas,
   });
 
   return {

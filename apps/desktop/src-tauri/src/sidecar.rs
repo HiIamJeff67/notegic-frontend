@@ -46,7 +46,10 @@ impl Sidecar {
         let driver =
             std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../sidecars/driver");
         let server = driver.join("server.ts");
-        let mut child = Command::new("node")
+        let node = std::env::var_os("NODE")
+            .or_else(|| option_env!("NODE").map(std::ffi::OsString::from))
+            .unwrap_or_else(|| "node".into());
+        let mut child = Command::new(node)
             .current_dir(&driver)
             .arg("--import")
             .arg("tsx")
@@ -78,5 +81,33 @@ pub fn sidecar_session(state: State<Sidecar>) -> Session {
     Session {
         token: state.token.clone(),
         port: state.port,
+    }
+}
+
+/* ============================== Tests ============================== */
+
+#[cfg(test)]
+mod tests {
+    use super::Sidecar;
+    use std::net::{SocketAddr, TcpStream};
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    #[test]
+    fn stop_waits_for_the_database_process_and_releases_its_port() {
+        let stamp = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory =
+            std::env::temp_dir().join(format!("notegic-sidecar-{}-{stamp}", std::process::id()));
+        std::fs::create_dir_all(&directory).unwrap();
+        let database = directory.join("notegic.sqlite");
+        let sidecar = Sidecar::start(database.to_str().unwrap());
+        let address: SocketAddr = format!("127.0.0.1:{}", sidecar.port).parse().unwrap();
+        assert!(TcpStream::connect_timeout(&address, Duration::from_secs(1)).is_ok());
+        sidecar.stop();
+        assert!(TcpStream::connect_timeout(&address, Duration::from_secs(1)).is_err());
+        sidecar.stop();
+        std::fs::remove_dir_all(directory).unwrap();
     }
 }

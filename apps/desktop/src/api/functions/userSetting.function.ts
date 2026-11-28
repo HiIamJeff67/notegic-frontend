@@ -1,17 +1,18 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMySettingRequest,
   GetMySettingResponse,
   UpdateMySettingRequest,
   UpdateMySettingResponse,
-} from "@shared/api/interfaces/userSetting.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userSetting.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const GetMySetting = async (
   request: GetMySettingRequest,
   signal?: AbortSignal
 ): Promise<GetMySettingResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userSetting.getMySetting}`,
     {
       method: "GET",
@@ -31,6 +32,7 @@ export const GetMySetting = async (
       signal: signal,
     }
   );
+
   return (await response.json()) as GetMySettingResponse;
 };
 
@@ -38,7 +40,7 @@ export const UpdateMySetting = async (
   request: UpdateMySettingRequest,
   signal?: AbortSignal
 ): Promise<UpdateMySettingResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userSetting.updateMySetting}`,
     {
       method: "PUT",
@@ -59,5 +61,6 @@ export const UpdateMySetting = async (
       signal: signal,
     }
   );
+
   return (await response.json()) as UpdateMySettingResponse;
 };

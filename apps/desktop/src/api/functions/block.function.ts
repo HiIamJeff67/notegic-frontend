@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMyBlockByIdRequest,
   GetMyBlockByIdResponse,
@@ -5,8 +6,8 @@ import type {
   GetMyBlocksByBlockPackIdResponse,
   GetMyBlocksByIdsRequest,
   GetMyBlocksByIdsResponse,
-} from "@shared/api/interfaces/block.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/block.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const GetMyBlockById = async (
@@ -17,7 +18,7 @@ export const GetMyBlockById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -37,13 +38,15 @@ export const GetMyBlocksByIds = async (
 ): Promise<GetMyBlocksByIdsResponse> => {
   const { blockIds } = request.param;
   const params = new URLSearchParams();
+
   blockIds.forEach(id => params.append("blockIds", id));
+
   const url = `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.block.getMyBlocksByIds}?${params.toString()}`;
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
 
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -67,7 +70,7 @@ export const GetMyBlocksByBlockPackId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()

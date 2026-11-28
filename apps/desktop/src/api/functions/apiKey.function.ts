@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   CreateMyAPIKeyRequest,
   CreateMyAPIKeyResponse,
@@ -5,14 +6,14 @@ import type {
   ListMyAPIKeysResponse,
   RevokeMyAPIKeyRequest,
   RevokeMyAPIKeyResponse,
-} from "@shared/api/interfaces/apiKey.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/apiKey.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const CreateMyAPIKey = async (
   request: CreateMyAPIKeyRequest
 ): Promise<CreateMyAPIKeyResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.create}`,
     {
       method: "POST",
@@ -39,7 +40,7 @@ export const CreateMyAPIKey = async (
 export const ListMyAPIKeys = async (
   request: ListMyAPIKeysRequest
 ): Promise<ListMyAPIKeysResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.list}`,
     {
       method: "GET",
@@ -65,7 +66,7 @@ export const ListMyAPIKeys = async (
 export const RevokeMyAPIKey = async (
   request: RevokeMyAPIKeyRequest
 ): Promise<RevokeMyAPIKeyResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.revoke(request.param.publicId)}`,
     {
       method: "DELETE",

@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   CreateMaterialObjectTicketRequest,
   CreateMaterialObjectTicketResponse,
@@ -31,8 +32,8 @@ import type {
   SaveMyMaterialByIdResponse,
   UpdateMyMaterialByIdRequest,
   UpdateMyMaterialByIdResponse,
-} from "@shared/api/interfaces/material.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/material.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 import { withoutPathParams } from "./helpers/body";
 
@@ -43,7 +44,7 @@ export const SaveMyMaterialById = async (
   formData.append("contentFile", request.body.contentFile);
 
   const userAgent = request.header?.userAgent ?? "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.saveMyMaterialById(request.body.materialId)}`,
     {
       method: "PUT",
@@ -70,7 +71,7 @@ export const GetMyMaterialById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -95,7 +96,7 @@ export const GetMyMaterialAndItsParentById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -121,7 +122,7 @@ export const GetMyMaterialsByParentSubShelfId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.getMyMaterialsByParentSubShelfId(parentSubShelfId)}?${params}`,
     {
       method: "GET",
@@ -150,7 +151,7 @@ export const GetMyMaterialsByRootShelfId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.getMyMaterialsByRootShelfId(rootShelfId)}?${params}`,
     {
       method: "GET",
@@ -174,7 +175,7 @@ export const CreateMyMaterial = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createMyMaterial(request.body.parentSubShelfId)}`,
     {
       method: "POST",
@@ -199,7 +200,7 @@ export const UpdateMyMaterialById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.updateMyMaterialById(request.body.materialId)}`,
     {
       method: "PUT",
@@ -224,7 +225,7 @@ export const MoveMyMaterialById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.moveMyMaterialById(request.body.materialId)}`,
     {
       method: "PUT",
@@ -249,7 +250,7 @@ export const MoveMyMaterialsByIds = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.moveMyMaterialsByIds}`,
     {
       method: "PUT",
@@ -275,7 +276,7 @@ export const RestoreMyMaterialById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.restoreMyMaterialById(request.body.materialId)}`,
     {
       method: "PATCH",
@@ -301,7 +302,7 @@ export const RestoreMyMaterialsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.restoreMyMaterialsByIds}`,
     {
       method: "PATCH",
@@ -326,7 +327,7 @@ export const DeleteMyMaterialById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.deleteMyMaterialById(request.body.materialId)}`,
     {
       method: "DELETE",
@@ -352,7 +353,7 @@ export const DeleteMyMaterialsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.deleteMyMaterialsByIds}`,
     {
       method: "DELETE",
@@ -374,7 +375,7 @@ export const DeleteMyMaterialsByIds = async (
 export const CreateMaterialObjectTicket = async (
   request: CreateMaterialObjectTicketRequest
 ): Promise<CreateMaterialObjectTicketResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createObjectTicket}`,
     {
       method: "POST",
@@ -394,13 +395,14 @@ export const CreateMaterialObjectTicket = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as CreateMaterialObjectTicketResponse;
 };
 
 export const ResolveMaterialObjectTicket = async (
   request: ResolveMaterialObjectTicketRequest
 ): Promise<ResolveMaterialObjectTicketResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.resolveObjectTicket}`,
     {
       method: "POST",
@@ -420,6 +422,7 @@ export const ResolveMaterialObjectTicket = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as ResolveMaterialObjectTicketResponse;
 };
 
@@ -430,7 +433,7 @@ export const HardDeleteMyMaterialsByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.hardDeleteMyMaterialsByIds}`,
     {
       method: "DELETE",

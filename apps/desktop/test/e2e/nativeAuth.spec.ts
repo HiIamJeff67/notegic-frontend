@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { expect, test } from "@playwright/test";
-import { APIURLPathDictionary } from "@shared/lib/url/api";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+import { APIURLPathDictionary } from "@packages/lib/url/api";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 
 const desktopUserAgent = "NotegicDesktop/0.1";
 

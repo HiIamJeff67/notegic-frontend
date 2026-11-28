@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   DeleteNotificationsRequest,
   DeleteNotificationsResponse,
@@ -7,20 +8,23 @@ import type {
   ListNotificationsResponse,
   MarkNotificationsReadRequest,
   MarkNotificationsReadResponse,
-} from "@shared/api/interfaces/notification.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/notification.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const ListNotifications = async (
   request: ListNotificationsRequest
 ): Promise<ListNotificationsResponse> => {
   const params = new URLSearchParams();
+
   if (request.param?.first !== undefined)
     params.set("first", String(request.param.first));
+
   if (request.param?.after !== undefined)
     params.set("after", request.param.after);
+
   const query = params.toString();
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.notification.list}${query ? `?${query}` : ""}`,
     {
       method: "GET",
@@ -39,13 +43,14 @@ export const ListNotifications = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as ListNotificationsResponse;
 };
 
 export const GetUnreadNotificationCount = async (
   request: GetUnreadNotificationCountRequest
 ): Promise<GetUnreadNotificationCountResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.notification.unreadCount}`,
     {
       method: "GET",
@@ -64,13 +69,14 @@ export const GetUnreadNotificationCount = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as GetUnreadNotificationCountResponse;
 };
 
 export const MarkNotificationsRead = async (
   request: MarkNotificationsReadRequest
 ): Promise<MarkNotificationsReadResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.notification.read}`,
     {
       method: "PATCH",
@@ -90,13 +96,14 @@ export const MarkNotificationsRead = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as MarkNotificationsReadResponse;
 };
 
 export const DeleteNotifications = async (
   request: DeleteNotificationsRequest
 ): Promise<DeleteNotificationsResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.notification.delete}`,
     {
       method: "DELETE",
@@ -116,5 +123,6 @@ export const DeleteNotifications = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as DeleteNotificationsResponse;
 };

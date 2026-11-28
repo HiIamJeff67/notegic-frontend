@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   BindDiscordAccountRequest,
   BindDiscordAccountResponse,
@@ -20,8 +21,8 @@ import type {
   UnbindXAccountResponse,
   UpdateMyAccountRequest,
   UpdateMyAccountResponse,
-} from "@shared/api/interfaces/userAccount.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userAccount.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const PrepareOAuthOperation = async (
@@ -30,7 +31,7 @@ export const PrepareOAuthOperation = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.prepareOAuthOperation}`,
     {
       method: "POST",
@@ -50,7 +51,7 @@ export const PrepareOAuthOperation = async (
 };
 
 export const GetMyAccount = async (): Promise<GetMyAccountResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.getMyAccount}`,
     {
       method: "GET",
@@ -75,7 +76,7 @@ export const UpdateMyAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.updatedMyAccount}`,
     {
       method: "PUT",
@@ -100,7 +101,7 @@ export const BindGoogleAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.bindGoogleAccount}`,
     {
       method: "PUT",
@@ -125,7 +126,7 @@ export const BindGithubAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.bindGithubAccount}`,
     {
       method: "PUT",
@@ -150,7 +151,7 @@ export const BindXAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.bindXAccount}`,
     {
       method: "PUT",
@@ -175,7 +176,7 @@ export const BindDiscordAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.bindDiscordAccount}`,
     {
       method: "PUT",
@@ -200,7 +201,7 @@ export const UnbindGoogleAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.unbindGoogleAccount}`,
     {
       method: "DELETE",
@@ -225,7 +226,7 @@ export const UnbindGithubAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.unbindGithubAccount}`,
     {
       method: "DELETE",
@@ -250,7 +251,7 @@ export const UnbindXAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.unbindXAccount}`,
     {
       method: "DELETE",
@@ -275,7 +276,7 @@ export const UnbindDiscordAccount = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userAccount.unbindDiscordAccount}`,
     {
       method: "DELETE",

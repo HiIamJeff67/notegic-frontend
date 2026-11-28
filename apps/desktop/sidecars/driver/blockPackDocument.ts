@@ -1,16 +1,7 @@
 import type Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
-import type { BetterSQLite3Database } from "drizzle-orm/better-sqlite3";
-import { blob, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-
-export const BlockPackDocument = sqliteTable("BlockPackDocumentTable", {
-  blockPackId: text("block_pack_id").primaryKey(),
-  update: blob("document_update", { mode: "buffer" }).notNull(),
-  stateVector: blob("state_vector", { mode: "buffer" }).notNull(),
-  byteSize: integer("byte_size").notNull(),
-  needsFlush: integer("needs_flush", { mode: "boolean" }).notNull(),
-  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
-});
+import type { DriverDB } from "./db";
+import { BlockPackDocument } from "@packages/api/local/schemas/blockPackDocument.schema";
 
 export type BlockPackDocumentRow = {
   blockPackId: string;
@@ -20,55 +11,59 @@ export type BlockPackDocumentRow = {
   updatedAt: Date;
 };
 
-type DocumentDB = BetterSQLite3Database<{
-  BlockPackDocument: typeof BlockPackDocument;
-}>;
-
-const bytes = (value: Buffer): Uint8Array => Uint8Array.from(value);
-
-export const ensureBlockPackDocumentTable = (sqlite: Database.Database) => {
+export const initializeBlockPackDocuments = (sqlite: Database.Database) => {
+  // These triggers are native-only; Web keeps its IndexedDB document store.
   sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS BlockPackDocumentTable (
-      block_pack_id text PRIMARY KEY NOT NULL,
-      document_update blob NOT NULL,
-      state_vector blob NOT NULL,
-      byte_size integer NOT NULL,
-      needs_flush integer NOT NULL,
-      updated_at integer NOT NULL
-    )
+    CREATE TRIGGER IF NOT EXISTS desktop_block_pack_document_insert
+    AFTER INSERT ON BlockPackTable BEGIN
+      INSERT INTO BlockPackDocumentTable
+        (block_pack_id, document_update, state_vector, needs_flush, updated_at)
+      VALUES (NEW.id, x'0000', x'00', 0, NEW.updated_at * 1000)
+      ON CONFLICT(block_pack_id) DO NOTHING;
+    END;
+  `);
+
+  for (const event of ["INSERT", "UPDATE"]) {
+    sqlite.exec(`
+      CREATE TRIGGER IF NOT EXISTS desktop_item_block_pack_${event.toLowerCase()}
+      AFTER ${event} ON ItemTable WHEN NEW.type = 'BlockPack' BEGIN
+        INSERT INTO BlockPackTable
+          (id, parent_sub_shelf_id, name, deleted_at, updated_at, created_at)
+        VALUES (NEW.id, NEW.parent_sub_shelf_id, NEW.name, NEW.deleted_at, NEW.updated_at, NEW.created_at)
+        ON CONFLICT(id) DO UPDATE SET
+          parent_sub_shelf_id = excluded.parent_sub_shelf_id,
+          name = excluded.name, deleted_at = excluded.deleted_at,
+          updated_at = excluded.updated_at;
+      END;
+    `);
+  }
+
+  sqlite.exec(`
+    CREATE TRIGGER IF NOT EXISTS desktop_item_block_pack_delete
+    AFTER DELETE ON ItemTable WHEN OLD.type = 'BlockPack' BEGIN
+      DELETE FROM BlockPackTable WHERE id = OLD.id;
+    END;
   `);
 };
 
 export const saveBlockPackDocument = (
-  db: DocumentDB,
+  db: DriverDB,
   document: BlockPackDocumentRow
 ) => {
-  const update = Buffer.from(document.update);
-  const stateVector = Buffer.from(document.stateVector);
+  const values = {
+    snapshot: document.update,
+    stateVector: document.stateVector,
+    needsFlush: document.needsFlush,
+    updatedAt: document.updatedAt,
+  };
   db.insert(BlockPackDocument)
-    .values({
-      blockPackId: document.blockPackId,
-      update,
-      stateVector,
-      byteSize: document.update.byteLength + document.stateVector.byteLength,
-      needsFlush: document.needsFlush,
-      updatedAt: document.updatedAt,
-    })
-    .onConflictDoUpdate({
-      target: BlockPackDocument.blockPackId,
-      set: {
-        update,
-        stateVector,
-        byteSize: document.update.byteLength + document.stateVector.byteLength,
-        needsFlush: document.needsFlush,
-        updatedAt: document.updatedAt,
-      },
-    })
+    .values({ blockPackId: document.blockPackId, ...values })
+    .onConflictDoUpdate({ target: BlockPackDocument.blockPackId, set: values })
     .run();
 };
 
 export const readBlockPackDocument = (
-  db: DocumentDB,
+  db: DriverDB,
   blockPackId: string
 ): BlockPackDocumentRow | undefined => {
   const row = db
@@ -76,11 +71,13 @@ export const readBlockPackDocument = (
     .from(BlockPackDocument)
     .where(eq(BlockPackDocument.blockPackId, blockPackId))
     .get();
+
   if (!row) return undefined;
+
   return {
     blockPackId: row.blockPackId,
-    update: bytes(row.update),
-    stateVector: bytes(row.stateVector),
+    update: row.snapshot,
+    stateVector: row.stateVector,
     needsFlush: row.needsFlush,
     updatedAt: row.updatedAt,
   };

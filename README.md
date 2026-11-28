@@ -57,9 +57,9 @@ This section is automatically maintained from the current change and recent loca
 
 ### Recent snapshots
 
+- [2026-11/2026-11-29](docs/devlogs/2026-11/2026-11-29.md)
 - [2026-11/2026-11-28](docs/devlogs/2026-11/2026-11-28.md)
 - [2026-11/2026-11-22](docs/devlogs/2026-11/2026-11-22.md)
 - [2026-11/2026-11-21](docs/devlogs/2026-11/2026-11-21.md)
 - [2026-11/2026-11-20](docs/devlogs/2026-11/2026-11-20.md)
-- [2026-11/2026-11-19](docs/devlogs/2026-11/2026-11-19.md)
 <!-- DEVLOG:END -->

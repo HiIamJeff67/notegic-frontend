@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type { UUID } from "node:crypto";
 import type {
   CreateRootShelfRequest,
@@ -28,8 +29,8 @@ import type {
   UpdateMyRootShelvesByIdsResponse,
   UpsertRootShelfPermissionRequest,
   UpsertRootShelfPermissionResponse,
-} from "@shared/api/interfaces/rootShelf.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/rootShelf.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 import { withoutPathParams } from "./helpers/body";
 
@@ -42,7 +43,7 @@ export const GetMyRootShelfById = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -63,7 +64,7 @@ export const CreateRootShelf = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.createRootShelf}`,
     {
       method: "POST",
@@ -88,7 +89,7 @@ export const CreateRootShelves = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.createRootShelves}`,
     {
       method: "POST",
@@ -114,7 +115,7 @@ export const UpsertRootShelfPermission = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.upsertRootShelfPermission(
       request.param.rootShelfId as UUID,
       request.param.userPublicId as UUID
@@ -143,7 +144,7 @@ export const DeleteRootShelfPermissions = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteRootShelfPermissions(
       request.param.rootShelfId as UUID
     )}`,
@@ -167,7 +168,7 @@ export const DeleteRootShelfPermissions = async (
 export const TransferMyRootShelfOwnership = async (
   request: TransferMyRootShelfOwnershipRequest
 ): Promise<TransferMyRootShelfOwnershipResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.transferOwnership(request.param.rootShelfId as UUID)}`,
     {
       method: "POST",
@@ -187,13 +188,14 @@ export const TransferMyRootShelfOwnership = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as TransferMyRootShelfOwnershipResponse;
 };
 
 export const LeaveMyRootShelf = async (
   request: LeaveMyRootShelfRequest
 ): Promise<LeaveMyRootShelfResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.leave(request.param.rootShelfId as UUID)}`,
     {
       method: "DELETE",
@@ -215,6 +217,7 @@ export const LeaveMyRootShelf = async (
       credentials: "omit",
     }
   );
+
   return (await response.json()) as LeaveMyRootShelfResponse;
 };
 
@@ -225,7 +228,7 @@ export const UpdateMyRootShelfById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.updateMyRootShelfById(request.body.rootShelfId)}`,
     {
       method: "PUT",
@@ -251,7 +254,7 @@ export const UpdateMyRootShelvesByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.updateMyRootShelvesByIds}`,
     {
       method: "PUT",
@@ -277,7 +280,7 @@ export const RestoreMyRootShelfById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.restoreMyRootShelfById(request.body.rootShelfId)}`,
     {
       method: "PATCH",
@@ -303,7 +306,7 @@ export const RestoreMyRootShelvesByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.restoreMyRootShelvesByIds}`,
     {
       method: "PATCH",
@@ -329,7 +332,7 @@ export const DeleteMyRootShelfById = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteMyRootShelfById(request.body.rootShelfId)}`,
     {
       method: "DELETE",
@@ -355,7 +358,7 @@ export const DeleteMyRootShelvesByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteMyRootShelvesByIds}`,
     {
       method: "DELETE",
@@ -381,7 +384,7 @@ export const HardDeleteMyRootShelvesByIds = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.hardDeleteMyRootShelvesByIds}`,
     {
       method: "DELETE",

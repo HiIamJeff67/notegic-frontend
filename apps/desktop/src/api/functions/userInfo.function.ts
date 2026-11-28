@@ -1,10 +1,11 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMyInfoRequest,
   GetMyInfoResponse,
   UpdateMyInfoRequest,
   UpdateMyInfoResponse,
-} from "@shared/api/interfaces/userInfo.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userInfo.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const UpdateMyInfo = async (
@@ -12,17 +13,20 @@ export const UpdateMyInfo = async (
 ): Promise<UpdateMyInfoResponse> => {
   const formData = new FormData();
   formData.append("values", JSON.stringify(request.body.values));
+
   if (request.body.setNull) {
     formData.append("setNull", JSON.stringify(request.body.setNull));
   }
+
   if (request.body.avatarFile) {
     formData.append("avatarFile", request.body.avatarFile);
   }
+
   if (request.body.coverBackgroundFile) {
     formData.append("coverBackgroundFile", request.body.coverBackgroundFile);
   }
 
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userInfo.updateMyInfo}`,
     {
       method: "PUT",
@@ -46,7 +50,7 @@ export const GetMyInfo = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userInfo.getMyInfo}`,
     {
       method: "GET",

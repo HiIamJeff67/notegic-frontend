@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { spawn } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
@@ -48,25 +49,79 @@ type ProbeCall = {
 };
 
 test("desktop functions reach the production API without a browser session", async () => {
+  const token = "desktop-probe-fixture";
+  const sidecar = spawn(process.execPath, ["--import", "tsx", "server.ts"], {
+    cwd: path.join(desktopRoot, "sidecars/driver"),
+    env: {
+      ...process.env,
+      NOTEGIC_SIDECAR_TOKEN: token,
+      NOTEGIC_SIDECAR_PORT: "0",
+      NOTEGIC_LOCAL_DATABASE_PATH: "",
+    },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const port = await new Promise<number>((resolve, reject) => {
+    let output = "";
+    const timer = setTimeout(
+      () => reject(new Error("probe sidecar did not start")),
+      20_000
+    );
+    sidecar.stdout.on("data", chunk => {
+      output += String(chunk);
+      const match = /port (\d+)/.exec(output);
+      if (match) {
+        clearTimeout(timer);
+        resolve(Number(match[1]));
+      }
+    });
+    sidecar.once("error", error => {
+      clearTimeout(timer);
+      reject(error);
+    });
+    sidecar.once("exit", () => {
+      clearTimeout(timer);
+      reject(new Error("probe sidecar exited"));
+    });
+  });
   const vite: ViteDevServer = await createServer({
     root: desktopRoot,
     configFile: path.join(desktopRoot, "vite.config.ts"),
     mode: "production",
     envDir: desktopRoot,
-    server: { middlewareMode: true },
+    server: { middlewareMode: true, hmr: false },
     appType: "custom",
     logLevel: "error",
+    plugins: [
+      {
+        name: "desktop-native-probe",
+        enforce: "pre",
+        resolveId(source) {
+          if (
+            source.endsWith("/sidecar.invocation") ||
+            source.endsWith("/sidecar.invocation.ts")
+          )
+            return "\0desktop-native-probe";
+        },
+        load(id) {
+          if (id === "\0desktop-native-probe")
+            return `export const sidecarSession=async()=>(${JSON.stringify({ port, token })});`;
+        },
+      },
+    ],
   });
   const calls: ProbeCall[] = [];
   const errors: string[] = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const response = await originalFetch(input, init);
-    const headers = new Headers(init?.headers);
+    const metadata = JSON.parse(
+      new Headers(init?.headers).get("X-Notegic-Request") ?? "{}"
+    );
+    const headers = new Headers(metadata.headers);
     calls.push({
       name: "",
-      url: String(input),
-      method: init?.method ?? "GET",
+      url: metadata.url ?? String(input),
+      method: metadata.method ?? init?.method ?? "GET",
       status: response.status,
       json: (response.headers.get("content-type") ?? "").includes("json"),
       credentials: init?.credentials,
@@ -107,6 +162,9 @@ test("desktop functions reach the production API without a browser session", asy
   } finally {
     globalThis.fetch = originalFetch;
     await vite.close();
+    sidecar.kill();
+    if (sidecar.exitCode === null)
+      await new Promise<void>(resolve => sidecar.once("exit", () => resolve()));
   }
 
   const failures = calls.flatMap(call => {

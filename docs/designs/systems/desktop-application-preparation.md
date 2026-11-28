@@ -54,8 +54,12 @@ TypeScript next to the Drizzle schema.
 The webview keeps React 19, TanStack Router, TanStack Query, BlockNote 0.54,
 Yjs 13, Tailwind, xyflow, pdf.js, and the existing UI.
 
-The desktop runtime does not take TanStack Start, Nitro, Apollo as its primary
-read/write path, SQLocal, OPFS, or the browser CSRF cookie. Sign-in uses a
+The desktop runtime does not take TanStack Start, Nitro, SQLocal, OPFS, or the
+browser CSRF cookie. Apollo supplies shared GraphQL search and an account-scoped
+in-memory read cache; it is not the primary read/write persistence path.
+Search metadata is synchronized through the native SQLite client, protecting
+outstanding local writes and leaving document bytes and outbox settlement to
+their existing owners. Sign-in uses a
 device session in the OS keychain and sends a bearer token. The sidecar
 accepts only the webview that holds its per-launch localhost token.
 
@@ -85,13 +89,19 @@ moves that schema to `packages/api/local/`. The sidecar opens the shared schema.
 It does not import `apps/web`. The web worker, OPFS, and cross-origin isolation
 stay on the web app.
 
-Desktop writes go only to the local database. The web simulator and
-synchronizer path is a remote-first cache, and this gate does not reuse it.
+Desktop durable state stays in native SQLite. Shared GraphQL search adapters
+read through an app-supplied database; Desktop synchronizes search metadata
+through its native client. Web retains its SQLocal search synchronizers and
+REST mutation simulator/synchronizer path. Neither runtime borrows the other's
+connection, authentication or document store.
 
 ## Gate 1 — Editor on the system webview
 
 Open one existing BlockPack in the Tauri window. Repeat on macOS (WKWebView)
 and Windows (WebView2).
+
+Use [Desktop editor verification](../../runbooks/desktop-editor-verification.md)
+for the shared test document, native steps and per-platform evidence.
 
 - [ ] Compose Chinese, Japanese, and Korean text in a paragraph without
       dropped, duplicated, or prematurely committed characters.
@@ -126,6 +136,69 @@ What the apps may share after the shell exists, including the local schema
 version cap and the per-app `api/functions/` call site, is in
 [Shared application boundaries](shared-application-boundaries.md). Desktop
 reaches that code through `packages/`. It does not import `apps/web`. The
-current desktop imports of `apps/web` violate that rule.
+desktop shell boundary tests enforce that rule. The local implementation for
 [NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell)
-removes them.
+removes those imports and the inert Web runtime stand-ins.
+
+## Automated desktop checks
+
+Run the targeted desktop checks with isolated browser and SQLite fixtures:
+
+```sh
+npm run typecheck --workspace @notegic/desktop
+npm run test:unit -- apps/desktop packages/api/hooks packages/api/local/repositories
+npm run test:native --workspace @notegic/desktop
+npm run tauri:build --workspace @notegic/desktop -- --debug --bundles app
+./node_modules/.bin/playwright test --config apps/desktop/playwright.config.ts publicApi.spec.ts
+./node_modules/.bin/playwright test --config apps/desktop/playwright.config.ts editor.spec.ts
+./node_modules/.bin/playwright test --config apps/desktop/playwright.config.ts shelves.spec.ts
+```
+
+`apps/desktop/test/integration/workspace.test.ts` covers the desktop Report,
+Trash, and command surface in Chromium with controlled API responses.
+`desktopSession.test.ts` covers logout, account-cache isolation, and a delayed
+native-session read. Sidecar tests cover authenticated forwarding, binary
+uploads, transaction isolation, and persistence. The Rust lifecycle test
+starts the real database process and verifies that stopping it releases its
+port. It does not record a user closing the Tauri window.
+
+`shelves.spec.ts` uses the actual desktop shelf provider, repositories, and
+SQLite sidecar with an isolated persistent file. It verifies initial root
+publication even when child data fails, publication of partially loaded child
+rows, preservation of expansion state during refresh, one local/outbox/remote
+creation, and cached shelves after an offline browser reload. Native IPC and
+the upstream API are fixtures; this is not a native-window or live API test.
+
+Desktop workspace REST routes require the compatible backend native bearer
+policy documented in the sibling backend's
+`docs/integrations/frontend-contract-migration.md`. Before that ClientGateway
+change is deployed, restoring an account or renewing its token can succeed
+while shelf writes still return 401. Keep live signed-in acceptance open until
+the deployed API is verified.
+
+`editor.spec.ts` mounts the actual desktop BlockNote component with StrictMode
+and isolated native SQLite storage. It verifies that a new document starts with an
+empty paragraph, retains user input after reload, and restores an existing
+code, math, diagram and calendar document. It also verifies whole-line code
+replacement and indentation, source editing, calendar navigation without runtime
+errors, actual block-order changes, browser clipboard copy/paste, and retention
+of those edits after reload. Sample content is seeded only by the test
+fixture; the application does not populate new documents with gate examples.
+Surviving legacy session documents are migrated into native SQLite before their
+session copy is removed. Snapshot and state vector live in the one-to-one
+BlockPackDocument schema. Browser regressions restart both the sidecar process
+and browser session on the same isolated file; native quit/reopen still needs
+recorded platform evidence. Web keeps its IndexedDB document store.
+Web and Desktop share the block
+side menu, custom slash menu and metadata/import/export header from
+`packages/ui/commons/BlockPackEditor/`; collaboration controls, path navigation
+and document transport remain application-owned.
+
+These checks do not prove WKWebView/WebView2 CJK input, native clipboard or
+block dragging. Keep Gate 1 open until those physical platform checks are
+recorded. A successful app bundle is build evidence only.
+
+The public API probe runs without a browser session or bearer token. It checks
+the production gateway routes, cookie/CSRF omission, and error responses through
+the real sidecar. It does not prove successful authenticated writes or deployment
+of the backend's optional client-generated material ID contract.

@@ -1,5 +1,5 @@
-import { APIURLPathDictionary } from "@shared/lib/url/api";
-import { WebURLPathDictionary } from "@shared/lib/url/web";
+import { APIURLPathDictionary } from "@packages/lib/url/api";
+import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { invoke } from "@tauri-apps/api/core";
 
 export const startNativeLogin = () =>
@@ -19,12 +19,13 @@ export const logoutNative = () =>
     apiBase: APIURLPathDictionary.base(),
   });
 
-export const readNativeSession = () =>
+export const readNativeSession = (expiredAccessToken?: string) =>
   invoke<{
     signedIn: boolean;
+    offline?: boolean;
     accessToken: string;
     publicId: string;
     name: string;
     displayName: string;
     email: string;
-  }>("native_session");
+  }>("native_session", { expiredAccessToken });

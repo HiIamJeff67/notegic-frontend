@@ -5,18 +5,100 @@ import {
   readBlockPackDocument,
   saveBlockPackDocument,
 } from "./blockPackDocument";
-import { initialize } from "./db";
+import { initialize, type DriverDB } from "./db";
+import {
+  RootShelf,
+  SubShelf,
+  Item,
+  BlockPackDocument,
+} from "@packages/api/local/schemas";
+import { eq } from "drizzle-orm";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 
 const timestamp = new Date("2026-01-01T00:00:00.000Z");
 const blockPackId = "22222222-2222-4222-8222-222222222222";
 
+const createPack = (db: Pick<DriverDB, "insert">) => {
+  db.insert(RootShelf)
+    .values({
+      id: "root",
+      name: "Desk",
+      lastAnalyzedAt: timestamp,
+      updatedAt: timestamp,
+      createdAt: timestamp,
+    })
+    .run();
+  db.insert(SubShelf)
+    .values({
+      id: "sub",
+      rootShelfId: "root",
+      name: "Sub",
+      path: [],
+      updatedAt: timestamp,
+      createdAt: timestamp,
+    })
+    .run();
+  db.insert(Item)
+    .values({
+      id: blockPackId,
+      rootShelfId: "root",
+      parentSubShelfId: "sub",
+      name: "Pack",
+      type: ItemType.BlockPack,
+      updatedAt: timestamp,
+      createdAt: timestamp,
+    })
+    .run();
+};
+
 describe("block pack document", () => {
+  it("creates exactly one empty document with its parent and keeps it through soft deletion", async () => {
+    const directory = mkdtempSync(
+      path.join(tmpdir(), "notegic-document-relation-")
+    );
+    const opened = await initialize(path.join(directory, "notegic.sqlite"));
+    createPack(opened.db);
+    const empty = readBlockPackDocument(opened.db, blockPackId);
+    expect(Array.from(empty!.update)).toEqual([0, 0]);
+    expect(Array.from(empty!.stateVector)).toEqual([0]);
+    opened.db
+      .update(Item)
+      .set({ name: "Renamed", deletedAt: timestamp })
+      .where(eq(Item.id, blockPackId))
+      .run();
+    expect(opened.db.select().from(BlockPackDocument).all()).toHaveLength(1);
+    expect(readBlockPackDocument(opened.db, blockPackId)).toEqual(empty);
+    expect(() =>
+      saveBlockPackDocument(opened.db, { ...empty!, blockPackId: "missing" })
+    ).toThrow();
+    opened.db.delete(Item).where(eq(Item.id, blockPackId)).run();
+    expect(readBlockPackDocument(opened.db, blockPackId)).toBeUndefined();
+    opened.close();
+  });
+
+  it("rolls back the item, parent and document together", async () => {
+    const directory = mkdtempSync(
+      path.join(tmpdir(), "notegic-document-rollback-")
+    );
+    const opened = await initialize(path.join(directory, "notegic.sqlite"));
+    expect(() =>
+      opened.db.transaction(tx => {
+        createPack(tx);
+        throw new Error("fixture rollback");
+      })
+    ).toThrow("fixture rollback");
+    expect(opened.db.select().from(BlockPackDocument).all()).toHaveLength(0);
+    expect(opened.db.select().from(Item).all()).toHaveLength(0);
+    opened.close();
+  });
+
   it("stores the update and state vector in sqlite", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "notegic-document-"));
     const filePath = path.join(directory, "notegic.sqlite");
     const update = Uint8Array.from([1, 2, 3, 4]);
     const stateVector = Uint8Array.from([9, 8]);
     const opened = await initialize(filePath);
+    createPack(opened.db);
     saveBlockPackDocument(opened.db, {
       blockPackId,
       update,

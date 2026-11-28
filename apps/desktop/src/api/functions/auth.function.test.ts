@@ -1,7 +1,11 @@
 import { setAccessToken } from "../tokens/accessToken";
 import { Login, Register } from "./auth.function";
 
-jest.mock("@shared/lib/url/api", () => ({
+jest.mock("./helpers/request", () => ({
+  request: (url: string, init: RequestInit) => fetch(url, init),
+}));
+
+jest.mock("@packages/lib/url/api", () => ({
   CurrentAPIBaseURL: "api/development/test",
   APIURLPathDictionary: {
     auth: {

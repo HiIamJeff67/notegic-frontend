@@ -33,7 +33,7 @@ const CONNECTION_REQUIRED: u32 = 1 << 2;
 pub(crate) struct NetworkStatus;
 
 impl NetworkStatus {
-    pub(crate) fn online() -> bool {
+    pub(crate) fn online() -> Option<bool> {
         #[cfg(target_os = "macos")]
         {
             let address = SockaddrIn {
@@ -46,17 +46,17 @@ impl NetworkStatus {
             unsafe {
                 let target = SCNetworkReachabilityCreateWithAddress(std::ptr::null(), &address);
                 if target.is_null() {
-                    return false;
+                    return Some(false);
                 }
                 let mut flags = 0;
                 let read = SCNetworkReachabilityGetFlags(target, &mut flags);
                 CFRelease(target);
-                read && flags & REACHABLE != 0 && flags & CONNECTION_REQUIRED == 0
+                Some(read && flags & REACHABLE != 0 && flags & CONNECTION_REQUIRED == 0)
             }
         }
         #[cfg(not(target_os = "macos"))]
         {
-            false
+            None
         }
     }
 }
@@ -64,6 +64,6 @@ impl NetworkStatus {
 /* ============================== Commands ============================== */
 
 #[tauri::command]
-pub fn network_status() -> bool {
+pub fn network_status() -> Option<bool> {
     NetworkStatus::online()
 }

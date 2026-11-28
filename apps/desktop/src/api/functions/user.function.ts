@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMeRequest,
   GetMeResponse,
@@ -5,8 +6,8 @@ import type {
   GetUserDataResponse,
   UpdateMeRequest,
   UpdateMeResponse,
-} from "@shared/api/interfaces/user.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/user.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const GetUserData = async (
@@ -15,7 +16,7 @@ export const GetUserData = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.user.getUserData}`,
     {
       method: "GET",
@@ -37,7 +38,7 @@ export const GetMe = async (request: GetMeRequest): Promise<GetMeResponse> => {
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.user.getMe}`,
     {
       method: "GET",
@@ -61,7 +62,7 @@ export const UpdateMe = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.user.updateMe}`,
     {
       method: "PUT",
@@ -84,6 +85,8 @@ export const TryGetUserData = async (
   request: GetUserDataRequest
 ): Promise<boolean> => {
   if (getAccessToken().length === 0) return false;
+
   const response = await GetUserData(request);
+
   return response.success === true && response.exception == null;
 };

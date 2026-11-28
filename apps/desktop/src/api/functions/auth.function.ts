@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   DeleteMeRequest,
   DeleteMeResponse,
@@ -33,8 +34,8 @@ import type {
   SendAuthCodeResponse,
   ValidateEmailRequest,
   ValidateEmailResponse,
-} from "@shared/api/interfaces/auth.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/auth.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const Register = async (
@@ -43,7 +44,7 @@ export const Register = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.register}`,
     {
       method: "POST",
@@ -68,7 +69,7 @@ export const RegisterViaGoogle = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.registerViaGoogle}`,
     {
       method: "POST",
@@ -93,7 +94,7 @@ export const RegisterViaGithub = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.registerViaGithub}`,
     {
       method: "POST",
@@ -118,7 +119,7 @@ export const RegisterViaX = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.registerViaX}`,
     {
       method: "POST",
@@ -143,7 +144,7 @@ export const RegisterViaDiscord = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.registerViaDiscord}`,
     {
       method: "POST",
@@ -166,7 +167,7 @@ export const Login = async (request: LoginRequest): Promise<LoginResponse> => {
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.login}`,
     {
       method: "POST",
@@ -191,7 +192,7 @@ export const LoginViaGoogle = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.loginViaGoogle}`,
     {
       method: "POST",
@@ -216,7 +217,7 @@ export const LoginViaGithub = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.loginViaGithub}`,
     {
       method: "POST",
@@ -241,7 +242,7 @@ export const LoginViaX = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.loginViaX}`,
     {
       method: "POST",
@@ -266,7 +267,7 @@ export const LoginViaDiscord = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.loginViaDiscord}`,
     {
       method: "POST",
@@ -291,7 +292,7 @@ export const Logout = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.logout}`,
     {
       method: "POST",
@@ -322,7 +323,7 @@ export const SendAuthCode = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.sendAuthCode}`,
     {
       method: "POST",
@@ -350,7 +351,7 @@ export const ValidateEmail = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.validateEmail}`,
     {
       method: "PUT",
@@ -375,7 +376,7 @@ export const ResetEmail = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.resetEmail}`,
     {
       method: "PUT",
@@ -400,7 +401,7 @@ export const ForgetPassword = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.forgetPassword}`,
     {
       method: "PUT",
@@ -425,7 +426,7 @@ export const ResetMe = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.resetMe}`,
     {
       method: "PUT",
@@ -450,7 +451,7 @@ export const DeleteMe = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.auth.deleteMe}`,
     {
       method: "DELETE",

@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   CreateRoutineTaskDependencyByRoutineIdRequest,
   CreateRoutineTaskDependencyByRoutineIdResponse,
@@ -9,8 +10,8 @@ import type {
   UpdateRoutineTaskDependencyByRoutineIdResponse,
   UpdateRoutineTaskGraphByRoutineIdRequest,
   UpdateRoutineTaskGraphByRoutineIdResponse,
-} from "@shared/api/interfaces/routineTaskDependency.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/routineTaskDependency.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const GetRoutineTaskDependenciesByRoutineId = async (
@@ -24,7 +25,7 @@ export const GetRoutineTaskDependenciesByRoutineId = async (
     APIURLPathDictionary.routineTaskDependency.getByRoutineId(
       request.param.routineId
     );
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -53,7 +54,7 @@ export const CreateRoutineTaskDependencyByRoutineId = async (
     APIURLPathDictionary.routineTaskDependency.createByRoutineId(
       request.param.routineId
     );
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "POST",
     headers: {
       ...(getAccessToken()
@@ -83,7 +84,7 @@ export const UpdateRoutineTaskGraphByRoutineId = async (
     APIURLPathDictionary.routineTaskDependency.updateGraphByRoutineId(
       request.param.routineId
     );
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PUT",
     headers: {
       ...(getAccessToken()
@@ -98,6 +99,7 @@ export const UpdateRoutineTaskGraphByRoutineId = async (
     body: JSON.stringify(request.body),
     credentials: "omit",
   });
+
   return (await response.json()) as UpdateRoutineTaskGraphByRoutineIdResponse;
 };
 
@@ -112,7 +114,7 @@ export const UpdateRoutineTaskDependencyByRoutineId = async (
     APIURLPathDictionary.routineTaskDependency.updateByRoutineId(
       request.param.routineId
     );
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "PUT",
     headers: {
       ...(getAccessToken()
@@ -142,7 +144,7 @@ export const DeleteRoutineTaskDependencyByRoutineId = async (
     APIURLPathDictionary.routineTaskDependency.deleteByRoutineId(
       request.param.routineId
     );
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "DELETE",
     headers: {
       ...(getAccessToken()

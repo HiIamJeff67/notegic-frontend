@@ -1,7 +1,11 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
+import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { client, connectDefaultClient } from "@packages/api/local/client";
+import { User } from "@packages/api/local/schemas";
+import { sidecarDriver } from "../../src/api/local/driver";
 import {
   readBlockPackDocument,
   saveBlockPackDocument,
@@ -20,7 +24,8 @@ const stopSidecar = async (child: ChildProcess | undefined) => {
 };
 
 const startSidecar = async (
-  databasePath?: string
+  databasePath?: string,
+  apiOrigins?: string
 ): Promise<{
   child: ChildProcess;
   port: number;
@@ -32,6 +37,7 @@ const startSidecar = async (
       NOTEGIC_SIDECAR_TOKEN: token,
       NOTEGIC_SIDECAR_PORT: "0",
       ...(databasePath ? { NOTEGIC_LOCAL_DATABASE_PATH: databasePath } : {}),
+      ...(apiOrigins ? { NOTEGIC_API_ORIGINS: apiOrigins } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -94,6 +100,107 @@ describe("desktop driver sidecar", () => {
   });
 });
 
+describe("desktop remote requests", () => {
+  let upstream: Server;
+  let sidecar: Awaited<ReturnType<typeof startSidecar>>;
+  let origin: string;
+  let calls: {
+    accept?: string;
+    authorization?: string;
+    cookie?: string;
+    origin?: string;
+    body: string;
+  }[];
+
+  beforeAll(async () => {
+    upstream = createServer(async (incoming, response) => {
+      let body = "";
+      for await (const chunk of incoming) body += String(chunk);
+      calls.push({
+        accept: incoming.headers.accept,
+        authorization: incoming.headers.authorization,
+        cookie: incoming.headers.cookie,
+        origin: incoming.headers.origin,
+        body,
+      });
+      if (incoming.url === "/redirect") {
+        response.writeHead(302, { location: "https://example.invalid/steal" });
+      } else {
+        response.writeHead(429, {
+          "content-type": "application/json",
+          "retry-after": "3",
+        });
+      }
+      response.end(JSON.stringify({ reason: "fixture" }));
+    });
+    await new Promise<void>(resolve =>
+      upstream.listen(0, "127.0.0.1", resolve)
+    );
+    const address = upstream.address();
+    if (!address || typeof address === "string")
+      throw new Error("fixture port missing");
+    origin = `http://127.0.0.1:${address.port}`;
+    sidecar = await startSidecar(undefined, origin);
+  });
+  beforeEach(() => {
+    calls = [];
+  });
+  afterAll(async () => {
+    await stopSidecar(sidecar?.child);
+    await new Promise<void>(resolve => upstream.close(() => resolve()));
+  });
+
+  const send = (
+    url: string,
+    headers: Record<string, string> = {},
+    authorized = true
+  ) =>
+    fetch(`http://127.0.0.1:${sidecar.port}/request`, {
+      method: "POST",
+      headers: {
+        ...(authorized ? { Authorization: `Bearer ${token}` } : {}),
+        "X-Notegic-Request": JSON.stringify({ url, method: "POST", headers }),
+      },
+      body: JSON.stringify({ name: "Desk" }),
+    });
+
+  it("preserves the API response and sends only the upstream bearer", async () => {
+    const response = await send(`${origin}/v1/root-shelves`, {
+      accept: "application/graphql-response+json,application/json;q=0.9",
+      authorization: "Bearer access-fixture",
+      "content-type": "application/json",
+    });
+    expect(response.status).toBe(429);
+    expect(response.headers.get("retry-after")).toBe("3");
+    await expect(response.json()).resolves.toEqual({ reason: "fixture" });
+    expect(calls).toEqual([
+      {
+        accept: "application/graphql-response+json,application/json;q=0.9",
+        authorization: "Bearer access-fixture",
+        cookie: undefined,
+        origin: undefined,
+        body: '{"name":"Desk"}',
+      },
+    ]);
+  });
+
+  it("rejects unauthenticated forwarding, untrusted destinations and cookie headers", async () => {
+    expect((await send(`${origin}/`, {}, false)).status).toBe(401);
+    expect((await send("https://example.invalid/")).status).toBe(400);
+    expect((await send(`${origin}/`, { cookie: "fixture" })).status).toBe(400);
+    expect(calls).toEqual([]);
+  });
+
+  it("does not follow an upstream redirect with credentials", async () => {
+    const response = await send(`${origin}/redirect`, {
+      authorization: "Bearer access-fixture",
+    });
+    expect(response.status).toBe(502);
+    expect(response.headers.get("X-Notegic-Transport-Error")).toBe("1");
+    expect(calls).toHaveLength(1);
+  });
+});
+
 const sql = (
   port: number,
   clientId: string,
@@ -116,6 +223,82 @@ const sql = (
   });
 
 describe("desktop driver sql", () => {
+  it.each([
+    "direct",
+    "default",
+  ])("isolates %s client transactions and an outside write from a rollback", async kind => {
+    const directory = mkdtempSync(path.join(tmpdir(), "notegic-client-tx-"));
+    const filePath = path.join(directory, "notegic.sqlite");
+    const opened = await initialize(filePath);
+    opened.close();
+    const started = await startSidecar(filePath);
+    const driver = sidecarDriver({ port: started.port, token });
+    const local =
+      kind === "default" ? connectDefaultClient(driver) : client(driver);
+    const aye = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    const bee = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    const see = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    let entered!: () => void;
+    const ready = new Promise<void>(resolve => {
+      entered = resolve;
+    });
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    const first = local.transaction(async tx => {
+      await tx
+        .insert(User)
+        .values({
+          publicId: aye,
+          name: "aye",
+          displayName: "Aye",
+          email: "aye@example.invalid",
+          isLoggedIn: false,
+        })
+        .run();
+      entered();
+      await pending;
+      throw new Error("fixture rollback");
+    });
+    const failed = expect(first).rejects.toThrow();
+    try {
+      await ready;
+      const second = local.transaction(async tx => {
+        await tx
+          .insert(User)
+          .values({
+            publicId: bee,
+            name: "bee",
+            displayName: "Bee",
+            email: "bee@example.invalid",
+            isLoggedIn: false,
+          })
+          .run();
+      });
+      const outside = local
+        .insert(User)
+        .values({
+          publicId: see,
+          name: "see",
+          displayName: "See",
+          email: "see@example.invalid",
+          isLoggedIn: false,
+        })
+        .run();
+      release();
+      await failed;
+      await Promise.all([second, outside]);
+      const rows = await local
+        .select({ publicId: User.publicId })
+        .from(User)
+        .all();
+      expect(rows.map(row => row.publicId).sort()).toEqual([bee, see]);
+    } finally {
+      release();
+      await stopSidecar(started.child);
+    }
+  }, 30_000);
   it("runs a statement on the open database", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "notegic-sql-"));
     const filePath = path.join(directory, "notegic.sqlite");
@@ -230,6 +413,16 @@ describe("desktop driver sidecar restart", () => {
       updatedAt: timestamp,
       lastAnalyzedAt: timestamp,
     });
+    opened.db.$client
+      .prepare(
+        "INSERT INTO SubShelfTable (id,root_shelf_id,name,path,updated_at,created_at) VALUES (?,?,'Sub','[]',0,0)"
+      )
+      .run("document-sub", shelfId);
+    opened.db.$client
+      .prepare(
+        "INSERT INTO BlockPackTable (id,parent_sub_shelf_id,name,updated_at,created_at) VALUES (?,?,'Pack',0,0)"
+      )
+      .run(blockPackId, "document-sub");
     saveBlockPackDocument(opened.db, {
       blockPackId,
       update,

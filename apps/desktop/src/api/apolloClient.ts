@@ -1,60 +1,31 @@
 import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { SetContextLink } from "@apollo/client/link/context";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
-import { searchQueryFieldPolicies } from "@/api/hooks/graphql/policies/searchQueryFields.policy";
+import { searchQueryFieldPolicies } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
+import { request } from "./functions/helpers/request";
 import { getAccessToken } from "./tokens/accessToken";
 
-export const createApolloClient = () => {
-  const apiDomainURL = APIURLPathDictionary.origin();
-  const unavailable = APIURLPathDictionary.notFound();
-  const httpLink = new HttpLink({
-    uri:
-      apiDomainURL === unavailable
-        ? apiDomainURL
-        : `${apiDomainURL}/${CurrentAPIBaseURL}/graphql/`,
-    credentials: "omit",
-  });
-  const authorizationLink = new SetContextLink(previousContext => {
-    const headers = new Headers(previousContext.headers);
-    const accessToken = getAccessToken();
-    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-    else headers.delete("Authorization");
-    headers.delete("X-CSRF-Token");
-    return { headers: Object.fromEntries(headers) };
-  });
-  const cache = new InMemoryCache({
-    typePolicies: {
-      PrivateItem: { keyFields: ["id", "type"] },
-      Query: {
-        fields: {
-          ...searchQueryFieldPolicies,
-          user: { keyArgs: ["id"] },
-          shelf: { keyArgs: ["id"] },
-        },
+export const createApolloClient = () =>
+  new ApolloClient({
+    cache: new InMemoryCache({
+      typePolicies: {
+        PrivateItem: { keyFields: ["id", "type"] },
+        Query: { fields: searchQueryFieldPolicies },
       },
-      User: {
-        fields: {
-          shelves: {
-            merge(existing = [], incoming) {
-              return [...existing, ...incoming];
-            },
-          },
-        },
-      },
-      Shelf: {
-        fields: {
-          materials: {
-            merge(existing = [], incoming) {
-              return [...existing, ...incoming];
-            },
-          },
-        },
-      },
-    },
-  });
+    }),
+    link: new SetContextLink(context => {
+      const headers = new Headers(context.headers);
+      const token = getAccessToken();
 
-  return new ApolloClient({
-    link: authorizationLink.concat(httpLink),
-    cache,
+      if (token) headers.set("Authorization", `Bearer ${token}`);
+      else headers.delete("Authorization");
+
+      return { headers: Object.fromEntries(headers) };
+    }).concat(
+      new HttpLink({
+        uri: `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/graphql/`,
+        credentials: "omit",
+        fetch: (url, options) => request(String(url), options),
+      })
+    ),
   });
-};

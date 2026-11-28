@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
   GetMyRoutineTaskRecordsByRoutineTaskIdResponse,
@@ -11,8 +12,8 @@ import type {
   VisualizeMyRoutineTaskRecordScheduledAtCountResponse,
   VisualizeMyRoutineTaskRecordStatusCountRequest,
   VisualizeMyRoutineTaskRecordStatusCountResponse,
-} from "@shared/api/interfaces/routineTaskRecord.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/routineTaskRecord.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const VisualizeMyRoutineTaskRecordStatusCount = async (
@@ -22,11 +23,13 @@ export const VisualizeMyRoutineTaskRecordStatusCount = async (
     APIURLPathDictionary.routineTaskRecord
       .visualizeMyRoutineTaskRecordStatusCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -34,13 +37,16 @@ export const VisualizeMyRoutineTaskRecordStatusCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -49,7 +55,7 @@ export const VisualizeMyRoutineTaskRecordStatusCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -63,6 +69,7 @@ export const VisualizeMyRoutineTaskRecordStatusCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskRecordStatusCountResponse;
 };
 
@@ -73,11 +80,13 @@ export const VisualizeMyRoutineTaskRecordPurposeCount = async (
     APIURLPathDictionary.routineTaskRecord
       .visualizeMyRoutineTaskRecordPurposeCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -85,13 +94,16 @@ export const VisualizeMyRoutineTaskRecordPurposeCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -100,7 +112,7 @@ export const VisualizeMyRoutineTaskRecordPurposeCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -114,6 +126,7 @@ export const VisualizeMyRoutineTaskRecordPurposeCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskRecordPurposeCountResponse;
 };
 
@@ -124,11 +137,13 @@ export const VisualizeMyRoutineTaskRecordScheduledAtCount = async (
     APIURLPathDictionary.routineTaskRecord
       .visualizeMyRoutineTaskRecordScheduledAtCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -136,13 +151,16 @@ export const VisualizeMyRoutineTaskRecordScheduledAtCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -151,7 +169,7 @@ export const VisualizeMyRoutineTaskRecordScheduledAtCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -165,6 +183,7 @@ export const VisualizeMyRoutineTaskRecordScheduledAtCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskRecordScheduledAtCountResponse;
 };
 
@@ -175,11 +194,13 @@ export const VisualizeMyRoutineTaskRecordActualStartedAtCount = async (
     APIURLPathDictionary.routineTaskRecord
       .visualizeMyRoutineTaskRecordActualStartedAtCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -187,13 +208,16 @@ export const VisualizeMyRoutineTaskRecordActualStartedAtCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -202,7 +226,7 @@ export const VisualizeMyRoutineTaskRecordActualStartedAtCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -216,6 +240,7 @@ export const VisualizeMyRoutineTaskRecordActualStartedAtCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskRecordActualStartedAtCountResponse;
 };
 
@@ -226,11 +251,13 @@ export const VisualizeMyRoutineTaskRecordActualEndedAtCount = async (
     APIURLPathDictionary.routineTaskRecord
       .visualizeMyRoutineTaskRecordActualEndedAtCount;
   const params = new URLSearchParams();
+
   for (const [key, value] of Object.entries(request.param) as [
     string,
     unknown,
   ][]) {
     if (value === undefined || value === null) continue;
+
     if (Array.isArray(value)) {
       for (const entry of value) {
         params.append(
@@ -238,13 +265,16 @@ export const VisualizeMyRoutineTaskRecordActualEndedAtCount = async (
           entry instanceof Date ? entry.toISOString() : String(entry)
         );
       }
+
       continue;
     }
+
     params.set(
       key,
       value instanceof Date ? value.toISOString() : String(value)
     );
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -253,7 +283,7 @@ export const VisualizeMyRoutineTaskRecordActualEndedAtCount = async (
     path +
     "?" +
     params.toString();
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()
@@ -267,6 +297,7 @@ export const VisualizeMyRoutineTaskRecordActualEndedAtCount = async (
     },
     credentials: "omit",
   });
+
   return (await response.json()) as VisualizeMyRoutineTaskRecordActualEndedAtCountResponse;
 };
 
@@ -274,9 +305,11 @@ export const GetMyRoutineTaskRecordsByRoutineTaskId = async (
   request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
 ): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
   const params = new URLSearchParams();
+
   if (request.param.limit !== undefined) {
     params.set("limit", String(request.param.limit));
   }
+
   const url =
     APIURLPathDictionary.origin() +
     "/" +
@@ -291,7 +324,7 @@ export const GetMyRoutineTaskRecordsByRoutineTaskId = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(url, {
+  const response = await requestRemote(url, {
     method: "GET",
     headers: {
       ...(getAccessToken()

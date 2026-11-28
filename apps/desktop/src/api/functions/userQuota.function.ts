@@ -1,8 +1,9 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   GetMyQuotaRequest,
   GetMyQuotaResponse,
-} from "@shared/api/interfaces/userQuota.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/userQuota.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const GetMyQuota = async (
@@ -11,7 +12,7 @@ export const GetMyQuota = async (
   const userAgent =
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userQuota.getMyQuota}`,
     {
       method: "GET",

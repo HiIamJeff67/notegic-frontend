@@ -1,17 +1,23 @@
 use std::process::Command;
 use std::sync::Mutex;
 
-use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use keyring::Entry;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use crate::network::NetworkStatus;
+
 /* ============================== Native session ============================== */
 
-const CALLBACK: &str = "com.notegic.desktop:/callback";
+const CALLBACK_SCHEME: &str = "com.notegic.desktop";
+#[cfg(feature = "cross-platform-e2e")]
+const SERVICE: &str = "com.notegic.desktop.e2e";
+#[cfg(not(feature = "cross-platform-e2e"))]
 const SERVICE: &str = "com.notegic.desktop";
+const CALLBACK: &str = "com.notegic.desktop:/callback";
 const REFRESH_ACCOUNT: &str = "native-refresh";
 const PENDING_ACCOUNT: &str = "native-pending";
 
@@ -19,6 +25,8 @@ const PENDING_ACCOUNT: &str = "native-pending";
 struct StoredRefresh {
     refresh_token: String,
     api_base: String,
+    #[serde(default)]
+    account: Option<Account>,
 }
 
 #[derive(Clone, Serialize, Deserialize)]
@@ -32,6 +40,7 @@ struct PendingAttempt {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct NativeSessionView {
     signed_in: bool,
+    offline: bool,
     access_token: String,
     public_id: String,
     name: String,
@@ -57,7 +66,7 @@ struct ExchangedSession {
     refresh_token: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 struct Account {
     public_id: String,
@@ -68,11 +77,17 @@ struct Account {
 
 pub(crate) struct NativeSession {
     access_token: Mutex<String>,
+    account: Mutex<Option<Account>>,
+    session_update: tauri::async_runtime::Mutex<()>,
     pending: Mutex<Option<PendingAttempt>>,
     exchange_state: Mutex<Option<String>>,
 }
 
 impl NativeSession {
+    pub(crate) fn is_callback(url: &str) -> bool {
+        url.starts_with(&format!("{CALLBACK_SCHEME}:/callback"))
+    }
+
     pub(crate) fn manage(app: &AppHandle) {
         let pending = Entry::new(SERVICE, PENDING_ACCOUNT)
             .and_then(|entry| entry.get_password())
@@ -80,94 +95,137 @@ impl NativeSession {
             .and_then(|json| serde_json::from_str(&json).ok());
         app.manage(NativeSession {
             access_token: Mutex::new(String::new()),
+            account: Mutex::new(None),
+            session_update: tauri::async_runtime::Mutex::new(()),
             pending: Mutex::new(pending),
             exchange_state: Mutex::new(None),
         });
         let handle = app.clone();
         tauri::async_runtime::spawn(async move {
+            let session = handle.state::<NativeSession>();
+            let _update = session.session_update.lock().await;
             let _ = Self::restore(&handle).await;
         });
-        Self::ensure_dev_callback(app);
     }
 
-    fn ensure_dev_callback(app: &AppHandle) {
+    fn ensure_dev_callback(app: &AppHandle) -> Result<(), String> {
         #[cfg(all(debug_assertions, target_os = "macos"))]
         {
-            let Ok(binary) = std::env::current_exe() else {
-                return;
+            let binary = std::env::current_exe().map_err(|error| error.to_string())?;
+            let is_bundled = binary
+                .parent()
+                .is_some_and(|path| path.ends_with("Contents/MacOS"));
+            let app_identifier = app.config().identifier.as_str();
+            let callback_bundle_identifier = if is_bundled {
+                app_identifier.to_string()
+            } else {
+                format!("{app_identifier}.dev")
             };
-            let Ok(directory) = app.path().app_data_dir() else {
-                return;
-            };
-            let _ = std::fs::create_dir_all(&directory);
-            let marker = directory.join("dev-callback-binary");
-            let binary = binary.display().to_string();
-            let bundle = directory.join("Notegic Dev.app");
-            if marker.exists()
-                && std::fs::read_to_string(&marker).ok().as_deref() == Some(binary.as_str())
-                && bundle.exists()
+
+            if !is_bundled {
+                let directory = app
+                    .path()
+                    .app_data_dir()
+                    .map_err(|error| error.to_string())?;
+                std::fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
+                #[cfg(feature = "cross-platform-e2e")]
+                {
+                    let previous_bundle = directory.join("Notegic Callback.app");
+                    let _ = Command::new("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
+                        .arg("-u").arg(previous_bundle).status();
+                }
+                let marker = directory.join("dev-callback-binary");
+                let binary = binary.display().to_string();
+                #[cfg(feature = "cross-platform-e2e")]
+                let bundle = directory.join("Notegic E2E Callback.app");
+                #[cfg(not(feature = "cross-platform-e2e"))]
+                let bundle = directory.join("Notegic Callback.app");
+                let info = bundle.join("Contents/Info.plist");
+                let registered = std::fs::read_to_string(&marker).ok().as_deref()
+                    == Some(binary.as_str())
+                    && std::fs::read_to_string(&info)
+                        .ok()
+                        .is_some_and(|xml| xml.contains(&callback_bundle_identifier));
+                if !registered {
+                    let script = directory.join("dev-callback.applescript");
+                    let source = format!(
+                        "on open location thisURL\n\tdo shell script quoted form of \"{}\" & \" \" & quoted form of thisURL & \" >/dev/null 2>&1 &\"\n\tquit\nend open location\n",
+                        binary.replace('\\', "\\\\").replace('"', "\\\"")
+                    );
+                    std::fs::write(&script, source).map_err(|error| error.to_string())?;
+                    let compiled = Command::new("osacompile")
+                        .arg("-o")
+                        .arg(&bundle)
+                        .arg(&script)
+                        .status()
+                        .map_err(|error| error.to_string())?;
+                    if !compiled.success() {
+                        return Err("Unable to register desktop sign-in callback".to_string());
+                    }
+                    let configured = Command::new("/usr/libexec/PlistBuddy")
+                        .args([
+                            "-c",
+                            &format!("Add :CFBundleIdentifier string {callback_bundle_identifier}"),
+                            "-c",
+                            "Add :CFBundleURLTypes array",
+                            "-c",
+                            "Add :CFBundleURLTypes:0 dict",
+                            "-c",
+                            "Add :CFBundleURLTypes:0:CFBundleURLName string Notegic Desktop",
+                            "-c",
+                            "Add :CFBundleURLTypes:0:CFBundleURLSchemes array",
+                            "-c",
+                            &format!(
+                                "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string {CALLBACK_SCHEME}"
+                            ),
+                        ])
+                        .arg(&info)
+                        .status()
+                        .map_err(|error| error.to_string())?;
+                    if !configured.success() {
+                        return Err("Unable to configure desktop sign-in callback".to_string());
+                    }
+                    let converted = Command::new("plutil")
+                        .args(["-convert", "xml1"])
+                        .arg(&info)
+                        .status()
+                        .map_err(|error| error.to_string())?;
+                    if !converted.success() {
+                        return Err("Unable to configure desktop sign-in callback".to_string());
+                    }
+                    // Discard the old identifier-less AppleScript registration.
+                    let _ = Command::new("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
+                        .arg("-u").arg(&bundle).status();
+                    let registered = Command::new("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
+                        .arg("-f").arg(&bundle).status().map_err(|error| error.to_string())?;
+                    if !registered.success() {
+                        return Err("Unable to register desktop sign-in callback".to_string());
+                    }
+                    std::fs::write(marker, binary).map_err(|error| error.to_string())?;
+                }
+            }
+
+            // Route the shared production callback scheme to the app initiating sign-in.
+            let selected = Command::new("osascript")
+                .args(["-l", "JavaScript", "-e",
+                    &format!("ObjC.import('CoreServices'); $.LSSetDefaultHandlerForURLScheme($('{CALLBACK_SCHEME}'), $('{callback_bundle_identifier}'));")])
+                .output().map_err(|error| error.to_string())?;
+            if !selected.status.success() || String::from_utf8_lossy(&selected.stdout).trim() != "0"
             {
-                return;
-            }
-            let script = directory.join("dev-callback.applescript");
-            let source = format!(
-                "on open location thisURL\n\tdo shell script quoted form of \"{}\" & \" \" & quoted form of thisURL & \" >/dev/null 2>&1 &\"\n\tquit\nend open location\n",
-                binary.replace('\\', "\\\\").replace('"', "\\\"")
-            );
-            if std::fs::write(&script, source).is_err() {
-                return;
-            }
-            let compiled = Command::new("osacompile")
-                .args(["-o"])
-                .arg(&bundle)
-                .arg(&script)
-                .status();
-            if !compiled.is_ok_and(|status| status.success()) {
-                return;
-            }
-            let info = bundle.join("Contents/Info.plist");
-            let _ = Command::new("/usr/libexec/PlistBuddy")
-                .args([
-                    "-c",
-                    "Add :CFBundleURLTypes array",
-                    info.to_str().unwrap_or(""),
-                ])
-                .status();
-            for command in [
-                "Add :CFBundleURLTypes:0 dict",
-                "Add :CFBundleURLTypes:0:CFBundleURLName string Notegic Desktop",
-                "Add :CFBundleURLTypes:0:CFBundleURLSchemes array",
-                "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string com.notegic.desktop",
-            ] {
-                let _ = Command::new("/usr/libexec/PlistBuddy")
-                    .args(["-c", command, info.to_str().unwrap_or("")])
-                    .status();
-            }
-            let _ = Command::new("plutil")
-                .args(["-convert", "xml1"])
-                .arg(&info)
-                .status();
-            let listed = std::fs::read_to_string(&info)
-                .ok()
-                .is_some_and(|xml| xml.contains("com.notegic.desktop"));
-            if !listed {
-                return;
-            }
-            let registered = Command::new("/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister")
-                .args(["-f"])
-                .arg(&bundle)
-                .status();
-            if registered.is_ok_and(|status| status.success()) {
-                let _ = std::fs::write(marker, binary);
+                return Err("Unable to select desktop sign-in callback".to_string());
             }
         }
         #[cfg(not(all(debug_assertions, target_os = "macos")))]
-        {
-            let _ = app;
-        }
+        let _ = app;
+        Ok(())
     }
 
     pub(crate) fn accept_callback(app: &AppHandle, url: &str) {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
+            let _ = window.show();
+            let _ = window.set_focus();
+        }
         if let Err(error) = Self::accept(app, url) {
             let _ = app.emit("native-auth-error", error);
         }
@@ -203,16 +261,18 @@ impl NativeSession {
             .lock()
             .map_err(|error| error.to_string())?
             .clone();
+        let account = self
+            .account
+            .lock()
+            .map_err(|error| error.to_string())?
+            .clone();
         if access_token.is_empty() {
             return Ok(NativeSessionView {
                 signed_in: false,
-                ..Self::signed_in(access_token, None)
+                offline: account.is_some(),
+                ..Self::signed_in(access_token, account)
             });
         }
-        let api_base = Self::read_refresh()
-            .map(|stored| stored.api_base)
-            .unwrap_or_default();
-        let account = Self::account(&api_base, &access_token).await.ok();
         Ok(Self::signed_in(access_token, account))
     }
 
@@ -229,6 +289,7 @@ impl NativeSession {
             .access_token
             .lock()
             .map_err(|error| error.to_string())? = String::new();
+        *self.account.lock().map_err(|error| error.to_string())? = None;
         Ok(())
     }
 
@@ -268,30 +329,36 @@ impl NativeSession {
         pending: PendingAttempt,
         code: String,
     ) -> Result<(), String> {
+        let session = app.state::<NativeSession>();
+        let _update = session.session_update.lock().await;
         let tokens = Self::exchange_code(&pending.api_base, &code, &pending.verifier).await?;
+        Self::store_refresh(&StoredRefresh {
+            refresh_token: tokens.refresh_token.clone(),
+            api_base: pending.api_base.clone(),
+            account: None,
+        })?;
+        let account = Self::account(&pending.api_base, &tokens.access_token).await?;
         Self::store_refresh(&StoredRefresh {
             refresh_token: tokens.refresh_token,
             api_base: pending.api_base.clone(),
+            account: Some(account.clone()),
         })?;
-        let session = app.state::<NativeSession>();
+        *session.account.lock().map_err(|error| error.to_string())? = Some(account.clone());
         *session
             .access_token
             .lock()
             .map_err(|error| error.to_string())? = tokens.access_token.clone();
         *session.pending.lock().map_err(|error| error.to_string())? = None;
         let _ = Entry::new(SERVICE, PENDING_ACCOUNT).and_then(|entry| entry.delete_credential());
-        let account = Self::account(&pending.api_base, &tokens.access_token)
-            .await
-            .ok();
         app.emit(
             "native-session",
-            Self::signed_in(tokens.access_token, account),
+            Self::signed_in(tokens.access_token, Some(account)),
         )
         .map_err(|error| error.to_string())
     }
 
     fn parse_callback(url: &str) -> Result<(String, String), String> {
-        let Some(query) = url.strip_prefix("com.notegic.desktop:/callback?") else {
+        let Some(query) = url.strip_prefix(&format!("{CALLBACK_SCHEME}:/callback?")) else {
             return Err("Unregistered desktop callback".to_string());
         };
         if query.contains('#') {
@@ -393,42 +460,98 @@ impl NativeSession {
         let Some(stored) = Self::read_refresh() else {
             return Ok(());
         };
-        let tokens = Self::refresh(&stored.api_base, &stored.refresh_token).await?;
-        Self::store_refresh(&StoredRefresh {
-            refresh_token: tokens.refresh_token,
-            api_base: stored.api_base.clone(),
-        })?;
         let session = app.state::<NativeSession>();
+        if NetworkStatus::online() == Some(false) {
+            if let Some(account) = stored.account {
+                *session.account.lock().map_err(|error| error.to_string())? = Some(account);
+                *session
+                    .access_token
+                    .lock()
+                    .map_err(|error| error.to_string())? = String::new();
+                app.emit("native-session", session.view().await?)
+                    .map_err(|error| error.to_string())?;
+            }
+            return Ok(());
+        }
+        let Some(tokens) = Self::refresh(&stored.api_base, &stored.refresh_token).await? else {
+            *session
+                .access_token
+                .lock()
+                .map_err(|error| error.to_string())? = String::new();
+            *session.account.lock().map_err(|error| error.to_string())? = None;
+            app.emit(
+                "native-session",
+                NativeSessionView {
+                    signed_in: false,
+                    ..Self::signed_in(String::new(), None)
+                },
+            )
+            .map_err(|error| error.to_string())?;
+            return Err("Desktop session ended".to_string());
+        };
+        let cached = stored.account;
+        Self::store_refresh(&StoredRefresh {
+            refresh_token: tokens.refresh_token.clone(),
+            api_base: stored.api_base.clone(),
+            account: cached.clone(),
+        })?;
+        let account = match cached {
+            Some(account) => account,
+            None => {
+                let account = Self::account(&stored.api_base, &tokens.access_token).await?;
+                Self::store_refresh(&StoredRefresh {
+                    refresh_token: tokens.refresh_token,
+                    api_base: stored.api_base,
+                    account: Some(account.clone()),
+                })?;
+                account
+            }
+        };
+        *session.account.lock().map_err(|error| error.to_string())? = Some(account.clone());
         *session
             .access_token
             .lock()
             .map_err(|error| error.to_string())? = tokens.access_token.clone();
-        let account = Self::account(&stored.api_base, &tokens.access_token)
-            .await
-            .ok();
         app.emit(
             "native-session",
-            Self::signed_in(tokens.access_token, account),
+            Self::signed_in(tokens.access_token, Some(account)),
         )
         .map_err(|error| error.to_string())
     }
 
-    async fn refresh(api_base: &str, refresh_token: &str) -> Result<ExchangedSession, String> {
-        let response = Self::post_json(
-            &format!("{api_base}/auth/native/refresh"),
-            serde_json::json!({ "refreshToken": refresh_token }),
-        )
-        .await?;
-        if !response.status().is_success() {
-            let _ =
-                Entry::new(SERVICE, REFRESH_ACCOUNT).and_then(|entry| entry.delete_credential());
-            return Err("Desktop session ended".to_string());
+    async fn refresh(
+        api_base: &str,
+        refresh_token: &str,
+    ) -> Result<Option<ExchangedSession>, String> {
+        let mut token = refresh_token.to_string();
+        for attempt in 0..2 {
+            let response = Self::post_json(
+                &format!("{api_base}/auth/native/refresh"),
+                serde_json::json!({ "refreshToken": token.as_str() }),
+            )
+            .await?;
+            if response.status().is_success() {
+                let envelope: Envelope<ExchangedSession> =
+                    response.json().await.map_err(|error| error.to_string())?;
+                return envelope
+                    .data
+                    .map(Some)
+                    .ok_or("Desktop session refresh was refused".to_string());
+            }
+            if !matches!(response.status().as_u16(), 401 | 403) {
+                return Err("Unable to refresh desktop session".to_string());
+            }
+            if attempt == 0 {
+                if let Some(stored) = Self::read_refresh()
+                    .filter(|stored| stored.api_base == api_base && stored.refresh_token != token)
+                {
+                    token = stored.refresh_token;
+                    continue;
+                }
+            }
+            return Ok(None);
         }
-        let envelope: Envelope<ExchangedSession> =
-            response.json().await.map_err(|error| error.to_string())?;
-        envelope
-            .data
-            .ok_or("Desktop session refresh was refused".to_string())
+        Ok(None)
     }
 
     fn signed_in(access_token: String, account: Option<Account>) -> NativeSessionView {
@@ -443,6 +566,7 @@ impl NativeSession {
         };
         NativeSessionView {
             signed_in: true,
+            offline: false,
             access_token,
             public_id,
             name,
@@ -454,6 +578,7 @@ impl NativeSession {
     async fn account(api_base: &str, access_token: &str) -> Result<Account, String> {
         let response = reqwest::Client::builder()
             .user_agent("NotegicDesktop/0.1")
+            .timeout(std::time::Duration::from_secs(30))
             .build()
             .map_err(|error| error.to_string())?
             .get(format!("{api_base}/users/me"))
@@ -469,6 +594,7 @@ impl NativeSession {
     async fn post_json(url: &str, body: serde_json::Value) -> Result<reqwest::Response, String> {
         reqwest::Client::builder()
             .user_agent("NotegicDesktop/0.1")
+            .timeout(std::time::Duration::from_secs(30))
             .build()
             .map_err(|error| error.to_string())?
             .post(url)
@@ -500,16 +626,39 @@ impl NativeSession {
 
 #[tauri::command]
 pub async fn start_native_login(
+    app: AppHandle,
     state: State<'_, NativeSession>,
     api_base: String,
     authorize_url: String,
 ) -> Result<(), String> {
+    NativeSession::ensure_dev_callback(&app)?;
     state.start_login(api_base, authorize_url).await
 }
 
 #[tauri::command]
-pub async fn native_session(state: State<'_, NativeSession>) -> Result<NativeSessionView, String> {
-    state.view().await
+pub async fn native_session(
+    app: AppHandle,
+    state: State<'_, NativeSession>,
+    expired_access_token: Option<String>,
+) -> Result<NativeSessionView, String> {
+    let _update = state.session_update.lock().await;
+    if let Some(expired) = expired_access_token {
+        let current = state
+            .access_token
+            .lock()
+            .map_err(|error| error.to_string())?
+            .clone();
+        if expired.is_empty() || current != expired {
+            return Err("Desktop session changed".to_string());
+        }
+        NativeSession::restore(&app).await?;
+    }
+    let view = state.view().await?;
+    if view.offline && NetworkStatus::online() != Some(false) {
+        NativeSession::restore(&app).await?;
+        return state.view().await;
+    }
+    Ok(view)
 }
 
 #[tauri::command]
@@ -517,6 +666,7 @@ pub async fn logout_native(
     state: State<'_, NativeSession>,
     api_base: String,
 ) -> Result<(), String> {
+    let _update = state.session_update.lock().await;
     state.logout(api_base).await
 }
 
@@ -527,12 +677,97 @@ mod tests {
     use super::NativeSession;
 
     #[test]
+    fn offline_identity_never_supplies_a_remote_access_token() {
+        let stored: super::StoredRefresh = serde_json::from_value(serde_json::json!({
+            "refresh_token": "refresh-fixture",
+            "api_base": "https://example.invalid/v1",
+            "account": {"publicId":"owner-fixture","name":"owner","displayName":"Owner","email":"fixture@example.invalid"}
+        })).unwrap();
+        let session = NativeSession {
+            access_token: std::sync::Mutex::new(String::new()),
+            account: std::sync::Mutex::new(stored.account),
+            session_update: tauri::async_runtime::Mutex::new(()),
+            pending: std::sync::Mutex::new(None),
+            exchange_state: std::sync::Mutex::new(None),
+        };
+        let view = tauri::async_runtime::block_on(session.view()).unwrap();
+        assert!(!view.signed_in);
+        assert!(view.offline);
+        assert_eq!(view.public_id, "owner-fixture");
+        assert!(view.access_token.is_empty());
+        *session.account.lock().unwrap() = None;
+        let signed_out = tauri::async_runtime::block_on(session.view()).unwrap();
+        assert!(!signed_out.signed_in && !signed_out.offline);
+        assert!(signed_out.public_id.is_empty());
+    }
+
+    #[test]
+    fn legacy_refresh_entries_do_not_invent_an_offline_account() {
+        let stored: super::StoredRefresh = serde_json::from_value(serde_json::json!({
+            "refresh_token": "legacy-fixture", "api_base": "https://example.invalid/v1"
+        }))
+        .unwrap();
+        assert!(stored.account.is_none());
+    }
+
+    #[test]
+    fn session_reads_keep_the_cached_account_without_a_network_request() {
+        let session = NativeSession {
+            access_token: std::sync::Mutex::new("expired-access-fixture".to_string()),
+            account: std::sync::Mutex::new(Some(super::Account {
+                public_id: "owner-fixture".to_string(),
+                name: "fixture".to_string(),
+                display_name: "Fixture".to_string(),
+                email: "fixture@example.invalid".to_string(),
+            })),
+            session_update: tauri::async_runtime::Mutex::new(()),
+            pending: std::sync::Mutex::new(None),
+            exchange_state: std::sync::Mutex::new(None),
+        };
+        let view = tauri::async_runtime::block_on(session.view()).unwrap();
+        assert!(view.signed_in);
+        assert_eq!(view.public_id, "owner-fixture");
+        assert_eq!(view.access_token, "expired-access-fixture");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn credentials_use_the_native_keychain_backend() {
+        let entry = keyring::Entry::new("com.notegic.desktop.test", "backend").unwrap();
+        assert!(
+            entry
+                .get_credential()
+                .downcast_ref::<keyring::macos::MacCredential>()
+                .is_some()
+        );
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn credentials_survive_a_new_keychain_entry() {
+        let account = format!(
+            "fixture-{}-{}",
+            std::process::id(),
+            NativeSession::random_token()
+        );
+        let entry = keyring::Entry::new("com.notegic.desktop.test", &account).unwrap();
+        entry.set_password("notegic-test-fixture").unwrap();
+        let restored = keyring::Entry::new("com.notegic.desktop.test", &account)
+            .unwrap()
+            .get_password();
+        entry.delete_credential().unwrap();
+        assert_eq!(restored.unwrap(), "notegic-test-fixture");
+    }
+
+    #[test]
     fn verifier_is_43_url_safe_characters() {
         let token = NativeSession::random_token();
         assert_eq!(token.len(), 43);
-        assert!(token
-            .chars()
-            .all(|char| char.is_ascii_alphanumeric() || char == '-' || char == '_'));
+        assert!(
+            token
+                .chars()
+                .all(|char| char.is_ascii_alphanumeric() || char == '-' || char == '_')
+        );
         assert_eq!(NativeSession::challenge(&token).len(), 43);
     }
 
@@ -547,9 +782,11 @@ mod tests {
             NativeSession::parse_callback("https://example.test/callback?code=one&state=two")
                 .is_err()
         );
-        assert!(NativeSession::parse_callback(
-            "com.notegic.desktop:/callback?code=one&state=two&extra=3"
-        )
-        .is_err());
+        assert!(
+            NativeSession::parse_callback(
+                "com.notegic.desktop:/callback?code=one&state=two&extra=3"
+            )
+            .is_err()
+        );
     }
 }

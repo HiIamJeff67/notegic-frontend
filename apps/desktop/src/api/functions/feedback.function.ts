@@ -1,14 +1,15 @@
+import { request as requestRemote } from "./helpers/request";
 import type {
   SubmitFeedbackReportRequest,
   SubmitFeedbackReportResponse,
-} from "@shared/api/interfaces/feedback.interface";
-import { APIURLPathDictionary, CurrentAPIBaseURL } from "@shared/lib/url/api";
+} from "@packages/api/interfaces/feedback.interface";
+import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const SubmitFeedbackReport = async (
   request: SubmitFeedbackReportRequest
 ): Promise<SubmitFeedbackReportResponse> => {
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.feedback.submitReport}`,
     {
       method: "POST",

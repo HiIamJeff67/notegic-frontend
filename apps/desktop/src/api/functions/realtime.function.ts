@@ -1,3 +1,4 @@
+import { request as requestRemote } from "./helpers/request";
 import type { UUID } from "node:crypto";
 import type {
   CreateMyBlockPackChannelTicketRequest,
@@ -6,12 +7,12 @@ import type {
   CreateMyRealtimeConnectionTicketResponse,
   GetBlockPackParticipantsRequest,
   GetBlockPackParticipantsResponse,
-} from "@shared/api/interfaces/realtime.interface";
+} from "@packages/api/interfaces/realtime.interface";
 import {
   APIURLPathDictionary,
   CurrentAPIBaseURL,
   CurrentRealtimeBaseURL,
-} from "@shared/lib/url/api";
+} from "@packages/lib/url/api";
 import { getAccessToken } from "../tokens/accessToken";
 
 export const CreateMyRealtimeConnectionTicket = async (
@@ -21,7 +22,7 @@ export const CreateMyRealtimeConnectionTicket = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.realtime.createMyRealtimeConnectionTicket}`,
     {
       method: "POST",
@@ -47,7 +48,7 @@ export const CreateMyBlockPackChannelTicket = async (
     request.header?.userAgent ??
     (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
     "unknown";
-  const response = await fetch(
+  const response = await requestRemote(
     `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.realtime.createMyBlockPackChannelTicket}`,
     {
       method: "POST",
@@ -81,7 +82,7 @@ export const GetBlockPackParticipants = async (
         .replace(/^ws:/, "http:")
         .replace(/\/+$/, "")}/${participantsPath}`
     : APIURLPathDictionary.notFound();
-  const response = await fetch(participantsURL, {
+  const response = await requestRemote(participantsURL, {
     method: "GET",
     headers: {
       ...(getAccessToken()
