@@ -18,6 +18,10 @@ jest.mock("@packages/api/queryClient", () => ({ getQueryClient: jest.fn() }));
 jest.mock("@packages/api/invokers/material.invoker", () => ({
   mutationFnCreateMyMaterial: jest.fn(),
 }));
+jest.mock(
+  "@/api/functions/material.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
 jest.mock("@/api/functions/material.clientFn", () => ({
   SaveMyMaterialById: jest.fn(),
 }));

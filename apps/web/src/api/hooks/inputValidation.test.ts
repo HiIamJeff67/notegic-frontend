@@ -13,6 +13,10 @@ jest.mock("@packages/api/queryClient", () => ({ getQueryClient: jest.fn() }));
 jest.mock("@packages/api/invokers/blockPack.invoker", () => ({
   mutationFnCreateBlockPack: jest.fn(),
 }));
+jest.mock(
+  "@/api/functions/blockPack.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
 jest.mock("@/api/local/synchronizers/blockPack.synchronizer", () => ({
   BlockPackLocalSynchronizer: {},
 }));

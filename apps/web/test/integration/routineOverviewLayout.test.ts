@@ -144,7 +144,10 @@ describe("Routine overview responsive layout in Chromium", () => {
     const sources = await Promise.all(
       Object.keys(result.metafile.inputs)
         .filter(
-          file => file.startsWith("apps/web/src/") && file.endsWith("tsx")
+          file =>
+            (file.startsWith("apps/web/src/") ||
+              file.startsWith("packages/ui/")) &&
+            file.endsWith("tsx")
         )
         .map(file => readFile(file, "utf8"))
     );

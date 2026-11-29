@@ -16,6 +16,7 @@ const publicAuth = new Set([
   "LoginViaX",
   "LoginViaDiscord",
 ]);
+const publicAuthRpc = new Set([...publicAuth].map(name => `${name}Rpc`));
 
 test("every protected server-function upstream takes the current RPC CSRF header", () => {
   let protectedCalls = 0;
@@ -40,7 +41,7 @@ test("every protected server-function upstream takes the current RPC CSRF header
           if (
             name === "auth.serverFn.ts" &&
             ts.isVariableDeclaration(owner) &&
-            publicAuth.has(owner.name.getText(source))
+            publicAuthRpc.has(owner.name.getText(source))
           )
             publicCall = true;
           owner = owner.parent;
@@ -80,7 +81,7 @@ test("RPCs and the settings custom fetch share the session boundary", () => {
   );
   expect(
     readFileSync(
-      path.join(root, "src/api/invokers/userSetting.invoker.ts"),
+      path.join(root, "src/api/functions/userSetting.serverFn.ts"),
       "utf8"
     )
   ).toContain("fetch: fetchServerFunction");
@@ -131,7 +132,7 @@ test("direct browser uploads use the current token and the shared response reade
 test("CSRF storage has one owner across the frontend, not per-feature writers", () => {
   for (const directory of [
     path.join(root, "src"),
-    path.resolve(root, "../../shared"),
+    path.resolve(root, "../../packages"),
   ]) {
     for (const name of readdirSync(directory, { recursive: true })) {
       if (

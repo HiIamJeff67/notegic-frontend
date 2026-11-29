@@ -38,6 +38,22 @@ import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.si
 jest.mock("@/api/functions/material.clientFn", () => ({
   SaveMyMaterialById: jest.fn(),
 }));
+jest.mock(
+  "@/api/functions/blockPack.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
+jest.mock(
+  "@/api/functions/material.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
+jest.mock(
+  "@/api/functions/routine.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
+jest.mock(
+  "@/api/functions/routineTask.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
 const mockUseQuery = jest.fn();
 const mockUseMutation = jest.fn();
 const { QueryClient } = jest.requireActual<
@@ -65,6 +81,7 @@ jest.mock("@/api/functions/helpers/availability", () => ({
 jest.mock("@apollo/client/react", () => ({
   useApolloClient: () => ({
     cache: { modify: jest.fn(), gc: jest.fn(), evict: jest.fn() },
+    refetchQueries: jest.fn().mockResolvedValue([]),
   }),
 }));
 jest.mock("@packages/api/invokers/blockPack.invoker", () => ({

@@ -9,12 +9,30 @@ test("an open BlockPack tracks deletion, while background reads retain mounted e
     "@tanstack/react-router": `export const createFileRoute = () => options => options; export const useLoaderData = () => ({ blockPackId: '12345678-1234-4234-8234-123456789abc' });`,
     "@packages/api/invokers/blockPack.invoker": Array.from(
       readFileSync(
-        "apps/web/src/api/invokers/blockPack.invoker.ts",
+        "packages/api/invokers/blockPack.invoker.ts",
         "utf8"
       ).matchAll(/export const (\w+)/g),
       ([, name]) =>
         `export const ${name} = () => ${name === "queryFnGetMyBlockPackById" ? "window.read()" : "Promise.reject(new Error('Unexpected API call'))"};`
     ).join("\n"),
+    "@/api/functions/blockPack.serverFn": `
+      const unexpected = () => Promise.reject(new Error('Unexpected API call'));
+      export const CreateBlockPack = unexpected;
+      export const CreateBlockPacks = unexpected;
+      export const DeleteMyBlockPackById = unexpected;
+      export const DeleteMyBlockPacksByIds = unexpected;
+      export const GetMyBlockPackById = unexpected;
+      export const GetMyBlockPacksByParentSubShelfId = unexpected;
+      export const GetMyBlockPacksByRootShelfId = unexpected;
+      export const HardDeleteMyBlockPacksByIds = unexpected;
+      export const MoveMyBlockPackById = unexpected;
+      export const MoveMyBlockPacksByParentSubShelfId = unexpected;
+      export const MoveMyBlockPacksByParentSubShelfIds = unexpected;
+      export const RestoreMyBlockPackById = unexpected;
+      export const RestoreMyBlockPacksByIds = unexpected;
+      export const UpdateMyBlockPackById = unexpected;
+      export const UpdateMyBlockPacksByIds = unexpected;
+    `,
     "@/api/local/simulators/blockPack.simulator": `export class BlockPackLocalSimulator { static simulateGetMyBlockPackById() { return window.meta; } }`,
     "@/api/local/synchronizers/blockPack.synchronizer": `export class BlockPackLocalSynchronizer { static async syncGetMyBlockPackById() {} }`,
     "@/pages/app/block-pack-editor/BlockPackEditorPage": `import { useState } from 'react'; export default function Editor() { const [text, setText] = useState(''); return <input aria-label="Editor" value={text} onChange={e => setText(e.target.value)} />; }`,

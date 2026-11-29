@@ -18,6 +18,14 @@ jest.mock("@packages/api/invokers/routineTaskDependency.invoker", () => ({
   queryFnGetRoutineTaskDependenciesByRoutineId:
     mockGetRoutineTaskDependenciesByRoutineId,
 }));
+jest.mock(
+  "@/api/functions/routineTask.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
+jest.mock(
+  "@/api/functions/routineTaskDependency.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
 
 jest.mock("@/api/local/synchronizers/routineTask.synchronizer", () => ({
   RoutineTaskLocalSynchronizer: {
@@ -77,14 +85,20 @@ describe("RoutineTask dependency graph route prefetch", () => {
       queryKeys.routineTask.manyByRoutineId(routineId),
       queryKeys.routineTaskDependency.byRoutineId(routineId),
     ]);
-    expect(mockGetMyRoutineTasksByRoutineId).toHaveBeenCalledWith({
-      header,
-      param: { routineId },
-    });
-    expect(mockGetRoutineTaskDependenciesByRoutineId).toHaveBeenCalledWith({
-      header,
-      param: { routineId },
-    });
+    expect(mockGetMyRoutineTasksByRoutineId).toHaveBeenCalledWith(
+      {
+        header,
+        param: { routineId },
+      },
+      expect.any(Function)
+    );
+    expect(mockGetRoutineTaskDependenciesByRoutineId).toHaveBeenCalledWith(
+      {
+        header,
+        param: { routineId },
+      },
+      expect.any(Function)
+    );
     expect(mockSyncGetMyRoutineTasksByRoutineId).toHaveBeenCalledWith({
       data: [],
       embedded: { publicId: "user-public-id" },

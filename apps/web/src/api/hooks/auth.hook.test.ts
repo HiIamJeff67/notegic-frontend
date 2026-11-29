@@ -10,6 +10,10 @@ jest.mock("@packages/api/invokers/auth.invoker", () => ({
   mutationFnLogin: jest.fn(),
   mutationFnLoginViaGoogle: jest.fn(),
 }));
+jest.mock(
+  "@/api/functions/auth.serverFn",
+  () => new Proxy({}, { get: () => jest.fn() })
+);
 jest.mock("@/api/local/synchronizers/auth.synchronizer", () => ({
   AuthLocalSynchronizer: {},
 }));

@@ -7,7 +7,14 @@ jest.mock("@packages/hooks/useLocalPreferences", () => ({
   useLocalPreferences: () => ({ preferences: { reduceMotion: false } }),
 }));
 jest.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: {
+      resolvedLanguage: "en",
+      language: "en",
+      getFixedT: () => (key: string) => key,
+    },
+  }),
 }));
 
 test("SSR loads video frames eagerly while deferring images and GIFs", () => {
