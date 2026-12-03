@@ -8,7 +8,7 @@ import { BlockEditorProvider } from "@/providers/BlockEditorProvider";
 // @ts-ignore allow side-effect import of BlockNote
 import "@blocknote/core/style.css";
 import { Suspense, useEffect, useReducer } from "react";
-import BlockPackEditorContent from "./BlockPackEditorContent";
+import BlockPackEditorContent from "@/components/core/BlockPackEditor/BlockPackEditorContent";
 
 interface BlockPackEditorProps {
   blockPackMeta: BlockPackMeta;

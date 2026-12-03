@@ -1,14 +1,14 @@
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { formatTimezone } from "@packages/lib/time/timezone";
-import { TimeZones } from "@widgets/basic/ClockWidget/data/timeZones";
+import { TimeZones } from "@/components/widgets/basic/ClockWidget/data/timeZones";
 import {
   ClockSetting,
   getDefaultClockSetting,
-} from "@widgets/basic/ClockWidget/setting/clockSetting";
-import { WidgetProps } from "@widgets/widget";
+} from "@/components/widgets/basic/ClockWidget/setting/clockSetting";
+import { WidgetProps } from "@/components/widgets/widget";
 import { useEffect, useMemo, useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
-import EditClockWidgetDialog from "./EditClockWidgetDialog";
+import EditClockWidgetDialog from "@/components/widgets/basic/ClockWidget/EditClockWidgetDialog";
 
 const ClockWidget = ({
   className,

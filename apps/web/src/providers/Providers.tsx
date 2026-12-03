@@ -1,5 +1,5 @@
 import { getQueryClient } from "@packages/api/queryClient";
-import { LoadingProvider } from "@packages/components/providers/LoadingProvider";
+import { LoadingProvider } from "@packages/components/hooks/providers/LoadingProvider";
 import { LocalPreferencesProvider } from "@packages/hooks/providers/LocalPreferencesProvider";
 import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
 import { ThemeProvider } from "@packages/hooks/providers/ThemeProvider";

@@ -2,7 +2,10 @@ import { Button } from "@packages/components/shadcn/button";
 import { RefreshCwIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { Section, SettingRow } from "./PreferenceRows";
+import {
+  Section,
+  SettingRow,
+} from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 type PermissionDisplayState =
   | PermissionState

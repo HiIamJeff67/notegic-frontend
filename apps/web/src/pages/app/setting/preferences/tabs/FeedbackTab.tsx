@@ -1,7 +1,5 @@
-import type {
-  FeedbackReportType,
-  SubmitFeedbackReportRequest,
-} from "@packages/api/interfaces/feedback.interface";
+import type { SubmitFeedbackReportRequest } from "@packages/api/interfaces/feedback.interface";
+import type { FeedbackReportType } from "@packages/api/interfaces/types/feedback.type";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -13,12 +11,12 @@ import {
   SelectValue,
 } from "@packages/components/shadcn/select";
 import { Textarea } from "@packages/components/shadcn/textarea";
-import { tError } from "@packages/i18n/error";
 import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import { type FormEvent, useState } from "react";
 import { useSubmitFeedbackReport } from "@/api/hooks/feedback.hook";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { Section } from "./PreferenceRows";
+import { Section } from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 interface FeedbackTabProps {
   layout?: "panel" | "article";

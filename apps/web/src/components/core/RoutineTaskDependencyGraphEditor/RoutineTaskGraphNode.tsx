@@ -20,7 +20,7 @@ import { Handle, type NodeProps, Position } from "@xyflow/react";
 import { SquarePen, Trash2 } from "lucide-react";
 import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 
 const RoutineTaskGraphNode = ({
   data,

@@ -4,8 +4,8 @@ import {
   ArticleParagraphContent,
   ArticleParagraphHeader,
 } from "@/components/commons/Article/Article";
-import { privacySections } from "./generated";
-import PrivacyPolicyContent from "./PrivacyPolicyContent";
+import { privacySections } from "@/pages/document/privacy-policy/generated";
+import PrivacyPolicyContent from "@/pages/document/privacy-policy/PrivacyPolicyContent";
 
 export const privacyPolicyNavigation = {
   id: "privacy-policy",

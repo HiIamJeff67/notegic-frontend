@@ -17,7 +17,7 @@ import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
+import { useSearchRoutineTasksLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
 import {
   useCreateRoutineTaskByRoutineId,
   useUpdateMyRoutineTaskById,

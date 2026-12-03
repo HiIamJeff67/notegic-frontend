@@ -14,14 +14,14 @@ import type { Phase } from "@packages/api/local/phase";
 import { RecoveryManager } from "@packages/api/local/recovery";
 import type { Result } from "@packages/api/local/result";
 import * as schema from "@packages/api/local/schemas";
-import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
 import { requiresCrossOriginIsolation } from "@packages/lib/browser/crossOriginIsolation";
 import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { SQLocalDrizzle } from "sqlocal/drizzle";
-import { localSchemaVersion } from "./schemaVersion";
+import { YjsDocumentStore } from "@/api/local/yjsDocumentStore";
+import { localSchemaVersion } from "@/api/local/schemaVersion";
 
 const isLocalRuntime =
   typeof window !== "undefined" &&
@@ -53,7 +53,7 @@ let localDBReadOnly = false;
 const isLocalDBReadOnly = (): boolean => localDBReadOnly;
 const setLocalDBReadOnly = (value: boolean): void => {
   localDBReadOnly = value;
-  LocalYjsDocumentStore.setReadOnly(value);
+  YjsDocumentStore.setReadOnly(value);
 };
 const wasRebuildInterrupted =
   localDBDiagnostics.getState().previousPhase === "rebuild-in-progress";

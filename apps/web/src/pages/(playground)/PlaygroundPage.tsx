@@ -1,4 +1,4 @@
-import AppCommand from "../../components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
+import AppCommand from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
 import { SidebarProvider } from "@packages/components/shadcn/sidebar";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import AppSidebarInset from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset";

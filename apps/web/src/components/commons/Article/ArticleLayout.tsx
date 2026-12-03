@@ -9,7 +9,7 @@ import {
   ArticleDisplayProvider,
   type ArticleHeaderLink,
   ArticleScrollContext,
-} from "./ArticleContext";
+} from "@/components/commons/Article/ArticleContext";
 
 export const Article = ({
   className,

@@ -1,5 +1,5 @@
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ScratchPadSetting } from "@widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
+import { ScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 import { Dispatch, lazy, SetStateAction } from "react";
 import { DeferredSuspense } from "@packages/components/commons/DeferredSuspense/DeferredSuspense";
 import {
@@ -8,7 +8,10 @@ import {
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
 
 const EditScratchPadWidgetDialogContent = lazy(
-  () => import("./EditScratchPadWidgetDialogContent")
+  () =>
+    import(
+      "@/components/widgets/basic/ScratchPadWidget/EditScratchPadWidgetDialogContent"
+    )
 );
 
 interface EditScratchPadWidgetDialogProps {

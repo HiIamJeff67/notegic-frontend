@@ -1,4 +1,3 @@
-import { simulateLocalSearch } from "@/api/local/search";
 import { ItemType as GraphQLItemType } from "@packages/api/graphql/generated/graphql";
 import { AllUserStatus, UserStatus } from "@packages/api/interfaces/enums";
 import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
@@ -37,15 +36,15 @@ import {
   useState,
 } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchBlockPacksLazyQuery } from "@packages/api/hooks/graphql/useSearchBlockPacks";
-import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
-import { useSearchMaterialsLazyQuery } from "@packages/api/hooks/graphql/useSearchMaterials";
-import { useSearchRoutinesLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
-import { useSearchRoutineTagsLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTags";
-import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
-import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
-import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
-import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
+import { useSearchBlockPacksLazyQuery } from "@/api/hooks/graphql/useSearchBlockPacks";
+import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
+import { useSearchMaterialsLazyQuery } from "@/api/hooks/graphql/useSearchMaterials";
+import { useSearchRoutinesLazyQuery } from "@/api/hooks/graphql/useSearchRoutines";
+import { useSearchRoutineTagsLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTags";
+import { useSearchRoutineTasksLazyQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
+import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
+import { useSearchStationsLazyQuery } from "@/api/hooks/graphql/useSearchStations";
+import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
 import { useUpdateMe } from "@/api/hooks/user.hook";
 import { localDB } from "@/api/local/db";
 import {
@@ -53,14 +52,14 @@ import {
   SubShelf,
   UsersToShelves,
 } from "@packages/api/local/schemas";
-import { simulateSearchItems } from "@packages/api/hooks/graphql/adapters/item.adapter";
+import { searchItemsLocalAdapter } from "@/api/hooks/graphql/adapters/item.adapter";
 import { useAppRouter } from "@/hooks/useAppRouter";
 import { useDebounceValue } from "@packages/hooks/useDebounce";
 import { useNetwork } from "@packages/hooks/useNetwork";
 import { useTheme } from "@packages/hooks/useTheme";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
-import { LoadingContext } from "@packages/components/providers/LoadingProvider";
+import { LoadingContext } from "@packages/components/hooks/providers/LoadingProvider";
 import {
   type Density,
   LocalPreferencesContext,
@@ -576,10 +575,9 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
           parentSubShelfId: lockedSubShelf.id,
           rootShelfId: lockedSubShelf.rootShelfId,
         };
-        const simulated = await simulateLocalSearch(
-          simulateSearchItems,
-          input
-        ).catch(() => undefined);
+        const simulated = await searchItemsLocalAdapter
+          .simulate(input)
+          .catch(() => undefined);
         const hits = new Map<string, SearchHit>();
         const add = (hit: SearchHit | null) => {
           if (!hit || hits.has(hit.id)) return;

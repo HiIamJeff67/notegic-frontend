@@ -1,7 +1,7 @@
 import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { Suspense } from "react";
-import MaterialViewer from "../../../components/core/MaterialViewer/MaterialViewer";
-import type { MaterialFileState } from "../../../components/core/MaterialViewer/MaterialViewerFrame";
+import MaterialViewer from "@/components/core/MaterialViewer/MaterialViewer";
+import type { MaterialFileState } from "@/components/core/MaterialViewer/MaterialViewerFrame";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";

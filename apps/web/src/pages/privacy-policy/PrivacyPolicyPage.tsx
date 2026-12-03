@@ -1,7 +1,7 @@
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
-import { PrivacyPolicySections } from "./PrivacyPolicySections";
+import { PrivacyPolicySections } from "@/pages/privacy-policy/PrivacyPolicySections";
 
 const PrivacyPolicyPage = () => {
   usePageTitle(pageTitle("Privacy and Policy"));

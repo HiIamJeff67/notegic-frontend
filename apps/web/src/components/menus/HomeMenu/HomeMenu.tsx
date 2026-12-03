@@ -2,9 +2,9 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import { useState } from "react";
 import LanguageIcon from "@/components/icons/LanguageIcon";
 import { ThemeIcon } from "@/components/icons/ThemeIcon";
-import { HomeMenuFrame } from "./HomeMenuSection";
-import { LanguageMenu } from "./LanguageMenu";
-import { ThemeMenu } from "./ThemeMenu";
+import { HomeMenuFrame } from "@/components/menus/HomeMenu/HomeMenuSection";
+import { LanguageMenu } from "@/components/menus/HomeMenu/LanguageMenu";
+import { ThemeMenu } from "@/components/menus/HomeMenu/ThemeMenu";
 
 export const HomeMenu = () => {
   const { t } = useTranslation();

@@ -4,8 +4,8 @@ import {
   ArticleParagraphContent,
   ArticleParagraphHeader,
 } from "@/components/commons/Article/Article";
-import { websiteSections } from "./generated";
-import WebsiteContent from "./WebsiteContent";
+import { websiteSections } from "@/pages/document/website/generated";
+import WebsiteContent from "@/pages/document/website/WebsiteContent";
 
 export const websiteNavigation = {
   id: "website",

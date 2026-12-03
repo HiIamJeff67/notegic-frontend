@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import ResizableSidebarInset from "../ResizableSidebar/ResizableSidebarInset";
+import ResizableSidebarInset from "@/components/core/AppUtilitiesWrapper/ResizableSidebar/ResizableSidebarInset";
 
 const AppSidebarInset = ({ children }: { children: ReactNode }) => {
   return (

@@ -48,7 +48,7 @@ describe("shared Toast placement and duration in Chromium", () => {
   beforeAll(async () => {
     const mocks: Record<string, string> = {
       "@/hooks": `const userData={publicId:'fixture'};export const useUser=()=>({userData});`,
-      "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage={getItemByKey:()=> '[]',setItem:()=>{}};`,
+      "@packages/lib/storage/localStorage": `export { LocalStorageKey } from '@packages/lib/storage/localStorage'; export const LocalStorage={getItemByKey:()=> '[]',setItem:()=>{}};`,
       "@/components/widgets/basic/basic": `export const DashboardPreviewWidgets={};`,
       "react-i18next": `export const useTranslation=()=>({t:key=>key});`,
     };

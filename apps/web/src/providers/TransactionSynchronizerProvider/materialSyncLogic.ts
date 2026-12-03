@@ -28,12 +28,12 @@ import type {
   PreparedSyncJobsResult,
   SyncHeader,
   SyncJob,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import {
   getTransactionSequences,
   mergeSet,
   mergeSingleEntityTransactions,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
 interface MaterialMutators {
   createMaterialMutator: {

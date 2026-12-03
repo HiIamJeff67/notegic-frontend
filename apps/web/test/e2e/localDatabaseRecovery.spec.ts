@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { localSchemaVersion } from "../../src/api/local/schemaVersion";
+import { localSchemaVersion } from "@/api/local/schemaVersion";
 
 test("manual recovery keeps failed data until an exported, confirmed rebuild", async ({
   page,
@@ -28,7 +28,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
   await page.evaluate(async () => {
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await load("/src/api/local/db.ts");
-    const { sql, LocalYjsDocumentStore } = await load(
+    const { sql, YjsDocumentStore } = await load(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     const { User, Station, Routine, Transaction } = await load(
@@ -59,7 +59,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
         values: { title: "Unsynced title" },
       },
     });
-    await LocalYjsDocumentStore.save(
+    await YjsDocumentStore.save(
       "recovery-user",
       "00000000-0000-4000-8000-000000000001",
       new Uint8Array([1, 2, 3]),
@@ -252,7 +252,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
   const fresh = await page.evaluate(async () => {
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await load("/src/api/local/db.ts");
-    const { LocalYjsDocumentStore } = await load(
+    const { YjsDocumentStore } = await load(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     await localDB.ensureReady();
@@ -265,7 +265,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
       ),
       users: await localDB.get("SELECT count(*) FROM UserTable"),
       pending: await localDB.get("SELECT count(*) FROM TransactionTable"),
-      yjs: await LocalYjsDocumentStore.load(
+      yjs: await YjsDocumentStore.load(
         "recovery-user",
         "00000000-0000-4000-8000-000000000001"
       ),

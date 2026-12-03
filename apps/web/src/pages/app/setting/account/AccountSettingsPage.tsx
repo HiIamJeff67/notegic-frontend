@@ -40,13 +40,13 @@ import {
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
-import AccountModificationTab from "./tabs/AccountModificationTab";
-import AccountTab from "./tabs/AccountTab";
-import ApiKeysTab from "./tabs/ApiKeysTab";
-import BindingTab from "./tabs/BindingTab";
-import ProfileTab from "./tabs/ProfileTab";
-import SecurityTab from "./tabs/SecurityTab";
-import UpgradeTab from "./tabs/UpgradeTab";
+import AccountModificationTab from "@/pages/app/setting/account/tabs/AccountModificationTab";
+import AccountTab from "@/pages/app/setting/account/tabs/AccountTab";
+import ApiKeysTab from "@/pages/app/setting/account/tabs/ApiKeysTab";
+import BindingTab from "@/pages/app/setting/account/tabs/BindingTab";
+import ProfileTab from "@/pages/app/setting/account/tabs/ProfileTab";
+import SecurityTab from "@/pages/app/setting/account/tabs/SecurityTab";
+import UpgradeTab from "@/pages/app/setting/account/tabs/UpgradeTab";
 
 const AccountSettingsPage = ({
   displayMode = "page",

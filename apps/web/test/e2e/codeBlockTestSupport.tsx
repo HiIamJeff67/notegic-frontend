@@ -8,7 +8,7 @@ import {
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
 } from "@packages/lib/blockpack";
-import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@packages/lib/blockpack/blockPackYjsCoordinator";
+import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@packages/api/websocket/blockPackYjsCoordinator";
 import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
 import { createRoot, type Root } from "react-dom/client";
 import * as Y from "yjs";

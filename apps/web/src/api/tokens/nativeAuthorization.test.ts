@@ -7,7 +7,7 @@ import {
   nativeCallbackUrl,
   readNativeAuthorizationRequest,
   storeNativeAuthorizationRequest,
-} from "./nativeAuthorization";
+} from "@/api/tokens/nativeAuthorization";
 
 jest.mock("@packages/lib/url/web", () => ({
   WebURLPathDictionary: { nativeAuthorize: "native/authorize" },

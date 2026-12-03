@@ -8,8 +8,8 @@ import {
 import { Slider } from "@packages/components/shadcn/slider";
 import { Switch } from "@packages/components/shadcn/switch";
 import { formatTimezone } from "@packages/lib/time/timezone";
-import { ClockStyles } from "@widgets/basic/ClockWidget/data/clockStyles";
-import { TimeZones } from "@widgets/basic/ClockWidget/data/timeZones";
+import { ClockStyles } from "@/components/widgets/basic/ClockWidget/data/clockStyles";
+import { TimeZones } from "@/components/widgets/basic/ClockWidget/data/timeZones";
 import { Dispatch, SetStateAction } from "react";
 import {
   EditWidgetDialogContent,

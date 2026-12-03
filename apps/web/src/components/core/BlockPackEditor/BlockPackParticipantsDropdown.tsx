@@ -32,7 +32,7 @@ import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames
 import toast from "@packages/components/toast/toast";
 import { Plus, UserPlusIcon, UsersIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
+import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
 import {
   useDeleteRootShelfPermissions,
   useUpsertRootShelfPermission,
@@ -44,7 +44,7 @@ import ShelfSharingOverviewDialog, {
   type ShelfSharingOverviewRow,
 } from "@packages/components/dialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog";
 import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
-import { useRealtime } from "@packages/components/hooks/useRealtime";
+import { useRealtime } from "@packages/hooks/useRealtime";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 

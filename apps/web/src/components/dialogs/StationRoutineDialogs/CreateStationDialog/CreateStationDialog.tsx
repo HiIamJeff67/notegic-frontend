@@ -20,7 +20,7 @@ import SupportedIconTable from "@packages/components/commons/SupportedIconTable/
 import { useStationRoutine } from "@/hooks";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { ModalProps } from "@/providers/ModalProvider";
-import CreateStationDialogSkeleton from "./CreateStationDialogSkeleton";
+import CreateStationDialogSkeleton from "@/components/dialogs/StationRoutineDialogs/CreateStationDialog/CreateStationDialogSkeleton";
 
 interface CreateStationDialogProps extends ModalProps {
   onCreated?: (stationId: UUID) => void | Promise<void>;

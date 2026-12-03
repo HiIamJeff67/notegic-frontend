@@ -16,7 +16,7 @@ import { clearClientCSRFToken, setClientCSRFToken } from '@/api/functions/header
 import { useResolveMaterialObjectTicket } from '@/api/hooks/material.hook';
 import { PDFDocument } from 'pdf-lib';
 import { Route } from '@/routes/app.material-viewer.$materialId';
-import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { LoadingProvider } from '@packages/components/hooks/providers/LoadingProvider';
 import { useLoading } from '@packages/components/hooks/useLoading';
 import '@/i18n';
 

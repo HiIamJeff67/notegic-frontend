@@ -1,17 +1,32 @@
 import { getDefaultMaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { renderToString } from "react-dom/server";
-import MaterialViewer from "./MaterialViewer";
+import MaterialViewer from "@/components/core/MaterialViewer/MaterialViewer";
 
 jest.mock(
   "@packages/components/covers/LoadingCover/LoadingCover",
   () => () => null
 );
-jest.mock("./MaterialImageViewerContent", () => () => <p>Image viewer</p>);
-jest.mock("./MaterialAudioViewerContent", () => () => null);
-jest.mock("./MaterialVideoViewerContent", () => () => null);
-jest.mock("./MaterialTextViewerContent", () => () => <p>Text viewer</p>);
-jest.mock("./MaterialUnsupportedViewerContent", () => () => null);
-jest.mock("./MaterialPDFViewerContent", () => {
+jest.mock(
+  "@/components/core/MaterialViewer/MaterialImageViewerContent",
+  () => () => <p>Image viewer</p>
+);
+jest.mock(
+  "@/components/core/MaterialViewer/MaterialAudioViewerContent",
+  () => () => null
+);
+jest.mock(
+  "@/components/core/MaterialViewer/MaterialVideoViewerContent",
+  () => () => null
+);
+jest.mock(
+  "@/components/core/MaterialViewer/MaterialTextViewerContent",
+  () => () => <p>Text viewer</p>
+);
+jest.mock(
+  "@/components/core/MaterialViewer/MaterialUnsupportedViewerContent",
+  () => () => null
+);
+jest.mock("@/components/core/MaterialViewer/MaterialPDFViewerContent", () => {
   throw new Error("Browser-only PDF module evaluated during SSR");
 });
 

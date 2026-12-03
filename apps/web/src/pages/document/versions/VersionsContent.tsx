@@ -8,7 +8,7 @@ import {
   ArticleSubParagraphHeader,
 } from "@/components/commons/Article/Article";
 import { VersionCard } from "@/components/commons/VersionCard/VersionCard";
-import { versionRoadmap } from "./generated";
+import { versionRoadmap } from "@/pages/document/versions/generated";
 
 export const versionSections = versionRoadmap.map(version => ({
   version,

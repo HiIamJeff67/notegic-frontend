@@ -43,12 +43,12 @@ import {
   DashboardSettings,
   EditorSettings,
   OfflineSettings,
-} from "./PreferencesPageContent";
-import AboutTab from "./tabs/AboutTab";
-import BrowserPermissionsTab from "./tabs/BrowserPermissionsTab";
-import FeedbackTab from "./tabs/FeedbackTab";
-import NotificationsTab from "./tabs/NotificationsTab";
-import PrivacyTab from "./tabs/PrivacyTab";
+} from "@/pages/app/setting/preferences/PreferencesPageContent";
+import AboutTab from "@/pages/app/setting/preferences/tabs/AboutTab";
+import BrowserPermissionsTab from "@/pages/app/setting/preferences/tabs/BrowserPermissionsTab";
+import FeedbackTab from "@/pages/app/setting/preferences/tabs/FeedbackTab";
+import NotificationsTab from "@/pages/app/setting/preferences/tabs/NotificationsTab";
+import PrivacyTab from "@/pages/app/setting/preferences/tabs/PrivacyTab";
 
 const PreferencesPage = ({
   displayMode = "page",

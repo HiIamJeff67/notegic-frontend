@@ -1,4 +1,4 @@
-import { WorkspaceSidebar } from "../WorkspaceSidebar/WorkspaceSidebar";
+import { WorkspaceSidebar } from "@/components/core/AppUtilitiesWrapper/WorkspaceSidebar/WorkspaceSidebar";
 import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";

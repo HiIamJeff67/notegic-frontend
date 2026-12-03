@@ -7,7 +7,7 @@ import {
 import { cn } from "@packages/lib/classname/cn";
 import { Braces, FileCode2, Globe2, Terminal } from "lucide-react";
 import { useState } from "react";
-import CodeExample from "./CodeExample";
+import CodeExample from "@/components/panels/CodeExamplePanel/CodeExample";
 
 type CodeLanguage =
   | "curl"

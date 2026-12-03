@@ -21,8 +21,8 @@ import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { ModalProps } from "@/providers/ModalProvider";
-import CropImageDialog from "./CropImageDialog";
-import UploadImageDialog from "./UploadImageDialog";
+import CropImageDialog from "@/components/dialogs/ImageDialog/CropImageDialog";
+import UploadImageDialog from "@/components/dialogs/ImageDialog/UploadImageDialog";
 
 interface SelectBackgroundImageDialogProps extends ModalProps {
   cropperAspectRatio: number;

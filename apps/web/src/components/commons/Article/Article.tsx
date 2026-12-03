@@ -2,21 +2,24 @@ export {
   type ArticleDisplayMode,
   ArticleDisplayProvider,
   type ArticleHeaderLink,
-} from "./ArticleContext";
-export { type ArticleField, ArticleFieldList } from "./ArticleFieldList";
-export { ArticleImage } from "./ArticleImage";
-export { ArticleInlineText } from "./ArticleInlineText";
+} from "@/components/commons/Article/ArticleContext";
+export {
+  type ArticleField,
+  ArticleFieldList,
+} from "@/components/commons/Article/ArticleFieldList";
+export { ArticleImage } from "@/components/commons/Article/ArticleImage";
+export { ArticleInlineText } from "@/components/commons/Article/ArticleInlineText";
 export {
   Article,
   ArticleContent,
-} from "./ArticleLayout";
-export { ArticleLink } from "./ArticleLink";
-export { ArticleMethodBadge } from "./ArticleMethodBadge";
+} from "@/components/commons/Article/ArticleLayout";
+export { ArticleLink } from "@/components/commons/Article/ArticleLink";
+export { ArticleMethodBadge } from "@/components/commons/Article/ArticleMethodBadge";
 export {
   ArticleNavigationBar,
   type ArticleNavigationItem,
   ArticleSidebar,
-} from "./ArticleNavigation";
+} from "@/components/commons/Article/ArticleNavigation";
 export {
   ArticleParagraph,
   ArticleParagraphContent,
@@ -27,6 +30,6 @@ export {
   ArticleSubParagraphContent,
   ArticleSubParagraphHeader,
   ArticleSubParagraphSeparator,
-} from "./ArticleSections";
-export { default as ArticleSettingItem } from "./ArticleSettingItem";
-export { ArticleVideo } from "./ArticleVideo";
+} from "@/components/commons/Article/ArticleSections";
+export { default as ArticleSettingItem } from "@/components/commons/Article/ArticleSettingItem";
+export { ArticleVideo } from "@/components/commons/Article/ArticleVideo";

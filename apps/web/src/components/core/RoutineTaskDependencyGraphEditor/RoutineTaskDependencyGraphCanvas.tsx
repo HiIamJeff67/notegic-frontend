@@ -16,8 +16,8 @@ import {
 import { Map as MapIcon, X } from "lucide-react";
 import { useScreen } from "@packages/hooks/useScreen";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
-import RoutineTaskGraphNode from "./RoutineTaskGraphNode";
+import type { RoutineTaskGraphNode as RoutineTaskGraphNodeType } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
+import RoutineTaskGraphNode from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskGraphNode";
 
 interface RoutineTaskDependencyGraphCanvasProps {
   colorMode: "dark" | "light";

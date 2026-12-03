@@ -28,9 +28,9 @@ import {
   SearchSubShelvesDocument,
   type SearchSubShelvesQuery,
 } from "@packages/api/graphql/generated/graphql";
-import { simulateSearchRootShelves } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
-import { simulateSearchRoutines } from "@packages/api/hooks/graphql/adapters/routine.adapter";
-import { simulateSearchStations } from "@packages/api/hooks/graphql/adapters/station.adapter";
+import { searchRootShelvesLocalAdapter } from "@/api/hooks/graphql/adapters/rootShelf.adapter";
+import { searchRoutinesLocalAdapter } from "@/api/hooks/graphql/adapters/routine.adapter";
+import { searchStationsLocalAdapter } from "@/api/hooks/graphql/adapters/station.adapter";
 import toast from "@packages/components/toast/toast";
 import { tError } from "@packages/i18n/error";
 import {
@@ -42,7 +42,6 @@ import {
 } from "@tanstack/react-router";
 import { useCallback } from "react";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";
-import { simulateLocalSearch } from "@/api/local/search";
 import i18n from "@/i18n";
 import TrashPage from "@/pages/app/trash/TrashPage";
 
@@ -221,10 +220,8 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchRootShelves: await simulateLocalSearch(
-          simulateSearchRootShelves,
-          rootShelfInput
-        ),
+        searchRootShelves:
+          await searchRootShelvesLocalAdapter.simulate(rootShelfInput),
       }),
       emptyRootShelfSearch
     ),
@@ -266,10 +263,7 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchStations: await simulateLocalSearch(
-          simulateSearchStations,
-          stationInput
-        ),
+        searchStations: await searchStationsLocalAdapter.simulate(stationInput),
       }),
       emptyStationSearch
     ),
@@ -281,10 +275,7 @@ export const loadTrash = async ({
           fetchPolicy: "network-only",
         }),
       async () => ({
-        searchRoutines: await simulateLocalSearch(
-          simulateSearchRoutines,
-          routineInput
-        ),
+        searchRoutines: await searchRoutinesLocalAdapter.simulate(routineInput),
       }),
       emptyRoutineSearch
     ),

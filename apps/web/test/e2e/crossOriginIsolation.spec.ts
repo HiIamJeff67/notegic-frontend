@@ -81,7 +81,7 @@ test("crossing the documentation boundary preserves committed rows, pending tran
       const { Transaction, User } = await load(
         "/test/e2e/localDatabaseModules.ts"
       );
-      const { LocalYjsDocumentStore } = await load(
+      const { YjsDocumentStore } = await load(
         "/test/e2e/localDatabaseTestSupport.ts"
       );
       await localDB.ensureReady();
@@ -99,7 +99,7 @@ test("crossing the documentation boundary preserves committed rows, pending tran
         body: { id: "e2e-isolation-shelf", name: "Pending shelf" },
         retryCount: 0,
       });
-      await LocalYjsDocumentStore.save(
+      await YjsDocumentStore.save(
         "e2e-isolation-boundary",
         "00000000-0000-4000-8000-000000000073",
         new Uint8Array([1, 2, 3]),
@@ -141,7 +141,7 @@ test("crossing the documentation boundary preserves committed rows, pending tran
       const { Transaction, User } = await load(
         "/test/e2e/localDatabaseModules.ts"
       );
-      const { eq, LocalYjsDocumentStore } = await load(
+      const { eq, YjsDocumentStore } = await load(
         "/test/e2e/localDatabaseTestSupport.ts"
       );
       await localDB.ensureReady();
@@ -152,7 +152,7 @@ test("crossing the documentation boundary preserves committed rows, pending tran
       const transaction = await localDB.query.Transaction.findFirst({
         where: eq(Transaction.ownerPublicId, "e2e-isolation-boundary"),
       });
-      const yjs = await LocalYjsDocumentStore.load(
+      const yjs = await YjsDocumentStore.load(
         "e2e-isolation-boundary",
         "00000000-0000-4000-8000-000000000073"
       );

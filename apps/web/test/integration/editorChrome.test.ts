@@ -21,7 +21,7 @@ import MaterialViewerFrame from '@/components/core/MaterialViewer/MaterialViewer
 import MaterialViewer from '@/components/core/MaterialViewer/MaterialViewer';
 import ItemPath from '@/components/paths/ItemPath/ItemPath';
 import { useShelfItem } from '@/hooks';
-import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { LoadingProvider } from '@packages/components/hooks/providers/LoadingProvider';
 import { getDefaultBlockPackMeta } from '@packages/reducers/blockPackMeta.reducer';
 import { getDefaultMaterialMeta } from '@packages/reducers/materialMeta.reducer';
 import '@/i18n';

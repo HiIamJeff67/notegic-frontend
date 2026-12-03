@@ -14,10 +14,13 @@ import {
 } from "react";
 import * as THREE from "three";
 import { usePerformance, useScreen } from "@/hooks";
-import GridBackground from "../GridBackground/GridBackground";
-import { TerrainGridFloor } from "./TerrainGridFloor";
-import { TerrainPointCloud } from "./TerrainPointCloud";
-import { type TerrainAlgorithm, terrainSeeds } from "./terrain.data";
+import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
+import { TerrainGridFloor } from "@/components/backgrounds/TerrainBackground/TerrainGridFloor";
+import { TerrainPointCloud } from "@/components/backgrounds/TerrainBackground/TerrainPointCloud";
+import {
+  type TerrainAlgorithm,
+  terrainSeeds,
+} from "@/components/backgrounds/TerrainBackground/terrain.data";
 
 const TerrainCamera = ({
   position,

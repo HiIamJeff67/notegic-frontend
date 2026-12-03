@@ -1,4 +1,4 @@
-import type { PayloadSearch } from "../PayloadSearchPickers";
+import type { PayloadSearch } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import SeparatableTable from "@packages/components/commons/SeparatableTable/SeparatableTable";
@@ -24,12 +24,12 @@ import toast from "@packages/components/toast/toast";
 import { CopyIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type { Dispatch, SetStateAction } from "react";
 import { useState } from "react";
-import type { PatternBlock } from "../../../BlockPackEditor/PatternToggleButton";
+import type { PatternBlock } from "@/components/core/BlockPackEditor/PatternToggleButton";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ShelfLocationPicker } from "../PayloadSearchPickers";
+import { ShelfLocationPicker } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
-} from "../TemplatePatternEditor";
+} from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
 
 interface CreateBlockPackPayloadEditorSidebarProps {
   search: PayloadSearch;

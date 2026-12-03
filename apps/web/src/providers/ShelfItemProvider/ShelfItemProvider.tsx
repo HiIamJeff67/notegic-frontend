@@ -23,9 +23,9 @@ import {
   useState,
 } from "react";
 import { useStateTrigger } from "@packages/hooks/useStateTrigger";
-import { useItemLogic } from "./ItemLogic";
-import { useRootShelfLogic } from "./RootShelfLogic";
-import { useSubShelfLogic } from "./SubShelfLogic";
+import { useItemLogic } from "@/providers/ShelfItemProvider/ItemLogic";
+import { useRootShelfLogic } from "@/providers/ShelfItemProvider/RootShelfLogic";
+import { useSubShelfLogic } from "@/providers/ShelfItemProvider/SubShelfLogic";
 
 interface ShelfItemBaseContext {
   inputRef: RefObject<HTMLInputElement | null>;

@@ -15,7 +15,7 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   CHART_DEFINITIONS,
   type NewRoutineOverviewChart,
-} from "./RoutineCharts";
+} from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineCharts";
 
 const categoricalPreviewData: TwoDimensionalData = {
   data: [

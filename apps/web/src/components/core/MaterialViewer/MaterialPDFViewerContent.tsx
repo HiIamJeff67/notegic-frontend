@@ -51,7 +51,7 @@ import {
 import { useTranslation } from "@packages/hooks/useTranslation";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerURL;
 

@@ -4,16 +4,16 @@ import {
   getDefaultTimerData,
   TimerData,
   TimerRecord,
-} from "@widgets/basic/TimerWidget/data/timerData";
+} from "@/components/widgets/basic/TimerWidget/data/timerData";
 import {
   getDefaultTimerSetting,
   TimerSetting,
-} from "@widgets/basic/TimerWidget/setting/timerSetting";
-import { WidgetProps } from "@widgets/widget";
+} from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
+import { WidgetProps } from "@/components/widgets/widget";
 import { useEffect, useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import EditTimerWidgetDialog from "./EditTimerWidgetDialog";
+import EditTimerWidgetDialog from "@/components/widgets/basic/TimerWidget/EditTimerWidgetDialog";
 
 const getDurationMs = (duration: TimerRecord["duration"]) => {
   return (

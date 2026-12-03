@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { mountVideoGuideWidget } from "./videoGuideWidgetTestSupport";
+import type { mountVideoGuideWidget } from "@test/e2e/videoGuideWidgetTestSupport";
 
 declare global {
   interface Window {

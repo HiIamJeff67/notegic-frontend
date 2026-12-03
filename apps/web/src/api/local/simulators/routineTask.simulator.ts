@@ -12,7 +12,7 @@ import type {
   HardDeleteMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdRequest,
 } from "@packages/api/interfaces/routineTask.interface";
-import { parseRoutineTaskDefinition } from "@packages/api/interfaces/routineTask.interface";
+import { parseRoutineTaskDefinition } from "@packages/api/interfaces/types/routineTask.type";
 import {
   Routine,
   RoutinesToTasks,

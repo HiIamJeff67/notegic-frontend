@@ -19,7 +19,7 @@ import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { Activity, Eye } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { useSearchRoutineRecordsQuery } from "@packages/api/hooks/graphql/useSearchRoutineRecords";
+import { useSearchRoutineRecordsQuery } from "@/api/hooks/graphql/useSearchRoutineRecords";
 import RoutineRecordFilters, {
   defaultRoutineRecordFilters,
   type RoutineRecordFiltersValue,

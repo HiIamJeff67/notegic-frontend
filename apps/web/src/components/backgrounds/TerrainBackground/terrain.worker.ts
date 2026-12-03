@@ -1,4 +1,7 @@
-import { createTerrainPositions, type TerrainAlgorithm } from "./terrain.data";
+import {
+  createTerrainPositions,
+  type TerrainAlgorithm,
+} from "@/components/backgrounds/TerrainBackground/terrain.data";
 
 type TerrainWorkerRequest = {
   algorithm: TerrainAlgorithm;

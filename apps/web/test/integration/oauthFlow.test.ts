@@ -21,7 +21,7 @@ import OAuthRedirectPage from '@/pages/auth/redirect/OAuthRedirectPage';
 import { NotegicAPIError, NotegicException } from '@packages/api/exceptions';
 import { AuthCodeProvider } from '@/providers/AuthCodeProvider';
 import { OAuthProvider } from '@/providers/OAuthProvider';
-import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { LoadingProvider } from '@packages/components/hooks/providers/LoadingProvider';
 window.events = { navigations: [], pushes: [], replacements: [], requests: [], errors: [], fetched: 0, cleared: 0, authCodesSent: 0 };
 window.callbackSearch = '';
 window.pathname = '/';

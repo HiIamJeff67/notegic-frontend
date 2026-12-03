@@ -24,7 +24,7 @@ test("a graph draft acknowledged during another transaction survives that transa
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = (await load(
       "/src/api/local/db.ts"
-    )) as typeof import("../../src/api/local/db");
+    )) as typeof import("@/api/local/db");
     const { RoutineTaskDependencyGraphDraft } = (await load(
       "/test/e2e/localDatabaseModules.ts"
     )) as typeof import("@packages/api/local/schemas");
@@ -103,7 +103,7 @@ test("raw, builder, prepared, relational and batch reads cannot see another tran
     const load = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = (await load(
       "/src/api/local/db.ts"
-    )) as typeof import("../../src/api/local/db");
+    )) as typeof import("@/api/local/db");
     const { Routine } = (await load(
       "/test/e2e/localDatabaseModules.ts"
     )) as typeof import("@packages/api/local/schemas");
@@ -167,7 +167,7 @@ test("independent transactions, nested rollback and expired handles preserve the
     const path = "/src/api/local/db.ts";
     const { localDB } = (await import(
       /* @vite-ignore */ path
-    )) as typeof import("../../src/api/local/db");
+    )) as typeof import("@/api/local/db");
     await localDB.run(
       "CREATE TABLE IsolationFixture (id integer PRIMARY KEY, value text)"
     );

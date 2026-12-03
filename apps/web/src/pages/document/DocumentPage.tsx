@@ -13,19 +13,21 @@ import {
 } from "@/components/commons/Article/Article";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
-import API, { apiNavigation } from "./api/API";
+import API, { apiNavigation } from "@/pages/document/api/API";
 import DataDeletion, {
   dataDeletionNavigation,
-} from "./data-deletion/DataDeletion";
-import Overview, { overviewNavigation } from "./overview/Overview";
+} from "@/pages/document/data-deletion/DataDeletion";
+import Overview, {
+  overviewNavigation,
+} from "@/pages/document/overview/Overview";
 import PrivacyPolicy, {
   privacyPolicyNavigation,
-} from "./privacy-policy/PrivacyPolicy";
+} from "@/pages/document/privacy-policy/PrivacyPolicy";
 import Versions, {
   type VersionsHandle,
   versionsNavigation,
-} from "./versions/Versions";
-import Website, { websiteNavigation } from "./website/Website";
+} from "@/pages/document/versions/Versions";
+import Website, { websiteNavigation } from "@/pages/document/website/Website";
 
 const DocumentPage = () => {
   usePageTitle(pageTitle("Document"));

@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import {
   ArticleSubParagraphHeader,
   ArticleSubParagraphSeparator,
-} from "./ArticleSections";
+} from "@/components/commons/Article/ArticleSections";
 
 interface ArticleSettingItemProps {
   id?: string;

@@ -26,8 +26,8 @@ import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
 import type { UUID } from "crypto";
 import { RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
-import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
+import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
+import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
 import {
   useCreateSubShelfByRootShelfId,
   useDeleteMySubShelfById,

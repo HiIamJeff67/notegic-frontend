@@ -1,6 +1,6 @@
 import { Slider } from "@packages/components/shadcn/slider";
 import { Switch } from "@packages/components/shadcn/switch";
-import { TimerSetting } from "@widgets/basic/TimerWidget/setting/timerSetting";
+import { TimerSetting } from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
   EditWidgetDialogContent,

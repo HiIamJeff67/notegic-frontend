@@ -2,7 +2,7 @@ import workspaceOverviewVideo from "@assets/document/videos/workspace-overview.m
 import workspaceOverviewPoster from "@assets/document/videos/workspace-overview.png";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { cn } from "@packages/lib/classname/cn";
-import type { WidgetProps } from "@widgets/widget";
+import type { WidgetProps } from "@/components/widgets/widget";
 
 const VideoGuideWidget = ({ className, style, data }: WidgetProps) => {
   const { t } = useTranslation();

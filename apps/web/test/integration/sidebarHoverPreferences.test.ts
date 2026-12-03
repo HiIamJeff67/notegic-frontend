@@ -52,8 +52,7 @@ const mocks: Record<string, string> = {
   "@/api/local/cleanup": "export const cleanupLocalData = async () => {};",
   "@/providers/MaterialAttachmentCacheProvider":
     "export const clearMaterialAttachmentCache = async () => {};",
-  "@packages/lib/blockpack/localYjsDocumentStore":
-    "export const LocalYjsDocumentStore = {};",
+  "@/api/local/yjsDocumentStore": "export const YjsDocumentStore = {};",
   "@/hooks": `
     export {useMobile} from '@/hooks/useMobile';
     const router={push:()=>window.opened=true,params:{}};
@@ -64,8 +63,7 @@ const mocks: Record<string, string> = {
     export const useTheme=()=>({currentTheme:{id:'dark'},availableThemes:[],switchCurrentTheme(){}});`,
   "@packages/hooks/useBackgroundImages":
     "export const useBackgroundImages = () => ({});",
-  "@packages/components/hooks/useRealtime":
-    "export const useRealtime = () => ({});",
+  "@packages/hooks/useRealtime": "export const useRealtime = () => ({});",
   "@/hooks/useTransactionSynchronizer":
     "export const useTransactionSynchronizer = () => ({});",
   "@/hooks/useUser": "export const useUser = () => ({});",

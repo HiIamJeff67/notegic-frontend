@@ -22,12 +22,12 @@ import type {
   MergedTransactionsResult,
   PreparedSyncJobsResult,
   SyncHeader,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import {
   getTransactionSequences,
   markTransactionsAsMerged,
   mergeSet,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
 interface RoutineRelationMutators {
   linkRoutineTagMutator: {

@@ -4,8 +4,8 @@ import {
   ArticleParagraphContent,
   ArticleParagraphHeader,
 } from "@/components/commons/Article/Article";
-import DataDeletionContent from "./DataDeletionContent";
-import { dataDeletionSections } from "./generated";
+import DataDeletionContent from "@/pages/document/data-deletion/DataDeletionContent";
+import { dataDeletionSections } from "@/pages/document/data-deletion/generated";
 
 export const dataDeletionNavigation = {
   id: "data-deletion",

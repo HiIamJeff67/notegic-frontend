@@ -1,6 +1,6 @@
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
-import eulaMarkdown from "../../../../../LICENSE.md?raw";
+import eulaMarkdown from "@/pages/eula/LICENSE.md?raw";
 
 const EulaPage = () => {
   usePageTitle(pageTitle("Eula"));

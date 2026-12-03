@@ -1,19 +1,19 @@
 import CalendarWidget from "@packages/components/widgets/basic/CalendarWidget/CalendarWidget";
-import ClockWidget from "@widgets/basic/ClockWidget/ClockWidget";
-import TodoWidget from "@widgets/basic/TodoWidget/TodoWidget";
-import { PreviewWidget } from "@widgets/widget";
+import ClockWidget from "@/components/widgets/basic/ClockWidget/ClockWidget";
+import TodoWidget from "@/components/widgets/basic/TodoWidget/TodoWidget";
+import { PreviewWidget } from "@/components/widgets/widget";
 import { getDefaultClockSetting } from "@/components/widgets/basic/ClockWidget/setting/clockSetting";
-import { getDefaultGuideData } from "../guide/data/guideData";
-import GuideWidget from "../guide/GuideWidget";
-import VideoGuideWidget from "../guide/VideoGuideWidget";
-import { getDefaultScratchPadData } from "./ScratchPadWidget/data/scratchPadData";
-import ScratchPadWidget from "./ScratchPadWidget/ScratchPadWidget";
-import { getDefaultScratchPadSetting } from "./ScratchPadWidget/setting/scratchPadSetting";
-import { getDefaultTimerData } from "./TimerWidget/data/timerData";
-import { getDefaultTimerSetting } from "./TimerWidget/setting/timerSetting";
-import TimerWidget from "./TimerWidget/TimerWidget";
-import { getDefaultTodoData } from "./TodoWidget/data/todoData";
-import { getDefaultTodoSetting } from "./TodoWidget/setting/todoSetting";
+import { getDefaultGuideData } from "@/components/widgets/guide/data/guideData";
+import GuideWidget from "@/components/widgets/guide/GuideWidget";
+import VideoGuideWidget from "@/components/widgets/guide/VideoGuideWidget";
+import { getDefaultScratchPadData } from "@/components/widgets/basic/ScratchPadWidget/data/scratchPadData";
+import ScratchPadWidget from "@/components/widgets/basic/ScratchPadWidget/ScratchPadWidget";
+import { getDefaultScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
+import { getDefaultTimerData } from "@/components/widgets/basic/TimerWidget/data/timerData";
+import { getDefaultTimerSetting } from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
+import TimerWidget from "@/components/widgets/basic/TimerWidget/TimerWidget";
+import { getDefaultTodoData } from "@/components/widgets/basic/TodoWidget/data/todoData";
+import { getDefaultTodoSetting } from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 
 const guideWidgetSizes = [
   { widthFrameCount: 3, heightFrameCount: 2 },

@@ -5,7 +5,11 @@ import {
 } from "@packages/lib/time/timeString";
 import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
-import { Section, SettingRow, SwitchRow } from "./PreferenceRows";
+import {
+  Section,
+  SettingRow,
+  SwitchRow,
+} from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 interface NotificationsTabProps {
   layout?: "panel" | "article";

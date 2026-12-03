@@ -4,10 +4,9 @@ import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
 import { useGetMyStationById } from "@/api/hooks/station.hook";
 import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
-import {
-  useGetRoutineTaskDependenciesByRoutineId,
-  useUpdateRoutineTaskGraphByRoutineId,
-} from "@/api/hooks/routineTaskDependency.hook";
+import { useGetRoutineTaskDependenciesByRoutineId } from "@/api/hooks/routineTaskDependency.hook";
+import { UpdateRoutineTaskGraphByRoutineId } from "@/api/functions/routineTaskDependency.serverFn";
+import { useUpdateRoutineTaskGraphByRoutineId } from "@packages/api/hooks/routineTaskDependency.hook";
 import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
 import {
   ApolloClient,
@@ -29,12 +28,12 @@ import { useUpdateMyRoutineById } from "@/api/hooks/routine.hook";
 import { localDB } from "@/api/local/db";
 import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { LoadingContext } from "@packages/components/providers/LoadingProvider";
+import { LoadingContext } from "@packages/components/hooks/providers/LoadingProvider";
 import {
   defaultLocalPreferences,
   LocalPreferencesContext,
 } from "@packages/hooks/providers/LocalPreferencesProvider";
-import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import { getDefaultRoutineNode } from "@packages/types/routineNode.type";
 import { getDefaultRoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import { getDefaultRoutineTaskNode } from "@packages/types/routineTaskNode.type";
@@ -53,7 +52,7 @@ import { createRoot } from "react-dom/client";
 import RoutineTaskDependencyGraphCanvas from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphCanvas";
 import RoutineTaskDependencyGraphToolbar from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar";
 import { ModalProvider } from "@/providers/ModalProvider";
-import type { RoutineTaskGraphNode as GraphNode } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import type { RoutineTaskGraphNode as GraphNode } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import { UserContext } from "@/providers/UserProvider";
 
 const RoutineGraphFixture = () => {
@@ -174,7 +173,10 @@ const EditorDraft = ({ children }: { children: React.ReactNode }) => {
     staleTime: 0,
     retry: false,
   });
-  const updateGraph = useUpdateRoutineTaskGraphByRoutineId();
+  const updateGraph = useUpdateRoutineTaskGraphByRoutineId(
+    UpdateRoutineTaskGraphByRoutineId,
+    () => typeof navigator === "undefined" || navigator.onLine
+  );
   return (
     <RoutineTaskDependencyGraphDraftProvider
       routineId={editorRoutineId}
@@ -538,6 +540,7 @@ export const mountRoutineEditor = async (
                     searchStations: searchPaginationPolicy,
                     searchRoutines: searchPaginationPolicy,
                     searchRoutineTags: searchPaginationPolicy,
+                    searchRoutineTasks: searchPaginationPolicy,
                   },
                 },
               },
@@ -552,6 +555,7 @@ export const mountRoutineEditor = async (
                         "SearchStations",
                         "SearchRoutineTags",
                         "SearchRoutines",
+                        "SearchRoutineTasks",
                       ].includes(operationName)
                     )
                       throw new Error(
@@ -590,9 +594,7 @@ export const mountRoutineEditor = async (
                   value={
                     {
                       fetchUserQuota: async () => {},
-                      ...(realProvider
-                        ? { userData: { publicId: "editor-user" } }
-                        : {}),
+                      userData: { publicId: "editor-user" },
                     } as unknown as ContextType<typeof UserContext>
                   }
                 >

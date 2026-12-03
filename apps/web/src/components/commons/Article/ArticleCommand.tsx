@@ -1,5 +1,5 @@
-import AppCommandContent from "../../core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
-import AppCommandPath from "../../core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
+import AppCommandContent from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
+import AppCommandPath from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
 import {
   Command,
   CommandEmpty,
@@ -19,8 +19,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { ArticleMethodBadge } from "./ArticleMethodBadge";
-import type { ArticleNavigationItem } from "./ArticleNavigation";
+import { ArticleMethodBadge } from "@/components/commons/Article/ArticleMethodBadge";
+import type { ArticleNavigationItem } from "@/components/commons/Article/ArticleNavigation";
 
 type ArticleIcon = ComponentType<{ className?: string; size?: number }>;
 

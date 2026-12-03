@@ -8,7 +8,7 @@ import {
   getSizeValue,
   Widget,
 } from "@/components/widgets/widget";
-import PlaceableFrame from "./PlaceableFrame";
+import PlaceableFrame from "@/components/backgrounds/PlaceableBackground/PlaceableFrame";
 
 const DefaultWidthTotalFrameCount = 4;
 const DefaultHeightTotalFrameCount = 12;

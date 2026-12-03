@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import type { RealtimeExample } from "./realtimeClientTestSupport";
-import type { mountRealtimeProviderExample } from "./realtimeProviderTestSupport";
+import type { RealtimeExample } from "@test/e2e/realtimeClientTestSupport";
+import type { mountRealtimeProviderExample } from "@test/e2e/realtimeProviderTestSupport";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.youtube-nocookie.com/embed/**", route =>

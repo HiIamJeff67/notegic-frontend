@@ -4,7 +4,7 @@ import RoutineMenuItemSkeleton from "@/components/menus/RoutineMenu/RoutineMenuI
 import { useStationRoutine } from "@/hooks";
 import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { StationNode } from "@packages/types/stationNode.type";
-import RoutineMenuItem from "./RoutineMenuItem";
+import RoutineMenuItem from "@/components/menus/RoutineMenu/RoutineMenuItem";
 
 interface RoutineMenuProps {
   routines: RoutineNode[];

@@ -11,7 +11,7 @@ import {
   ArticleInlineText,
 } from "@/components/commons/Article/Article";
 import CodeExamplePanel from "@/components/panels/CodeExamplePanel/CodeExamplePanel";
-import type { DocumentEndpoint } from "./generated";
+import type { DocumentEndpoint } from "@/pages/document/api/generated";
 
 const EndpointDetails = ({ endpoint }: { endpoint: DocumentEndpoint }) => {
   const headerParameters = endpoint.parameters.filter(

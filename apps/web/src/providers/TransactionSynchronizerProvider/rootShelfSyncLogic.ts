@@ -38,7 +38,7 @@ import {
   PreparedSyncJobsResult,
   SyncHeader,
   SyncJob,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
 interface RootShelfMutators {
   createRootShelfMutator: {

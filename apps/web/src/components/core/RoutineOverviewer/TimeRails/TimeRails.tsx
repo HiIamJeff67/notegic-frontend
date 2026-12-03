@@ -20,8 +20,8 @@ import { useStationRoutine, useUser } from "@/hooks";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { StationNode } from "@packages/types/stationNode.type";
-import RoutineTrain from "./RoutineTrain";
-import TimeRailsStationBar from "./TimeRailsStationBar";
+import RoutineTrain from "@/components/core/RoutineOverviewer/TimeRails/RoutineTrain";
+import TimeRailsStationBar from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsStationBar";
 
 const DayBufferHours = 24;
 const WeekVisibleDays = 7;

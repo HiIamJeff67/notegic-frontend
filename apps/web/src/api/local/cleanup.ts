@@ -1,5 +1,4 @@
 import { User } from "@packages/api/local/schemas";
-import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
 import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
 import type {
   ImageInfo,
@@ -7,6 +6,7 @@ import type {
 } from "@packages/types/imageInfo.type";
 import { eq } from "drizzle-orm";
 import { localDB } from "@/api/local/db";
+import { YjsDocumentStore } from "@/api/local/yjsDocumentStore";
 import { cleanupMaterialAttachmentCache } from "@/providers/MaterialAttachmentCacheProvider";
 
 const getStoredTime = (value: Date | undefined, fallback = 0): number => {
@@ -100,5 +100,5 @@ export const cleanupLocalData = async (
   } catch (error) {
     console.error("Failed to clean up local database records.", error);
   }
-  await LocalYjsDocumentStore.cleanup(userPublicId, new Date(cutoff));
+  await YjsDocumentStore.cleanup(userPublicId, new Date(cutoff));
 };

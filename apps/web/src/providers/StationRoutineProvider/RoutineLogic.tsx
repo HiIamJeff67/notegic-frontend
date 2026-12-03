@@ -17,7 +17,7 @@ import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { isVirtualMode } from "@/api/functions/helpers/availability";
-import { useSearchRoutinesLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
+import { useSearchRoutinesLazyQuery } from "@/api/hooks/graphql/useSearchRoutines";
 import {
   useCreateRoutineByStationId,
   useDeleteMyRoutineById,

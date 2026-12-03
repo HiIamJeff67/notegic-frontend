@@ -18,10 +18,10 @@ import { useEffect, useState } from "react";
 import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
 import TimezoneSelector from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import FormPayloadEditor from "../FormPayloadEditor";
+import FormPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/FormPayloadEditor";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
-} from "../TemplatePatternEditor";
+} from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
 
 interface PayloadEditorProps {
   isOpen: boolean;

@@ -4,6 +4,7 @@ import type {
   RealtimeBlockPackChannelTicket,
   RealtimeConnectionTicket,
 } from "@packages/api/websocket";
+import { createBrowserRealtimeTransport } from "@packages/api/websocket/transport";
 import { RealtimeClient } from "@packages/api/websocket/client";
 
 export class RealtimeTestSocket {
@@ -109,6 +110,7 @@ export const createRealtimeExample = (
     realtimeProtocolVersion: 1,
   });
   const client = new RealtimeClient({
+    transport: createBrowserRealtimeTransport,
     getConnectionTicket: () => {
       events.ticketRequests += 1;
       return connectionTickets.shift()?.() ?? Promise.resolve(ticket());

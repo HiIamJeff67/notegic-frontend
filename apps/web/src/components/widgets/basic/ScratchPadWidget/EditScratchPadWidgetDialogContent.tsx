@@ -1,5 +1,5 @@
 import { Slider } from "@packages/components/shadcn/slider";
-import { ScratchPadSetting } from "@widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
+import { ScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
   EditWidgetDialogContent,

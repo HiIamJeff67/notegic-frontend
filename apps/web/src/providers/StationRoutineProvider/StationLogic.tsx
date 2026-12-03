@@ -16,7 +16,7 @@ import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
+import { useSearchStationsLazyQuery } from "@/api/hooks/graphql/useSearchStations";
 import {
   useCreateStation,
   useDeleteMyStationById,

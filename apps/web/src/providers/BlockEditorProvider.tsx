@@ -4,10 +4,10 @@ import {
   RealtimePermission,
 } from "@packages/api/interfaces/enums";
 import {
-  NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME,
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
 } from "@packages/lib/blockpack";
+import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@packages/api/websocket";
 import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import { createContext, useCallback, useEffect, useMemo } from "react";
@@ -16,7 +16,7 @@ import { useAppRouterActions } from "@/hooks/useAppRouter";
 import {
   useBlockPackRealtimeChannel,
   useRealtime,
-} from "@packages/components/hooks/useRealtime";
+} from "@packages/hooks/useRealtime";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { useUser } from "@/hooks/useUser";
 

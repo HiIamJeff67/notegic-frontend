@@ -3,8 +3,8 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { Fragment, useState } from "react";
 import { ArticleInlineText } from "@/components/commons/Article/Article";
 import { ArticleMethodBadge } from "@/components/commons/Article/ArticleMethodBadge";
-import EndpointDetails from "./EndpointDetails";
-import type { DocumentEndpoint } from "./generated";
+import EndpointDetails from "@/pages/document/api/EndpointDetails";
+import type { DocumentEndpoint } from "@/pages/document/api/generated";
 
 const EndpointTable = ({ endpoints }: { endpoints: DocumentEndpoint[] }) => {
   const [expandedOperation, setExpandedOperation] = useState<string | null>(

@@ -1,4 +1,4 @@
-import type { Notification } from "@packages/api/interfaces/notification.interface";
+import type { Notification } from "@packages/api/interfaces/types/notification.type";
 import {
   Popover,
   PopoverContent,

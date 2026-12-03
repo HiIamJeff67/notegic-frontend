@@ -1,24 +1,24 @@
-import { RealtimeProvider } from "@/providers/RealtimeProvider";
 import { ApolloClient, ApolloLink, InMemoryCache } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import { RealtimePermission } from "@packages/api/interfaces/enums";
-import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
+import { useBlockPackRealtimeChannel } from "@packages/hooks/useRealtime";
+import { type RealtimeBlockPackChannel } from "@packages/hooks/providers/RealtimeProviders/BlockPackRealtimeProvider";
+import {
+  defaultLocalPreferences,
+  LocalPreferencesContext,
+} from "@packages/hooks/providers/LocalPreferencesProvider";
 import { getDefaultBlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import type { UUID } from "crypto";
 import { type ContextType, useContext, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { useBlockPackRealtimeChannel } from "@packages/components/hooks/useRealtime";
+import { YjsDocumentStore } from "@/api/local/yjsDocumentStore";
 import { AppRouterActionsContext } from "@/providers/AppRouterProvider";
 import {
   BlockEditorContext,
   BlockEditorProvider,
 } from "@/providers/BlockEditorProvider";
-import {
-  defaultLocalPreferences,
-  LocalPreferencesContext,
-} from "@packages/hooks/providers/LocalPreferencesProvider";
-import { type RealtimeBlockPackChannel } from "@packages/components/providers/RealtimeProvider";
+import { RealtimeProvider } from "@/providers/RealtimeProvider";
 import { UserContext } from "@/providers/UserProvider";
 
 export const mountRealtimeProviderExample = (
@@ -129,8 +129,6 @@ export const mountRealtimeProviderExample = (
     getBlockEditor: () => blockEditor,
     getNavigations: () => navigations,
     getCachedDocument: () =>
-      blockPackId
-        ? LocalYjsDocumentStore.load("fixture-user", blockPackId)
-        : null,
+      blockPackId ? YjsDocumentStore.load("fixture-user", blockPackId) : null,
   };
 };

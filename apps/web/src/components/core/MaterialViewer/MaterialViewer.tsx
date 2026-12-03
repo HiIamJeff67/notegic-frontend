@@ -2,17 +2,17 @@ import { MaterialContentType } from "@packages/api/interfaces/enums";
 import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { lazy, Suspense, useMemo } from "react";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
-import MaterialAudioViewerContent from "./MaterialAudioViewerContent";
-import MaterialImageViewerContent from "./MaterialImageViewerContent";
-import MaterialTextViewerContent from "./MaterialTextViewerContent";
-import MaterialUnsupportedViewerContent from "./MaterialUnsupportedViewerContent";
-import MaterialVideoViewerContent from "./MaterialVideoViewerContent";
-import type { MaterialFileState } from "./MaterialViewerFrame";
+import MaterialAudioViewerContent from "@/components/core/MaterialViewer/MaterialAudioViewerContent";
+import MaterialImageViewerContent from "@/components/core/MaterialViewer/MaterialImageViewerContent";
+import MaterialTextViewerContent from "@/components/core/MaterialViewer/MaterialTextViewerContent";
+import MaterialUnsupportedViewerContent from "@/components/core/MaterialViewer/MaterialUnsupportedViewerContent";
+import MaterialVideoViewerContent from "@/components/core/MaterialViewer/MaterialVideoViewerContent";
+import type { MaterialFileState } from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 // Route loaders also import this module during SSR. Load browser-only PDF.js
 // only when the client actually renders a PDF.
 const MaterialPDFViewerContent = lazy(
-  () => import("./MaterialPDFViewerContent")
+  () => import("@/components/core/MaterialViewer/MaterialPDFViewerContent")
 );
 
 interface MaterialViewerProps {

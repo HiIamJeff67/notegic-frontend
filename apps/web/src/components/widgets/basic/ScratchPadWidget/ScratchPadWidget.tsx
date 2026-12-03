@@ -1,8 +1,8 @@
 // src/components/widgets/basic/ScratchPadWidget/ScratchPadWidget.tsx
 
 import { Button } from "@packages/components/shadcn/button";
-import { getDefaultScratchPadData } from "@widgets/basic/ScratchPadWidget/data/scratchPadData";
-import { getDefaultScratchPadSetting } from "@widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
+import { getDefaultScratchPadData } from "@/components/widgets/basic/ScratchPadWidget/data/scratchPadData";
+import { getDefaultScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 import DOMPurify from "dompurify";
 import { CheckIcon } from "lucide-react";
 import { marked } from "marked";
@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from "react";
 import { WidgetProps } from "@/components/widgets/widget";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import EditScratchPadWidgetDialog from "./EditScratchPadWidgetDialog";
+import EditScratchPadWidgetDialog from "@/components/widgets/basic/ScratchPadWidget/EditScratchPadWidgetDialog";
 
 const ScratchPadWidget = ({
   className,

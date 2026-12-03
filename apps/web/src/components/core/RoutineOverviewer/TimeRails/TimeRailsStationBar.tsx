@@ -1,6 +1,6 @@
 import type { UUID } from "crypto";
-import type { TimeRailsStation } from "./TimeRails";
-import TimeRailsStationBarItem from "./TimeRailsStationBarItem";
+import type { TimeRailsStation } from "@/components/core/RoutineOverviewer/TimeRails/TimeRails";
+import TimeRailsStationBarItem from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsStationBarItem";
 
 interface TimeRailsStationBarProps {
   stations: TimeRailsStation[];

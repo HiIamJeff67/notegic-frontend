@@ -33,12 +33,12 @@ import type {
   MergedTransactionsResult,
   PreparedSyncJobsResult,
   SyncHeader,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import {
   getTransactionSequences,
   mergeSet,
   mergeSingleEntityTransactions,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
 interface StationMutators {
   createStationMutator: {

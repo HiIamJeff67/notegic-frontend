@@ -23,7 +23,11 @@ import { useDrag, useDrop } from "react-dnd";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { StartSurface } from "@packages/hooks/providers/LocalPreferencesProvider";
-import { Section, SettingRow, SwitchRow } from "./PreferenceRows";
+import {
+  Section,
+  SettingRow,
+  SwitchRow,
+} from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 type RegexDragItem = {
   index: number;

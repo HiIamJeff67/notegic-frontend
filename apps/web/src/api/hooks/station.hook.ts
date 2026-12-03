@@ -87,7 +87,7 @@ import {
 } from "@/api/functions/station.serverFn";
 import { StationLocalSimulator } from "@/api/local/simulators/station.simulator";
 import { StationLocalSynchronizer } from "@/api/local/synchronizers/station.synchronizer";
-import { useVisualizeQuery } from "./visualize.hook";
+import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
 
 export const useVisualizeMyTotalCount = (
   request?: VisualizeMyTotalCountRequest,

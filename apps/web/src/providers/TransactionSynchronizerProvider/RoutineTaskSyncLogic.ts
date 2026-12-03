@@ -12,7 +12,7 @@ import { TransactionActionType } from "@packages/api/local/schemas/enums/transac
 import type {
   PreparedSyncJobsResult,
   SyncHeader,
-} from "./TransactionSynchronizerProvider";
+} from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
 export const prepareRoutineTaskSyncJobs = ({
   transactions,

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { mountCalendarWidgets } from "./calendarWidgetTestSupport";
+import type { mountCalendarWidgets } from "@test/e2e/calendarWidgetTestSupport";
 
 declare global {
   interface Window {

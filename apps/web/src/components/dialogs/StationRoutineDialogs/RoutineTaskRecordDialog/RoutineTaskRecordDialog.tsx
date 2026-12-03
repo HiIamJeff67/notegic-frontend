@@ -28,7 +28,7 @@ import { routineTaskRecordStatusTKeys } from "@packages/i18n/tKeys/routineTaskRe
 import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { useEffect, useRef, useState } from "react";
-import { useSearchRoutineTaskRecordsQuery } from "@packages/api/hooks/graphql/useSearchRoutineTaskRecords";
+import { useSearchRoutineTaskRecordsQuery } from "@/api/hooks/graphql/useSearchRoutineTaskRecords";
 import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
 import RoutineRecordFilters, {
   defaultRoutineRecordFilters,

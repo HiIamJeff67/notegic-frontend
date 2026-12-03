@@ -3,7 +3,7 @@ import { useBlockEditor } from "@/hooks/useBlockEditor";
 import ItemPath from "@/components/paths/ItemPath/ItemPath";
 import Participants from "@/components/core/BlockPackEditor/BlockPackParticipantsDropdown";
 import { SideMenuController } from "@blocknote/react";
-import BlockPackHeader from "./BlockPackHeader";
+import BlockPackHeader from "@/components/core/BlockPackEditor/BlockPackHeader";
 import { Button } from "@packages/components/shadcn/button";
 import { Spinner } from "@packages/components/shadcn/spinner";
 import { tError } from "@packages/i18n/error";

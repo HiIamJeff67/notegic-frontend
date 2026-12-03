@@ -4,8 +4,11 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@packages/components/shadcn/collapsible";
-import { GuideData, getDefaultGuideData } from "@widgets/guide/data/guideData";
-import { WidgetProps } from "@widgets/widget";
+import {
+  GuideData,
+  getDefaultGuideData,
+} from "@/components/widgets/guide/data/guideData";
+import { WidgetProps } from "@/components/widgets/widget";
 import {
   CheckCircle2,
   ChevronDown,

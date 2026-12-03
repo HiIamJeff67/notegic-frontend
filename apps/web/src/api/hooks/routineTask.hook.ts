@@ -62,7 +62,7 @@ import {
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.simulator";
 import { RoutineTaskLocalSynchronizer } from "@/api/local/synchronizers/routineTask.synchronizer";
-import { useVisualizeQuery } from "./visualize.hook";
+import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
 
 export const useVisualizeMyRoutineTaskPurposeCount = (
   request?: VisualizeMyRoutineTaskPurposeCountRequest,

@@ -7,7 +7,7 @@ import {
   ArticleSubParagraphHeader,
 } from "@/components/commons/Article/Article";
 import CodeExamplePanel from "@/components/panels/CodeExamplePanel/CodeExamplePanel";
-import { gatewayEndpointGroups } from "./generated";
+import { gatewayEndpointGroups } from "@/pages/document/api/generated";
 
 export const apiKeyNavigation = {
   id: "quick-start",

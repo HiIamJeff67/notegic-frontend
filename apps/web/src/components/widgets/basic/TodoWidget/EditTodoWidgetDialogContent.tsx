@@ -1,5 +1,5 @@
 import { Slider } from "@packages/components/shadcn/slider";
-import { TodoSetting } from "@widgets/basic/TodoWidget/setting/todoSetting";
+import { TodoSetting } from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 import { Dispatch, SetStateAction } from "react";
 import {
   EditWidgetDialogContent,

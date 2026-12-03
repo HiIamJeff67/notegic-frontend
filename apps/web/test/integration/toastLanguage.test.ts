@@ -17,7 +17,7 @@ import { useWidget } from '@/hooks/useWidget';
 import { Toaster } from '@packages/components/shadcn/toaster';
 import { useToastManager } from '@packages/components/shadcn/toast';
 import MaterialViewerFrame from '@/components/core/MaterialViewer/MaterialViewerFrame';
-import { LoadingProvider } from '@packages/components/providers/LoadingProvider';
+import { LoadingProvider } from '@packages/components/hooks/providers/LoadingProvider';
 import { MaterialContentType } from '@packages/api/interfaces/enums';
 import i18n from '@/i18n';
 import { useSaveMyMaterialById } from '@/api/hooks/material.hook';
@@ -61,7 +61,7 @@ const mocks: Record<string, string> = {
     export const useUser = () => ({ userData });
     export const useAppRouter = () => router;
     export const useShelfItem = () => shelves;`,
-  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from '@packages/lib/storage/localStorage'; export const LocalStorage = {
     getItemByKey: () => { window.state.reads++; return '[]'; }, setItem: () => {},
   };`,
   "@/components/widgets/basic/basic": `export const DashboardPreviewWidgets = {};`,

@@ -1,4 +1,4 @@
-import { pageTitle } from "./pageTitle";
+import { pageTitle } from "@/seo/pageTitle";
 
 export const publicSiteOrigin = "https://www.notegic.com";
 

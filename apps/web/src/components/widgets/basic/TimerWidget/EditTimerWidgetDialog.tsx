@@ -1,5 +1,5 @@
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { TimerSetting } from "@widgets/basic/TimerWidget/setting/timerSetting";
+import { TimerSetting } from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
 import { Dispatch, lazy, SetStateAction } from "react";
 import { DeferredSuspense } from "@packages/components/commons/DeferredSuspense/DeferredSuspense";
 import {
@@ -8,7 +8,10 @@ import {
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
 
 const EditTimerWidgetDialogContent = lazy(
-  () => import("./EditTimerWidgetDialogContent")
+  () =>
+    import(
+      "@/components/widgets/basic/TimerWidget/EditTimerWidgetDialogContent"
+    )
 );
 
 interface EditTimerWidgetDialogProps {

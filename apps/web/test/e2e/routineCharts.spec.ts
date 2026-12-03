@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import type { mountRoutineChartsExample } from "@test/e2e/routineChartsTestSupport";
 import { fromJSON } from "seroval";
-import type { mountRoutineChartsExample } from "./routineChartsTestSupport";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.youtube-nocookie.com/embed/**", route =>

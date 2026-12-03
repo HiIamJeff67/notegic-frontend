@@ -1,4 +1,4 @@
-import { getClientCSRFToken } from "./csrfToken";
+import { getClientCSRFToken } from "@/api/functions/headers/csrfToken";
 
 export const getClientRequestHeaders = (
   userAgent?: string,

@@ -39,12 +39,12 @@ import { useRoutineTaskDependencyGraphDraft } from "@packages/components/hooks/u
 import { useTheme } from "@packages/hooks/useTheme";
 import type { ComponentType } from "react";
 import type { GetMyRoutineTaskByIdResponse } from "@packages/api/interfaces/routineTask.interface";
-import type { RoutineTaskDependencyGraphDraftContextType } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import type { RoutineTaskDependencyGraphDraftContextType } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import type { StationNode } from "@packages/types/stationNode.type";
-import type { RoutineTaskGraphNode } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
-import RoutineTaskDependencyGraphCanvas from "./RoutineTaskDependencyGraphCanvas";
-import RoutineTaskDependencyGraphToolbar from "./RoutineTaskDependencyGraphToolbar";
-import RoutineTaskDependencyInspector from "./RoutineTaskDependencyInspector";
+import type { RoutineTaskGraphNode } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
+import RoutineTaskDependencyGraphCanvas from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphCanvas";
+import RoutineTaskDependencyGraphToolbar from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar";
+import RoutineTaskDependencyInspector from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyInspector";
 
 export interface RoutineTaskDependencyGraphEditorProps {
   stationRoutineManager: {

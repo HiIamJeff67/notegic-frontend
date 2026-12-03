@@ -36,7 +36,7 @@ import {
   useDeleteMyBlockPackById,
   useUpdateMyBlockPackById,
 } from "@/api/hooks/blockPack.hook";
-import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
+import { useSearchItemsLazyQuery } from "@/api/hooks/graphql/useSearchItems";
 import {
   useCreateMyMaterial,
   useDeleteMyMaterialById,

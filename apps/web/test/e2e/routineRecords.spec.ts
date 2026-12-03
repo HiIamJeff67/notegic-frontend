@@ -1,16 +1,16 @@
 import { execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
-import { CreateRoutineByStationId } from "@/api/functions/routine.serverFn";
-import { CreateRoutineTaskByRoutineId } from "@/api/functions/routineTask.serverFn";
-import { CreateStation } from "@/api/functions/station.serverFn";
 import {
   SearchRoutineRecordSortBy,
   SearchRoutineRecordsDocument,
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
-import type { createApolloClient } from "../../src/api/apolloClient";
-import type { mountRoutineRecords } from "./routineRecordsTestSupport";
+import { expect, type Page, test } from "@playwright/test";
+import type { mountRoutineRecords } from "@test/e2e/routineRecordsTestSupport";
+import type { createApolloClient } from "@/api/apolloClient";
+import { CreateRoutineByStationId } from "@/api/functions/routine.serverFn";
+import { CreateRoutineTaskByRoutineId } from "@/api/functions/routineTask.serverFn";
+import { CreateStation } from "@/api/functions/station.serverFn";
 
 test.beforeEach(async ({ page }) => {
   await page.route("https://www.youtube-nocookie.com/embed/**", route =>

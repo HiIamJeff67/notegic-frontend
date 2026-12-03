@@ -2,7 +2,10 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 
-import { createTerrainPositions, type TerrainAlgorithm } from "./terrain.data";
+import {
+  createTerrainPositions,
+  type TerrainAlgorithm,
+} from "@/components/backgrounds/TerrainBackground/terrain.data";
 
 export const TerrainPointCloud = ({
   color,

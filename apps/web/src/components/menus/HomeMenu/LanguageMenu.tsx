@@ -1,7 +1,7 @@
 import { AllLanguageData } from "@packages/i18n/availableLanguages";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { HomeMenuSection } from "./HomeMenuSection";
-import { SelectionDot } from "./SelectionDot";
+import { HomeMenuSection } from "@/components/menus/HomeMenu/HomeMenuSection";
+import { SelectionDot } from "@/components/menus/HomeMenu/SelectionDot";
 
 export const LanguageMenu = () => {
   const { i18n, t } = useTranslation();

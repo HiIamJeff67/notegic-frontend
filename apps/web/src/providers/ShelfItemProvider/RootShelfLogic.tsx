@@ -36,8 +36,8 @@ import {
   useState,
 } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
-import { useSearchSubShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
+import { useSearchRootShelvesLazyQuery } from "@/api/hooks/graphql/useSearchShelves";
+import { useSearchSubShelvesLazyQuery } from "@/api/hooks/graphql/useSearchSubShelves";
 import {
   useCreateRootShelf,
   useDeleteMyRootShelfById,
@@ -211,10 +211,7 @@ export const useRootShelfLogic = ({
     const newRootShelfNode = RootShelf.initializeSubShelfNodeTreeByResponse(
       shelfTreeSummary.root,
       {
-        success: true,
         data: subShelves,
-        exception: null,
-        embedded: { publicId: "" },
       }
     );
     shelfTreeSummary.root = newRootShelfNode;

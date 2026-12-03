@@ -2,8 +2,14 @@ import {
   UserSettingDensity,
   UserSettingStartSurface,
 } from "@packages/api/interfaces/enums";
-import type { UserSetting } from "@packages/api/interfaces/userSetting.interface";
+import type { UserSetting } from "@packages/api/interfaces/types/userSetting.type";
 import { queryFnGetMySetting } from "@packages/api/invokers/userSetting.invoker";
+import type {
+  Density,
+  PreferenceChangeListener,
+  StartSurface,
+} from "@packages/hooks/providers/LocalPreferencesProvider";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useNetwork } from "@packages/hooks/useNetwork";
 import {
   AllLanguageData,
@@ -22,14 +28,8 @@ import { isVirtualMode } from "@/api/functions/helpers/availability";
 import { GetMySetting } from "@/api/functions/userSetting.serverFn";
 import { useUpdateMySetting } from "@/api/hooks/userSetting.hook";
 import { UserSettingLocalSynchronizer } from "@/api/local/synchronizers/userSetting.synchronizer";
-import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useUser } from "@/hooks/useUser";
 import i18n from "@/i18n";
-import type {
-  Density,
-  PreferenceChangeListener,
-  StartSurface,
-} from "@packages/hooks/providers/LocalPreferencesProvider";
 
 export const UserSettingsProvider = ({
   children,

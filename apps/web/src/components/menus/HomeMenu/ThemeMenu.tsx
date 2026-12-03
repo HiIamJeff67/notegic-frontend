@@ -1,7 +1,7 @@
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { useTheme } from "@/hooks";
-import { HomeMenuSection } from "./HomeMenuSection";
-import { SelectionDot } from "./SelectionDot";
+import { HomeMenuSection } from "@/components/menus/HomeMenu/HomeMenuSection";
+import { SelectionDot } from "@/components/menus/HomeMenu/SelectionDot";
 
 export const ThemeMenu = () => {
   const { t } = useTranslation();

@@ -4,7 +4,7 @@ import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { useEffect, useState } from "react";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 interface MaterialAudioViewerContentProps {
   meta: MaterialMeta;

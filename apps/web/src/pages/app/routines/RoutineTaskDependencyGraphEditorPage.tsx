@@ -5,16 +5,15 @@ import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
 import { useGetMyStationById } from "@/api/hooks/station.hook";
 import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
-import {
-  useGetRoutineTaskDependenciesByRoutineId,
-  useUpdateRoutineTaskGraphByRoutineId,
-} from "@/api/hooks/routineTaskDependency.hook";
+import { useGetRoutineTaskDependenciesByRoutineId } from "@/api/hooks/routineTaskDependency.hook";
+import { UpdateRoutineTaskGraphByRoutineId } from "@/api/functions/routineTaskDependency.serverFn";
+import { useUpdateRoutineTaskGraphByRoutineId } from "@packages/api/hooks/routineTaskDependency.hook";
 import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
 import type { UUID } from "crypto";
-import RoutineTaskDependencyGraphEditor from "../../../components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
+import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import { pageTitle } from "@/seo/pageTitle";
 
 interface RoutineTaskDependencyGraphEditorPageProps {
@@ -43,7 +42,10 @@ const RoutineTaskDependencyGraphEditorPage = ({
     staleTime: 0,
     retry: false,
   });
-  const updateGraph = useUpdateRoutineTaskGraphByRoutineId();
+  const updateGraph = useUpdateRoutineTaskGraphByRoutineId(
+    UpdateRoutineTaskGraphByRoutineId,
+    () => typeof navigator === "undefined" || navigator.onLine
+  );
   const routineTitle = stations
     .flatMap(station => station.routines)
     .find(routine => routine.id === routineId)?.title;

@@ -313,7 +313,7 @@ test("preserves local rows, pending transactions, and Yjs across a reload", asyn
   await page.evaluate(async () => {
     const importModule = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await importModule("/src/api/local/db.ts");
-    const { eq, LocalYjsDocumentStore } = await importModule(
+    const { eq, YjsDocumentStore } = await importModule(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     const { Routine, Station, Transaction, User } = await importModule(
@@ -355,7 +355,7 @@ test("preserves local rows, pending transactions, and Yjs across a reload", asyn
       body: { id: routineId },
       retryCount: 0,
     });
-    await LocalYjsDocumentStore.save(
+    await YjsDocumentStore.save(
       userPublicId,
       blockPackId,
       new Uint8Array([1, 2, 3]),
@@ -370,7 +370,7 @@ test("preserves local rows, pending transactions, and Yjs across a reload", asyn
   const preserved = await page.evaluate(async () => {
     const importModule = (path: string) => import(/* @vite-ignore */ path);
     const { localDB } = await importModule("/src/api/local/db.ts");
-    const { eq, LocalYjsDocumentStore } = await importModule(
+    const { eq, YjsDocumentStore } = await importModule(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     const { Routine, Station, Transaction, User } = await importModule(
@@ -389,7 +389,7 @@ test("preserves local rows, pending transactions, and Yjs across a reload", asyn
     const transaction = await localDB.query.Transaction.findFirst({
       where: eq(Transaction.ownerPublicId, userPublicId),
     });
-    const yjs = await LocalYjsDocumentStore.load(
+    const yjs = await YjsDocumentStore.load(
       userPublicId,
       "00000000-0000-4000-8000-000000000001"
     );
@@ -422,7 +422,7 @@ test("upgrades a freshly created database after a local down migration", async (
     const { localDB } = await importModule("/src/api/local/db.ts");
     const { Migrator, migrationJournal, migrationSqlModules } =
       await importModule("/test/e2e/localDatabaseModules.ts");
-    const { sql, LocalYjsDocumentStore } = await importModule(
+    const { sql, YjsDocumentStore } = await importModule(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     const { Routine, Station, Transaction, User } = await importModule(
@@ -453,7 +453,7 @@ test("upgrades a freshly created database after a local down migration", async (
       body: { id: "e2e-updown-routine" },
       retryCount: 0,
     });
-    await LocalYjsDocumentStore.save(
+    await YjsDocumentStore.save(
       "e2e-updown-user",
       "00000000-0000-4000-8000-000000000002",
       new Uint8Array([1, 2, 3]),
@@ -494,7 +494,7 @@ test("upgrades a freshly created database after a local down migration", async (
     const { localSchemaVersion } = await importModule(
       "/src/api/local/schemaVersion.ts"
     );
-    const { eq, LocalYjsDocumentStore } = await importModule(
+    const { eq, YjsDocumentStore } = await importModule(
       "/test/e2e/localDatabaseTestSupport.ts"
     );
     const { Routine, Transaction } = await importModule(
@@ -507,7 +507,7 @@ test("upgrades a freshly created database after a local down migration", async (
     const transaction = await localDB.query.Transaction.findFirst({
       where: eq(Transaction.ownerPublicId, "e2e-updown-user"),
     });
-    const yjs = await LocalYjsDocumentStore.load(
+    const yjs = await YjsDocumentStore.load(
       "e2e-updown-user",
       "00000000-0000-4000-8000-000000000002"
     );

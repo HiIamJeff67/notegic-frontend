@@ -13,8 +13,10 @@ import {
   ArticleParagraphContent,
   ArticleParagraphHeader,
 } from "@/components/commons/Article/Article";
-import VersionsContent, { versionSections } from "./VersionsContent";
-import { versionsDescription } from "./generated";
+import VersionsContent, {
+  versionSections,
+} from "@/pages/document/versions/VersionsContent";
+import { versionsDescription } from "@/pages/document/versions/generated";
 
 export const versionsNavigation = {
   id: "versions",

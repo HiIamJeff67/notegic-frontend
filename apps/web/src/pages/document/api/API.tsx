@@ -25,15 +25,15 @@ import {
   StationIcon,
   SubShelfIcon,
 } from "@packages/components/icons/WorkspaceEntityIcons";
-import APIKey, { apiKeyNavigation } from "./APIKey";
-import EndpointTable from "./EndpointTable";
+import APIKey, { apiKeyNavigation } from "@/pages/document/api/APIKey";
+import EndpointTable from "@/pages/document/api/EndpointTable";
 import {
   contractVersion,
   type DocumentRule,
   gatewayEndpointGroups,
   gatewayRules,
   publicApiBaseURL,
-} from "./generated";
+} from "@/pages/document/api/generated";
 
 const apiReferenceDomains = [
   {

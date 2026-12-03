@@ -67,7 +67,7 @@ const mocks: Record<string, string> = {
     export const useStationRoutine = () => manager;
     export const useModal = () => ({open:()=>{}});
   `,
-  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from './packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from '@packages/lib/storage/localStorage'; export const LocalStorage = {
     getItemByKey:()=>String(window.savedWidth ?? 384), setItem:()=>true,
   };`,
 };

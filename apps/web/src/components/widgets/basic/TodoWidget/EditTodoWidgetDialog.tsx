@@ -1,5 +1,5 @@
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { TodoSetting } from "@widgets/basic/TodoWidget/setting/todoSetting";
+import { TodoSetting } from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 import { Dispatch, lazy, SetStateAction } from "react";
 import { DeferredSuspense } from "@packages/components/commons/DeferredSuspense/DeferredSuspense";
 import {
@@ -8,7 +8,8 @@ import {
 } from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
 
 const EditTodoWidgetDialogContent = lazy(
-  () => import("./EditTodoWidgetDialogContent")
+  () =>
+    import("@/components/widgets/basic/TodoWidget/EditTodoWidgetDialogContent")
 );
 
 interface EditTodoWidgetDialogProps {

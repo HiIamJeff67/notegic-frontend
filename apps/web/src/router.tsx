@@ -1,7 +1,7 @@
 import { routerWithApolloClient } from "@apollo/client-integration-tanstack-start";
 import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { createApolloClient } from "@/api/apolloClient";
-import { routeTree } from "./routeTree.gen";
+import { routeTree } from "@/routeTree.gen";
 import { Register } from "@/api/functions/auth.serverFn";
 
 const rawBasePath =

@@ -1,14 +1,14 @@
-import type { PayloadSearch } from "../PayloadSearchPickers";
+import type { PayloadSearch } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import FormPayloadEditor from "../FormPayloadEditor";
-import { ShelfLocationPicker } from "../PayloadSearchPickers";
+import FormPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/FormPayloadEditor";
+import { ShelfLocationPicker } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
-} from "../TemplatePatternEditor";
+} from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
 
 interface PayloadEditorProps {
   search: PayloadSearch;

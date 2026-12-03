@@ -74,6 +74,14 @@ export default defineConfig(({ command, mode }) => {
     },
     resolve: {
       tsconfigPaths: true,
+      alias: {
+        "@assets": resolve(repositoryRoot, "packages/assets"),
+        "@api": resolve(repositoryRoot, "packages/api"),
+        "@hooks": resolve(repositoryRoot, "packages/hooks"),
+        "@i18n": resolve(repositoryRoot, "packages/i18n"),
+        "@lib": resolve(repositoryRoot, "packages/lib"),
+        "@ui": resolve(repositoryRoot, "packages/ui"),
+      },
       // Nested Radix popups must share the Dialog's focus and dismissal stacks.
       dedupe: [
         "@radix-ui/react-dismissable-layer",

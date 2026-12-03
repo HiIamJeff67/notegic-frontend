@@ -4,10 +4,10 @@ import { Label } from "@packages/components/shadcn/label";
 import { Textarea } from "@packages/components/shadcn/textarea";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import FormPayloadEditor from "../FormPayloadEditor";
+import FormPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/FormPayloadEditor";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
-} from "../TemplatePatternEditor";
+} from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
 
 interface PayloadEditorProps {
   isOpen: boolean;

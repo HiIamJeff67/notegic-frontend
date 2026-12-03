@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import Image from "@packages/components/commons/Image/Image";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 interface MaterialImageViewerContentProps {
   meta: MaterialMeta;

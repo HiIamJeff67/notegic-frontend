@@ -1,3 +1,4 @@
+import { useRealtime } from "@packages/hooks/useRealtime";
 import { Button } from "@packages/components/shadcn/button";
 import {
   Select,
@@ -7,20 +8,7 @@ import {
   SelectValue,
 } from "@packages/components/shadcn/select";
 import { Slider } from "@packages/components/shadcn/slider";
-import { AllLanguageData } from "@packages/i18n/availableLanguages";
-import { LocalYjsDocumentStore } from "@packages/lib/blockpack/localYjsDocumentStore";
-import { formatByteSize } from "@packages/lib/byte/byte.type";
 import toast from "@packages/components/toast/toast";
-import { HardDriveIcon } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
-import { ArticleSettingItem } from "@/components/commons/Article/Article";
-import { useMaterialAttachmentCache, useTheme } from "@/hooks";
-import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
-import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
-import { useRealtime } from "@packages/components/hooks/useRealtime";
-import { useTransactionSynchronizer } from "@/hooks/useTransactionSynchronizer";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { useUser } from "@/hooks/useUser";
 import type {
   Density,
   EditorWidth,
@@ -29,7 +17,23 @@ import {
   MaxSidebarHoverDelay,
   SidebarHoverDelayStep,
 } from "@packages/hooks/providers/LocalPreferencesProvider";
-import { Section, SettingRow, SwitchRow } from "./tabs/PreferenceRows";
+import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
+import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { AllLanguageData } from "@packages/i18n/availableLanguages";
+import { formatByteSize } from "@packages/lib/byte/byte.type";
+import { HardDriveIcon } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { YjsDocumentStore } from "@/api/local/yjsDocumentStore";
+import { ArticleSettingItem } from "@/components/commons/Article/Article";
+import { useMaterialAttachmentCache, useTheme } from "@/hooks";
+import { useTransactionSynchronizer } from "@/hooks/useTransactionSynchronizer";
+import { useUser } from "@/hooks/useUser";
+import {
+  Section,
+  SettingRow,
+  SwitchRow,
+} from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 type PreferenceSettingsLayout = "panel" | "article";
 
@@ -359,7 +363,7 @@ const OfflineSettings = ({
     const [backgroundEstimate, yjsEstimate, attachmentEstimate] =
       await Promise.all([
         backgroundImages.getCacheEstimate(),
-        LocalYjsDocumentStore.estimate(userData?.publicId ?? null),
+        YjsDocumentStore.estimate(userData?.publicId ?? null),
         estimate(),
       ]);
     setBackgroundCache({
@@ -548,7 +552,7 @@ const OfflineSettings = ({
                 ) {
                   return;
                 }
-                await LocalYjsDocumentStore.clear(userData?.publicId ?? null);
+                await YjsDocumentStore.clear(userData?.publicId ?? null);
                 await refreshCacheUsage();
                 toast.success(
                   t("settingsPage.preferences.offline.clearYjsSuccess")

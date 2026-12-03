@@ -13,19 +13,19 @@ import {
   getDefaultTodoData,
   TodoData,
   TodoItem,
-} from "@widgets/basic/TodoWidget/data/todoData";
+} from "@/components/widgets/basic/TodoWidget/data/todoData";
 import {
   getDefaultTodoSetting,
   TodoSetting,
-} from "@widgets/basic/TodoWidget/setting/todoSetting";
-import { WidgetProps } from "@widgets/widget";
+} from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
+import { WidgetProps } from "@/components/widgets/widget";
 import type { UUID } from "crypto";
 import { CheckIcon, GripVertical, LinkIcon, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import DebouncedInput from "@/components/inputs/DebouncedInput";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import EditTodoWidgetDialog from "./EditTodoWidgetDialog";
+import EditTodoWidgetDialog from "@/components/widgets/basic/TodoWidget/EditTodoWidgetDialog";
 
 const TodoWidget = ({
   className,

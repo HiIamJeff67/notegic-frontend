@@ -32,13 +32,13 @@ import toast from "@packages/components/toast/toast";
 import type { UUID } from "crypto";
 import { ListFilter, SquarePen } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useSearchRoutineTasksQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
+import { useSearchRoutineTasksQuery } from "@/api/hooks/graphql/useSearchRoutineTasks";
 import { RoutineTaskIcon } from "@packages/components/icons/WorkspaceEntityIcons";
 import { useStationRoutine } from "@/hooks";
 import { useDebounceValue } from "@packages/hooks/useDebounce";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import RoutineSearchOrder from "../RoutineSearchOrder/RoutineSearchOrder";
+import RoutineSearchOrder from "@/components/core/RoutineOverviewer/RoutineSearchOrder/RoutineSearchOrder";
 
 const RoutineTaskTable = () => {
   const { t } = useTranslation();
