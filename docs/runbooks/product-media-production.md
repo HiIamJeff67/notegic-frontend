@@ -5,7 +5,7 @@ Notegic's actual behavior. The entry point for agents is
 [product-media-production](../../.agents/skills/product-media-production/SKILL.md).
 Use the [Website guide](../../apps/web/src/pages/document/website/sources/website.md) for product terminology,
 published video links, and numbered captions. Existing shipped images, GIFs,
-and the walkthrough recording live in [Web assets](../../apps/web/assets/document/).
+and the walkthrough recording live in [shared assets](../../packages/assets/document/).
 This runbook owns the reusable production procedure.
 
 ## Plan the demonstration
@@ -127,7 +127,7 @@ and takes that are no longer needed; do not delete an unrelated recording librar
 ## Repository and publication handoff
 
 Keep the guide source in `apps/web/src/pages/document/website/sources/website.md` and reviewed media under
-`apps/web/assets/document/`, with `images/` and `videos/` subdirectories. The
+`packages/assets/document/`, with `images/` and `videos/` subdirectories. The
 Walkthrough Widget and documentation share these assets without duplicate copies.
 Use descriptive filenames, with separate Image, GIF, and Video numbering in
 captions. Keep raw captures, editor projects, temporary exports, and local YouTube

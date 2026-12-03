@@ -10,7 +10,7 @@ through SSR. Run `npm run generate:document` to regenerate them all.
 | Section | Authored inputs | Generated output or runtime owner |
 | --- | --- | --- |
 | Overview | `apps/web/src/pages/document/overview/Overview.tsx` | Same component |
-| Website | `website/sources/website.md`, local images/GIFs under `apps/web/assets/document/`, `scripts/generateWebsiteGuide.mjs` | `website/WebsiteContent.tsx` and `website/generated.ts`; owned by `website/Website.tsx` |
+| Website | `website/sources/website.md`, shared images/GIFs under `packages/assets/document/`, `scripts/generateWebsiteGuide.mjs` | `website/WebsiteContent.tsx` and `website/generated.ts`; owned by `website/Website.tsx` |
 | API | Six `@`-prefixed upstream files directly under `api/sources/`, `scripts/generatePublicApiData.mjs` | `api/generated.ts`; rendered by `api/API.tsx`, `EndpointTable.tsx` and `EndpointDetails.tsx` |
 | API key guidance | `api/APIKey.tsx` | Subcomponent of `api/API.tsx`, not a separate tab |
 | Versions | `versions/sources/versions.md`, `scripts/generateDocumentSections.mjs` | `versions/generated.ts` and `versions/VersionsContent.tsx`; owned by `versions/Versions.tsx` and the existing `VersionCard` UI |
@@ -100,8 +100,8 @@ subparagraph separators at 1px; full-width lines leave the text's reading width
 unchanged.
 
 Vite imports the original local images and GIFs as asset URLs and emits them
-with the Web build. Keep media under `apps/web/assets/document/` and use relative
-links from `apps/web/src/pages/document/website/sources/website.md`. Generation emits `@assets/document/`
+with the Web build. Keep media under `packages/assets/document/`; use `images/`
+and `videos/` paths from `apps/web/src/pages/document/website/sources/website.md`. Generation emits `@assets/document/`
 imports and rejects media outside that asset directory. The Website guide remains
 in English regardless of the application UI language and has no language picker.
 
@@ -120,7 +120,7 @@ YouTube's inline playback option keeps supported mobile playback in the page.
 The original-video link is always available in the caption.
 
 The Dashboard's Walkthrough video Widget uses the same Workspace Overview
-recording as a same-origin MP4 under `apps/web/assets/document/videos/`, with its existing
+recording as a same-origin MP4 under `packages/assets/document/videos/`, with its existing
 thumbnail as the poster and `preload="none"`. This keeps playback compatible
 with the App's COEP in browsers without credentialless iframes. Empty saved
 `videoURL` values use the bundled recording; explicit custom URLs remain intact.

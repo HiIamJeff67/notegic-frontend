@@ -157,3 +157,7 @@ For desktop Trash restore, permanent deletion and full offline restart, use
 
 For Web/Desktop propagation against an isolated production test account, use
 [Cross-platform E2E](cross-platform-e2e.md).
+
+For shared local-first hooks, GraphQL local search, offline persistence and
+known blocked replay cases, use
+[Local-First Hooks Manual Acceptance](local-first-hooks-manual-acceptance.md).
