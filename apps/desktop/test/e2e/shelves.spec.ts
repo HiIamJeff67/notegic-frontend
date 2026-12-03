@@ -22,11 +22,11 @@ import {createRoot} from 'react-dom/client';
 import {QueryClientProvider} from '@tanstack/react-query';
 import {getQueryClient} from '@packages/api/queryClient';
 import {client} from '@packages/api/local/client';
-import {ShelfItemContext} from '@packages/api/hooks/react/ShelfItemProvider';
-import {ShelfItemProvider} from '/src/providers/ShelfItemProvider';
-import {sidecarDriver} from '/src/api/local/driver';
-import {sidecarSession} from '/src/invocations/sidecar.invocation';
-import {setAccessToken} from '/src/api/tokens/accessToken';
+import {ShelfItemContext} from '@packages/hooks/providers/ShelfItemProvider';
+import {ShelfItemProvider} from '@/providers/ShelfItemProvider';
+import {sidecarDriver} from '@/api/local/driver';
+import {sidecarSession} from '@/invocations/sidecar.invocation';
+import {setAccessToken} from '@/api/tokens/accessToken';
 setAccessToken('workspace-access-fixture');
 function Probe() {
   const shelf = useContext(ShelfItemContext);
@@ -183,7 +183,6 @@ test.beforeAll(async () => {
       NOTEGIC_SIDECAR_TOKEN: "shelf-launch-fixture",
       NOTEGIC_SIDECAR_PORT: "0",
       NOTEGIC_LOCAL_DATABASE_PATH: path.join(directory, "workspace.sqlite"),
-      NOTEGIC_API_ORIGINS: apiOrigin,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

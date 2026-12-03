@@ -1,3 +1,17 @@
+import { type ChildProcess, spawn } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  encodeRealtimeBinaryFrame,
+  parseRealtimeBinaryFrame,
+  RealtimeBinaryFrameType,
+} from "@packages/api/websocket/types";
+import type { WebSocketRoute } from "@playwright/test";
+import { expect as playwrightExpect, test } from "@playwright/test";
+import type { Editor } from "@tiptap/core";
+import { createServer, type ViteDevServer } from "vite";
 import {
   Awareness,
   applyAwarenessUpdate,
@@ -5,21 +19,6 @@ import {
   removeAwarenessStates,
 } from "y-protocols/awareness";
 import * as Y from "yjs";
-import {
-  encodeRealtimeBinaryFrame,
-  parseRealtimeBinaryFrame,
-  RealtimeBinaryFrameType,
-} from "@packages/api/websocket/types";
-import { mkdtempSync, rmSync } from "node:fs";
-import { spawn, type ChildProcess } from "node:child_process";
-import { tmpdir } from "node:os";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { expect as playwrightExpect, test } from "@playwright/test";
-
-import type { Editor } from "@tiptap/core";
-import type { WebSocketRoute } from "@playwright/test";
-import { createServer, type ViteDevServer } from "vite";
 
 const expect = playwrightExpect.configure({ timeout: 10_000 });
 
@@ -33,34 +32,34 @@ import { createRoot } from 'react-dom/client';
 import { LocalPreferencesProvider } from '@packages/hooks/providers/LocalPreferencesProvider';
 import { ThemeProvider } from '@packages/hooks/providers/ThemeProvider';
 import { Sidebar, SidebarProvider, SidebarTrigger } from '@packages/components/shadcn/sidebar';
-import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
-import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import {WindowTitleBar} from '@/components/core/AppUtilitiesWrapper/WindowTitleBar';
+import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
 import { Toaster } from '@packages/components/shadcn/toaster';
-import BlockPackEditor from '/src/components/core/BlockPackEditor/BlockPackEditor';
-import Content from '/src/components/core/BlockPackEditor/BlockPackEditorContent';
-import {RealtimeProvider} from '/src/providers/RealtimeProvider';
-import {useBlockPackRealtimeChannel,useRealtime} from '@packages/components/hooks/useRealtime';
-import {LocalYjsDocumentStore} from '@packages/lib/blockpack/localYjsDocumentStore';
+import BlockPackEditor from '@/components/core/BlockPackEditor/BlockPackEditor';
+import Content from '@/components/core/BlockPackEditor/BlockPackEditorContent';
+import {RealtimeTestConnectionProvider,RealtimeTestProviders,WebPeerYjsDocumentStore} from '@test/e2e/realtimeProviders';
+import {useBlockPackRealtimeChannel,useRealtime} from '@packages/hooks/useRealtime';
 import { blocksToYDoc } from '@blocknote/core/yjs';
-import blocks from '/test/e2e/editorFixture.json';
+import blocks from '@test/e2e/editorFixture.json';
 import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME, NotegicBlockPackEditor, notegicBlockPackSchema } from '@packages/lib/blockpack';
 import * as Y from 'yjs';
 import { client as createClient } from '@packages/api/local/client';
 import { RootShelf, SubShelf, User, UsersToShelves, Item, BlockPackDocument } from '@packages/api/local/schemas';
-import { sidecarDriver } from '/src/api/local/driver';
-import { sidecarSession } from '/src/invocations/sidecar.invocation';
-import { readBlockPackDocument, writeBlockPackDocument } from '/src/api/local/blockPackDocument';
-import { LoadingContext } from '@packages/components/providers/LoadingProvider';
+import { sidecarDriver } from '@/api/local/driver';
+import { sidecarSession } from '@/invocations/sidecar.invocation';
+import { readBlockPackDocument, writeBlockPackDocument } from '@/api/local/blockPackDocument';
+import { LoadingContext } from '@packages/components/hooks/providers/LoadingProvider';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
-import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {GraphQLProvider} from '@/providers/GraphQLProvider';
 import {getDefaultBlockPackMeta} from '@packages/reducers/blockPackMeta.reducer';
-import {setAccessToken} from '/src/api/tokens/accessToken';
-import '/src/i18n';
-import '/src/styles.css';
+import {setAccessToken} from '@/api/tokens/accessToken';
+import '@/i18n';
+import '@/styles.css';
 const blockPackId = new URLSearchParams(location.search).get('pack') || localStorage.getItem('fixture-pack') || crypto.randomUUID();
 localStorage.setItem('fixture-pack',blockPackId);
 const ownerPublicId = '33333333-3333-4333-8333-333333333333';
 const sharing=new URLSearchParams(location.search).get('sharing');
+const webPeer=new URLSearchParams(location.search).has('web-peer');
 const rootShelfId=sharing?'44444444-4444-4444-8444-444444444444':'root';
 const subShelfId=sharing?'55555555-5555-4555-8555-555555555555':'sub';
 if(sharing)setAccessToken('sharing-fixture');
@@ -85,24 +84,34 @@ if (new URLSearchParams(location.search).get('fixture') && inserted.length) {
     ? blocks.map(block => block.type === 'codeBlock' ? {...block,content:'first\\nsecond\\nthird'} : block)
     : blocks;
   const document = blocksToYDoc(editor, content, NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME);
-  await writeBlockPackDocument(db, ownerPublicId, blockPackId, Y.encodeStateAsUpdate(document));
+  const update = Y.encodeStateAsUpdate(document);
+  if (webPeer) {
+    await WebPeerYjsDocumentStore.save(
+      ownerPublicId,
+      blockPackId,
+      update,
+      Y.encodeStateVectorFromUpdate(update),
+      false
+    );
+  } else {
+    await writeBlockPackDocument(db, ownerPublicId, blockPackId, update);
+  }
   document.destroy();
 }
 export {db, ownerPublicId, blockPackId, BlockPackDocument, readBlockPackDocument, writeBlockPackDocument, User, UsersToShelves, Y};
 
-const webPeer=new URLSearchParams(location.search).has('web-peer');
 window.readOwnDocument=async()=>{
- const row=webPeer?await LocalYjsDocumentStore.load(ownerPublicId,blockPackId):await readBlockPackDocument(db,ownerPublicId,blockPackId);
+ const row=webPeer?await WebPeerYjsDocumentStore.load(ownerPublicId,blockPackId):await readBlockPackDocument(db,ownerPublicId,blockPackId);
  const doc=new Y.Doc();Y.applyUpdate(doc,webPeer?row.update:row.snapshot);const content=doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME).toString();doc.destroy();return content;
 };
 function WebPeer(){
  const channel=useBlockPackRealtimeChannel(blockPackId,'write');const realtime=useRealtime();
  const [editor,setEditor]=React.useState();
- React.useEffect(()=>{if(editor||!channel.hasSubscribed||!channel.doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME).length)return;let active=true;void channel.provider.whenReady().then(()=>{if(active)setEditor(NotegicBlockPackEditor.create({schema:notegicBlockPackSchema,collaboration:{fragment:channel.doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME),provider:channel.provider,user:{name:'IndexedDB peer',color:'#64748b',publicId:ownerPublicId}},trailingBlock:true}))});return()=>{active=false}},[editor,channel.doc,channel.provider,channel.hasSubscribed,realtime.version]);
+ React.useEffect(()=>{if(editor||!channel.hasSubscribed)return;let active=true;void channel.provider.whenReady().then(()=>{if(active)setEditor(NotegicBlockPackEditor.create({schema:notegicBlockPackSchema,collaboration:{fragment:channel.doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME),provider:channel.provider,user:{name:'IndexedDB peer',color:'#64748b',publicId:ownerPublicId}},trailingBlock:true}))});return()=>{active=false}},[editor,channel.doc,channel.provider,channel.hasSubscribed,realtime.version]);
  if(!editor)return null;
  return React.createElement(Content,{editor,blockPackMeta:{id:blockPackId,name:'IndexedDB peer',blockCount:1},state:channel.status==='error'?'syncError':'ready',maximumBlockCount:1000,rejectQuotaExceededEdit:()=>editor.undo(),resync:()=>realtime.resyncBlockPackChannel(blockPackId,'write')});
 }
-const surface=webPeer?React.createElement(RealtimeProvider,{userPublicId:ownerPublicId,store:LocalYjsDocumentStore},React.createElement(WebPeer)):React.createElement(BlockPackEditor,{client:db,ownerPublicId,blockPackId,name:'Editor fixture',authorName:'Desktop peer',meta:sharing?{...getDefaultBlockPackMeta(blockPackId,subShelfId,rootShelfId),permission:sharing}:undefined});
+const surface=webPeer?React.createElement(RealtimeTestProviders,{userPublicId:ownerPublicId,store:WebPeerYjsDocumentStore},React.createElement(WebPeer)):React.createElement(RealtimeTestConnectionProvider,{userPublicId:ownerPublicId},React.createElement(BlockPackEditor,{client:db,ownerPublicId,blockPackId,name:'Editor fixture',authorName:'Desktop peer',meta:sharing?{...getDefaultBlockPackMeta(blockPackId,subShelfId,rootShelfId),permission:sharing}:undefined}));
 const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},surface))):surface;
 createRoot(document.getElementById('root')).render(
   React.createElement(StrictMode, null,
@@ -142,6 +151,7 @@ const startSidecar = async () => {
   });
   const port = await new Promise<number>((resolve, reject) => {
     let output = "";
+    let errorOutput = "";
     const timeout = setTimeout(
       () => reject(new Error("Editor sidecar startup timed out")),
       20_000
@@ -154,9 +164,16 @@ const startSidecar = async () => {
         resolve(Number(match[1]));
       }
     });
-    sidecar.once("exit", () => {
+    sidecar.stderr!.on("data", chunk => {
+      errorOutput += String(chunk);
+    });
+    sidecar.once("exit", (code, signal) => {
       clearTimeout(timeout);
-      reject(new Error("Editor sidecar exited before startup"));
+      reject(
+        new Error(
+          `Editor sidecar exited before startup (${code ?? signal}): ${errorOutput}`
+        )
+      );
     });
   });
   sidecarAddress = { port, token: "editor-launch-fixture" };
@@ -376,9 +393,6 @@ test("desktop header exposes pack details and exports the current document", asy
     page.getByRole("menuitem").filter({ hasText: "Block count" })
   ).toHaveText("Block count2");
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".bn-editor")).toContainText(
     "Imported desktop note"
@@ -408,9 +422,6 @@ test("a new block pack starts empty and preserves only the user's content", asyn
   await expect(paragraph).toHaveText("");
   await paragraph.click();
   await page.keyboard.insertText("My new block pack");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(page.locator(".bn-editor")).toContainText("My new block pack");
   await expect(page.locator('[data-content-type="codeBlock"]')).toHaveCount(0);
@@ -1458,9 +1469,9 @@ test("desktop merges remote Yjs updates, persists them in SQLite, and sends loca
   await expect(page.locator(".bn-editor")).toContainText(
     "Remote synced paragraph"
   );
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => window.readOwnDocument()))
+    .toContain("Remote synced paragraph");
   const url = page.url();
   await page.goto("about:blank");
   await stopSidecar();
@@ -1483,6 +1494,118 @@ declare global {
     readOwnDocument: () => Promise<string>;
   }
 }
+
+test("desktop uses native connectivity to load Web IndexedDB content", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "onLine", {
+      configurable: true,
+      value: false,
+    });
+    Object.assign(window, {
+      __TAURI_INTERNALS__: {
+        invoke: async (command: string) => {
+          if (command === "network_status") return true;
+          throw new Error(`Unexpected native invocation: ${command}`);
+        },
+      },
+    });
+  });
+
+  const serverDoc = new Y.Doc();
+  const subscribed = new Set<WebSocketRoute>();
+  const sendUpdate = (socket: WebSocketRoute, update: Uint8Array) =>
+    socket.send(
+      Buffer.from(
+        encodeRealtimeBinaryFrame({
+          type: RealtimeBinaryFrameType.YjsDocument,
+          connectorChannelId: 1,
+          payload: update,
+        })
+      )
+    );
+  await page.routeWebSocket(
+    "ws://127.0.0.1:12345/__native-realtime",
+    socket => {
+      socket.onClose(() => subscribed.delete(socket));
+      socket.send(
+        JSON.stringify({
+          version: 1,
+          type: "ready",
+          connectionId: "fixture-connection",
+          resubscribeRequired: true,
+        })
+      );
+      socket.onMessage(message => {
+        if (typeof message === "string") {
+          const frame = JSON.parse(message);
+          if (frame.type === "subscribe") {
+            subscribed.add(socket);
+            socket.send(
+              JSON.stringify({
+                version: 1,
+                type: "subscribed",
+                requestId: frame.requestId,
+                channelType: "BlockPack",
+                channelId: frame.channelId,
+                connectorChannelId: 1,
+                existing: true,
+                documentQuotaPolicyVersion: 1,
+                maximumBlockCount: 1000,
+                participants: [],
+              })
+            );
+            setTimeout(() => {
+              if (subscribed.has(socket))
+                sendUpdate(socket, Y.encodeStateAsUpdate(serverDoc));
+            }, 100);
+          } else if (frame.type === "ping") {
+            socket.send(
+              JSON.stringify({
+                version: 1,
+                type: "pong",
+                requestId: frame.requestId,
+              })
+            );
+          }
+          return;
+        }
+
+        const frame = parseRealtimeBinaryFrame(Uint8Array.from(message).buffer);
+        if (frame.type !== RealtimeBinaryFrameType.YjsDocument) return;
+        Y.applyUpdate(serverDoc, frame.payload);
+        for (const peer of subscribed) sendUpdate(peer, frame.payload);
+      });
+    }
+  );
+
+  const blockPackId = crypto.randomUUID();
+  await page.goto(
+    `${origin}/__editor?realtime=1&web-peer=1&pack=${blockPackId}&fixture=1`,
+    { waitUntil: "commit" }
+  );
+  await expect(page.locator(".bn-editor")).toContainText("const value = 1;");
+  await expect
+    .poll(() =>
+      serverDoc
+        .getXmlFragment("document-store")
+        .toString()
+        .includes("const value = 1;")
+    )
+    .toBe(true);
+
+  await page.goto("about:blank");
+  await page.goto(`${origin}/__editor?realtime=1&pack=${blockPackId}`, {
+    waitUntil: "commit",
+  });
+  await expect(page.locator(".bn-editor")).toContainText("const value = 1;");
+  await expect
+    .poll(() => page.evaluate(() => window.readOwnDocument()))
+    .toContain("const value = 1;");
+  serverDoc.destroy();
+});
+
 test("desktop and IndexedDB peers merge bidirectional and disconnected edits without losing either store", async ({
   page,
   browser,
@@ -1667,9 +1790,9 @@ test("desktop and IndexedDB peers merge bidirectional and disconnected edits wit
       await expect(peer.locator(".bn-editor")).toContainText("Native offline");
       await expect(peer.locator(".bn-editor")).toContainText("Web offline");
     }
-    await expect(
-      page.getByRole("status", { name: "Document storage" })
-    ).toHaveText("Saved locally");
+    await expect
+      .poll(() => page.evaluate(() => window.readOwnDocument()))
+      .toContain("Web offline");
     await expect
       .poll(() => web.evaluate(() => window.readOwnDocument()))
       .toContain("Native offline");

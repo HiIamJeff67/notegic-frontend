@@ -22,10 +22,10 @@ const ids = [
 const at = new Date("2026-01-01T00:00:00Z");
 const fixture = `
 import React,{useState} from 'react';import {createRoot} from 'react-dom/client';
-import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {GraphQLProvider} from '@/providers/GraphQLProvider';
 import {useSearchShelvesQuery,useSearchRootShelvesLazyQuery} from '@packages/api/hooks/graphql/useSearchShelves';
-import {client} from '@packages/api/local/client';import {sidecarDriver} from '/src/api/local/driver';import {sidecarSession} from '/src/invocations/sidecar.invocation';
-import {User,RootShelf,UsersToShelves} from '@packages/api/local/schemas';import {eq} from 'drizzle-orm';import {setAccessToken} from '/src/api/tokens/accessToken';
+import {client} from '@packages/api/local/client';import {sidecarDriver} from '@/api/local/driver';import {sidecarSession} from '@/invocations/sidecar.invocation';
+import {User,RootShelf,UsersToShelves} from '@packages/api/local/schemas';import {eq} from 'drizzle-orm';import {setAccessToken} from '@/api/tokens/accessToken';
 setAccessToken('graphql-fixture');
 const db=client(sidecarDriver(await sidecarSession()));
 if(new URLSearchParams(location.search).has('fresh')){await db.delete(UsersToShelves).run();await db.delete(RootShelf).run();await db.delete(User).run();history.replaceState(null,'','/__graphql');}
@@ -150,7 +150,6 @@ test.beforeAll(async () => {
       NOTEGIC_SIDECAR_TOKEN: "graphql-launch",
       NOTEGIC_SIDECAR_PORT: "0",
       NOTEGIC_LOCAL_DATABASE_PATH: path.join(directory, "db.sqlite"),
-      NOTEGIC_API_ORIGINS: apiOrigin,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });

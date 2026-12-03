@@ -29,7 +29,7 @@ let sidecarAddress: { port: number; token: string };
 const session = `
 import {connectDefaultClient} from '@packages/api/local/client';
 import {User,RoutineTaskDependencyGraphDraft} from '@packages/api/local/schemas';
-import {sidecarDriver} from '/src/api/local/driver';
+import {sidecarDriver} from '@/api/local/driver';
 export const db=connectDefaultClient(sidecarDriver(await(await fetch('/__graph-sidecar')).json()));
 await db.insert(User).values({publicId:'${user}',name:'Tester',displayName:'Tester',email:'tester@example.invalid',isLoggedIn:true}).onConflictDoNothing().run();
 export const DesktopSessionProvider=({children})=>children;
@@ -46,22 +46,22 @@ import {BackgroundImagesProvider} from '@packages/hooks/providers/BackgroundImag
 import {DndProvider} from 'react-dnd';
 import {HTML5Backend} from 'react-dnd-html5-backend';
 import {SidebarProvider} from '@packages/components/shadcn/sidebar';
-import {LoadingContext} from '@packages/components/providers/LoadingProvider';
+import {LoadingContext} from '@packages/components/hooks/providers/LoadingProvider';
 import {Toaster} from '@packages/components/shadcn/toaster';
-import Page from '/src/pages/app/routines/RoutineTaskDependencyGraphEditorPage';
-import { GraphQLProvider } from '/src/providers/GraphQLProvider';
-import { StationRoutineProvider } from '/src/providers/StationRoutineProvider/StationRoutineProvider';
-import { UserContext, UserProvider } from '/src/providers/UserProvider';
-import { SettingsDisplayProvider } from '/src/providers/SettingsDisplayProvider';
-import { AppRouterProvider } from '/src/providers/AppRouterProvider';
+import Page from '@/pages/app/routines/RoutineTaskDependencyGraphEditorPage';
+import { GraphQLProvider } from '@/providers/GraphQLProvider';
+import { StationRoutineProvider } from '@/providers/StationRoutineProvider/StationRoutineProvider';
+import { UserContext, UserProvider } from '@/providers/UserProvider';
+import { SettingsDisplayProvider } from '@/providers/SettingsDisplayProvider';
+import { AppRouterProvider } from '@/providers/AppRouterProvider';
 import { createRootRoute,createRoute,createRouter,createMemoryHistory,RouterProvider,Outlet } from '@tanstack/react-router';
-import OverviewPage from '/src/pages/app/routines/RoutineOverviewPage';
-import AccountPage from '/src/pages/app/setting/account/AccountSettingsPage';
-import {router as appRouter} from '/src/router';
-import { ModalProvider } from '/src/providers/ModalProvider';
-import { db } from '/src/providers/DesktopSessionProvider';
-import {setAccessToken} from '/src/api/tokens/accessToken';
-import '/src/i18n';import '/src/styles.css';
+import RoutinesOverviewPage from '@/pages/app/routines/RoutinesOverviewPage';
+import AccountPage from '@/pages/app/setting/account/AccountSettingsPage';
+import {router as appRouter} from '@/router';
+import { ModalProvider } from '@/providers/ModalProvider';
+import { db } from '@/providers/DesktopSessionProvider';
+import {setAccessToken} from '@/api/tokens/accessToken';
+import '@/i18n';import '@/styles.css';
 setAccessToken('graph-access-fixture');
 const view=new URLSearchParams(location.search).get('view');
 
@@ -75,7 +75,7 @@ const rootRoute=createRootRoute({component:()=> (
  <AppRouterProvider>{content}</AppRouterProvider>
  </GraphQLProvider></Toaster></LoadingContext.Provider></SidebarProvider></DndProvider></BackgroundImagesProvider></LocalPreferencesProvider></ThemeProvider></ScreenProvider></QueryClientProvider>
 )});
-const routes=[createRoute({getParentRoute:()=>rootRoute,path:'/app/routines/$routineId',component:Page}),createRoute({getParentRoute:()=>rootRoute,path:'/app/routines',component:OverviewPage}),createRoute({getParentRoute:()=>rootRoute,path:'/app/setting/account',component:AccountPage})];
+const routes=[createRoute({getParentRoute:()=>rootRoute,path:'/app/routines/$routineId',component:Page}),createRoute({getParentRoute:()=>rootRoute,path:'/app/routines',component:RoutinesOverviewPage}),createRoute({getParentRoute:()=>rootRoute,path:'/app/setting/account',component:AccountPage})];
 const router=createRouter({routeTree:rootRoute.addChildren(routes),history:createMemoryHistory({initialEntries:[view==='account'?'/app/setting/account':view==='overview'?'/app/routines':'/app/routines/${routineId}']})});
 if(view==='app-account')appRouter.update({history:createMemoryHistory({initialEntries:['/app/setting/account']})});
 createRoot(document.getElementById('root')).render(<RouterProvider router={view==='app-account'?appRouter:router}/>);

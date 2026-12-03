@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createServer as httpServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -22,19 +22,19 @@ import {getQueryClient} from '@packages/api/queryClient';
 import {ThemeProvider} from '@packages/hooks/providers/ThemeProvider';
 import {LocalPreferencesProvider} from '@packages/hooks/providers/LocalPreferencesProvider';
 import {Sidebar,SidebarProvider,SidebarTrigger} from '@packages/components/shadcn/sidebar';
-import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
-import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
-import {LoadingContext} from '@packages/components/providers/LoadingProvider';
+import {WindowTitleBar} from '@/components/core/AppUtilitiesWrapper/WindowTitleBar';
+import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import {LoadingContext} from '@packages/components/hooks/providers/LoadingProvider';
 import {Toaster} from '@packages/components/shadcn/toaster';
-import {setAccessToken} from '/src/api/tokens/accessToken';
-import MaterialPage from '/src/pages/app/materials/MaterialPage';
-import {GraphQLProvider} from '/src/providers/GraphQLProvider';
-import {db} from '/src/providers/DesktopSessionProvider';
-import '/src/i18n';
-import '/src/styles.css';
+import {setAccessToken} from '@/api/tokens/accessToken';
+import MaterialViewerPage from '@/pages/app/materials/MaterialViewerPage';
+import {GraphQLProvider} from '@/providers/GraphQLProvider';
+import {db} from '@/providers/DesktopSessionProvider';
+import '@/i18n';
+import '@/styles.css';
 setAccessToken('material-access-fixture');
 window.materialMutationStates=()=>getQueryClient().getMutationCache().getAll().map(mutation=>mutation.state.status);
-function FixturePage(){const[show,setShow]=React.useState(true);window.hideMaterialViewer=()=>setShow(false);return show?React.createElement(MaterialPage):null;}
+function FixturePage(){const[show,setShow]=React.useState(true);window.hideMaterialViewer=()=>setShow(false);return show?React.createElement(MaterialViewerPage):null;}
 const surface=React.createElement(FixturePage);
 const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,surface)):surface;
 createRoot(document.getElementById('root')).render(
@@ -55,6 +55,9 @@ let uploaded: Buffer[];
 let pdf: Uint8Array;
 let version = 0;
 let forbidden = false;
+let assetFailureStatus: number | null = null;
+let assetRequests: string[] = [];
+let resolvedTickets = 0;
 let materialExists = true;
 let parentExists = true;
 let creates: string[] = [];
@@ -67,7 +70,10 @@ const audioFrame = Buffer.alloc(417);
 audioFrame.set([0xff, 0xfb, 0x90, 0xc0]);
 const audio = Buffer.concat(Array.from({ length: 80 }, () => audioFrame));
 const video = readFileSync(
-  path.join(root, "assets/document/videos/workspace-overview.mp4")
+  path.join(
+    root,
+    "../../packages/assets/document/videos/workspace-overview.mp4"
+  )
 );
 
 const metadata = () => ({
@@ -107,10 +113,19 @@ test.beforeAll(async () => {
   document.addPage([300, 400]);
   pdf = await document.save();
   api = httpServer(async (request, response) => {
-    response.setHeader("Access-Control-Allow-Origin", "*");
     const url = request.url ?? "";
+    if (!url.startsWith("/asset") || mode !== "pdf")
+      response.setHeader("Access-Control-Allow-Origin", "*");
+
     if (url.startsWith("/asset")) {
+      assetRequests.push(url);
       response.setHeader("Content-Type", metadata().contentType);
+      if (assetFailureStatus !== null) {
+        response.writeHead(assetFailureStatus).end("Asset unavailable");
+
+        return;
+      }
+
       const bytes =
         uploaded.at(-1) ??
         (mode === "pdf"
@@ -320,7 +335,7 @@ test.beforeAll(async () => {
       });
     else
       reply({
-        objectURL: `http://127.0.0.1:${(api.address() as { port: number }).port}/asset?version=${version}`,
+        objectURL: `http://127.0.0.1:${(api.address() as { port: number }).port}/asset?version=${version}&ticket=${++resolvedTickets}`,
         expiresAt: new Date(Date.now() + 60_000).toISOString(),
       });
   });
@@ -332,7 +347,6 @@ test.beforeAll(async () => {
       ...process.env,
       NOTEGIC_SIDECAR_TOKEN: "material-launch-fixture",
       NOTEGIC_SIDECAR_PORT: "0",
-      NOTEGIC_API_ORIGINS: apiOrigin,
       NOTEGIC_LOCAL_DATABASE_PATH: path.join(directory, "material.sqlite"),
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -384,8 +398,8 @@ test.beforeAll(async () => {
             return `
 import {client} from '@packages/api/local/client';
 import {User,RootShelf,SubShelf,Item,Transaction} from '@packages/api/local/schemas';
-import {sidecarDriver} from '/src/api/local/driver';
-import {sidecarSession} from '/src/invocations/sidecar.invocation';
+import {sidecarDriver} from '@/api/local/driver';
+import {sidecarSession} from '@/invocations/sidecar.invocation';
 export const db=client(sidecarDriver(await sidecarSession()));
 const pending=new URLSearchParams(location.search).has('pending');
 if(pending){
@@ -429,6 +443,9 @@ test.beforeEach(() => {
   mode = "text";
   uploaded = [];
   version = 0;
+  assetFailureStatus = null;
+  assetRequests = [];
+  resolvedTickets = 0;
   forbidden = false;
   materialExists = true;
   parentExists = true;
@@ -563,6 +580,39 @@ test("desktop renders the shared image and PDF viewers", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Zoom in", exact: true })
   ).toBeEnabled();
+});
+
+test("PDF preview reports a safe load failure and retries with a fresh URL", async ({
+  page,
+}) => {
+  mode = "pdf";
+  assetFailureStatus = 403;
+  await page.goto(`${origin}/__material`, { waitUntil: "commit" });
+
+  const failure = page.locator('[data-pdf-error-stage="document"]');
+  await expect(failure).toHaveAttribute("data-pdf-error-status", "403", {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("pdf-preview-diagnostic")).toContainText(
+    "document"
+  );
+  await expect(page.getByTestId("pdf-preview-diagnostic")).toContainText(
+    "HTTP 403"
+  );
+  const failedTicket = resolvedTickets;
+  expect(failedTicket).toBeGreaterThan(0);
+
+  assetFailureStatus = null;
+  await page.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect.poll(() => resolvedTickets).toBeGreaterThan(failedTicket);
+  const retryTicket = resolvedTickets;
+  await expect
+    .poll(() =>
+      assetRequests.some(url => url.includes(`ticket=${retryTicket}`))
+    )
+    .toBe(true);
+  await expect(page.locator("[data-pdf-error-stage]")).toHaveCount(0);
+  await expect(page.locator("canvas").first()).toBeVisible({ timeout: 30_000 });
 });
 
 test("a denied material never renders the cached file", async ({ page }) => {

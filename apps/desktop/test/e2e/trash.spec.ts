@@ -19,12 +19,12 @@ const at = "2026-11-26T00:00:00.000Z";
 const fixture = `
 import React from 'react';import {createRoot} from 'react-dom/client';
 import {QueryClientProvider} from '@tanstack/react-query';import {createQueryClient} from '@packages/api/queryClient';
-import {ShelfItemContext,ShelfItemProvider} from '@packages/api/hooks/react/ShelfItemProvider';import {SidebarProvider} from '@packages/components/shadcn/sidebar';
+import {ShelfItemContext,ShelfItemProvider} from '@packages/hooks/providers/ShelfItemProvider';import {SidebarProvider} from '@packages/components/shadcn/sidebar';
 import {ThemeProvider} from '@packages/hooks/providers/ThemeProvider';import {Toaster} from '@packages/components/shadcn/toaster';
-import TrashPage from '/src/pages/app/trash/TrashPage';import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import TrashPage from '@/pages/app/trash/TrashPage';import {GraphQLProvider} from '@/providers/GraphQLProvider';
 import {client} from '@packages/api/local/client';import {User,RootShelf,SubShelf,Item,UsersToShelves,BlockPackDocument} from '@packages/api/local/schemas';import {eq} from 'drizzle-orm';
-import {sidecarDriver} from '/src/api/local/driver';import {sidecarSession} from '/src/invocations/sidecar.invocation';import {setAccessToken} from '/src/api/tokens/accessToken';
-import '/src/i18n';import '/src/styles.css';
+import {sidecarDriver} from '@/api/local/driver';import {sidecarSession} from '@/invocations/sidecar.invocation';import {setAccessToken} from '@/api/tokens/accessToken';
+import '@/i18n';import '@/styles.css';
 const db=client(sidecarDriver(await sidecarSession()));const offline=location.search.includes('offline');setAccessToken(offline?'':'trash-access-fixture');
 const account={publicId:'${owner}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'};
 await db.insert(User).values({...account,isLoggedIn:true}).onConflictDoNothing().run();
@@ -53,7 +53,7 @@ let restored = false,
   removed = false,
   refuse = true,
   calls = 0;
-const startSidecar = async (apiOrigin: string) => {
+const startSidecar = async () => {
   sidecar = spawn(process.execPath, ["--import", "tsx", "server.ts"], {
     cwd: path.join(root, "sidecars/driver"),
     env: {
@@ -61,7 +61,6 @@ const startSidecar = async (apiOrigin: string) => {
       NOTEGIC_SIDECAR_TOKEN: "trash-launch",
       NOTEGIC_SIDECAR_PORT: "0",
       NOTEGIC_LOCAL_DATABASE_PATH: path.join(directory, "db.sqlite"),
-      NOTEGIC_API_ORIGINS: apiOrigin,
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -245,7 +244,7 @@ test.beforeAll(async () => {
   });
   await new Promise<void>(resolve => api.listen(0, "127.0.0.1", resolve));
   const apiOrigin = `http://127.0.0.1:${(api.address() as { port: number }).port}`;
-  await startSidecar(apiOrigin);
+  await startSidecar();
   vite = await createServer({
     root,
     configFile: path.join(root, "vite.config.ts"),
@@ -356,7 +355,7 @@ test("Trash actions persist across closing the sidecar and reopening without any
   api.closeAllConnections();
   await new Promise<void>(resolve => api.close(() => resolve()));
   const before = calls;
-  await startSidecar("http://127.0.0.1:1");
+  await startSidecar();
   context = await browser.newContext();
   page = await context.newPage();
   page.on("pageerror", error => errors.push(error.message));
