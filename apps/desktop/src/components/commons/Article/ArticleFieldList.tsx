@@ -1,4 +1,4 @@
-import { ArticleInlineText } from "./ArticleInlineText";
+import { ArticleInlineText } from "@/components/commons/Article/ArticleInlineText";
 
 export type ArticleField = {
   name: string;

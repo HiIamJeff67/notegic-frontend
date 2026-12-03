@@ -16,25 +16,25 @@ import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '@packages/api/queryClient';
-import { ShelfItemContext } from '@packages/api/hooks/react/ShelfItemProvider';
-import { StationRoutineContext } from '../../src/providers/StationRoutineProvider/StationRoutineProvider';
-import { StationRoutineInspectorProvider } from '@packages/api/hooks/react/StationRoutineInspectorProvider';
-import { LocalPreferencesProvider } from '../../src/providers/LocalPreferencesProvider';
+import { ShelfItemContext } from '@packages/hooks/providers/ShelfItemProvider';
+import { StationRoutineContext } from '@/providers/StationRoutineProvider/StationRoutineProvider';
+import { StationRoutineInspectorProvider } from '@packages/hooks/providers/StationRoutineInspectorProvider';
+import { LocalPreferencesProvider } from '@/providers/LocalPreferencesProvider';
 import { ThemeProvider } from '@packages/hooks/providers/ThemeProvider';
 import { useLocalPreferences } from '@packages/hooks/useLocalPreferences';
-import { useStationRoutine } from '../../src/hooks/useStationRoutine';
+import { useStationRoutine } from '@/hooks/useStationRoutine';
 import { SidebarProvider } from '@packages/components/shadcn/sidebar';
 import { Toaster } from '@packages/components/shadcn/toaster';
-import AppCommand from '../../src/components/core/AppUtilitiesWrapper/AppCommand/AppCommand';
+import AppCommand from '@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand';
 import CreateShelfItemDialog from '@packages/components/commons/CreateShelfItemDialog/CreateShelfItemDialog';
 import { createRootRoute, createRoute, createRouter, createMemoryHistory, RouterProvider, Outlet } from '@tanstack/react-router';
-import { AppCommandProvider } from '../../src/providers/AppCommandProvider';
-import { AppSidebar } from '../../src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar';
-import ReportPage from '../../src/pages/app/report/ReportPage';
-import TrashPage from '../../src/pages/app/trash/TrashPage';
-import {GraphQLProvider} from '../../src/providers/GraphQLProvider';
-import { setAccessToken } from '../../src/api/tokens/accessToken';
-import '../../src/i18n';
+import { AppCommandProvider } from '@/providers/AppCommandProvider';
+import { AppSidebar } from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar';
+import ReportPage from '@/pages/app/report/ReportPage';
+import TrashPage from '@/pages/app/trash/TrashPage';
+import {GraphQLProvider} from '@/providers/GraphQLProvider';
+import { setAccessToken } from '@/api/tokens/accessToken';
+import '@/i18n';
 setAccessToken('access-fixture');
 window.actions = [];
 window.refreshes = 0;
@@ -133,6 +133,10 @@ describe("desktop workspace in Chromium", () => {
               path: "nativeAuth",
               namespace: "fixture",
             }));
+            builder.onResolve({ filter: /^@tauri-apps\/plugin-http$/ }, () => ({
+              path: "nativeHttp",
+              namespace: "fixture",
+            }));
             builder.onResolve({ filter: /\/useModal$/ }, () => ({
               path: "modal",
               namespace: "fixture",
@@ -144,11 +148,13 @@ describe("desktop workspace in Chromium", () => {
                   ? `export const synchronizeTrash=async()=>{};`
                   : args.path === "nativeAuth"
                     ? `export const startNativeLogin=async()=>{}; export const startNativeRegister=async()=>{}; export const logoutNative=async()=>{}; export const readNativeSession=async()=>{window.nativeRenewals++;return {signedIn:true,accessToken:'renewed-fixture',publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}};`
-                    : args.path === "session"
-                      ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
-                      : args.path === "sidecar"
-                        ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
-                        : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
+                    : args.path === "nativeHttp"
+                      ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
+                      : args.path === "session"
+                        ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
+                        : args.path === "sidecar"
+                          ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
+                          : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
             }));
           },
         },
@@ -173,7 +179,7 @@ describe("desktop workspace in Chromium", () => {
     await page.route("http://localhost:31337/**", route =>
       route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' })
     );
-    await page.route("http://127.0.0.1:12345/request", async route => {
+    await page.route("http://localhost:31337/request", async route => {
       const incoming = route.request();
       if (incoming.method() === "OPTIONS") {
         await route.fulfill({

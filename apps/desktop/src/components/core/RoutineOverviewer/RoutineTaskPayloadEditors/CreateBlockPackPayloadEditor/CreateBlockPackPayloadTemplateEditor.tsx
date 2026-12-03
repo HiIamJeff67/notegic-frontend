@@ -4,11 +4,11 @@ import { BlockNoteView } from "@blocknote/shadcn";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import { Button } from "@packages/components/shadcn/button";
 import { DialogFooter } from "@packages/components/shadcn/dialog";
-import BlockSideMenu from "../../../BlockPackEditor/BlockSideMenu";
+import BlockSideMenu from "@/components/core/BlockPackEditor/BlockSideMenu";
 import {
   type PatternBlock,
   PatternToggleButton,
-} from "../../../BlockPackEditor/PatternToggleButton";
+} from "@/components/core/BlockPackEditor/PatternToggleButton";
 import { useTheme } from "@packages/hooks/useTheme";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import "@packages/styles/block-editor.css";

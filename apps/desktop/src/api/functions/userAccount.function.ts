@@ -1,4 +1,4 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   BindDiscordAccountRequest,
   BindDiscordAccountResponse,
@@ -23,7 +23,7 @@ import type {
   UpdateMyAccountResponse,
 } from "@packages/api/interfaces/userAccount.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
+import { getAccessToken } from "@/api/tokens/accessToken";
 
 export const PrepareOAuthOperation = async (
   request: PrepareOAuthOperationRequest

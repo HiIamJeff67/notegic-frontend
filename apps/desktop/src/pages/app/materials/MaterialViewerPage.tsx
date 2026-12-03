@@ -1,6 +1,29 @@
-import { useEffect, useRef } from "react";
+import {
+  isAuthenticationFailureReason,
+  NotegicAPIError,
+} from "@packages/api/exceptions";
 import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
 import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import {
+  AccessControlPermission,
+  ItemType,
+} from "@packages/api/interfaces/enums";
+import {
+  SaveMyMaterialByIdRequestSchema,
+  SaveMyMaterialByIdResponseSchema,
+} from "@packages/api/interfaces/material.interface";
+import {
+  mutationFnCreateMaterialObjectTicket,
+  mutationFnCreateMyMaterial,
+  queryFnGetMyMaterialAndItsParentById,
+  queryFnResolveMaterialObjectTicket,
+} from "@packages/api/invokers/material.invoker";
+import {
+  mutationFnCreateSubShelfByRootShelfId,
+  queryFnGetMySubShelfById,
+} from "@packages/api/invokers/subShelf.invoker";
+import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
+import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
 import {
   Item,
   RootShelf,
@@ -8,40 +31,8 @@ import {
   Transaction,
   UsersToShelves,
 } from "@packages/api/local/schemas";
-import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
-import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
-import {
-  AccessControlPermission,
-  ItemType,
-} from "@packages/api/interfaces/enums";
 import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { mutationFnCreateMyMaterial } from "@packages/api/invokers/material.invoker";
-import {
-  mutationFnCreateSubShelfByRootShelfId,
-  queryFnGetMySubShelfById,
-} from "@packages/api/invokers/subShelf.invoker";
-import { CreateMyMaterial } from "../../../api/functions/material.function";
-import {
-  CreateSubShelfByRootShelfId,
-  GetMySubShelfById,
-} from "../../../api/functions/subShelf.function";
-import ItemPath from "../../../components/core/ItemPath";
-import {
-  isAuthenticationFailureReason,
-  NotegicAPIError,
-} from "@packages/api/exceptions";
-import {
-  SaveMyMaterialByIdRequestSchema,
-  SaveMyMaterialByIdResponseSchema,
-} from "@packages/api/interfaces/material.interface";
-import {
-  mutationFnCreateMaterialObjectTicket,
-  queryFnGetMyMaterialAndItsParentById,
-  queryFnResolveMaterialObjectTicket,
-} from "@packages/api/invokers/material.invoker";
 import { queryKeys } from "@packages/api/queryKeys";
-import MaterialViewer from "../../../components/core/MaterialViewer/MaterialViewer";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { Button } from "@packages/components/shadcn/button";
 import { useTranslation } from "@packages/hooks/useTranslation";
@@ -49,15 +40,24 @@ import { tError } from "@packages/i18n/error";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import type { UUID } from "crypto";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { useEffect, useRef } from "react";
 import {
   CreateMaterialObjectTicket,
+  CreateMyMaterial,
   GetMyMaterialAndItsParentById,
   ResolveMaterialObjectTicket,
   SaveMyMaterialById,
-} from "../../../api/functions/material.function";
-import { useDesktopSession } from "../../../providers/DesktopSessionProvider";
+} from "@/api/functions/material.function";
+import {
+  CreateSubShelfByRootShelfId,
+  GetMySubShelfById,
+} from "@/api/functions/subShelf.function";
+import ItemPath from "@/components/core/ItemPath";
+import MaterialViewer from "@/components/core/MaterialViewer/MaterialViewer";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
-export default function MaterialPage() {
+export default function MaterialViewerPage() {
   const materialId = useParams({ from: "/app/materials/$materialId" })
     .materialId as UUID;
   const session = useDesktopSession();

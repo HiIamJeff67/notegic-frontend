@@ -13,8 +13,11 @@ import {
 import { useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { WidgetProps } from "../widget";
-import { GuideData, getDefaultGuideData } from "./data/guideData";
+import { WidgetProps } from "@/components/widgets/widget";
+import {
+  GuideData,
+  getDefaultGuideData,
+} from "@/components/widgets/guide/data/guideData";
 
 type GuideStep = {
   id: string;

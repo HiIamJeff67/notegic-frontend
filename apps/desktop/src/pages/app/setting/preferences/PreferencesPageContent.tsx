@@ -9,16 +9,20 @@ import { Slider } from "@packages/components/shadcn/slider";
 import { useTheme } from "@packages/hooks/useTheme";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { AllLanguageData } from "@packages/i18n/availableLanguages";
-import { useLocalPreferences } from "../../../../hooks/useLocalPreferences";
+import { useLocalPreferences } from "@/hooks/useLocalPreferences";
 import type {
   Density,
   EditorWidth,
-} from "../../../../providers/LocalPreferencesProvider";
+} from "@/providers/LocalPreferencesProvider";
 import {
   MaxSidebarHoverDelay,
   SidebarHoverDelayStep,
-} from "../../../../providers/LocalPreferencesProvider";
-import { Section, SettingRow, SwitchRow } from "./tabs/PreferenceRows";
+} from "@/providers/LocalPreferencesProvider";
+import {
+  Section,
+  SettingRow,
+  SwitchRow,
+} from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 type PreferenceSettingsLayout = "panel" | "article";
 

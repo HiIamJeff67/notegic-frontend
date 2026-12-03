@@ -3,7 +3,7 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 interface MaterialUnsupportedViewerContentProps {
   meta: MaterialMeta;

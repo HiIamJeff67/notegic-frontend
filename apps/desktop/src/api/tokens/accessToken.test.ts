@@ -1,4 +1,4 @@
-import { getAccessToken, setAccessToken } from "./accessToken";
+import { getAccessToken, setAccessToken } from "@/api/tokens/accessToken";
 
 describe("desktop access token", () => {
   it("keeps the bearer token in memory", () => {

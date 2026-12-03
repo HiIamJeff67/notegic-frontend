@@ -2,9 +2,10 @@ import { MaterialContentType } from "@packages/api/interfaces/enums";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import { useEffect, useState } from "react";
+import { request } from "@/api/functions/helpers/request";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 interface MaterialTextViewerContentProps {
   meta: MaterialMeta;
@@ -34,7 +35,7 @@ const MaterialTextViewerContent = ({
 
     void (async () => {
       try {
-        const response = await fetch(contentURL);
+        const response = await request(contentURL);
 
         if (!response.ok) {
           if (!isCancelled) setIsTextAvailable(false);

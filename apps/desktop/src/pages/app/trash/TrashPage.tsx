@@ -1,4 +1,4 @@
-import HardDeleteDialog from "./HardDeleteDialog";
+import HardDeleteDialog from "@/pages/app/trash/HardDeleteDialog";
 import {
   type FragmentedBasicPrivateBlockPackFragment,
   type FragmentedBasicPrivateMaterialFragment,
@@ -20,7 +20,7 @@ import { useSearchRoutinesQuery } from "@packages/api/hooks/graphql/useSearchRou
 import { useSearchShelvesQuery } from "@packages/api/hooks/graphql/useSearchShelves";
 import { useSearchStationsQuery } from "@packages/api/hooks/graphql/useSearchStations";
 import { useSearchSubShelvesQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
-import { useShelfItem } from "@packages/api/hooks/react/useShelfItem";
+import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import {
   BlockPackIcon,
   MaterialIcon,
@@ -53,9 +53,9 @@ import {
   type TrashEntry,
   type TrashItemType,
   useTrashActions,
-} from "../../../hooks/useTrashActions";
-import { useDesktopSession } from "../../../providers/DesktopSessionProvider";
-import { pageTitle } from "../../../seo/pageTitle";
+} from "@/hooks/useTrashActions";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { pageTitle } from "@/seo/pageTitle";
 
 const typeIcon = {
   rootShelf: RootShelfIcon,

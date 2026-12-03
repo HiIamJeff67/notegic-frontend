@@ -1,5 +1,11 @@
-import { ClockStyle, ClockStyles } from "../data/clockStyles";
-import { TimeZone, TimeZones } from "../data/timeZones";
+import {
+  ClockStyle,
+  ClockStyles,
+} from "@/components/widgets/basic/ClockWidget/data/clockStyles";
+import {
+  TimeZone,
+  TimeZones,
+} from "@/components/widgets/basic/ClockWidget/data/timeZones";
 
 export type ClockSetting = {
   selectedTimeZone: TimeZone;

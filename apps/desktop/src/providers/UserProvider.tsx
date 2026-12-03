@@ -28,7 +28,7 @@ import { useLoading } from "@packages/components/hooks/useLoading";
 import { useNetwork } from "@packages/hooks/useNetwork";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { logoutNative } from "@/invocations/nativeAuth.invocation";
-import { useDesktopSession } from "./DesktopSessionProvider";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
 interface UserContextType {
   userData: UserData | null;

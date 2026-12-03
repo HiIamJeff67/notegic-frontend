@@ -2,7 +2,7 @@ import type { UUID } from "crypto";
 import { Suspense, useEffect } from "react";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import RoutineOverviewerContent from "../RoutineOverviewerContent";
+import RoutineOverviewerContent from "@/components/core/RoutineOverviewer/RoutineOverviewerContent";
 
 interface RoutineViewerProps {
   stationId: UUID;

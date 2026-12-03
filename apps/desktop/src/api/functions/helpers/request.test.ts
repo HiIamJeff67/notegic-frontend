@@ -1,15 +1,17 @@
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicAPIError } from "@packages/api/exceptions";
-import { request } from "./request";
-import { readNativeSession } from "../../../invocations/nativeAuth.invocation";
-import { getAccessToken, setAccessToken } from "../../tokens/accessToken";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import type { fetch as NativeFetch } from "@tauri-apps/plugin-http";
+import { readNativeSession } from "@/invocations/nativeAuth.invocation";
+import { getAccessToken, setAccessToken } from "@/api/tokens/accessToken";
+import { request } from "@/api/functions/helpers/request";
 
-jest.mock("../../../invocations/nativeAuth.invocation", () => ({
+jest.mock("@/invocations/nativeAuth.invocation", () => ({
   readNativeSession: jest.fn(),
 }));
 
-jest.mock("../../../invocations/sidecar.invocation", () => ({
-  sidecarSession: async () => ({ port: 12345, token: "launch-fixture" }),
+jest.mock("@tauri-apps/plugin-http", () => ({
+  fetch: (input: Parameters<typeof NativeFetch>[0], init?: RequestInit) =>
+    globalThis.fetch(input, init),
 }));
 
 const originalFetch = globalThis.fetch;
@@ -19,7 +21,7 @@ afterEach(() => {
   setAccessToken("");
 });
 
-test("sends upstream credentials inside the authenticated sidecar request", async () => {
+test("sends bearer credentials through the native HTTP client", async () => {
   const fetchMock = jest.fn(async () => new Response("{}"));
   globalThis.fetch = fetchMock;
   await request("https://client.notegic.com/v1/root-shelves", {
@@ -35,14 +37,25 @@ test("sends upstream credentials inside the authenticated sidecar request", asyn
     RequestInit,
   ];
   const headers = new Headers(init.headers);
-  expect(url).toBe("http://127.0.0.1:12345/request");
-  expect(headers.get("authorization")).toBe("Bearer launch-fixture");
+  expect(url).toBe("https://client.notegic.com/v1/root-shelves");
+  expect(headers.get("authorization")).toBe("Bearer access-fixture");
+  expect(headers.get("origin")).toBe("");
   expect(init.credentials).toBe("omit");
-  const metadata = JSON.parse(headers.get("X-Notegic-Request")!);
-  expect(metadata.headers.authorization).toBe("Bearer access-fixture");
   expect(
     JSON.parse(new TextDecoder().decode(init.body as ArrayBuffer))
   ).toEqual({ name: "Desk" });
+});
+
+test("preserves the explicit user agent header", async () => {
+  const fetchMock = jest.fn(async () => new Response("{}"));
+  globalThis.fetch = fetchMock;
+  await request("https://client.notegic.com/v1/realtime/ticket", {
+    method: "POST",
+    headers: { "User-Agent": "WebKit fixture" },
+  });
+
+  const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+  expect(new Headers(init.headers).get("User-Agent")).toBe("WebKit fixture");
 });
 
 test("preserves multipart boundaries and binary material bytes", async () => {
@@ -58,14 +71,14 @@ test("preserves multipart boundaries and binary material bytes", async () => {
     method: "PUT",
     body: form,
   });
-  const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
-  const metadata = JSON.parse(
-    new Headers(init.headers).get("X-Notegic-Request")!
-  );
-  const upstream = new Request(metadata.url, {
-    method: metadata.method,
-    headers: metadata.headers,
-    body: init.body,
+  const [url, init] = fetchMock.mock.calls[0] as unknown as [
+    string,
+    RequestInit,
+  ];
+  const upstream = new Request(url, {
+    method: init.method,
+    headers: init.headers,
+    body: init.body as ArrayBuffer,
   });
   const received = (await upstream.formData()).get("contentFile") as File;
   expect(received.name).toBe("note.bin");
@@ -74,14 +87,25 @@ test("preserves multipart boundaries and binary material bytes", async () => {
   );
 });
 
-test("reports a transport failure without hiding upstream API errors", async () => {
-  globalThis.fetch = jest.fn(
-    async () =>
-      new Response(null, {
-        status: 502,
-        headers: { "X-Notegic-Transport-Error": "1" },
-      })
-  );
+test("rejects browser cookies and unsigned object-storage requests", async () => {
+  const fetchMock = jest.fn(async () => new Response("{}"));
+  globalThis.fetch = fetchMock;
+
+  await expect(
+    request("https://client.notegic.com/v1/users/me", {
+      headers: { Cookie: "session=fixture" },
+    })
+  ).rejects.toBeInstanceOf(NotegicFetchError);
+  await expect(
+    request("https://account.r2.cloudflarestorage.com/materials/fixture")
+  ).rejects.toBeInstanceOf(NotegicFetchError);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("reports native transport failures without hiding upstream API errors", async () => {
+  globalThis.fetch = jest.fn(async () => {
+    throw new Error("offline");
+  });
   await expect(
     request("https://client.notegic.com/v1/users/me")
   ).rejects.toBeInstanceOf(NotegicFetchError);
@@ -89,6 +113,31 @@ test("reports a transport failure without hiding upstream API errors", async () 
   await expect(
     request("https://client.notegic.com/v1/users/me")
   ).rejects.toBeInstanceOf(NotegicAPIError);
+});
+
+test("parses top-level API exceptions returned by gateway middleware", async () => {
+  globalThis.fetch = jest.fn(
+    async () =>
+      new Response(
+        JSON.stringify({
+          reason: "PermissionDeniedDueToInvalidRequestOriginDomain",
+          domain: "Auth",
+          operation: "Authorize",
+          message: "The request origin is invalid",
+          retryable: false,
+        }),
+        { status: 403 }
+      )
+  );
+
+  await expect(
+    request("https://client.notegic.com/v1/realtime/connection/ticket")
+  ).rejects.toMatchObject({
+    unWrap: {
+      status: 403,
+      reason: "PermissionDeniedDueToInvalidRequestOriginDomain",
+    },
+  });
 });
 
 const unauthorized = (reason = "Unauthorized") =>
@@ -137,11 +186,9 @@ test("renews an expired bearer once and resends the same mutation body", async (
   const initial = fetchMock.mock.calls[0][1] as RequestInit;
   const retried = fetchMock.mock.calls[1][1] as RequestInit;
   expect(retried.body).toEqual(initial.body);
-  const metadata = JSON.parse(
-    new Headers(retried.headers).get("X-Notegic-Request")!
-  );
-  expect(metadata.headers.authorization).toBe("Bearer fresh-mutation");
-  expect(metadata.headers["idempotency-key"]).toBe("fixture-key");
+  const headers = new Headers(retried.headers);
+  expect(headers.get("authorization")).toBe("Bearer fresh-mutation");
+  expect(headers.get("idempotency-key")).toBe("fixture-key");
   expect(getAccessToken()).toBe("fresh-mutation");
 });
 
@@ -152,10 +199,8 @@ test("shares one renewal across concurrent authentication failures", async () =>
     .mockResolvedValue(renewedSession("fresh-concurrent"));
   const fetchMock = jest.fn(
     async (_url: Parameters<typeof fetch>[0], init?: RequestInit) => {
-      const metadata = JSON.parse(
-        new Headers(init?.headers).get("X-Notegic-Request")!
-      );
-      return metadata.headers.authorization === "Bearer fresh-concurrent"
+      return new Headers(init?.headers).get("authorization") ===
+        "Bearer fresh-concurrent"
         ? new Response("{}")
         : unauthorized();
     }
@@ -229,10 +274,8 @@ test("keeps failed renewal as a non-retryable API error and allows a later renew
     .mockResolvedValueOnce(renewedSession("fresh-after-failure"));
   globalThis.fetch = jest.fn(
     async (_url: Parameters<typeof fetch>[0], init?: RequestInit) => {
-      const metadata = JSON.parse(
-        new Headers(init?.headers).get("X-Notegic-Request")!
-      );
-      return metadata.headers.authorization === "Bearer fresh-after-failure"
+      return new Headers(init?.headers).get("authorization") ===
+        "Bearer fresh-after-failure"
         ? new Response("{}")
         : unauthorized();
     }

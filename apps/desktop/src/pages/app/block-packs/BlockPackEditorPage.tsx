@@ -1,36 +1,31 @@
-import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
-import { useQuery } from "@tanstack/react-query";
-import { and, eq, isNull } from "drizzle-orm";
-import type { UUID } from "crypto";
+import { useGetMyBlockPackById } from "@packages/api/hooks/blockPack.hook";
 import {
   BlockPack,
   Item,
   SubShelf,
   UsersToShelves,
 } from "@packages/api/local/schemas";
-import { getDefaultBlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
-import ItemPath from "../../../components/core/ItemPath";
-import { useGetMyBlockPackById } from "@packages/api/hooks/blockPack.hook";
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useTranslation } from "@packages/hooks/useTranslation";
+import { getDefaultBlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { GetMyBlockPackById } from "../../../api/functions/blockPack.function";
-import BlockPackEditor from "../../../components/core/BlockPackEditor/BlockPackEditor";
-import { readNetworkOnline } from "../../../invocations/network.invocation";
-import { useDesktopSession } from "../../../providers/DesktopSessionProvider";
+import type { UUID } from "crypto";
+import { and, eq, isNull } from "drizzle-orm";
+import BlockPackEditor from "@/components/core/BlockPackEditor/BlockPackEditor";
+import ItemPath from "@/components/core/ItemPath";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
-export default function BlockPackPage() {
+export default function BlockPackEditorPage() {
   const { blockPackId } = useParams({ from: "/app/block-packs/$blockPackId" });
   const session = useDesktopSession();
   const client = session.client!;
   const ownerPublicId = session.account!.publicId;
   const authorName = session.account!.displayName || session.account!.name;
   const { t } = useTranslation();
-  const blockPack = useGetMyBlockPackById(
-    client,
-    readNetworkOnline,
-    GetMyBlockPackById,
-    { param: { blockPackId, isDeleted: false } }
-  );
+  const blockPack = useGetMyBlockPackById(client, {
+    param: { blockPackId, isDeleted: false },
+  });
   const metadata = useQuery({
     queryKey: [
       "desktop-pack-meta",

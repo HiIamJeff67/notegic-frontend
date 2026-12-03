@@ -1,5 +1,4 @@
-import { useShelfItem } from "@packages/api/hooks/react/useShelfItem";
-import { useGetMyRoutinesByStationId } from "@packages/api/hooks/routine.hook";
+import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import AvatarIcon from "@packages/components/icons/AvatarIcon";
 import {
@@ -30,19 +29,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   useSidebar,
 } from "@packages/components/shadcn/sidebar";
 import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
+import type { StationNode } from "@packages/types/stationNode.type";
 import { useNavigate } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import {
-  Bookmark,
   ChevronDownIcon,
   ChevronRightIcon,
+  ExternalLink,
   FolderPlus,
   LogIn,
   PackagePlus,
@@ -51,24 +49,25 @@ import {
   Trash2,
   UserRoundPlus,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import RoutineMenuItem from "@/components/menus/RoutineMenu/RoutineMenuItem";
+import RoutineTagMenuItem from "@/components/menus/RoutineTagMenu/RoutineTagMenuItem";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 import { useWindow } from "@/hooks/useWindow";
-import { GetMyRoutinesByStationId } from "../../../../api/functions/routine.function";
-import { setAccessToken } from "../../../../api/tokens/accessToken";
-import { useModal } from "../../../../hooks/useModal";
+import { setAccessToken } from "@/api/tokens/accessToken";
+import { useModal } from "@/hooks/useModal";
 import {
   logoutNative,
   startNativeLogin,
   startNativeRegister,
-} from "../../../../invocations/nativeAuth.invocation";
-import { useDesktopSession } from "../../../../providers/DesktopSessionProvider";
-import { NotificationPopover } from "../../../popovers/NotificationPopover";
+} from "@/invocations/nativeAuth.invocation";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { NotificationPopover } from "@/components/popovers/NotificationPopover";
 import {
   WorkspaceSidebar,
   type WorkspaceSidebarProps,
-} from "../WorkspaceSidebar/WorkspaceSidebar";
+} from "@/components/core/AppUtilitiesWrapper/WorkspaceSidebar/WorkspaceSidebar";
 
 export function AppSidebar({
   sidebarResize,
@@ -305,7 +304,11 @@ const DesktopShelfMenu = ({
                 label={t("workspace.navigation.typeNewName")}
                 value={shelfItem.editName}
                 onChange={shelfItem.setEditName}
-                onSubmit={() => void shelfItem.renameEditing()}
+                onSubmit={() =>
+                  void shelfItem
+                    .renameEditing()
+                    .catch(error => toast.error(tError(error, t)))
+                }
                 onCancel={shelfItem.cancelRenaming}
               />
             ) : (
@@ -386,7 +389,11 @@ const DesktopShelfMenu = ({
                           label={t("workspace.navigation.typeNewName")}
                           value={shelfItem.editName}
                           onChange={shelfItem.setEditName}
-                          onSubmit={() => void shelfItem.renameEditing()}
+                          onSubmit={() =>
+                            void shelfItem
+                              .renameEditing()
+                              .catch(error => toast.error(tError(error, t)))
+                          }
                           onCancel={shelfItem.cancelRenaming}
                         />
                       ) : (
@@ -516,7 +523,11 @@ const DesktopShelfMenu = ({
                                   value={shelfItem.editName}
                                   onChange={shelfItem.setEditName}
                                   onSubmit={() =>
-                                    void shelfItem.renameEditing()
+                                    void shelfItem
+                                      .renameEditing()
+                                      .catch(error =>
+                                        toast.error(tError(error, t))
+                                      )
                                   }
                                   onCancel={shelfItem.cancelRenaming}
                                 />
@@ -598,32 +609,25 @@ const DesktopStationMenu = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const modal = useModal();
-  const sidebar = useStationRoutine();
-  const inspector = useStationRoutine();
-  const [openStationId, setOpenStationId] = useState<string | null>(null);
+  const stationRoutine = useStationRoutine();
 
   return (
     <SidebarMenu>
-      {sidebar.stations.map(station => (
-        <Collapsible
-          key={station.id}
-          open={openStationId === station.id}
-          onOpenChange={open => setOpenStationId(open ? station.id : null)}
-        >
+      {stationRoutine.stations.map(station => (
+        <Collapsible key={station.id} open={station.isOpen}>
           <SidebarMenuItem>
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
                     className="w-full overflow-hidden rounded-sm text-ellipsis whitespace-nowrap"
-                    onClick={() =>
-                      void navigate({
-                        to: "/app/stations/$stationId",
-                        params: { stationId: station.id },
-                      })
-                    }
+                    onClick={() => {
+                      void stationRoutine
+                        .toggleStation(station.id)
+                        .catch(error => toast.error(tError(error, t)));
+                    }}
                   >
-                    {openStationId === station.id ? (
+                    {station.isOpen ? (
                       <ChevronDownIcon />
                     ) : (
                       <ChevronRightIcon />
@@ -650,12 +654,12 @@ const DesktopStationMenu = () => {
                       })
                     }
                   >
-                    <StationIcon className="mr-2 size-4" />
+                    <ExternalLink className="mr-2 size-4" />
                     {t("workspace.menu.viewInOverview")}
                   </ContextMenuItem>
                   <ContextMenuItem
                     onSelect={() =>
-                      inspector.openInspector({
+                      stationRoutine.openInspector({
                         type: "station",
                         id: station.id,
                       })
@@ -673,11 +677,13 @@ const DesktopStationMenu = () => {
                       modal.open("CreateRoutineDialog", {
                         stationId: station.id as UUID,
                         stationName: station.name,
-                        onCreated: routineId =>
-                          void navigate({
-                            to: "/app/routines/$routineId",
-                            params: { routineId },
-                          }),
+                        onCreated: async routineId => {
+                          if (!station.isOpen) {
+                            await stationRoutine.toggleStation(station.id);
+                          }
+                          stationRoutine.selectStation(station.id);
+                          stationRoutine.selectRoutine(routineId);
+                        },
                       })
                     }
                   >
@@ -690,7 +696,11 @@ const DesktopStationMenu = () => {
                 <ContextMenuGroup>
                   <ContextMenuItem
                     className="text-destructive focus:text-destructive"
-                    onSelect={() => void sidebar.deleteStation(station.id)}
+                    onSelect={() =>
+                      void stationRoutine
+                        .deleteStation(station.id)
+                        .catch(error => toast.error(tError(error, t)))
+                    }
                   >
                     <Trash2 className="mr-2 size-4" />
                     {t("workspace.menu.delete")}
@@ -699,7 +709,7 @@ const DesktopStationMenu = () => {
               </ContextMenuContent>
             </ContextMenu>
             <CollapsibleContent>
-              <StationRoutines stationId={station.id} />
+              <StationRoutines station={station} />
             </CollapsibleContent>
           </SidebarMenuItem>
         </Collapsible>
@@ -708,54 +718,23 @@ const DesktopStationMenu = () => {
   );
 };
 
-const StationRoutines = ({ stationId }: { stationId: string }) => {
-  const navigate = useNavigate();
-  const routines = useGetMyRoutinesByStationId(GetMyRoutinesByStationId, {
-    param: { stationId, areDeleted: false },
-  });
-
+const StationRoutines = ({ station }: { station: StationNode }) => {
   return (
     <SidebarMenuSub>
-      {(routines.data?.data ?? []).map(routine => (
-        <SidebarMenuSubItem key={routine.id}>
-          <SidebarMenuSubButton
-            className="w-full overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-none"
-            onClick={() =>
-              void navigate({
-                to: "/app/routines/$routineId",
-                params: { routineId: routine.id },
-              })
-            }
-          >
-            {routine.isPinned ? (
-              <Bookmark className="size-3.5 shrink-0 text-muted-foreground" />
-            ) : null}
-            <span className="min-w-0 truncate">{routine.title}</span>
-          </SidebarMenuSubButton>
-        </SidebarMenuSubItem>
+      {station.routines.map(routine => (
+        <RoutineMenuItem key={routine.id} station={station} routine={routine} />
       ))}
     </SidebarMenuSub>
   );
 };
 
 const DesktopRoutineTagMenu = () => {
-  const sidebar = useStationRoutine();
+  const stationRoutine = useStationRoutine();
 
   return (
     <SidebarMenu>
-      {sidebar.routineTags.map(tag => (
-        <SidebarMenuItem key={tag.id}>
-          <SidebarMenuButton className="w-full rounded-sm pr-12">
-            <span
-              className="size-3 shrink-0 rounded-[2px] border border-border/60"
-              style={{ backgroundColor: tag.color }}
-            />
-            {tag.icon ? (
-              <span className="shrink-0 select-none text-sm">{tag.icon}</span>
-            ) : null}
-            <span className="min-w-0 truncate">{tag.name}</span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+      {stationRoutine.routineTags.map(routineTag => (
+        <RoutineTagMenuItem key={routineTag.id} routineTag={routineTag} />
       ))}
     </SidebarMenu>
   );

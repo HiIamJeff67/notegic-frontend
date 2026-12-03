@@ -34,9 +34,9 @@ import { useSettingsDisplay } from "@/hooks/useSettingDisplay";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { pageTitle } from "@/seo/pageTitle";
-import AccountTab from "./tabs/AccountTab";
-import ProfileTab from "./tabs/ProfileTab";
-import UpgradeTab from "./tabs/UpgradeTab";
+import AccountTab from "@/pages/app/setting/account/tabs/AccountTab";
+import ProfileTab from "@/pages/app/setting/account/tabs/ProfileTab";
+import UpgradeTab from "@/pages/app/setting/account/tabs/UpgradeTab";
 
 const AccountSettingsPage = ({
   displayMode = "page",

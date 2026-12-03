@@ -11,6 +11,8 @@ use sidecar::Sidecar;
 pub fn run() {
     let builder = tauri::Builder::default()
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_websocket::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             for argument in argv {
                 if NativeSession::is_callback(&argument) {

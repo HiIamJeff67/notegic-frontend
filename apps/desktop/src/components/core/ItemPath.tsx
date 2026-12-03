@@ -15,7 +15,7 @@ import type {
   RootShelfNode,
   SubShelfNode,
 } from "@packages/lib/shelf/shelfNodes.type";
-import { useDesktopSession } from "../../providers/DesktopSessionProvider";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 export default function ItemPath({
   rootShelfId,
   parentSubShelfId,

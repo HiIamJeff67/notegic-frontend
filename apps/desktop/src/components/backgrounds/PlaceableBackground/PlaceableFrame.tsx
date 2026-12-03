@@ -2,7 +2,7 @@ import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
 import Droppable from "@packages/components/commons/Droppable/Droppable";
 import { FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import { DropTargetMonitor } from "react-dnd";
-import { getPositionValue, getSizeValue } from "../../widgets/widget";
+import { getPositionValue, getSizeValue } from "@/components/widgets/widget";
 
 interface PlaceableFrameProps {
   className?: string;

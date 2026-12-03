@@ -13,8 +13,8 @@ import { TransactionEntityType } from "@packages/api/local/schemas/enums/transac
 import type Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/better-sqlite3";
-import { initialize } from "../../../sidecars/driver/db";
-import { createSearchSynchronizers } from "./search";
+import { initialize } from "@sidecar/db";
+import { createSearchSynchronizers } from "@/api/local/search";
 
 const owner = "33333333-3333-4333-8333-333333333333";
 const other = "22222222-2222-4222-8222-222222222222";

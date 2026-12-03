@@ -2,8 +2,8 @@ import { AccessControlPermission } from "@packages/api/interfaces/enums";
 import { useVisualizeMyRoutineTaskPurposeCount } from "@/api/hooks/routineTask.hook";
 import { IntChart } from "@packages/components/charts";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ChartWidgetFrame } from "./ChartWidgetFrame";
-import type { RoutineTaskChartType } from "./RoutineCharts";
+import { ChartWidgetFrame } from "@/components/core/RoutineOverviewer/RoutineCharts/ChartWidgetFrame";
+import type { RoutineTaskChartType } from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineCharts";
 
 interface RoutineTaskChartWidgetProps {
   chartType: RoutineTaskChartType;

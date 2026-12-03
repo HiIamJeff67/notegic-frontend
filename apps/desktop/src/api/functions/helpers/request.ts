@@ -1,47 +1,118 @@
 import {
+  isAuthenticationFailureReason,
   NotegicAPIError,
   NotegicException,
   NotegicExceptionSchema,
-  isAuthenticationFailureReason,
 } from "@packages/api/exceptions";
 import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { getAccessToken, setAccessToken } from "../../tokens/accessToken";
-import { readNativeSession } from "../../../invocations/nativeAuth.invocation";
-import { sidecarSession } from "../../../invocations/sidecar.invocation";
+import { fetch as nativeFetch } from "@tauri-apps/plugin-http";
+import { readNativeSession } from "@/invocations/nativeAuth.invocation";
+import { getAccessToken, setAccessToken } from "@/api/tokens/accessToken";
 
 let renewal:
   | { token: string; promise: ReturnType<typeof readNativeSession> }
   | undefined;
 
+const allowedHeaders = new Set([
+  "accept",
+  "authorization",
+  "content-type",
+  "user-agent",
+  "idempotency-key",
+  "x-turnstile-token",
+]);
+const allowedMethods = new Set([
+  "GET",
+  "HEAD",
+  "POST",
+  "PUT",
+  "PATCH",
+  "DELETE",
+]);
+
+const isObjectStorageRequest = (url: URL, method: string) =>
+  method === "GET" &&
+  url.searchParams.has("X-Amz-Signature") &&
+  ((url.protocol === "https:" &&
+    url.hostname.endsWith(".r2.cloudflarestorage.com")) ||
+    (url.protocol === "http:" &&
+      ["localhost", "127.0.0.1"].includes(url.hostname) &&
+      url.port === "9000"));
+
 export const request = async (
   url: string,
   init: RequestInit = {}
 ): Promise<Response> => {
-  const session = await sidecarSession();
   const upstream = new Request(url, init);
+  const upstreamURL = new URL(upstream.url);
+  if (upstreamURL.protocol === "blob:") {
+    if (
+      !allowedMethods.has(upstream.method) ||
+      [...upstream.headers.keys()].some(
+        key => !allowedHeaders.has(key.toLowerCase())
+      )
+    )
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+
+    return fetch(upstream, { credentials: "omit", signal: init.signal });
+  }
+
+  const nativeHeaders = new Headers(init.headers);
+  for (const [key, value] of upstream.headers) {
+    if (!nativeHeaders.has(key)) nativeHeaders.set(key, value);
+  }
+
+  const objectStorageRequest = isObjectStorageRequest(
+    upstreamURL,
+    upstream.method
+  );
+  const isObjectStorageHost =
+    upstreamURL.hostname.endsWith(".r2.cloudflarestorage.com") ||
+    (["localhost", "127.0.0.1"].includes(upstreamURL.hostname) &&
+      upstreamURL.port === "9000");
+  if (
+    !["http:", "https:"].includes(upstreamURL.protocol) ||
+    upstreamURL.username !== "" ||
+    upstreamURL.password !== "" ||
+    upstreamURL.hash !== "" ||
+    !allowedMethods.has(upstream.method) ||
+    (isObjectStorageHost && !objectStorageRequest) ||
+    (objectStorageRequest &&
+      [...nativeHeaders.keys()].some(key => key !== "accept")) ||
+    [...nativeHeaders.keys()].some(
+      key => !allowedHeaders.has(key.toLowerCase())
+    )
+  )
+    throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+
+  nativeHeaders.set("Origin", "");
+
   const body =
     upstream.body === null ? undefined : await upstream.arrayBuffer();
   let renewed = false;
 
   while (true) {
-    const response = await fetch(`http://127.0.0.1:${session.port}/request`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${session.token}`,
-        "Content-Type": "application/octet-stream",
-        "X-Notegic-Request": JSON.stringify({
-          url: upstream.url,
-          method: upstream.method,
-          headers: Object.fromEntries(upstream.headers),
-        }),
-      },
-      credentials: "omit",
-      signal: init.signal,
-      body,
-    });
+    let response: Response;
 
-    if (response.headers.get("X-Notegic-Transport-Error") === "1") {
+    try {
+      const timeout = AbortSignal.timeout(30_000);
+      const signal = init.signal
+        ? AbortSignal.any([init.signal, timeout])
+        : timeout;
+      response = await nativeFetch(upstream.url, {
+        method: upstream.method,
+        headers: nativeHeaders,
+        credentials: "omit",
+        maxRedirections: 0,
+        connectTimeout: 30_000,
+        signal,
+        body,
+      });
+    } catch {
+      if (init.signal?.aborted)
+        throw new DOMException("The request was aborted.", "AbortError");
+
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
 
@@ -64,17 +135,18 @@ export const request = async (
         : undefined;
 
     if (!response.ok || graphqlError) {
-      const exception =
+      const responseException =
         typeof payload === "object" &&
         payload !== null &&
         "exception" in payload
-          ? NotegicExceptionSchema.safeParse(payload.exception)
-          : graphqlError
-            ? NotegicExceptionSchema.safeParse({
-                ...graphqlError.extensions,
-                message: graphqlError.message,
-              })
-            : undefined;
+          ? payload.exception
+          : payload;
+      const exception = graphqlError
+        ? NotegicExceptionSchema.safeParse({
+            ...graphqlError.extensions,
+            message: graphqlError.message,
+          })
+        : NotegicExceptionSchema.safeParse(responseException);
       const graphqlStatus = graphqlError?.extensions?.httpStatus;
       const status = !response.ok
         ? response.status
@@ -83,7 +155,7 @@ export const request = async (
             graphqlStatus < 600
           ? graphqlStatus
           : 500;
-      const token = upstream.headers
+      const token = nativeHeaders
         .get("Authorization")
         ?.replace(/^Bearer /i, "");
 
@@ -114,7 +186,7 @@ export const request = async (
 
         if (next?.signedIn && next.publicId && next.accessToken) {
           setAccessToken(next.accessToken);
-          upstream.headers.set("Authorization", `Bearer ${next.accessToken}`);
+          nativeHeaders.set("Authorization", `Bearer ${next.accessToken}`);
           continue;
         }
       }

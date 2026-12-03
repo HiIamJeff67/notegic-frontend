@@ -38,7 +38,7 @@ import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useDebounceValue } from "@packages/hooks/useDebounce";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import RoutineSearchOrder from "../RoutineSearchOrder/RoutineSearchOrder";
+import RoutineSearchOrder from "@/components/core/RoutineOverviewer/RoutineSearchOrder/RoutineSearchOrder";
 
 const RoutineTaskTable = () => {
   const { t } = useTranslation();

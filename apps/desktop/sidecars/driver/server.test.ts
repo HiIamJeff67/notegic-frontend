@@ -1,16 +1,15 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import { mkdtempSync } from "node:fs";
-import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { client, connectDefaultClient } from "@packages/api/local/client";
 import { User } from "@packages/api/local/schemas";
-import { sidecarDriver } from "../../src/api/local/driver";
 import {
   readBlockPackDocument,
   saveBlockPackDocument,
-} from "./blockPackDocument";
-import { initialize, readRootShelf, saveRootShelf } from "./db";
+} from "@sidecar/blockPackDocument";
+import { initialize, readRootShelf, saveRootShelf } from "@sidecar/db";
+import { sidecarDriver } from "@/api/local/driver";
 
 const token = "desktop-launch-token";
 const timestamp = new Date("2026-01-01T00:00:00.000Z");
@@ -24,8 +23,7 @@ const stopSidecar = async (child: ChildProcess | undefined) => {
 };
 
 const startSidecar = async (
-  databasePath?: string,
-  apiOrigins?: string
+  databasePath?: string
 ): Promise<{
   child: ChildProcess;
   port: number;
@@ -37,7 +35,6 @@ const startSidecar = async (
       NOTEGIC_SIDECAR_TOKEN: token,
       NOTEGIC_SIDECAR_PORT: "0",
       ...(databasePath ? { NOTEGIC_LOCAL_DATABASE_PATH: databasePath } : {}),
-      ...(apiOrigins ? { NOTEGIC_API_ORIGINS: apiOrigins } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
   });
@@ -98,106 +95,13 @@ describe("desktop driver sidecar", () => {
     const response = await authorized(port);
     expect(response.status).toBe(204);
   });
-});
 
-describe("desktop remote requests", () => {
-  let upstream: Server;
-  let sidecar: Awaited<ReturnType<typeof startSidecar>>;
-  let origin: string;
-  let calls: {
-    accept?: string;
-    authorization?: string;
-    cookie?: string;
-    origin?: string;
-    body: string;
-  }[];
-
-  beforeAll(async () => {
-    upstream = createServer(async (incoming, response) => {
-      let body = "";
-      for await (const chunk of incoming) body += String(chunk);
-      calls.push({
-        accept: incoming.headers.accept,
-        authorization: incoming.headers.authorization,
-        cookie: incoming.headers.cookie,
-        origin: incoming.headers.origin,
-        body,
-      });
-      if (incoming.url === "/redirect") {
-        response.writeHead(302, { location: "https://example.invalid/steal" });
-      } else {
-        response.writeHead(429, {
-          "content-type": "application/json",
-          "retry-after": "3",
-        });
-      }
-      response.end(JSON.stringify({ reason: "fixture" }));
-    });
-    await new Promise<void>(resolve =>
-      upstream.listen(0, "127.0.0.1", resolve)
-    );
-    const address = upstream.address();
-    if (!address || typeof address === "string")
-      throw new Error("fixture port missing");
-    origin = `http://127.0.0.1:${address.port}`;
-    sidecar = await startSidecar(undefined, origin);
-  });
-  beforeEach(() => {
-    calls = [];
-  });
-  afterAll(async () => {
-    await stopSidecar(sidecar?.child);
-    await new Promise<void>(resolve => upstream.close(() => resolve()));
-  });
-
-  const send = (
-    url: string,
-    headers: Record<string, string> = {},
-    authorized = true
-  ) =>
-    fetch(`http://127.0.0.1:${sidecar.port}/request`, {
+  it("does not expose a general HTTP request endpoint", async () => {
+    const response = await fetch(`http://127.0.0.1:${port}/request`, {
       method: "POST",
-      headers: {
-        ...(authorized ? { Authorization: `Bearer ${token}` } : {}),
-        "X-Notegic-Request": JSON.stringify({ url, method: "POST", headers }),
-      },
-      body: JSON.stringify({ name: "Desk" }),
+      headers: { Authorization: `Bearer ${token}` },
     });
-
-  it("preserves the API response and sends only the upstream bearer", async () => {
-    const response = await send(`${origin}/v1/root-shelves`, {
-      accept: "application/graphql-response+json,application/json;q=0.9",
-      authorization: "Bearer access-fixture",
-      "content-type": "application/json",
-    });
-    expect(response.status).toBe(429);
-    expect(response.headers.get("retry-after")).toBe("3");
-    await expect(response.json()).resolves.toEqual({ reason: "fixture" });
-    expect(calls).toEqual([
-      {
-        accept: "application/graphql-response+json,application/json;q=0.9",
-        authorization: "Bearer access-fixture",
-        cookie: undefined,
-        origin: undefined,
-        body: '{"name":"Desk"}',
-      },
-    ]);
-  });
-
-  it("rejects unauthenticated forwarding, untrusted destinations and cookie headers", async () => {
-    expect((await send(`${origin}/`, {}, false)).status).toBe(401);
-    expect((await send("https://example.invalid/")).status).toBe(400);
-    expect((await send(`${origin}/`, { cookie: "fixture" })).status).toBe(400);
-    expect(calls).toEqual([]);
-  });
-
-  it("does not follow an upstream redirect with credentials", async () => {
-    const response = await send(`${origin}/redirect`, {
-      authorization: "Bearer access-fixture",
-    });
-    expect(response.status).toBe(502);
-    expect(response.headers.get("X-Notegic-Transport-Error")).toBe("1");
-    expect(calls).toHaveLength(1);
+    expect(response.status).toBe(404);
   });
 });
 

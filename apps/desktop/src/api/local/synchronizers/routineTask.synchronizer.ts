@@ -10,8 +10,7 @@ import type {
   UpdateMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdResponse,
 } from "@packages/api/interfaces/routineTask.interface";
-import { parseRoutineTaskDefinition } from "@packages/api/interfaces/routineTask.interface";
-import { and, eq, gte, type InferSelectModel, lt, sql } from "drizzle-orm";
+import { parseRoutineTaskDefinition } from "@packages/api/interfaces/types/routineTask.type";
 import { defaultClient as localDB } from "@packages/api/local/client";
 import {
   Routine,
@@ -22,6 +21,7 @@ import {
   Transaction,
 } from "@packages/api/local/schemas";
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+import { and, eq, gte, type InferSelectModel, lt, sql } from "drizzle-orm";
 import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.simulator";
 
 export class RoutineTaskLocalSynchronizer {

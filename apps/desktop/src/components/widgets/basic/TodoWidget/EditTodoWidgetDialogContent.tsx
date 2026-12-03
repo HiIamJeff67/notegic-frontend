@@ -5,8 +5,8 @@ import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
   EditWidgetDialogSeparator,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { TodoSetting } from "./setting/todoSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { TodoSetting } from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 
 interface EditTodoWidgetDialogContentProps {
   setting: TodoSetting;

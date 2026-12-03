@@ -5,11 +5,14 @@ import {
 import type { CSSProperties, ReactNode } from "react";
 import { useDesktopSidebarWidth } from "@/hooks/useDesktopSidebarWidth";
 import { useLocalPreferences } from "@/hooks/useLocalPreferences";
-import { AppCommandProvider } from "../../../providers/AppCommandProvider";
-import AppCommand from "./AppCommand/AppCommand";
-import AppSidebar from "./AppSidebar/AppSidebar";
-import AppSidebarInset from "./AppSidebar/AppSidebarInset";
-import { WindowTitleBar, windowTitleBarHeight } from "./WindowTitleBar";
+import { AppCommandProvider } from "@/providers/AppCommandProvider";
+import AppCommand from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
+import AppSidebar from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar";
+import AppSidebarInset from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset";
+import {
+  WindowTitleBar,
+  windowTitleBarHeight,
+} from "@/components/core/AppUtilitiesWrapper/WindowTitleBar";
 
 const AppUtilitiesWrapper = ({ children }: { children: ReactNode }) => {
   const sidebarWidth = useDesktopSidebarWidth();

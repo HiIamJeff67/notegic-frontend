@@ -24,21 +24,23 @@ import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 import { useModal } from "@/hooks/useModal";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import AddChartDialog from "./RoutineCharts/AddChartDialog";
+import AddChartDialog from "@/components/core/RoutineOverviewer/RoutineCharts/AddChartDialog";
 import RoutineCharts, {
   CHART_DEFINITIONS,
   type NewRoutineOverviewChart,
   type RoutineOverviewChart,
   type RoutineOverviewChartComponentId,
-} from "./RoutineCharts/RoutineCharts";
-import RoutineRecordTable from "./RoutineRecordTable/RoutineRecordTable";
-import RoutineScopeBar from "./RoutineScopeBar/RoutineScopeBar";
-import RoutineTable from "./RoutineTable/RoutineTable";
-import RoutineTaskRecordTable from "./RoutineTaskRecordTable/RoutineTaskRecordTable";
-import RoutineTaskTable from "./RoutineTaskTable/RoutineTaskTable";
-import TimeRailsSkeleton from "./TimeRails/TimeRailsSkeleton";
+} from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineCharts";
+import RoutineRecordTable from "@/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable";
+import RoutineScopeBar from "@/components/core/RoutineOverviewer/RoutineScopeBar/RoutineScopeBar";
+import RoutineTable from "@/components/core/RoutineOverviewer/RoutineTable/RoutineTable";
+import RoutineTaskRecordTable from "@/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTable";
+import RoutineTaskTable from "@/components/core/RoutineOverviewer/RoutineTaskTable/RoutineTaskTable";
+import TimeRailsSkeleton from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsSkeleton";
 
-const TimeRails = React.lazy(() => import("./TimeRails/TimeRails"));
+const TimeRails = React.lazy(
+  () => import("@/components/core/RoutineOverviewer/TimeRails/TimeRails")
+);
 
 function dedupeChartComponentIds(componentIds: string[]) {
   return Array.from(new Set(componentIds));

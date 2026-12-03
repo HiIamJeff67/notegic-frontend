@@ -3,15 +3,15 @@ import {
   SearchStationsPage,
   SearchSubShelvesPage,
 } from "@/api/functions/search.function";
-import type { PayloadSearch } from "./PayloadSearchPickers";
+import type { PayloadSearch } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
-import CreateBlockPackPayloadEditor from "./CreateBlockPackPayloadEditor/CreateBlockPackPayloadEditor";
-import CreateRoutinePayloadEditor from "./CreateRoutinePayloadEditor/CreateRoutinePayloadEditor";
-import CreateSubShelfPayloadEditor from "./CreateSubShelfPayloadEditor/CreateSubShelfPayloadEditor";
-import JsonRoutineTaskPayloadEditor from "./JsonRoutineTaskPayloadEditor";
-import UpdateBlockPackPayloadEditor from "./UpdateBlockPackPayloadEditor/UpdateBlockPackPayloadEditor";
-import UpdateRoutinePayloadEditor from "./UpdateRoutinePayloadEditor/UpdateRoutinePayloadEditor";
-import UpdateSubShelfPayloadEditor from "./UpdateSubShelfPayloadEditor/UpdateSubShelfPayloadEditor";
+import CreateBlockPackPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateBlockPackPayloadEditor/CreateBlockPackPayloadEditor";
+import CreateRoutinePayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateRoutinePayloadEditor/CreateRoutinePayloadEditor";
+import CreateSubShelfPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateSubShelfPayloadEditor/CreateSubShelfPayloadEditor";
+import JsonRoutineTaskPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/JsonRoutineTaskPayloadEditor";
+import UpdateBlockPackPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/UpdateBlockPackPayloadEditor/UpdateBlockPackPayloadEditor";
+import UpdateRoutinePayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/UpdateRoutinePayloadEditor/UpdateRoutinePayloadEditor";
+import UpdateSubShelfPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/UpdateSubShelfPayloadEditor/UpdateSubShelfPayloadEditor";
 
 export interface RoutineTaskPayloadEditorProps {
   search: PayloadSearch;

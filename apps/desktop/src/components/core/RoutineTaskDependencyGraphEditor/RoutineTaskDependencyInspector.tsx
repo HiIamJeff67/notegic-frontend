@@ -1,4 +1,4 @@
-import type { RoutineTaskDependency } from "@packages/api/interfaces/routineTaskDependency.interface";
+import type { RoutineTaskDependency } from "@packages/api/interfaces/types/routineTaskDependency.type";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";

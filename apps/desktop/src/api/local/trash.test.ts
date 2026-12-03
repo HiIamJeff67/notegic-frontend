@@ -2,10 +2,10 @@ import type { UUID } from "node:crypto";
 import { client } from "@packages/api/local/client";
 import { getSQLiteDriver } from "@packages/api/local/driver";
 import * as schema from "@packages/api/local/schemas";
+import { initialize } from "@sidecar/db";
 import { eq } from "drizzle-orm";
-import { initialize } from "../../../sidecars/driver/db";
-import type { TrashEntry } from "../../hooks/useTrashActions";
-import { synchronizeTrash } from "./trash";
+import { synchronizeTrash } from "@/api/local/trash";
+import type { TrashEntry } from "@/hooks/useTrashActions";
 
 const id = (n: number) =>
   `12345678-1234-4234-8234-${String(n).padStart(12, "0")}` as UUID;

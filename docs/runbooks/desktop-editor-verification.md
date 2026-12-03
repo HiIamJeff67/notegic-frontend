@@ -174,7 +174,7 @@ Verification completed on 2026-11-26:
   the full run passed after its fix.
 - The Undo/Redo, remote-update and mixed SQLite/IndexedDB collaboration cases
   also passed two isolated repetitions: 6/6.
-- `npm run test:unit -- --runTestsByPath apps/web/test/integration/materialViewer.test.ts apps/web/test/integration/editorChrome.test.ts packages/lib/blockpack/blockPackYjsCoordinator.test.ts packages/lib/blockpack/localYjsDocumentStore.test.ts`:
+- `npm run test:unit -- --runTestsByPath apps/web/test/integration/materialViewer.test.ts apps/web/test/integration/editorChrome.test.ts packages/lib/blockpack/blockPackYjsCoordinator.test.ts apps/web/src/api/local/yjsDocumentStore.test.ts`:
   4 suites, 50/50. This includes Chinese PDF annotation saving through the Web
   binding, plus the existing IndexedDB and document persistence regressions.
 - `npm run typecheck`: all seven workspace tasks passed.

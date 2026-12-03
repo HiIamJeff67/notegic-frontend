@@ -20,12 +20,12 @@ import {
 } from "lucide-react";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { DropTargetMonitor } from "react-dnd";
-import GridBackground from "../../../components/backgrounds/GridBackground/GridBackground";
-import PlaceableBackground from "../../../components/backgrounds/PlaceableBackground/PlaceableBackground";
-import { ProgressiveBackground } from "../../../components/backgrounds/ProgressiveBackground/ProgressiveBackground";
-import XYResizable from "../../../components/commons/Resizable/XYResizable";
-import CreateWidgetDialog from "../../../components/dialogs/WidgetDialog/CreateWidgetDialog";
-import ModifyImageHover from "../../../components/hovers/ModifyImageHover/ModifyImageHover";
+import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
+import PlaceableBackground from "@/components/backgrounds/PlaceableBackground/PlaceableBackground";
+import { ProgressiveBackground } from "@/components/backgrounds/ProgressiveBackground/ProgressiveBackground";
+import XYResizable from "@/components/commons/Resizable/XYResizable";
+import CreateWidgetDialog from "@/components/dialogs/WidgetDialog/CreateWidgetDialog";
+import ModifyImageHover from "@/components/hovers/ModifyImageHover/ModifyImageHover";
 import {
   getPositionValue,
   getSizeValue,
@@ -33,14 +33,14 @@ import {
   PreviewWidget,
   toWidget,
   Widget,
-} from "../../../components/widgets/widget";
+} from "@/components/widgets/widget";
 import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
-import { useModal } from "../../../hooks/useModal";
+import { useModal } from "@/hooks/useModal";
 import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { useWidget } from "../../../hooks/useWidget";
-import { pageTitle } from "../../../seo/pageTitle";
+import { useWidget } from "@/hooks/useWidget";
+import { pageTitle } from "@/seo/pageTitle";
 
 const MinDashboardWidthFrameCount = 4;
 const MaxDashboardWidthFrameCount = 16;

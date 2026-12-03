@@ -42,9 +42,9 @@ import type { GetMyRoutineTaskByIdResponse } from "@packages/api/interfaces/rout
 import type { RoutineTaskDependencyGraphDraftContextType } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
 import type { StationNode } from "@packages/types/stationNode.type";
 import type { RoutineTaskGraphNode } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
-import RoutineTaskDependencyGraphCanvas from "./RoutineTaskDependencyGraphCanvas";
-import RoutineTaskDependencyGraphToolbar from "./RoutineTaskDependencyGraphToolbar";
-import RoutineTaskDependencyInspector from "./RoutineTaskDependencyInspector";
+import RoutineTaskDependencyGraphCanvas from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphCanvas";
+import RoutineTaskDependencyGraphToolbar from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar";
+import RoutineTaskDependencyInspector from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyInspector";
 
 export interface RoutineTaskDependencyGraphEditorProps {
   stationRoutineManager: {

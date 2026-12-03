@@ -1,4 +1,4 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   CreateRoutineByStationIdRequest,
   CreateRoutineByStationIdResponse,
@@ -48,8 +48,8 @@ import type {
   VisualizeMyRoutineStatusCountResponse,
 } from "@packages/api/interfaces/routine.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
-import { withoutPathParams } from "./helpers/body";
+import { getAccessToken } from "@/api/tokens/accessToken";
+import { withoutPathParams } from "@/api/functions/helpers/body";
 
 export const VisualizeMyRoutineStatusCount = async (
   request: VisualizeMyRoutineStatusCountRequest

@@ -3,8 +3,8 @@ import { createLocalSearchAdapters } from "@packages/api/hooks/graphql/adapters/
 import { LocalSearchProvider } from "@packages/api/hooks/graphql/LocalSearchProvider";
 import type { Client } from "@packages/api/local/client";
 import { type ReactNode, useMemo } from "react";
-import { createApolloClient } from "../api/apolloClient";
-import { createSearchSynchronizers } from "../api/local/search";
+import { createApolloClient } from "@/api/apolloClient";
+import { createSearchSynchronizers } from "@/api/local/search";
 
 export function GraphQLProvider({
   client,

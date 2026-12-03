@@ -1,4 +1,4 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   CreateMaterialObjectTicketRequest,
   CreateMaterialObjectTicketResponse,
@@ -34,8 +34,8 @@ import type {
   UpdateMyMaterialByIdResponse,
 } from "@packages/api/interfaces/material.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
-import { withoutPathParams } from "./helpers/body";
+import { getAccessToken } from "@/api/tokens/accessToken";
+import { withoutPathParams } from "@/api/functions/helpers/body";
 
 export const SaveMyMaterialById = async (
   request: SaveMyMaterialByIdRequest

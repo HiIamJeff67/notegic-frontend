@@ -24,7 +24,7 @@ import {
   GetUnreadNotificationCount,
   ListNotifications,
   MarkNotificationsRead,
-} from "../functions/notification.function";
+} from "@/api/functions/notification.function";
 
 export const useNotifications = (enabled = true) =>
   useInfiniteQuery<

@@ -1,5 +1,3 @@
-import AccountSettingsPage from "./pages/app/setting/account/AccountSettingsPage";
-import PreferencesPage from "./pages/app/setting/preferences/PreferencesPage";
 import { Toaster } from "@packages/components/shadcn/toaster";
 import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
 import {
@@ -10,19 +8,21 @@ import {
   redirect,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { syncStoredLanguage } from "./i18n";
-import AppLayout from "./pages/app/AppLayout";
-import BlockPackPage from "./pages/app/block-packs/BlockPackPage";
-import DashboardLayout from "./pages/app/dashboard/DashboardLayout";
-import DashboardPage from "./pages/app/dashboard/DashboardPage";
-import MaterialPage from "./pages/app/materials/MaterialPage";
-import ReportPage from "./pages/app/report/ReportPage";
-import RoutineOverviewPage from "./pages/app/routines/RoutineOverviewPage";
-import RoutineTaskDependencyGraphEditorPage from "./pages/app/routines/RoutineTaskDependencyGraphEditorPage";
-import ShelfPage from "./pages/app/shelves/ShelfPage";
-import StationPage from "./pages/app/stations/StationPage";
-import TrashPage from "./pages/app/trash/TrashPage";
-import { RootNotFoundPage } from "./pages/RootNotFoundPage";
+import { syncStoredLanguage } from "@/i18n";
+import AppLayout from "@/pages/app/AppLayout";
+import BlockPackEditorPage from "@/pages/app/block-packs/BlockPackEditorPage";
+import DashboardLayout from "@/pages/app/dashboard/DashboardLayout";
+import DashboardPage from "@/pages/app/dashboard/DashboardPage";
+import MaterialViewerPage from "@/pages/app/materials/MaterialViewerPage";
+import ReportPage from "@/pages/app/report/ReportPage";
+import RoutinesOverviewPage from "@/pages/app/routines/RoutinesOverviewPage";
+import RoutinesPage from "@/pages/app/routines/RoutinesPage";
+import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routines/RoutineTaskDependencyGraphEditorPage";
+import AccountSettingsPage from "@/pages/app/setting/account/AccountSettingsPage";
+import PreferencesPage from "@/pages/app/setting/preferences/PreferencesPage";
+import ShelfPage from "@/pages/app/shelves/ShelfPage";
+import TrashPage from "@/pages/app/trash/TrashPage";
+import { RootNotFoundPage } from "@/pages/RootNotFoundPage";
 
 const dashboardPath = "/app/dashboard";
 
@@ -82,27 +82,27 @@ const shelfRoute = createRoute({
 const materialRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/materials/$materialId",
-  component: MaterialPage,
+  component: MaterialViewerPage,
   remountDeps: ({ params }) => params.materialId,
 });
 
 const blockPackRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/block-packs/$blockPackId",
-  component: BlockPackPage,
+  component: BlockPackEditorPage,
   remountDeps: ({ params }) => params.blockPackId,
 });
 
 const stationRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/stations/$stationId",
-  component: StationPage,
+  component: RoutinesPage,
 });
 
 const routineOverviewRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/routines",
-  component: RoutineOverviewPage,
+  component: RoutinesOverviewPage,
 });
 
 const routineRoute = createRoute({

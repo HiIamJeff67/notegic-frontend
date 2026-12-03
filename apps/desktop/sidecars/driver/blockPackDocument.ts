@@ -1,7 +1,7 @@
+import { BlockPackDocument } from "@packages/api/local/schemas/blockPackDocument.schema";
+import type { DriverDB } from "@sidecar/db";
 import type Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
-import type { DriverDB } from "./db";
-import { BlockPackDocument } from "@packages/api/local/schemas/blockPackDocument.schema";
 
 export type BlockPackDocumentRow = {
   blockPackId: string;

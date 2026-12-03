@@ -18,10 +18,10 @@ import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import type { StationNode } from "@packages/types/stationNode.type";
-import { useRoutineLogic } from "./RoutineLogic";
-import { useRoutineTagLogic } from "./RoutineTagLogic";
-import { useRoutineTaskLogic } from "./RoutineTaskLogic";
-import { useStationLogic } from "./StationLogic";
+import { useRoutineLogic } from "@/providers/StationRoutineProvider/RoutineLogic";
+import { useRoutineTagLogic } from "@/providers/StationRoutineProvider/RoutineTagLogic";
+import { useRoutineTaskLogic } from "@/providers/StationRoutineProvider/RoutineTaskLogic";
+import { useStationLogic } from "@/providers/StationRoutineProvider/StationLogic";
 
 export type StationRoutineInspectorTarget =
   | { type: "station"; id: UUID }

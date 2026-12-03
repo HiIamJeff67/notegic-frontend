@@ -4,11 +4,12 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialog,
   EditWidgetDialogContentSkeleton,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { TodoSetting } from "./setting/todoSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { TodoSetting } from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 
 const EditTodoWidgetDialogContent = lazy(
-  () => import("./EditTodoWidgetDialogContent")
+  () =>
+    import("@/components/widgets/basic/TodoWidget/EditTodoWidgetDialogContent")
 );
 
 interface EditTodoWidgetDialogProps {

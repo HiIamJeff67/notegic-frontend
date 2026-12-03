@@ -1,7 +1,7 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { initialize, readRootShelf, saveRootShelf } from "./db";
+import { initialize, readRootShelf, saveRootShelf } from "@sidecar/db";
 
 const timestamp = new Date("2026-01-01T00:00:00.000Z");
 const shelfId = "11111111-1111-4111-8111-111111111111";

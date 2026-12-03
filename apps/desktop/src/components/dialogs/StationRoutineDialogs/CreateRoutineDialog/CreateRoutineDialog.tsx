@@ -37,7 +37,7 @@ import WeekdayPicker from "@packages/components/commons/WeekdayPicker/WeekdayPic
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { ModalProps } from "@/providers/ModalProvider";
-import CreateRoutineDialogSkeleton from "./CreateRoutineDialogSkeleton";
+import CreateRoutineDialogSkeleton from "@/components/dialogs/StationRoutineDialogs/CreateRoutineDialog/CreateRoutineDialogSkeleton";
 
 interface CreateRoutineDialogProps extends ModalProps {
   stationId: UUID;

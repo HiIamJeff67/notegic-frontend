@@ -4,11 +4,14 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialog,
   EditWidgetDialogContentSkeleton,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { ScratchPadSetting } from "./setting/scratchPadSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { ScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 
 const EditScratchPadWidgetDialogContent = lazy(
-  () => import("./EditScratchPadWidgetDialogContent")
+  () =>
+    import(
+      "@/components/widgets/basic/ScratchPadWidget/EditScratchPadWidgetDialogContent"
+    )
 );
 
 interface EditScratchPadWidgetDialogProps {

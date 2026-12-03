@@ -2,9 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the main window",
-  "windows": [
-    "main"
-  ],
+  "windows": ["main"],
   "permissions": [
     "core:default",
     "core:webview:allow-set-webview-zoom",
@@ -15,6 +13,18 @@
     "allow-native-session",
     "allow-logout-native",
     "allow-network-status",
-    "deep-link:default"
+    "deep-link:default",
+    "websocket:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://client.notegic.com/**" },
+        { "url": "https://realtime.notegic.com/**" },
+        { "url": "https://api.notegic.com/**" },
+        { "url": "https://*.r2.cloudflarestorage.com/**" },
+        { "url": "http://localhost:9000/**" },
+        { "url": "http://127.0.0.1:9000/**" }
+      ]
+    }
   ]
 }

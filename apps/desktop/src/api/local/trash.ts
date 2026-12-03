@@ -17,7 +17,7 @@ import {
   UsersToStations,
 } from "@packages/api/local/schemas";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
-import type { TrashEntry } from "../../hooks/useTrashActions";
+import type { TrashEntry } from "@/hooks/useTrashActions";
 
 // Apply only entries confirmed by the server. This does not enqueue or replay a mutation.
 export const synchronizeTrash = async (

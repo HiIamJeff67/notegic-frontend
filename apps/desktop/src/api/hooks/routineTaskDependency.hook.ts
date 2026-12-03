@@ -12,13 +12,11 @@ import type {
   GetRoutineTaskDependenciesByRoutineIdResponse,
   UpdateRoutineTaskDependencyByRoutineIdRequest,
   UpdateRoutineTaskDependencyByRoutineIdResponse,
-  UpdateRoutineTaskGraphByRoutineIdRequest,
 } from "@packages/api/interfaces/routineTaskDependency.interface";
 import {
   mutationFnCreateRoutineTaskDependencyByRoutineId,
   mutationFnDeleteRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskDependencyByRoutineId,
-  mutationFnUpdateRoutineTaskGraphByRoutineId,
   queryFnGetRoutineTaskDependenciesByRoutineId,
 } from "@packages/api/invokers/routineTaskDependency.invoker";
 import { getQueryClient } from "@packages/api/queryClient";
@@ -32,7 +30,6 @@ import {
   DeleteRoutineTaskDependencyByRoutineId,
   GetRoutineTaskDependenciesByRoutineId,
   UpdateRoutineTaskDependencyByRoutineId,
-  UpdateRoutineTaskGraphByRoutineId,
 } from "@/api/functions/routineTaskDependency.function";
 import { RoutineTaskDependencyLocalSimulator } from "@/api/local/simulators/routineTaskDependency.simulator";
 import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
@@ -163,24 +160,6 @@ export const useCreateRoutineTaskDependencyByRoutineId = () => {
     },
   });
 };
-
-export const useUpdateRoutineTaskGraphByRoutineId = () =>
-  useMutation({
-    retry: false,
-    networkMode: "always",
-    mutationFn: async (request: UpdateRoutineTaskGraphByRoutineIdRequest) => {
-      if (typeof navigator !== "undefined" && !navigator.onLine) {
-        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-      }
-
-      const response = await mutationFnUpdateRoutineTaskGraphByRoutineId(
-        request,
-        UpdateRoutineTaskGraphByRoutineId
-      );
-
-      return response;
-    },
-  });
 
 export const useUpdateRoutineTaskDependencyByRoutineId = () => {
   const queryClient = getQueryClient();

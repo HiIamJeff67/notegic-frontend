@@ -1,10 +1,10 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   SubmitFeedbackReportRequest,
   SubmitFeedbackReportResponse,
 } from "@packages/api/interfaces/feedback.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
+import { getAccessToken } from "@/api/tokens/accessToken";
 
 export const SubmitFeedbackReport = async (
   request: SubmitFeedbackReportRequest

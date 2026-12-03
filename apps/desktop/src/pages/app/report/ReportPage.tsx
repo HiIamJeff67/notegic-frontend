@@ -1,5 +1,5 @@
 import { useSubmitFeedbackReport } from "@packages/api/hooks/feedback.hook";
-import type { FeedbackReportType } from "@packages/api/interfaces/feedback.interface";
+import type { FeedbackReportType } from "@packages/api/interfaces/types/feedback.type";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -16,8 +16,8 @@ import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { type FormEvent, useState } from "react";
-import { SubmitFeedbackReport } from "../../../api/functions/feedback.function";
-import { pageTitle } from "../../../seo/pageTitle";
+import { SubmitFeedbackReport } from "@/api/functions/feedback.function";
+import { pageTitle } from "@/seo/pageTitle";
 
 export default function ReportPage() {
   const { t } = useTranslation();

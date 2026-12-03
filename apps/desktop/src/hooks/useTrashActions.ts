@@ -9,7 +9,7 @@ import {
   useHardDeleteMyMaterialsByIds,
   useRestoreMyMaterialsByIds,
 } from "@packages/api/hooks/material.hook";
-import type { ShelfExpansion } from "@packages/api/hooks/react/ShelfItemProvider";
+import type { ShelfExpansion } from "@packages/hooks/providers/ShelfItemProvider";
 import {
   useHardDeleteMyRootShelvesByIds,
   useRestoreMyRootShelvesByIds,
@@ -35,30 +35,27 @@ import {
   GetMyBlockPackById,
   HardDeleteMyBlockPacksByIds,
   RestoreMyBlockPacksByIds,
-} from "../api/functions/blockPack.function";
+} from "@/api/functions/blockPack.function";
 import {
   GetMyMaterialAndItsParentById,
   HardDeleteMyMaterialsByIds,
   RestoreMyMaterialsByIds,
-} from "../api/functions/material.function";
-import {
-  HardDeleteMyRootShelvesByIds,
-  RestoreMyRootShelvesByIds,
-} from "../api/functions/rootShelf.function";
+} from "@/api/functions/material.function";
+import { HardDeleteMyRootShelvesByIds } from "@/api/functions/rootShelf.function";
 import {
   HardDeleteMyRoutinesByIds,
   RestoreMyRoutinesByIds,
-} from "../api/functions/routine.function";
+} from "@/api/functions/routine.function";
 import {
   HardDeleteMyStationsByIds,
   RestoreMyStationsByIds,
-} from "../api/functions/station.function";
+} from "@/api/functions/station.function";
 import {
   HardDeleteMySubShelvesByIds,
   RestoreMySubShelvesByIds,
-} from "../api/functions/subShelf.function";
-import { synchronizeTrash } from "../api/local/trash";
-import { useDesktopSession } from "../providers/DesktopSessionProvider";
+} from "@/api/functions/subShelf.function";
+import { synchronizeTrash } from "@/api/local/trash";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
 export type TrashEntry = {
   id: UUID;
@@ -89,7 +86,9 @@ export const useTrashActions = (
   const { t } = useTranslation();
   const session = useDesktopSession();
   const restoreRootShelves = useRestoreMyRootShelvesByIds(
-    RestoreMyRootShelvesByIds
+    session.client,
+    session.account?.publicId,
+    session.synchronizeTransactions
   );
   const restoreSubShelves = useRestoreMySubShelvesByIds(
     RestoreMySubShelvesByIds
@@ -185,6 +184,7 @@ export const useTrashActions = (
 
           const parents: UUID[] = [];
           const roots: UUID[] = [];
+          let locallyRestored: TrashEntry[] | undefined;
 
           if (action === "restore") {
             for (const entry of batch) {
@@ -258,8 +258,14 @@ export const useTrashActions = (
           } else {
             switch (type) {
               case "rootShelf":
-                response = await restoreRootShelves.mutateAsync({
-                  body: { rootShelfIds: ids },
+                locallyRestored = (
+                  await restoreRootShelves.mutateAsync({
+                    body: { rootShelfIds: ids },
+                  })
+                ).local.shelves.flatMap(shelf => {
+                  const entry = batch.find(item => item.id === shelf.id);
+
+                  return entry ? [entry] : [];
                 });
                 break;
               case "subShelf": {
@@ -303,21 +309,25 @@ export const useTrashActions = (
             }
           }
 
-          if (!response?.success) {
-            throw response?.exception
-              ? new NotegicAPIError(new NotegicException(response.exception))
-              : new Error("workspace.trash.actionFailed");
-          }
+          let confirmed = locallyRestored;
 
-          const restoredIds = new Set(
-            Array.isArray(response.data)
-              ? response.data.map((item: { id?: string }) => item.id ?? "")
-              : []
-          );
-          const confirmed =
-            action === "hardDelete"
-              ? batch
-              : batch.filter(entry => restoredIds.has(entry.id));
+          if (!confirmed) {
+            if (!response?.success) {
+              throw response?.exception
+                ? new NotegicAPIError(new NotegicException(response.exception))
+                : new Error("workspace.trash.actionFailed");
+            }
+
+            const restoredIds = new Set(
+              Array.isArray(response.data)
+                ? response.data.map((item: { id?: string }) => item.id ?? "")
+                : []
+            );
+            confirmed =
+              action === "hardDelete"
+                ? batch
+                : batch.filter(entry => restoredIds.has(entry.id));
+          }
 
           if (confirmed.length > 0) {
             changed = true;

@@ -3,8 +3,12 @@ import { useTheme } from "@packages/hooks/useTheme";
 import { Cord, FrameCountPosition, FrameCountSize } from "@packages/types/cord";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { DropTargetMonitor } from "react-dnd";
-import { getPositionValue, getSizeValue, Widget } from "../../widgets/widget";
-import PlaceableFrame from "./PlaceableFrame";
+import {
+  getPositionValue,
+  getSizeValue,
+  Widget,
+} from "@/components/widgets/widget";
+import PlaceableFrame from "@/components/backgrounds/PlaceableBackground/PlaceableFrame";
 
 const DefaultWidthTotalFrameCount = 4;
 const DefaultHeightTotalFrameCount = 12;

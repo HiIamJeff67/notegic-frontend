@@ -6,7 +6,7 @@ import { marked } from "marked";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "apps/web/src/pages/document/website/sources");
-const assets = path.join(root, "apps/web/assets/document");
+const assets = path.join(root, "packages/assets/document");
 const output = path.join(root, "apps/web/src/pages/document/website");
 const legacyIds = {
   "structured-storage": "notegic-model",
@@ -202,7 +202,7 @@ const blocks = (tokens, sectionId = "") =>
               /^(Image|GIF) \d{2} — /,
               "Missing media caption"
             );
-            const asset = path.resolve(source, image.href);
+            const asset = path.resolve(assets, image.href);
             assert.match(
               path.relative(assets, asset).split(path.sep).join("/"),
               /^(images|videos)\/[\w-]+\.(png|jpg|gif)$/

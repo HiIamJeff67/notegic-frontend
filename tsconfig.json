@@ -14,22 +14,8 @@
     "isolatedModules": true,
     "jsx": "preserve",
     "incremental": true,
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./apps/web/src/*"],
-      "@assets/*": ["./apps/web/assets/*"],
-      "@packages/api/*": ["./packages/api/*"],
-      "@packages/components/*": ["./packages/ui/*"],
-      "@packages/hooks/*": ["./packages/hooks/*"],
-      "@packages/i18n": ["./packages/i18n/index.ts"],
-      "@packages/i18n/*": ["./packages/i18n/*"],
-      "@packages/lib/*": ["./packages/lib/*"],
-      "@packages/reducers/*": ["./packages/lib/reducers/*"],
-      "@packages/styles/*": ["./packages/ui/styles/*"],
-      "@packages/types/*": ["./packages/lib/types/*"],
-      "@widgets/*": ["./apps/web/src/components/widgets/*"]
-    }
+    "baseUrl": "."
   },
-  "include": ["**/*.ts", "**/*.tsx", "apps/web/**/*.ts", "apps/web/**/*.tsx"],
-  "exclude": ["node_modules", "apps/desktop"]
+  "include": [],
+  "exclude": ["node_modules"]
 }

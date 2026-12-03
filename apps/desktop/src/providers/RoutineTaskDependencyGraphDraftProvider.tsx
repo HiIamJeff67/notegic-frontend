@@ -1,26 +1,54 @@
-import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
 import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
 import {
   RoutinePhase,
   RoutineTaskRecordStatus,
 } from "@packages/api/interfaces/enums";
+import type {
+  GetMyRoutineByIdRequest,
+  GetMyRoutineByIdResponse,
+} from "@packages/api/interfaces/routine.interface";
+import type {
+  GetMyRoutineTasksByRoutineIdRequest,
+  GetMyRoutineTasksByRoutineIdResponse,
+} from "@packages/api/interfaces/routineTask.interface";
 import {
   type CreateRoutineTaskByRoutineIdRequest,
   type GetMyRoutineTaskByIdResponse,
-  parseRoutineTaskDefinition,
-  RoutineTaskDefinitionSchema,
 } from "@packages/api/interfaces/routineTask.interface";
 import type {
-  RoutineTaskDependency,
+  GetRoutineTaskDependenciesByRoutineIdRequest,
+  GetRoutineTaskDependenciesByRoutineIdResponse,
   UpdateRoutineTaskGraphByRoutineIdRequest,
   UpdateRoutineTaskGraphByRoutineIdResponse,
 } from "@packages/api/interfaces/routineTaskDependency.interface";
 import { UpdateRoutineTaskGraphByRoutineIdResponseSchema } from "@packages/api/interfaces/routineTaskDependency.interface";
+import type {
+  GetMyStationByIdRequest,
+  GetMyStationByIdResponse,
+} from "@packages/api/interfaces/station.interface";
+import type { RequestHeader } from "@packages/api/interfaces/types/requestHeader.type";
+import {
+  parseRoutineTaskDefinition,
+  RoutineTaskDefinitionSchema,
+} from "@packages/api/interfaces/types/routineTask.type";
+import type { RoutineTaskDependency } from "@packages/api/interfaces/types/routineTaskDependency.type";
+import type { Client } from "@packages/api/local/client";
+import {
+  RoutineTaskDependencyGraphDraft,
+  type RoutineTaskDependencyGraphDraftEdge,
+  type RoutineTaskDependencyGraphDraftNode,
+  Transaction,
+} from "@packages/api/local/schemas";
 import { getQueryClient } from "@packages/api/queryClient";
 import { queryKeys } from "@packages/api/queryKeys";
+import { useLoading } from "@packages/components/hooks/useLoading";
+import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
-import toast from "@packages/components/toast/toast";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
+import { getDefaultStationNode } from "@packages/types/stationNode.type";
 import { replaceEqualDeep } from "@tanstack/react-query";
 import {
   type Connection,
@@ -45,34 +73,6 @@ import {
   useRef,
   useState,
 } from "react";
-import type { Client } from "@packages/api/local/client";
-import type { RequestHeader } from "@packages/api/interfaces/types/requestHeader.type";
-import type {
-  GetMyRoutineByIdRequest,
-  GetMyRoutineByIdResponse,
-} from "@packages/api/interfaces/routine.interface";
-import type {
-  GetMyStationByIdRequest,
-  GetMyStationByIdResponse,
-} from "@packages/api/interfaces/station.interface";
-import type {
-  GetMyRoutineTasksByRoutineIdRequest,
-  GetMyRoutineTasksByRoutineIdResponse,
-} from "@packages/api/interfaces/routineTask.interface";
-import type {
-  GetRoutineTaskDependenciesByRoutineIdRequest,
-  GetRoutineTaskDependenciesByRoutineIdResponse,
-} from "@packages/api/interfaces/routineTaskDependency.interface";
-import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { StationNode } from "@packages/types/stationNode.type";
-import {
-  RoutineTaskDependencyGraphDraft,
-  type RoutineTaskDependencyGraphDraftEdge,
-  type RoutineTaskDependencyGraphDraftNode,
-  Transaction,
-} from "@packages/api/local/schemas";
-import { useLoading } from "@packages/components/hooks/useLoading";
-import { getDefaultStationNode } from "@packages/types/stationNode.type";
 
 export interface RoutineTaskGraphNodeData extends Record<string, unknown> {
   title: string;

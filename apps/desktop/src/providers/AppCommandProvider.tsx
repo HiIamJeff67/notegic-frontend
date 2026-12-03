@@ -1,5 +1,5 @@
-import { useShelfItem } from "@packages/api/hooks/react/useShelfItem";
-import type { RootShelfTree } from "@packages/api/hooks/react/ShelfItemProvider";
+import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
+import type { RootShelfTree } from "@packages/hooks/providers/ShelfItemProvider";
 
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import type { Client } from "@packages/api/local/client";
@@ -42,12 +42,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { GetMyRoutinesByStationId } from "../api/functions/routine.function";
-import { GetMyRoutineTasksByRoutineId } from "../api/functions/routineTask.function";
-import { CreateSubShelfByRootShelfId } from "../api/functions/subShelf.function";
-import { UpdateMe } from "../api/functions/user.function";
-import { useModal } from "../hooks/useModal";
-import { useDesktopSession } from "./DesktopSessionProvider";
+import { GetMyRoutinesByStationId } from "@/api/functions/routine.function";
+import { GetMyRoutineTasksByRoutineId } from "@/api/functions/routineTask.function";
+import { CreateSubShelfByRootShelfId } from "@/api/functions/subShelf.function";
+import { UpdateMe } from "@/api/functions/user.function";
+import { useModal } from "@/hooks/useModal";
+import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
 const searchPageSize = 10;
 
@@ -1622,11 +1622,13 @@ const SignedInCommand = ({
   const shelf = useShelfItem();
   const sidebar = useStationRoutine();
   const inspector = useStationRoutine();
+  const { synchronizeTransactions } = useDesktopSession();
   const updateMe = useUpdateMe(client, UpdateMe);
   const createSubShelfAfter = useCreateSubShelfByRootShelfId(
     client,
     ownerPublicId,
-    CreateSubShelfByRootShelfId
+    undefined,
+    synchronizeTransactions
   );
   const host: CommandHost = {
     shelves: shelf.shelvesRef.current,

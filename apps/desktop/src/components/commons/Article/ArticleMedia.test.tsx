@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { ArticleImage } from "./ArticleImage";
-import { ArticleVideo } from "./ArticleVideo";
+import { ArticleImage } from "@/components/commons/Article/ArticleImage";
+import { ArticleVideo } from "@/components/commons/Article/ArticleVideo";
 
 jest.mock("@packages/styles/image.css", () => ({}));
 jest.mock("@packages/hooks/useLocalPreferences", () => ({

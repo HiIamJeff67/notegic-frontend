@@ -1,4 +1,4 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   CreateMyAPIKeyRequest,
   CreateMyAPIKeyResponse,
@@ -8,7 +8,7 @@ import type {
   RevokeMyAPIKeyResponse,
 } from "@packages/api/interfaces/apiKey.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
+import { getAccessToken } from "@/api/tokens/accessToken";
 
 export const CreateMyAPIKey = async (
   request: CreateMyAPIKeyRequest

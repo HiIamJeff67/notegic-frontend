@@ -1,11 +1,11 @@
 import { SideMenuController } from "@blocknote/react";
-import BlockPackHeader from "./BlockPackHeader";
+import BlockPackHeader from "@/components/core/BlockPackEditor/BlockPackHeader";
 import { Button } from "@packages/components/shadcn/button";
 import { Spinner } from "@packages/components/shadcn/spinner";
 import { tError } from "@packages/i18n/error";
 
-import BlockSideMenu from "./BlockSideMenu";
-import { SuggestionMenu } from "./SuggestionMenu";
+import BlockSideMenu from "@/components/core/BlockPackEditor/BlockSideMenu";
+import { SuggestionMenu } from "@/components/core/BlockPackEditor/SuggestionMenu";
 
 import { useTranslation } from "@packages/hooks/useTranslation";
 // @ts-ignore allow side-effect import of BlockNote

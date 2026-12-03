@@ -131,7 +131,7 @@ import {
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { RoutineLocalSimulator } from "@/api/local/simulators/routine.simulator";
 import { RoutineLocalSynchronizer } from "@/api/local/synchronizers/routine.synchronizer";
-import { useVisualizeQuery } from "./visualize.hook";
+import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
 
 export const useVisualizeMyRoutineStatusCount = (
   request?: VisualizeMyRoutineStatusCountRequest,

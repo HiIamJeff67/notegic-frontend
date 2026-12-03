@@ -49,7 +49,7 @@ import ShelfSharingOverviewDialog, {
   type ShelfSharingOverviewRow,
 } from "@packages/components/dialogs/ShelfSharingOverviewDialog/ShelfSharingOverviewDialog";
 import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
-import { useRealtime } from "@packages/components/hooks/useRealtime";
+import { useRealtime } from "@packages/hooks/useRealtime";
 import { useTranslation } from "@packages/hooks/useTranslation";
 
 export interface BlockPackParticipantsDropdownProps {

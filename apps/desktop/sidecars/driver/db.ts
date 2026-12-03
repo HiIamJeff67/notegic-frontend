@@ -1,12 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
+import * as schemas from "@packages/api/local/schemas";
+import { initializeBlockPackDocuments } from "@sidecar/blockPackDocument";
+import { localSchemaVersion } from "@sidecar/schemaVersion";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
-import * as schemas from "@packages/api/local/schemas";
-import { initializeBlockPackDocuments } from "./blockPackDocument";
-import { localSchemaVersion } from "./schemaVersion";
 
 export type DriverDB = ReturnType<typeof drizzle<typeof schemas>>;
 

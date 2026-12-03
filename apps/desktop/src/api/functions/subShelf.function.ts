@@ -1,4 +1,4 @@
-import { request as requestRemote } from "./helpers/request";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import type {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -34,8 +34,9 @@ import type {
   UpdateMySubShelvesByIdsResponse,
 } from "@packages/api/interfaces/subShelf.interface";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { getAccessToken } from "../tokens/accessToken";
-import { withoutPathParams } from "./helpers/body";
+import { getAccessToken } from "@/api/tokens/accessToken";
+import { withoutPathParams } from "@/api/functions/helpers/body";
+import { SearchSubShelvesByRootShelfId } from "@/api/functions/search.function";
 
 export const GetMySubShelfById = async (
   request: GetMySubShelfByIdRequest
@@ -90,25 +91,14 @@ export const GetMySubShelvesByRootShelfId = async (
   request: GetMySubShelvesByRootShelfIdRequest
 ): Promise<GetMySubShelvesByRootShelfIdResponse> => {
   const { rootShelfId, areDeleted = false } = request.param;
-  const params = new URLSearchParams({ areDeleted: String(areDeleted) });
-  let url = `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.subShelf.getMySubShelvesByRootShelfId(rootShelfId)}?${params}`;
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-    "unknown";
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent": userAgent,
-    },
-    credentials: "omit",
-  });
+  const data = await SearchSubShelvesByRootShelfId(rootShelfId, areDeleted);
 
-  return (await response.json()) as GetMySubShelvesByRootShelfIdResponse;
+  return {
+    success: true,
+    data,
+    exception: null,
+    embedded: { publicId: "" },
+  };
 };
 
 export const GetMySubShelvesAndItemsByPrevSubShelfId = async (

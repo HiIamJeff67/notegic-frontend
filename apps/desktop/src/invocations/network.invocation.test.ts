@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import { readNetworkOnline } from "./network.invocation";
+import { readNetworkOnline } from "@/invocations/network.invocation";
 
 jest.mock("@tauri-apps/api/core", () => ({ invoke: jest.fn() }));
 

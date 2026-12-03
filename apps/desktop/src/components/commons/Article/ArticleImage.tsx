@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef, useState } from "react";
 import Image from "@packages/components/commons/Image/Image";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ArticleScrollContext } from "./ArticleContext";
+import { ArticleScrollContext } from "@/components/commons/Article/ArticleContext";
 
 export const ArticleImage = ({
   src,

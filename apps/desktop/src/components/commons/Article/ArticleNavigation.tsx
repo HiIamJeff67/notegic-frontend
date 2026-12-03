@@ -1,4 +1,4 @@
-import notegicLogo from "@assets/logo/transparent-background.svg";
+import notegicLogo from "@assets/logo/desktop/transparent-background.svg";
 import { Button } from "@packages/components/shadcn/button";
 import {
   HoverCard,
@@ -28,9 +28,12 @@ import { useAppRouterActions } from "@/hooks/useAppRouter";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import "@/styles/article.css";
-import ArticleCommand from "./ArticleCommand";
-import { ArticleDisplayContext, ArticleScrollContext } from "./ArticleContext";
-import { ArticleInlineText } from "./ArticleInlineText";
+import ArticleCommand from "@/components/commons/Article/ArticleCommand";
+import {
+  ArticleDisplayContext,
+  ArticleScrollContext,
+} from "@/components/commons/Article/ArticleContext";
+import { ArticleInlineText } from "@/components/commons/Article/ArticleInlineText";
 
 export type ArticleNavigationItem = {
   id: string;

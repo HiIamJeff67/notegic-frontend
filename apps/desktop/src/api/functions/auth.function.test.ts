@@ -1,7 +1,7 @@
-import { setAccessToken } from "../tokens/accessToken";
-import { Login, Register } from "./auth.function";
+import { setAccessToken } from "@/api/tokens/accessToken";
+import { Login, Register } from "@/api/functions/auth.function";
 
-jest.mock("./helpers/request", () => ({
+jest.mock("@/api/functions/helpers/request", () => ({
   request: (url: string, init: RequestInit) => fetch(url, init),
 }));
 

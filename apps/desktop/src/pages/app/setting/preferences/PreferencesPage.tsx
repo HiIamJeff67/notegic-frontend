@@ -6,13 +6,13 @@ import {
   SelectValue,
 } from "@packages/components/shadcn/select";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { useLocalPreferences } from "../../../../hooks/useLocalPreferences";
+import { useLocalPreferences } from "@/hooks/useLocalPreferences";
 import {
   AppearanceSettings,
   DashboardSettings,
   EditorSettings,
-} from "./PreferencesPageContent";
-import { SettingRow } from "./tabs/PreferenceRows";
+} from "@/pages/app/setting/preferences/PreferencesPageContent";
+import { SettingRow } from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 export default function PreferencesPage({
   displayMode = "page",

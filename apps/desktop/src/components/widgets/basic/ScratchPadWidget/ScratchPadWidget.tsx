@@ -7,10 +7,10 @@ import { marked } from "marked";
 import { useEffect, useRef, useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { WidgetProps } from "../../widget";
-import { getDefaultScratchPadData } from "./data/scratchPadData";
-import EditScratchPadWidgetDialog from "./EditScratchPadWidgetDialog";
-import { getDefaultScratchPadSetting } from "./setting/scratchPadSetting";
+import { WidgetProps } from "@/components/widgets/widget";
+import { getDefaultScratchPadData } from "@/components/widgets/basic/ScratchPadWidget/data/scratchPadData";
+import EditScratchPadWidgetDialog from "@/components/widgets/basic/ScratchPadWidget/EditScratchPadWidgetDialog";
+import { getDefaultScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 
 const ScratchPadWidget = ({
   className,

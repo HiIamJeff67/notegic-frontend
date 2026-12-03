@@ -1,5 +1,3 @@
-import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
 import { useSearchRootShelvesLazyQuery } from "@packages/api/hooks/graphql/useSearchShelves";
 import {
   useDeleteRootShelfPermissions,
@@ -8,39 +6,40 @@ import {
 import {
   DeleteRootShelfPermissions,
   UpsertRootShelfPermission,
-} from "../../../api/functions/rootShelf.function";
-import Participants from "./BlockPackParticipantsDropdown";
+} from "@/api/functions/rootShelf.function";
+import Participants from "@/components/core/BlockPackEditor/BlockPackParticipantsDropdown";
 import "@blocknote/core/style.css";
 import { useEditorState } from "@blocknote/react";
 import { RealtimePermission } from "@packages/api/interfaces/enums";
 import type { Client } from "@packages/api/local/client";
-import { BlockPackDocument } from "@packages/api/local/schemas";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import {
   useBlockPackRealtimeChannel,
   useRealtime,
-} from "@packages/components/hooks/useRealtime";
+} from "@packages/hooks/useRealtime";
+import { BlockPackRealtimeProvider } from "@packages/hooks/providers/RealtimeProviders/BlockPackRealtimeProvider";
 import { Button } from "@packages/components/shadcn/button";
 import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import {
-  NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME,
   NotegicBlockPackEditor,
   notegicBlockPackSchema,
 } from "@packages/lib/blockpack";
-import type { BlockPackDocumentStore } from "@packages/lib/blockpack/blockPackYjsCoordinator";
+import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@packages/api/websocket";
+import type { BlockPackDocumentStore } from "@packages/lib/blockpack/interfaces/blockPackDocumentStore.interface";
 import type { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import type { UUID } from "crypto";
-import { eq } from "drizzle-orm";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
+import {
+  blockPackDocumentSessionKey,
+  YjsDocumentStore,
+} from "@/api/local/yjsDocumentStore";
 import { useWindow } from "@/hooks/useWindow";
-import { readBlockPackDocument } from "../../../api/local/blockPackDocument";
-import { RealtimeProvider } from "../../../providers/RealtimeProvider";
-import Content from "./BlockPackEditorContent";
+import { readBlockPackDocument } from "@/api/local/blockPackDocument";
+import Content from "@/components/core/BlockPackEditor/BlockPackEditorContent";
 
-const documentKey = (id: string) => `notegic.blockPack.document.${id}`;
 type Failure = { phase: "load" | "save"; error: unknown };
 type Props = {
   client: Client;
@@ -111,7 +110,9 @@ function EditorSession({
       if (cancelled) return;
       let legacy: string | null = null;
       try {
-        legacy = sessionStorage.getItem(documentKey(blockPackId));
+        legacy = sessionStorage.getItem(
+          blockPackDocumentSessionKey(blockPackId)
+        );
       } catch {
         /* SQLite is authoritative when browser storage is unavailable. */
       }
@@ -120,7 +121,7 @@ function EditorSession({
         Y.applyUpdate(channel.doc, bytes);
         await flush();
         try {
-          sessionStorage.removeItem(documentKey(blockPackId));
+          sessionStorage.removeItem(blockPackDocumentSessionKey(blockPackId));
         } catch {
           /* The recovered document is already committed in SQLite. */
         }
@@ -322,19 +323,6 @@ function EditorSession({
           isEditorReady={state === "ready" || state === "readOnly"}
         />
       )}
-      <span
-        role="status"
-        aria-label={t("workspace.viewer.documentStorage")}
-        className={
-          failure || saving ? "text-xs text-muted-foreground" : "sr-only"
-        }
-      >
-        {failure
-          ? t("workspace.viewer.documentSaveFailed")
-          : saving
-            ? t("workspace.viewer.documentSaving")
-            : t("workspace.viewer.documentSaved")}
-      </span>
       {failure && (
         <Button
           size="sm"
@@ -364,124 +352,35 @@ export default function BlockPackEditor(props: Props) {
   const [attempt, setAttempt] = useState(0);
   const writes = useRef(Promise.resolve());
   const count = useRef(0);
-  const store = useMemo<BlockPackDocumentStore>(() => {
-    const commit = (operation: () => Promise<void>) => {
-      count.current++;
-      setSaving(true);
-      const write = writes.current
-        .catch(() => {})
-        .then(operation)
-        .then(() => {
-          setFailure(null);
-        })
-        .catch(error => {
-          setFailure({ phase: "save", error });
-          throw error;
-        })
-        .finally(() => {
-          count.current--;
-          if (count.current === 0) setSaving(false);
-        });
-      writes.current = write;
-      return write;
-    };
-    return {
-      load: async (owner, id) => {
-        if (owner !== props.ownerPublicId)
-          throw new NotegicLocalDatabaseError(
-            LocalDatabaseClientExceptions.NotPermitted()
-          );
-        try {
-          const row = await readBlockPackDocument(props.client, owner, id);
-          return {
-            update: row.snapshot,
-            stateVector: row.stateVector,
-            needsFlush: row.needsFlush,
-          };
-        } catch (error) {
-          setFailure({ phase: "load", error });
-          throw error;
-        }
-      },
-      save: (owner, id, update, _vector, needsFlush) =>
-        commit(() =>
-          props.client.transaction(async tx => {
-            if (owner !== props.ownerPublicId)
-              throw new NotegicLocalDatabaseError(
-                LocalDatabaseClientExceptions.NotPermitted()
-              );
-            const current = await readBlockPackDocument(tx, owner, id);
-            if (needsFlush && !current.editable)
-              throw new NotegicLocalDatabaseError(
-                LocalDatabaseClientExceptions.NotPermitted()
-              );
-            const snapshot = Y.mergeUpdates([current.snapshot, update]);
-            await tx
-              .update(BlockPackDocument)
-              .set({
-                snapshot,
-                stateVector: Y.encodeStateVectorFromUpdate(snapshot),
-                needsFlush,
-                updatedAt: new Date(),
-              })
-              .where(eq(BlockPackDocument.blockPackId, id))
-              .run();
-          })
-        )
-          .then(() => {
-            try {
-              sessionStorage.removeItem(documentKey(id));
-            } catch {
-              /* A browser-storage cleanup must not fail a committed SQLite save. */
-            }
-          })
-          .catch(error => {
-            try {
-              let binary = "";
-              for (const byte of update) binary += String.fromCharCode(byte);
-              sessionStorage.setItem(documentKey(id), btoa(binary));
-            } catch {
-              /* The session fallback must not hide the durable write failure. */
-            }
-            throw error;
-          }),
-      remove: (owner, id) =>
-        commit(() =>
-          props.client.transaction(async tx => {
-            if (owner !== props.ownerPublicId)
-              throw new NotegicLocalDatabaseError(
-                LocalDatabaseClientExceptions.NotPermitted()
-              );
-            await readBlockPackDocument(tx, owner, id);
-            await tx
-              .update(BlockPackDocument)
-              .set({
-                snapshot: new Uint8Array([0, 0]),
-                stateVector: new Uint8Array([0]),
-                needsFlush: false,
-                updatedAt: new Date(),
-              })
-              .where(eq(BlockPackDocument.blockPackId, id))
-              .run();
-          })
-        ),
-      saveRejectedDraft: (owner, id, rejectedSnapshot) =>
-        commit(() =>
-          props.client.transaction(async tx => {
-            if (owner !== props.ownerPublicId)
-              throw new NotegicLocalDatabaseError(
-                LocalDatabaseClientExceptions.NotPermitted()
-              );
-            await readBlockPackDocument(tx, owner, id);
-            await tx
-              .update(BlockPackDocument)
-              .set({ rejectedSnapshot, updatedAt: new Date() })
-              .where(eq(BlockPackDocument.blockPackId, id))
-              .run();
-          })
-        ),
-    };
-  }, [props.client, props.ownerPublicId, attempt]);
+  const store = useMemo<BlockPackDocumentStore>(
+    () =>
+      new YjsDocumentStore({
+        client: props.client,
+        ownerPublicId: props.ownerPublicId,
+        onLoadFailure: error => setFailure({ phase: "load", error }),
+        commit: operation => {
+          count.current++;
+          setSaving(true);
+          const write = writes.current
+            .catch(() => {})
+            .then(operation)
+            .then(() => {
+              setFailure(null);
+            })
+            .catch(error => {
+              setFailure({ phase: "save", error });
+              throw error;
+            })
+            .finally(() => {
+              count.current--;
+              if (count.current === 0) setSaving(false);
+            });
+          writes.current = write;
+          return write;
+        },
+      }),
+    [props.client, props.ownerPublicId, attempt]
+  );
   const flush = useMemo(
     () => async () => {
       do {
@@ -494,11 +393,12 @@ export default function BlockPackEditor(props: Props) {
     if (failure) toast.error(tError(failure.error, t));
   }, [failure, t]);
   return (
-    <RealtimeProvider
+    <BlockPackRealtimeProvider
       key={`${props.ownerPublicId}:${props.blockPackId}:${attempt}`}
       userPublicId={props.ownerPublicId}
       store={store}
       isReadOnly={!!failure}
+      onSyncError={message => toast.error(message)}
     >
       <EditorSession
         {...props}
@@ -511,6 +411,6 @@ export default function BlockPackEditor(props: Props) {
           setAttempt(value => value + 1);
         }}
       />
-    </RealtimeProvider>
+    </BlockPackRealtimeProvider>
   );
 }

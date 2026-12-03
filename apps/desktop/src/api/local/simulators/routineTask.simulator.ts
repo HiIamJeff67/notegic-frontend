@@ -1,6 +1,6 @@
 import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
+import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
 import {
   AccessControlPermission,
@@ -16,7 +16,8 @@ import type {
   HardDeleteMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdRequest,
 } from "@packages/api/interfaces/routineTask.interface";
-import { parseRoutineTaskDefinition } from "@packages/api/interfaces/routineTask.interface";
+import { parseRoutineTaskDefinition } from "@packages/api/interfaces/types/routineTask.type";
+import { defaultClient as localDB } from "@packages/api/local/client";
 import {
   Routine,
   RoutinesToTasks,
@@ -29,9 +30,7 @@ import {
 } from "@packages/api/local/schemas";
 import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
-
 import { and, asc, desc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
-import { defaultClient as localDB } from "@packages/api/local/client";
 
 export class RoutineTaskLocalSimulator {
   static getPendingMutations = async () => {

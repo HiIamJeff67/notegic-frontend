@@ -14,11 +14,18 @@ import { CheckIcon, GripVertical, LinkIcon, Plus, Trash2 } from "lucide-react";
 import { useCallback, useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import DebouncedInput from "../../../inputs/DebouncedInput";
-import { WidgetProps } from "../../widget";
-import { getDefaultTodoData, TodoData, TodoItem } from "./data/todoData";
-import EditTodoWidgetDialog from "./EditTodoWidgetDialog";
-import { getDefaultTodoSetting, TodoSetting } from "./setting/todoSetting";
+import DebouncedInput from "@/components/inputs/DebouncedInput";
+import { WidgetProps } from "@/components/widgets/widget";
+import {
+  getDefaultTodoData,
+  TodoData,
+  TodoItem,
+} from "@/components/widgets/basic/TodoWidget/data/todoData";
+import EditTodoWidgetDialog from "@/components/widgets/basic/TodoWidget/EditTodoWidgetDialog";
+import {
+  getDefaultTodoSetting,
+  TodoSetting,
+} from "@/components/widgets/basic/TodoWidget/setting/todoSetting";
 
 const TodoWidget = ({
   className,

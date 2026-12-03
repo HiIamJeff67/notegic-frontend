@@ -1,6 +1,6 @@
 import { type ReactNode, useContext } from "react";
 import { ArticleSettingItem } from "@/components/commons/Article/Article";
-import { SettingMenuLayoutContext } from "./SettingMenu";
+import { SettingMenuLayoutContext } from "@/components/menus/SettingMenu/SettingMenu";
 
 interface SettingMenuItemProps {
   title: string;

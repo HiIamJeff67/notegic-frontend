@@ -1,5 +1,5 @@
 import { getQueryClient } from "@packages/api/queryClient";
-import { LoadingProvider } from "@packages/components/providers/LoadingProvider";
+import { LoadingProvider } from "@packages/components/hooks/providers/LoadingProvider";
 import { BackgroundImagesProvider } from "@packages/hooks/providers/BackgroundImagesProvider";
 import { ThemeProvider } from "@packages/hooks/providers/ThemeProvider";
 import { useTranslation } from "@packages/hooks/useTranslation";
@@ -13,16 +13,17 @@ import { AppRouterProvider } from "@/providers/AppRouterProvider";
 import { SettingsDisplayProvider } from "@/providers/SettingsDisplayProvider";
 import { StationRoutineProvider } from "@/providers/StationRoutineProvider/StationRoutineProvider";
 import { UserProvider } from "@/providers/UserProvider";
-import AppUtilitiesWrapper from "../../components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
-import StationRoutineInspectorHost from "../../components/inspectors/StationRoutineInspectorHost";
+import AppUtilitiesWrapper from "@/components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
+import StationRoutineInspectorHost from "@/components/inspectors/StationRoutineInspectorHost";
 import {
   DesktopSessionProvider,
   useDesktopSession,
-} from "../../providers/DesktopSessionProvider";
-import { GraphQLProvider } from "../../providers/GraphQLProvider";
-import { LocalPreferencesProvider } from "../../providers/LocalPreferencesProvider";
-import { ModalProvider } from "../../providers/ModalProvider";
-import { ShelfItemProvider } from "../../providers/ShelfItemProvider";
+} from "@/providers/DesktopSessionProvider";
+import { GraphQLProvider } from "@/providers/GraphQLProvider";
+import { LocalPreferencesProvider } from "@/providers/LocalPreferencesProvider";
+import { ModalProvider } from "@/providers/ModalProvider";
+import { RealtimeProviders } from "@/providers/RealtimeProviders/RealtimeProviders";
+import { ShelfItemProvider } from "@/providers/ShelfItemProvider";
 
 const SignedInFrame = ({ children }: { children: ReactNode }) => {
   const session = useDesktopSession();
@@ -61,17 +62,19 @@ const SignedInFrame = ({ children }: { children: ReactNode }) => {
         onObservedUser={session.setAccount}
       >
         <UserProvider key={session.account.publicId} autoFetchUserData>
-          <StationRoutineProvider>
-            <SettingsDisplayProvider>
-              <ModalProvider>
-                <AppUtilitiesWrapper>
-                  {children}
-                  <StationRoutineInspectorHost />
-                  <SettingsSheet />
-                </AppUtilitiesWrapper>
-              </ModalProvider>
-            </SettingsDisplayProvider>
-          </StationRoutineProvider>
+          <RealtimeProviders userPublicId={session.account.publicId}>
+            <StationRoutineProvider>
+              <SettingsDisplayProvider>
+                <ModalProvider>
+                  <AppUtilitiesWrapper>
+                    {children}
+                    <StationRoutineInspectorHost />
+                    <SettingsSheet />
+                  </AppUtilitiesWrapper>
+                </ModalProvider>
+              </SettingsDisplayProvider>
+            </StationRoutineProvider>
+          </RealtimeProviders>
         </UserProvider>
       </ShelfItemProvider>
     </GraphQLProvider>

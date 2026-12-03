@@ -1,4 +1,4 @@
-import { useShelfItem } from "@packages/api/hooks/react/useShelfItem";
+import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import { Button } from "@packages/components/shadcn/button";
 import { useTranslation } from "@packages/hooks/useTranslation";

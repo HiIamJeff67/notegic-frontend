@@ -19,10 +19,10 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRegisterLoadingDependencies } from "@packages/components/hooks/useLoading";
 import { useBackgroundImages } from "@packages/hooks/useBackgroundImages";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ModalProps } from "../../../providers/ModalProvider";
-import GridBackground from "../../backgrounds/GridBackground/GridBackground";
-import CropImageDialog from "./CropImageDialog";
-import UploadImageDialog from "./UploadImageDialog";
+import { ModalProps } from "@/providers/ModalProvider";
+import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
+import CropImageDialog from "@/components/dialogs/ImageDialog/CropImageDialog";
+import UploadImageDialog from "@/components/dialogs/ImageDialog/UploadImageDialog";
 
 interface SelectBackgroundImageDialogProps extends ModalProps {
   cropperAspectRatio: number;

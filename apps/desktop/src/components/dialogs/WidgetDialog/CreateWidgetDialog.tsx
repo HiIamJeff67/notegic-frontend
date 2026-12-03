@@ -10,8 +10,8 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   BasicPreviewWidgets,
   GuidePreviewWidgets,
-} from "../../widgets/basic/basic";
-import { PreviewWidget } from "../../widgets/widget";
+} from "@/components/widgets/basic/basic";
+import { PreviewWidget } from "@/components/widgets/widget";
 
 interface CreateWidgetDialogProps {
   open: boolean;

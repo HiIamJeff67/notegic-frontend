@@ -1,8 +1,8 @@
 import { ChartNoAxesCombined } from "lucide-react";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import OverallChartWidget from "./OverallChartWidget";
-import RoutineChartWidget from "./RoutineChartWidget";
-import RoutineTaskChartWidget from "./RoutineTaskChartWidget";
+import OverallChartWidget from "@/components/core/RoutineOverviewer/RoutineCharts/OverallChartWidget";
+import RoutineChartWidget from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineChartWidget";
+import RoutineTaskChartWidget from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineTaskChartWidget";
 
 export const CHART_DEFINITIONS = {
   "overall:totalCount": {

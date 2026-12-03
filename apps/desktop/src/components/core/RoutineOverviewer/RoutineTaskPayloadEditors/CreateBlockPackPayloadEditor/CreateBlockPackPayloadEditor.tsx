@@ -1,4 +1,4 @@
-import type { PayloadSearch } from "../PayloadSearchPickers";
+import type { PayloadSearch } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
 import { Button } from "@packages/components/shadcn/button";
 import {
@@ -17,11 +17,11 @@ import {
   notegicBlockPackSchema,
 } from "@packages/lib/blockpack";
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { PatternBlock } from "../../../BlockPackEditor/PatternToggleButton";
+import type { PatternBlock } from "@/components/core/BlockPackEditor/PatternToggleButton";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskTemplatePattern } from "../TemplatePatternEditor";
-import CreateBlockPackPayloadEditorSidebar from "./CreateBlockPackPayloadEditorSidebar";
-import CreateBlockPackPayloadTemplateEditor from "./CreateBlockPackPayloadTemplateEditor";
+import type { RoutineTaskTemplatePattern } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
+import CreateBlockPackPayloadEditorSidebar from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateBlockPackPayloadEditor/CreateBlockPackPayloadEditorSidebar";
+import CreateBlockPackPayloadTemplateEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/CreateBlockPackPayloadEditor/CreateBlockPackPayloadTemplateEditor";
 // @ts-ignore allow side-effect import of BlockNote
 import "@blocknote/core/style.css";
 

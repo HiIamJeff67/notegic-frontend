@@ -1,13 +1,13 @@
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import Database from "better-sqlite3";
 import { Migrator } from "@packages/api/local/migrator";
-import { initialize } from "./db";
 import {
   readBlockPackDocument,
   saveBlockPackDocument,
-} from "./blockPackDocument";
+} from "@sidecar/blockPackDocument";
+import { initialize } from "@sidecar/db";
+import Database from "better-sqlite3";
 
 const directory = path.resolve("packages/api/local/migrations");
 const journal = JSON.parse(

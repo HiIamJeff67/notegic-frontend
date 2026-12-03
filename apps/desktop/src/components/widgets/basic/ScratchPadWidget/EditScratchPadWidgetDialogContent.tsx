@@ -4,8 +4,8 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { ScratchPadSetting } from "./setting/scratchPadSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { ScratchPadSetting } from "@/components/widgets/basic/ScratchPadWidget/setting/scratchPadSetting";
 
 interface EditScratchPadWidgetDialogContentProps {
   setting: ScratchPadSetting;

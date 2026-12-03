@@ -2,8 +2,8 @@ import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { SetContextLink } from "@apollo/client/link/context";
 import { searchQueryFieldPolicies } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
-import { request } from "./functions/helpers/request";
-import { getAccessToken } from "./tokens/accessToken";
+import { request } from "@/api/functions/helpers/request";
+import { getAccessToken } from "@/api/tokens/accessToken";
 
 export const createApolloClient = () =>
   new ApolloClient({

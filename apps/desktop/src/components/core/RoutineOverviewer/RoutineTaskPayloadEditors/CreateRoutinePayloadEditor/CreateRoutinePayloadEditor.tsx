@@ -1,4 +1,4 @@
-import type { PayloadSearch } from "../PayloadSearchPickers";
+import type { PayloadSearch } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import {
   AllRoutinePeriods,
   RoutineTaskPurpose,
@@ -19,11 +19,11 @@ import { useEffect, useState } from "react";
 import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
 import TimezoneSelector from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import FormPayloadEditor from "../FormPayloadEditor";
-import { StationPicker } from "../PayloadSearchPickers";
+import FormPayloadEditor from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/FormPayloadEditor";
+import { StationPicker } from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/PayloadSearchPickers";
 import TemplatePatternEditor, {
   type RoutineTaskTemplatePattern,
-} from "../TemplatePatternEditor";
+} from "@/components/core/RoutineOverviewer/RoutineTaskPayloadEditors/TemplatePatternEditor";
 
 interface PayloadEditorProps {
   search: PayloadSearch;

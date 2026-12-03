@@ -1,19 +1,19 @@
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import {
+  BlockPackDocument,
+  Item,
+  RootShelf,
+  SubShelf,
+} from "@packages/api/local/schemas";
 import {
   readBlockPackDocument,
   saveBlockPackDocument,
-} from "./blockPackDocument";
-import { initialize, type DriverDB } from "./db";
-import {
-  RootShelf,
-  SubShelf,
-  Item,
-  BlockPackDocument,
-} from "@packages/api/local/schemas";
+} from "@sidecar/blockPackDocument";
+import { type DriverDB, initialize } from "@sidecar/db";
 import { eq } from "drizzle-orm";
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 
 const timestamp = new Date("2026-01-01T00:00:00.000Z");
 const blockPackId = "22222222-2222-4222-8222-222222222222";

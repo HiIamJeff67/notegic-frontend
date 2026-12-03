@@ -7,8 +7,8 @@ import {
 } from "@/api/hooks/routine.hook";
 import { IntChart } from "@packages/components/charts";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ChartWidgetFrame } from "./ChartWidgetFrame";
-import type { RoutineChartType } from "./RoutineCharts";
+import { ChartWidgetFrame } from "@/components/core/RoutineOverviewer/RoutineCharts/ChartWidgetFrame";
+import type { RoutineChartType } from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineCharts";
 
 interface RoutineChartWidgetProps {
   chartType: RoutineChartType;

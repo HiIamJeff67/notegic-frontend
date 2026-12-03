@@ -34,8 +34,8 @@ describe("desktop shell boundary", () => {
       path.join(sourceRoot, "router.tsx"),
       "utf8"
     );
-    expect(routerSource).not.toContain("@/pages");
-    expect(routerSource).not.toContain("@/providers");
+    expect(routerSource).not.toContain("@web/pages");
+    expect(routerSource).not.toContain("@web/providers");
     const config = readFileSync(
       path.resolve(__dirname, "../../tsconfig.json"),
       "utf8"
@@ -47,10 +47,18 @@ describe("desktop shell boundary", () => {
     expect(config).not.toContain("../web/src");
     expect(vite).not.toContain("../web/src");
     expect(vite).not.toContain("../web/assets");
-    expect(JSON.parse(config).compilerOptions.paths["@/*"]).toEqual([
-      "./src/*",
-    ]);
-    expect(vite).toContain('"@": path.resolve(desktopRoot, "src")');
+    const paths = JSON.parse(config).compilerOptions.paths;
+    expect(paths["@/*"]).toEqual(["./src/*"]);
+    expect(paths["@test/*"]).toEqual(["./test/*"]);
+    expect(paths["@sidecar/*"]).toEqual(["./sidecars/driver/*"]);
+    expect(paths).not.toHaveProperty("@web/*");
+    expect(paths).not.toHaveProperty("@web-test/*");
+    expect(paths).not.toHaveProperty("@desktop/*");
+    expect(paths).not.toHaveProperty("@repo/*");
+    expect(paths["@assets/*"]).toEqual(["../../packages/assets/*"]);
+    expect(vite).toContain("tsconfigPaths: true");
+    expect(vite).toContain('"@packages/styles"');
+    expect(vite).not.toContain("../web/src");
     const escapingImports = sourceFiles(sourceRoot).flatMap(file => {
       const source = readFileSync(file, "utf8");
       return [...source.matchAll(/["'](@\/[^"']+)["']/g)].flatMap(match => {

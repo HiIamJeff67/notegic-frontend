@@ -1,3 +1,4 @@
+import { NotegicAPIError } from "@packages/api/exceptions";
 import { MaterialContentType } from "@packages/api/interfaces/enums";
 import { Button } from "@packages/components/shadcn/button";
 import { ButtonGroup } from "@packages/components/shadcn/button-group";
@@ -20,8 +21,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@packages/components/shadcn/tooltip";
-import { tError } from "@packages/i18n/error";
 import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import { MaterialMeta } from "@packages/reducers/materialMeta.reducer";
 import {
   ChevronLeftIcon,
@@ -39,8 +41,8 @@ import {
   XIcon,
 } from "lucide-react";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import * as pdfjs from "pdfjs-dist";
-import pdfWorkerURL from "pdfjs-dist/build/pdf.worker.mjs?url";
+import * as pdfjs from "pdfjs-dist/legacy/build/pdf.mjs";
+import pdfWorkerURL from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
 import {
   type FormEvent,
   type MouseEvent,
@@ -48,10 +50,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTranslation } from "@packages/hooks/useTranslation";
+import { request as requestRemote } from "@/api/functions/helpers/request";
 import MaterialViewerFrame, {
   type MaterialFileState,
-} from "./MaterialViewerFrame";
+} from "@/components/core/MaterialViewer/MaterialViewerFrame";
 
 pdfjs.GlobalWorkerOptions.workerSrc = pdfWorkerURL;
 
@@ -73,6 +75,19 @@ interface Annotation {
 }
 
 type AnnotationTool = Annotation["type"];
+
+type PDFPreviewFailureStage =
+  | "document"
+  | "data"
+  | "page"
+  | "canvas"
+  | "render";
+
+interface PDFPreviewFailure {
+  stage: PDFPreviewFailureStage;
+  name: string;
+  status?: number;
+}
 
 const MaterialPDFViewerContent = ({
   meta,
@@ -101,6 +116,8 @@ const MaterialPDFViewerContent = ({
   const [scale, setScale] = useState<number>(1.5);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAvailable, setIsAvailable] = useState<boolean>(true);
+  const [previewFailure, setPreviewFailure] =
+    useState<PDFPreviewFailure | null>(null);
   const [renderedURL, setRenderedURL] = useState<string | null>(null);
   const [textAnnotationPopover, setTextAnnotationPopover] = useState<{
     page: number;
@@ -113,6 +130,37 @@ const MaterialPDFViewerContent = ({
   const [isApplyingAnnotations, setIsApplyingAnnotations] =
     useState<boolean>(false);
   const contentURL = meta.localContentURL ?? meta.downloadURL;
+
+  const reportPreviewFailure = (
+    stage: PDFPreviewFailureStage,
+    error: unknown
+  ) => {
+    const name =
+      error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
+        ? error.name
+        : "UnknownError";
+    const status =
+      error instanceof NotegicAPIError
+        ? error.unWrap.status
+        : typeof error === "object" &&
+            error !== null &&
+            "status" in error &&
+            typeof error.status === "number" &&
+            Number.isInteger(error.status)
+          ? error.status
+          : undefined;
+    const failure = {
+      stage,
+      name,
+      ...(status === undefined ? {} : { status }),
+    };
+
+    setPreviewFailure(failure);
+    setIsAvailable(false);
+    console.error(
+      `[PDF preview] ${stage} failed with ${name}${status === undefined ? "" : ` (HTTP ${status})`}`
+    );
+  };
 
   const renderAnnotations = (
     context: CanvasRenderingContext2D,
@@ -174,6 +222,7 @@ const MaterialPDFViewerContent = ({
     renderTaskRef.current?.cancel();
     renderTaskRef.current = null;
     setIsLoading(true);
+    let stage: PDFPreviewFailureStage = "page";
 
     try {
       const page = await pdfDocument.getPage(pageNumber);
@@ -183,19 +232,17 @@ const MaterialPDFViewerContent = ({
 
       const viewport = page.getViewport({ scale });
       const canvas = canvasRef.current;
+      stage = "canvas";
       const context = canvas.getContext("2d");
 
-      if (!context) {
-        setIsAvailable(false);
-
-        return;
-      }
+      if (!context) throw new Error("Canvas2DUnavailable");
 
       canvas.width = viewport.width;
       canvas.height = viewport.height;
       canvas.style.width = `${viewport.width}px`;
       canvas.style.height = `${viewport.height}px`;
 
+      stage = "render";
       const renderTask = page.render({
         canvas,
         canvasContext: context,
@@ -219,7 +266,7 @@ const MaterialPDFViewerContent = ({
       }
 
       if (renderVersion === renderVersionRef.current) {
-        setIsAvailable(false);
+        reportPreviewFailure(stage, error);
       }
     } finally {
       if (renderVersion === renderVersionRef.current) {
@@ -637,14 +684,37 @@ const MaterialPDFViewerContent = ({
     let isCancelled = false;
     setIsLoading(true);
     setIsAvailable(true);
+    setPreviewFailure(null);
     setPdfDocument(null);
     setPdfBytes(null);
     setTotalPages(0);
-    const loadingTask = pdfjs.getDocument({ url: contentURL });
+    let loadingTask: ReturnType<typeof pdfjs.getDocument> | undefined;
+    const controller = new AbortController();
 
     void (async () => {
+      let stage: PDFPreviewFailureStage = "document";
+
       try {
+        const url = new URL(contentURL);
+        const isRemoteURL =
+          url.protocol === "http:" || url.protocol === "https:";
+        if (isRemoteURL) {
+          const response = await requestRemote(contentURL, {
+            signal: controller.signal,
+          });
+          const source = new Uint8Array(await response.arrayBuffer());
+
+          if (isCancelled) return;
+
+          loadingTask = pdfjs.getDocument({ data: source });
+        } else {
+          if (isCancelled) return;
+
+          loadingTask = pdfjs.getDocument({ url: contentURL });
+        }
+
         const pdf = await loadingTask.promise;
+        stage = "data";
         const data = await pdf.getData();
 
         if (isCancelled) return;
@@ -654,8 +724,8 @@ const MaterialPDFViewerContent = ({
         setTotalPages(pdf.numPages);
 
         setCurrentPage(page => Math.min(page, pdf.numPages));
-      } catch {
-        if (!isCancelled) setIsAvailable(false);
+      } catch (error) {
+        if (!isCancelled) reportPreviewFailure(stage, error);
       } finally {
         if (!isCancelled) setIsLoading(false);
       }
@@ -663,9 +733,10 @@ const MaterialPDFViewerContent = ({
 
     return () => {
       isCancelled = true;
+      controller.abort();
       renderVersionRef.current += 1;
       renderTaskRef.current?.cancel();
-      void loadingTask.destroy();
+      void loadingTask?.destroy();
     };
   }, [contentURL]);
 
@@ -872,8 +943,28 @@ const MaterialPDFViewerContent = ({
           onWheel={event => event.stopPropagation()}
         >
           {!isAvailable && (
-            <div className="absolute inset-0 flex items-center justify-center text-sm text-neutral-100">
-              {t("workspace.viewer.failedPdfPreview")}
+            <div
+              role="alert"
+              data-pdf-error-stage={previewFailure?.stage}
+              data-pdf-error-name={previewFailure?.name}
+              data-pdf-error-status={previewFailure?.status}
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-neutral-100"
+            >
+              <p>{t("workspace.viewer.failedPdfPreview")}</p>
+              {previewFailure && (
+                <p
+                  data-testid="pdf-preview-diagnostic"
+                  className="max-w-[min(32rem,100%)] break-all text-xs text-neutral-400"
+                >
+                  {previewFailure.stage} · {previewFailure.name}
+                  {previewFailure.status === undefined
+                    ? ""
+                    : ` · HTTP ${previewFailure.status}`}
+                </p>
+              )}
+              <Button variant="outline" size="sm" onClick={file.onRefresh}>
+                {t("localDBRecovery.actions.retry")}
+              </Button>
             </div>
           )}
           <div className="w-max min-w-full min-h-full flex items-start justify-center">

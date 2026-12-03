@@ -4,7 +4,7 @@ import {
 } from "@packages/components/shadcn/sidebar";
 import type { ReactNode } from "react";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { WidgetProvider } from "../../../providers/WidgetProvider";
+import { WidgetProvider } from "@/providers/WidgetProvider";
 
 const DashboardLayout = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();

@@ -1,7 +1,5 @@
-import type {
-  ListNotificationsResponse,
-  Notification,
-} from "@packages/api/interfaces/notification.interface";
+import type { ListNotificationsResponse } from "@packages/api/interfaces/notification.interface";
+import type { Notification } from "@packages/api/interfaces/types/notification.type";
 import { getQueryClient } from "@packages/api/queryClient";
 import { queryKeys } from "@packages/api/queryKeys";
 import { Button } from "@packages/components/shadcn/button";
@@ -22,15 +20,15 @@ import {
   TableHeader,
   TableRow,
 } from "@packages/components/shadcn/table";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import type { InfiniteData } from "@tanstack/react-query";
 import { CircleAlertIcon, Loader2Icon, Trash2Icon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   useDeleteNotifications,
   useNotifications,
-} from "../../api/hooks/notification.hook";
-import { NotificationDetailPopover } from "../popovers/NotificationDetailPopover";
-import { useTranslation } from "@packages/hooks/useTranslation";
+} from "@/api/hooks/notification.hook";
+import { NotificationDetailPopover } from "@/components/popovers/NotificationDetailPopover";
 
 export const NotificationDialog = ({
   open,

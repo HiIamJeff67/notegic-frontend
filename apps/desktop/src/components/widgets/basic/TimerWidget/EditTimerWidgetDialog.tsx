@@ -4,11 +4,14 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import {
   EditWidgetDialog,
   EditWidgetDialogContentSkeleton,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { TimerSetting } from "./setting/timerSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { TimerSetting } from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
 
 const EditTimerWidgetDialogContent = lazy(
-  () => import("./EditTimerWidgetDialogContent")
+  () =>
+    import(
+      "@/components/widgets/basic/TimerWidget/EditTimerWidgetDialogContent"
+    )
 );
 
 interface EditTimerWidgetDialogProps {

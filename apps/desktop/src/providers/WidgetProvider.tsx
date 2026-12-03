@@ -6,8 +6,8 @@ import {
 } from "@packages/lib/storage/localStorage";
 import toast from "@packages/components/toast/toast";
 import { createContext, useCallback, useEffect, useRef } from "react";
-import { DashboardPreviewWidgets } from "../components/widgets/basic/basic";
-import { toWidget, Widget } from "../components/widgets/widget";
+import { DashboardPreviewWidgets } from "@/components/widgets/basic/basic";
+import { toWidget, Widget } from "@/components/widgets/widget";
 import { useTranslation } from "@packages/hooks/useTranslation";
 
 interface WidgetContextType {

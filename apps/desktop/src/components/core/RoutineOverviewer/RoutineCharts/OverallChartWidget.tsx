@@ -2,8 +2,8 @@ import { AccessControlPermission } from "@packages/api/interfaces/enums";
 import { useVisualizeMyTotalCount } from "@/api/hooks/station.hook";
 import { IntChart } from "@packages/components/charts";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { ChartWidgetFrame } from "./ChartWidgetFrame";
-import type { OverallChartType } from "./RoutineCharts";
+import { ChartWidgetFrame } from "@/components/core/RoutineOverviewer/RoutineCharts/ChartWidgetFrame";
+import type { OverallChartType } from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineCharts";
 
 interface OverallChartWidgetProps {
   chartType: OverallChartType;

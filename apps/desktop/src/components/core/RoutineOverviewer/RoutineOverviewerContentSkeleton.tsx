@@ -1,11 +1,11 @@
 import { Skeleton } from "@packages/components/shadcn/skeleton";
 import GridBackground from "@/components/backgrounds/GridBackground/GridBackground";
-import RoutineChartsSkeleton from "./RoutineCharts/RoutineChartsSkeleton";
-import RoutineScopeBarSkeleton from "./RoutineScopeBar/RoutineScopeBarSkeleton";
-import RoutineTableSkeleton from "./RoutineTable/RoutineTableSkeleton";
-import RoutineTaskRecordTableSkeleton from "./RoutineTaskRecordTable/RoutineTaskRecordTableSkeleton";
-import RoutineTaskTableSkeleton from "./RoutineTaskTable/RoutineTaskTableSkeleton";
-import TimeRailsSkeleton from "./TimeRails/TimeRailsSkeleton";
+import RoutineChartsSkeleton from "@/components/core/RoutineOverviewer/RoutineCharts/RoutineChartsSkeleton";
+import RoutineScopeBarSkeleton from "@/components/core/RoutineOverviewer/RoutineScopeBar/RoutineScopeBarSkeleton";
+import RoutineTableSkeleton from "@/components/core/RoutineOverviewer/RoutineTable/RoutineTableSkeleton";
+import RoutineTaskRecordTableSkeleton from "@/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTableSkeleton";
+import RoutineTaskTableSkeleton from "@/components/core/RoutineOverviewer/RoutineTaskTable/RoutineTaskTableSkeleton";
+import TimeRailsSkeleton from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsSkeleton";
 
 const RoutineOverviewerContentSkeleton = ({
   headerLeft = 0,

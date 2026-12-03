@@ -6,8 +6,8 @@ import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
   EditWidgetDialogSeparator,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { TimerSetting } from "./setting/timerSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { TimerSetting } from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
 
 interface EditTimerWidgetDialogContentProps {
   setting: TimerSetting;

@@ -6,7 +6,7 @@ import {
 } from "@packages/components/shadcn/dialog";
 import { Skeleton } from "@packages/components/shadcn/skeleton";
 import React, { CSSProperties, useEffect } from "react";
-import WrapPlaceholder from "../../holders/WrapPlaceholder";
+import WrapPlaceholder from "@/components/holders/WrapPlaceholder";
 
 interface EditWidgetDialogProps {
   open: boolean;

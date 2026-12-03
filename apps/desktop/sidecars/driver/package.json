@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
+    "@notegic/api": "*",
     "better-sqlite3": "^11.10.0",
     "drizzle-orm": "^0.45.2",
     "tsx": "^4.20.6"

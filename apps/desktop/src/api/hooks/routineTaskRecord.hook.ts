@@ -40,7 +40,7 @@ import {
   VisualizeMyRoutineTaskRecordScheduledAtCount,
   VisualizeMyRoutineTaskRecordStatusCount,
 } from "@/api/functions/routineTaskRecord.function";
-import { useVisualizeQuery } from "./visualize.hook";
+import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
 
 export const useVisualizeMyRoutineTaskRecordStatusCount = (
   request?: VisualizeMyRoutineTaskRecordStatusCountRequest,

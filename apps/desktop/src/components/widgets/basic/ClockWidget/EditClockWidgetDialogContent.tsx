@@ -14,10 +14,10 @@ import {
   EditWidgetDialogContent,
   EditWidgetDialogOption,
   EditWidgetDialogSeparator,
-} from "../../../dialogs/WidgetDialog/EditWidgetDialog";
-import { ClockStyles } from "./data/clockStyles";
-import { TimeZones } from "./data/timeZones";
-import { ClockSetting } from "./setting/clockSetting";
+} from "@/components/dialogs/WidgetDialog/EditWidgetDialog";
+import { ClockStyles } from "@/components/widgets/basic/ClockWidget/data/clockStyles";
+import { TimeZones } from "@/components/widgets/basic/ClockWidget/data/timeZones";
+import { ClockSetting } from "@/components/widgets/basic/ClockWidget/setting/clockSetting";
 
 interface EditClockWidgetDialogContentProps {
   setting: ClockSetting;

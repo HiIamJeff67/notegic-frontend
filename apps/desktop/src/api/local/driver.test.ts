@@ -1,4 +1,4 @@
-import { sidecarDriver } from "./driver";
+import { sidecarDriver } from "@/api/local/driver";
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {

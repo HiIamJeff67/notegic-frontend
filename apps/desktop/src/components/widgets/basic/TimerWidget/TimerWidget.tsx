@@ -3,10 +3,17 @@ import { clamp } from "@packages/lib/math/clamp";
 import { useEffect, useState } from "react";
 import { useAnyTypeState } from "@packages/hooks/useAnyTypeState";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import { WidgetProps } from "../../widget";
-import { getDefaultTimerData, TimerData, TimerRecord } from "./data/timerData";
-import EditTimerWidgetDialog from "./EditTimerWidgetDialog";
-import { getDefaultTimerSetting, TimerSetting } from "./setting/timerSetting";
+import { WidgetProps } from "@/components/widgets/widget";
+import {
+  getDefaultTimerData,
+  TimerData,
+  TimerRecord,
+} from "@/components/widgets/basic/TimerWidget/data/timerData";
+import EditTimerWidgetDialog from "@/components/widgets/basic/TimerWidget/EditTimerWidgetDialog";
+import {
+  getDefaultTimerSetting,
+  TimerSetting,
+} from "@/components/widgets/basic/TimerWidget/setting/timerSetting";
 
 const getDurationMs = (duration: TimerRecord["duration"]) => {
   return (

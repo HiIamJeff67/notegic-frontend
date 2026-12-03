@@ -11,8 +11,8 @@ const fixture = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { getQueryClient } from '@packages/api/queryClient';
-import { DesktopSessionProvider, useDesktopSession } from '../../src/providers/DesktopSessionProvider';
-import { getAccessToken } from '../../src/api/tokens/accessToken';
+import { DesktopSessionProvider, useDesktopSession } from '@/providers/DesktopSessionProvider';
+import { getAccessToken } from '@/api/tokens/accessToken';
 const query = getQueryClient();
 const session = (publicId, signedIn=true) => ({publicId,signedIn,accessToken:'access-fixture',name:publicId,displayName:publicId,email:'fixture@example.invalid'});
 window.emit = (id, signedIn=true) => window.listeners['native-session']({payload:session(id,signedIn)});

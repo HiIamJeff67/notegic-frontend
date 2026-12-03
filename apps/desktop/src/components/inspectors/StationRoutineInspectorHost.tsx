@@ -1,8 +1,8 @@
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import RoutineInspector from "./RoutineInspector";
-import RoutineTagInspector from "./RoutineTagInspector";
-import RoutineTaskInspector from "./RoutineTaskInspector";
-import StationInspector from "./StationInspector";
+import RoutineInspector from "@/components/inspectors/RoutineInspector";
+import RoutineTagInspector from "@/components/inspectors/RoutineTagInspector";
+import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
+import StationInspector from "@/components/inspectors/StationInspector";
 
 const StationRoutineInspectorHost = () => {
   const stationRoutineManager = useStationRoutine();
