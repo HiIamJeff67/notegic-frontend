@@ -1,5 +1,5 @@
-import { isPhase, type Phase } from "./phase";
-import { isResult, type Result } from "./result";
+import { isPhase, type Phase } from "@api/local/phase";
+import { isResult, type Result } from "@api/local/result";
 
 export const AllDiagnosticStages = [
   "worker-module-evaluated",

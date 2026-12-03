@@ -1,11 +1,11 @@
-import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
-import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
-import { NotegicError } from "@packages/api/exceptions/errors";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
-import { resources } from "@packages/i18n";
-import { tError } from "@packages/i18n/error";
+import { NotegicAPIError, NotegicException } from "@api/exceptions";
+import { FetchClientExceptions } from "@api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@api/exceptions/client/validation.exception";
+import { NotegicError } from "@api/exceptions/errors";
+import { NotegicFetchError } from "@api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
+import { resources } from "@i18n";
+import { tError } from "@i18n/error";
 import { createInstance } from "i18next";
 import { z } from "zod";
 
@@ -208,10 +208,10 @@ test.each([
   "ko",
 ])("localizes wrapped local storage errors and name conflicts in %s", async language => {
   const { NotegicLocalDatabaseError } = await import(
-    "@packages/api/exceptions/errors/localDatabase.error"
+    "@api/exceptions/errors/localDatabase.error"
   );
   const { LocalDatabaseClientExceptions } = await import(
-    "@packages/api/exceptions/client/localDatabase.exception"
+    "@api/exceptions/client/localDatabase.exception"
   );
   const i18n = createInstance();
   await i18n.init({ resources, lng: language, fallbackLng: false });

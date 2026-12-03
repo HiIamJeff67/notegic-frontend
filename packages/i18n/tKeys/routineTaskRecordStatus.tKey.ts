@@ -1,4 +1,4 @@
-import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
+import { RoutineTaskRecordStatus } from "@api/interfaces/enums";
 
 export const routineTaskRecordStatusTKeys = {
   [RoutineTaskRecordStatus.Waiting]: "workspace.status.waiting",

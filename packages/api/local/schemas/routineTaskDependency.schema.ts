@@ -5,7 +5,7 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
-import { RoutineTask } from "./routineTask.schema";
+import { RoutineTask } from "@api/local/schemas/routineTask.schema";
 
 export const RoutineTaskDependency = sqliteTable(
   "RoutineDependencyTable",

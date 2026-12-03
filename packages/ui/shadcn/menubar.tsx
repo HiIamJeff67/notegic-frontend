@@ -1,5 +1,5 @@
 import * as MenubarPrimitive from "@radix-ui/react-menubar";
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import { CheckIcon, ChevronRightIcon, CircleIcon } from "lucide-react";
 import * as React from "react";
 

@@ -1,5 +1,5 @@
 import * as LabelPrimitive from "@radix-ui/react-label";
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import * as React from "react";
 
 function Label({

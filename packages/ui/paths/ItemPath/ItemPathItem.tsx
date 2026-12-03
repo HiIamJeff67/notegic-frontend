@@ -1,24 +1,15 @@
-import {
-  BreadcrumbItem,
-  BreadcrumbSeparator,
-} from "@packages/components/shadcn/breadcrumb";
+import { BreadcrumbItem, BreadcrumbSeparator } from "@ui/shadcn/breadcrumb";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@packages/components/shadcn/dropdown-menu";
-import { tError } from "@packages/i18n/error";
-import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
-import {
-  BlockPackNode,
-  MaterialNode,
-} from "@packages/lib/shelf/itemNodes.type";
-import {
-  RootShelfNode,
-  SubShelfNode,
-} from "@packages/lib/shelf/shelfNodes.type";
-import toast from "@packages/components/toast/toast";
+} from "@ui/shadcn/dropdown-menu";
+import { tError } from "@i18n/error";
+import { compareEntityNames } from "@lib/comparisons/compareEntityNames";
+import { BlockPackNode, MaterialNode } from "@lib/shelf/itemNodes.type";
+import { RootShelfNode, SubShelfNode } from "@lib/shelf/shelfNodes.type";
+import toast from "@ui/toast/toast";
 
 import { ChevronRightIcon } from "lucide-react";
 import { useCallback } from "react";
@@ -27,9 +18,9 @@ import {
   BlockPackIcon,
   MaterialIcon,
   SubShelfIcon,
-} from "@packages/components/icons/WorkspaceEntityIcons";
+} from "@ui/icons/WorkspaceEntityIcons";
 
-import { useTranslation } from "@packages/hooks/useTranslation";
+import { useTranslation } from "@hooks/useTranslation";
 
 export interface ItemPathActions {
   onOpenBlockPack: (node: BlockPackNode) => void;

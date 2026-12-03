@@ -1,7 +1,7 @@
 import {
   getCrossOriginIsolationHeaders,
   requiresCrossOriginIsolation,
-} from "@packages/lib/browser/crossOriginIsolation";
+} from "@lib/browser/crossOriginIsolation";
 
 test.each([
   ["/document", "/", false],

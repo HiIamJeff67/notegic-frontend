@@ -1,7 +1,4 @@
-import {
-  createBandScale,
-  createLinearScale,
-} from "@packages/components/charts/scale";
+import { createBandScale, createLinearScale } from "@ui/charts/scale";
 
 describe("createLinearScale", () => {
   test("should map values from domain to range", () => {

@@ -1,5 +1,5 @@
-import { Button } from "@packages/components/shadcn/button";
-import { cn } from "@packages/lib/classname/cn";
+import { Button } from "@ui/shadcn/button";
+import { cn } from "@lib/classname/cn";
 
 interface MonthlyDayPickerProps {
   value: {

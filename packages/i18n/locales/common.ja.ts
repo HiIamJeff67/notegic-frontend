@@ -1,4 +1,4 @@
-import { CommonTranslation } from "./common.type";
+import { CommonTranslation } from "@i18n/locales/common.type";
 
 export const JapaneseCommonTranslation: CommonTranslation = {
   syntax: {
@@ -82,6 +82,7 @@ export const JapaneseCommonTranslation: CommonTranslation = {
       "操作を完了できません。しばらくしてから再度お試しください。",
     nameRequired: "名前またはタイトルを入力してください。",
     nameTooLong: "名前またはタイトルは128文字以内にしてください。",
+    shelfName: 'シェルフ名には / \\ : * ? " < > | を使用できません。',
     description: "説明は1024文字以内にしてください。",
     backgroundUrl:
       "有効な背景画像URLを入力してください。例：https://example.com/image.jpg",

@@ -1,65 +1,48 @@
 import { getApolloContext } from "@apollo/client/react";
-import { NotegicAPIError } from "@packages/api/exceptions";
 import type {
   CreateBlockPackRequest,
-  CreateBlockPackResponse,
-} from "@packages/api/interfaces/blockPack.interface";
+  DeleteMyBlockPackByIdRequest,
+  UpdateMyBlockPackByIdRequest,
+} from "@api/interfaces/blockPack.interface";
 import {
   CreateBlockPackRequestSchema,
-  type DeleteMyBlockPackByIdRequest,
   DeleteMyBlockPackByIdRequestSchema,
-  type DeleteMyBlockPackByIdResponse,
-  type UpdateMyBlockPackByIdRequest,
   UpdateMyBlockPackByIdRequestSchema,
-  type UpdateMyBlockPackByIdResponse,
-} from "@packages/api/interfaces/blockPack.interface";
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+} from "@api/interfaces/blockPack.interface";
+import { ItemType } from "@api/interfaces/enums/itemType.enum";
 import type {
   CreateMyMaterialRequest,
-  CreateMyMaterialResponse,
   DeleteMyMaterialByIdRequest,
-  DeleteMyMaterialByIdResponse,
   UpdateMyMaterialByIdRequest,
-  UpdateMyMaterialByIdResponse,
-} from "@packages/api/interfaces/material.interface";
+} from "@api/interfaces/material.interface";
 import {
   CreateMyMaterialRequestSchema,
   DeleteMyMaterialByIdRequestSchema,
   UpdateMyMaterialByIdRequestSchema,
-} from "@packages/api/interfaces/material.interface";
-import {
-  mutationFnCreateBlockPack,
-  mutationFnDeleteMyBlockPackById,
-  mutationFnUpdateMyBlockPackById,
-} from "@packages/api/invokers/blockPack.invoker";
-import {
-  mutationFnCreateMyMaterial,
-  mutationFnDeleteMyMaterialById,
-  mutationFnUpdateMyMaterialById,
-} from "@packages/api/invokers/material.invoker";
-import type { Client } from "@packages/api/local/client";
-import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
-import { ItemRepository } from "@packages/api/local/repositories/item.repository";
-import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
-import { parse } from "@packages/api/validation";
+} from "@api/interfaces/material.interface";
+import type { Client } from "@api/local/client";
+import { ItemRepository } from "@api/local/repositories/item.repository";
+import { getQueryClient } from "@api/queryClient";
+import { queryKeys } from "@api/queryKeys";
+import { parse } from "@api/validation";
 import { useMutation } from "@tanstack/react-query";
 import { useContext } from "react";
 import {
   refreshSearchFields,
   shelfSearchFields,
-} from "./graphql/policies/searchQueryFields.policy";
+} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const useCreateMyMaterial = (
   client: Client,
   ownerPublicId: string,
-  func: (request: CreateMyMaterialRequest) => Promise<CreateMyMaterialResponse>,
-  onCommitted?: (id: string, request: CreateMyMaterialRequest) => void
+  onCommitted?: (id: string, request: CreateMyMaterialRequest) => void,
+  synchronizeTransactions?: () => void
 ) =>
   useMutation({
     mutationFn: async (input: CreateMyMaterialRequest) => {
       const request = parse(CreateMyMaterialRequestSchema, input);
       const id = request.body.id ?? crypto.randomUUID();
-      const committed = await ItemRepository.CreateOne(client, {
+      const local = await ItemRepository.CreateOne(client, {
         id,
         name: request.body.name,
         rootShelfId: request.affected.rootShelfId,
@@ -67,318 +50,180 @@ export const useCreateMyMaterial = (
         ownerPublicId,
         type: ItemType.Material,
       });
-      onCommitted?.(id, request);
+      const committedRequest = { ...request, body: { ...request.body, id } };
 
-      try {
-        const response = await mutationFnCreateMyMaterial(
-          { ...request, body: { ...request.body, id } },
-          func
-        );
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(id, committedRequest);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
     },
   });
 
 export const useUpdateMyMaterialById = (
   client: Client,
   ownerPublicId: string,
-  func: (
-    request: UpdateMyMaterialByIdRequest
-  ) => Promise<UpdateMyMaterialByIdResponse>,
-  onCommitted?: (id: string, request: UpdateMyMaterialByIdRequest) => void
+  onCommitted?: (id: string, request: UpdateMyMaterialByIdRequest) => void,
+  synchronizeTransactions?: () => void
 ) =>
   useMutation({
     mutationFn: async (input: UpdateMyMaterialByIdRequest) => {
       const request = parse(UpdateMyMaterialByIdRequestSchema, input);
       const name = request.body.values.name;
-      const rootShelfId = request.affected.rootShelfId;
-
-      if (name === undefined || rootShelfId === undefined) {
-        return {
-          local: undefined,
-          response: await mutationFnUpdateMyMaterialById(request, func),
-        };
+      if (name === undefined || request.affected.rootShelfId === undefined) {
+        throw new Error("Material name and root shelf are required.");
       }
 
-      const committed = await ItemRepository.UpdateOne(client, {
+      const local = await ItemRepository.UpdateOne(client, {
         id: request.body.materialId,
         name,
-        rootShelfId,
+        rootShelfId: request.affected.rootShelfId,
         ownerPublicId,
       });
-      onCommitted?.(committed.id, request);
 
-      try {
-        const response = await mutationFnUpdateMyMaterialById(request, func);
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(local.id, request);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
     },
   });
 
 export const useDeleteMyMaterialById = (
   client: Client,
   ownerPublicId: string,
-  func: (
-    request: DeleteMyMaterialByIdRequest
-  ) => Promise<DeleteMyMaterialByIdResponse>,
-  onCommitted?: (id: string, request: DeleteMyMaterialByIdRequest) => void
+  onCommitted?: (id: string, request: DeleteMyMaterialByIdRequest) => void,
+  synchronizeTransactions?: () => void
 ) => {
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
     mutationFn: async (input: DeleteMyMaterialByIdRequest) => {
       const request = parse(DeleteMyMaterialByIdRequestSchema, input);
-      const committed = await ItemRepository.DeleteOne(client, {
+      const local = await ItemRepository.DeleteOne(client, {
         id: request.body.materialId,
         rootShelfId: request.affected.rootShelfId,
         ownerPublicId,
       });
-      onCommitted?.(committed.id, request);
 
-      try {
-        const response = await mutationFnDeleteMyMaterialById(request, func);
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(local.id, request);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
     },
-    onSuccess: () => refreshSearchFields(apollo, shelfSearchFields),
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
 };
 
 export const useCreateBlockPack = (
   client: Client,
   ownerPublicId: string,
-  func: (request: CreateBlockPackRequest) => Promise<CreateBlockPackResponse>,
-  onCommitted?: (id: string, request: CreateBlockPackRequest) => void
+  onCommitted?: (id: string, request: CreateBlockPackRequest) => void,
+  synchronizeTransactions?: () => void
 ) =>
   useMutation({
     mutationFn: async (input: CreateBlockPackRequest) => {
       const request = parse(CreateBlockPackRequestSchema, input);
       const id = request.body.id ?? crypto.randomUUID();
-      const committed = await ItemRepository.CreateOne(client, {
+      const local = await ItemRepository.CreateOne(client, {
         id,
         name: request.body.name,
         rootShelfId: request.affected.rootShelfId,
         parentSubShelfId: request.body.parentSubShelfId,
         ownerPublicId,
         type: ItemType.BlockPack,
+        blockPack: {
+          icon: request.body.icon,
+          headerBackgroundURL: request.body.headerBackgroundURL,
+        },
       });
-      onCommitted?.(id, request);
+      const committedRequest = { ...request, body: { ...request.body, id } };
 
-      try {
-        const response = await mutationFnCreateBlockPack(
-          { ...request, body: { ...request.body, id } },
-          func
-        );
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(id, committedRequest);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.blockPack.all(),
+      });
     },
   });
 
 export const useUpdateMyBlockPackById = (
   client: Client,
   ownerPublicId: string,
-  func: (
-    request: UpdateMyBlockPackByIdRequest
-  ) => Promise<UpdateMyBlockPackByIdResponse>,
-  onCommitted?: (id: string, request: UpdateMyBlockPackByIdRequest) => void
+  onCommitted?: (id: string, request: UpdateMyBlockPackByIdRequest) => void,
+  synchronizeTransactions?: () => void
 ) =>
   useMutation({
     mutationFn: async (input: UpdateMyBlockPackByIdRequest) => {
       const request = parse(UpdateMyBlockPackByIdRequestSchema, input);
       const name = request.body.values.name;
-      const rootShelfId = request.affected.rootShelfId;
-
-      if (name === undefined || rootShelfId === undefined) {
-        return {
-          local: undefined,
-          response: await mutationFnUpdateMyBlockPackById(request, func),
-        };
+      if (name === undefined || request.affected.rootShelfId === undefined) {
+        throw new Error("BlockPack name and root shelf are required.");
       }
 
-      const committed = await ItemRepository.UpdateOne(client, {
+      const local = await ItemRepository.UpdateOne(client, {
         id: request.body.blockPackId,
         name,
-        rootShelfId,
+        rootShelfId: request.affected.rootShelfId,
         ownerPublicId,
       });
-      onCommitted?.(committed.id, request);
 
-      try {
-        const response = await mutationFnUpdateMyBlockPackById(request, func);
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(local.id, request);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.blockPack.all(),
+      });
     },
   });
 
 export const useDeleteMyBlockPackById = (
   client: Client,
   ownerPublicId: string,
-  func: (
-    request: DeleteMyBlockPackByIdRequest
-  ) => Promise<DeleteMyBlockPackByIdResponse>,
-  onCommitted?: (id: string, request: DeleteMyBlockPackByIdRequest) => void
+  onCommitted?: (id: string, request: DeleteMyBlockPackByIdRequest) => void,
+  synchronizeTransactions?: () => void
 ) => {
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
     mutationFn: async (input: DeleteMyBlockPackByIdRequest) => {
       const request = parse(DeleteMyBlockPackByIdRequestSchema, input);
-      const committed = await ItemRepository.DeleteOne(client, {
+      const local = await ItemRepository.DeleteOne(client, {
         id: request.body.blockPackId,
         rootShelfId: request.affected.rootShelfId,
         ownerPublicId,
       });
-      onCommitted?.(committed.id, request);
 
-      try {
-        const response = await mutationFnDeleteMyBlockPackById(request, func);
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status: response.success
-            ? OutboxStatus.accepted
-            : OutboxStatus.unplaced,
-          ...(typeof response.exception?.message === "string"
-            ? { lastError: response.exception.message }
-            : {}),
-        });
+      onCommitted?.(local.id, request);
+      synchronizeTransactions?.();
 
-        return { local: committed, response };
-      } catch (error) {
-        await OutboxRepository.Settle(client, {
-          sequence: committed.sequence,
-          status:
-            error instanceof NotegicAPIError &&
-            error.unWrap.status >= 400 &&
-            error.unWrap.status < 500 &&
-            error.unWrap.status !== 429
-              ? OutboxStatus.rejected
-              : OutboxStatus.unplaced,
-          ...(error instanceof Error ? { lastError: error.message } : {}),
-        });
-
-        throw error;
-      }
+      return { local };
     },
-    onSuccess: () => refreshSearchFields(apollo, shelfSearchFields),
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.blockPack.all(),
+      });
+      refreshSearchFields(apollo, shelfSearchFields);
+    },
   });
 };

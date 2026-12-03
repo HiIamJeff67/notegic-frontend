@@ -1,9 +1,9 @@
-import type { Client } from "@packages/api/local/client";
-import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import type { Client } from "@api/local/client";
+import { NotegicAPIError, NotegicException } from "@api/exceptions";
 import type {
   UpdateRoutineTaskGraphByRoutineIdRequest,
   UpdateRoutineTaskGraphByRoutineIdResponse,
-} from "@packages/api/interfaces/routineTaskDependency.interface";
+} from "@api/interfaces/routineTaskDependency.interface";
 import {
   Routine,
   RoutinesToTasks,
@@ -11,7 +11,7 @@ import {
   RoutineTaskDependency,
   RoutineTaskDependencyGraphDraft,
   Transaction,
-} from "@packages/api/local/schemas";
+} from "@api/local/schemas";
 import { eq, inArray, or, sql } from "drizzle-orm";
 
 export class RoutineTaskGraphRepository {

@@ -1,4 +1,4 @@
-import { searchPaginationPolicy } from "./searchPagination.policy";
+import { searchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
 
 export const searchItemsPolicy = searchPaginationPolicy;
 

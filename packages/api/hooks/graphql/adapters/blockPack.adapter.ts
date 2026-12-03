@@ -1,18 +1,16 @@
 import {
   SearchBlockPackInput,
   SearchBlockPacksQuery,
-} from "@packages/api/graphql/generated/graphql";
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import {
-  BlockPack,
-  SubShelf,
-  User,
-  UsersToShelves,
-} from "@packages/api/local/schemas";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+} from "@api/graphql/generated/graphql";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import { BlockPack, SubShelf, User, UsersToShelves } from "@api/local/schemas";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import type { UUID } from "crypto";
 import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchBlockPacksLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

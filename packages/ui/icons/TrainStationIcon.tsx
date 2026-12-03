@@ -1,4 +1,4 @@
-import type { IconProps } from "./iconProps.type";
+import type { IconProps } from "@ui/icons/iconProps.type";
 
 const TrainStationIcon = ({
   size = 24,

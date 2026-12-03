@@ -23,29 +23,17 @@ import {
   queryFnVisualizeMyRoutineScheduledEndAtCount,
   queryFnVisualizeMyRoutineScheduledStartAtCount,
   queryFnVisualizeMyRoutineStatusCount,
-} from "@packages/api/invokers/routine.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/routine.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { useContext } from "react";
 import {
   refreshSearchFields,
   routineSearchFields,
-} from "./graphql/policies/searchQueryFields.policy";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
-
-const invalidateRoutines = () => {
-  void getQueryClient().invalidateQueries({
-    queryKey: queryKeys.routine.all(),
-  });
-};
+} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const useVisualizeMyRoutineStatusCount = (
   func: Parameters<typeof queryFnVisualizeMyRoutineStatusCount>[1],
@@ -61,7 +49,9 @@ export const useVisualizeMyRoutineStatusCount = (
         request as Parameters<typeof queryFnVisualizeMyRoutineStatusCount>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutinePeriodCount = (
@@ -78,7 +68,9 @@ export const useVisualizeMyRoutinePeriodCount = (
         request as Parameters<typeof queryFnVisualizeMyRoutinePeriodCount>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineScheduledStartAtCount = (
@@ -100,7 +92,9 @@ export const useVisualizeMyRoutineScheduledStartAtCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineScheduledEndAtCount = (
@@ -122,7 +116,9 @@ export const useVisualizeMyRoutineScheduledEndAtCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutineById = (
@@ -140,7 +136,9 @@ export const useGetMyRoutineById = (
         request as Parameters<typeof queryFnGetMyRoutineById>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutinesByStationId = (
@@ -158,7 +156,9 @@ export const useGetMyRoutinesByStationId = (
         request as Parameters<typeof queryFnGetMyRoutinesByStationId>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutinesByTimeRange = (
@@ -178,7 +178,9 @@ export const useGetMyRoutinesByTimeRange = (
         request as Parameters<typeof queryFnGetMyRoutinesByTimeRange>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useCreateRoutineByStationId = (
@@ -188,7 +190,11 @@ export const useCreateRoutineByStationId = (
     mutationFn: (
       request: Parameters<typeof mutationFnCreateRoutineByStationId>[0]
     ) => mutationFnCreateRoutineByStationId(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useCreateRoutinesByStationIds = (
@@ -198,7 +204,11 @@ export const useCreateRoutinesByStationIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnCreateRoutinesByStationIds>[0]
     ) => mutationFnCreateRoutinesByStationIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useUpdateMyRoutineById = (
@@ -208,7 +218,11 @@ export const useUpdateMyRoutineById = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyRoutineById>[0]
     ) => mutationFnUpdateMyRoutineById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useUpdateMyRoutinesByIds = (
@@ -218,7 +232,11 @@ export const useUpdateMyRoutinesByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyRoutinesByIds>[0]
     ) => mutationFnUpdateMyRoutinesByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineTagById = (
@@ -227,7 +245,11 @@ export const useLinkRoutineTagById = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnLinkRoutineTagById>[0]) =>
       mutationFnLinkRoutineTagById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineTagsByIds = (
@@ -237,7 +259,11 @@ export const useLinkRoutineTagsByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnLinkRoutineTagsByIds>[0]
     ) => mutationFnLinkRoutineTagsByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineTaskById = (
@@ -247,7 +273,11 @@ export const useLinkRoutineTaskById = (
     mutationFn: (
       request: Parameters<typeof mutationFnLinkRoutineTaskById>[0]
     ) => mutationFnLinkRoutineTaskById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineTasksByIds = (
@@ -257,7 +287,11 @@ export const useLinkRoutineTasksByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnLinkRoutineTasksByIds>[0]
     ) => mutationFnLinkRoutineTasksByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineItemById = (
@@ -267,7 +301,11 @@ export const useLinkRoutineItemById = (
     mutationFn: (
       request: Parameters<typeof mutationFnLinkRoutineItemById>[0]
     ) => mutationFnLinkRoutineItemById(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useLinkRoutineItemsByIds = (
@@ -277,7 +315,11 @@ export const useLinkRoutineItemsByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnLinkRoutineItemsByIds>[0]
     ) => mutationFnLinkRoutineItemsByIds(request, func),
-    onSuccess: invalidateRoutines,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
+    },
   });
 
 export const useRestoreMyRoutineById = (
@@ -290,7 +332,9 @@ export const useRestoreMyRoutineById = (
       request: Parameters<typeof mutationFnRestoreMyRoutineById>[0]
     ) => mutationFnRestoreMyRoutineById(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -306,7 +350,9 @@ export const useRestoreMyRoutinesByIds = (
       request: Parameters<typeof mutationFnRestoreMyRoutinesByIds>[0]
     ) => mutationFnRestoreMyRoutinesByIds(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -322,7 +368,9 @@ export const useDeleteMyRoutineById = (
       request: Parameters<typeof mutationFnDeleteMyRoutineById>[0]
     ) => mutationFnDeleteMyRoutineById(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -338,7 +386,9 @@ export const useDeleteMyRoutinesByIds = (
       request: Parameters<typeof mutationFnDeleteMyRoutinesByIds>[0]
     ) => mutationFnDeleteMyRoutinesByIds(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -354,7 +404,9 @@ export const useHardDeleteMyRoutineById = (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineById>[0]
     ) => mutationFnHardDeleteMyRoutineById(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -370,7 +422,9 @@ export const useHardDeleteMyRoutinesByIds = (
       request: Parameters<typeof mutationFnHardDeleteMyRoutinesByIds>[0]
     ) => mutationFnHardDeleteMyRoutinesByIds(request, func),
     onSuccess: () => {
-      invalidateRoutines();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routine.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });

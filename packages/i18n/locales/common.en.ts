@@ -1,4 +1,4 @@
-import { CommonTranslation } from "./common.type";
+import { CommonTranslation } from "@i18n/locales/common.type";
 
 export const EnglishCommonTranslation: CommonTranslation = {
   syntax: {
@@ -80,6 +80,7 @@ export const EnglishCommonTranslation: CommonTranslation = {
     invalidResponse: "Unable to complete this action. Please try again later.",
     nameRequired: "Enter a name or title.",
     nameTooLong: "Name or title must be no more than 128 characters.",
+    shelfName: 'Shelf names cannot contain / \\ : * ? " < > |.',
     description: "Description must be no more than 1024 characters.",
     backgroundUrl:
       "Enter a valid background image URL, such as https://example.com/image.jpg.",

@@ -1,4 +1,4 @@
-import type { ServerTranslation } from "./server.type";
+import type { ServerTranslation } from "@i18n/locales/server.type";
 
 export const SimpleChineseServerTranslation = {
   error: {

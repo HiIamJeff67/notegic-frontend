@@ -1,5 +1,5 @@
-import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { ValidationClientException } from "@api/exceptions/client/validation.exception";
+import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
 import { z } from "zod";
 
 // Validate before transport, offline persistence or draft mutation.

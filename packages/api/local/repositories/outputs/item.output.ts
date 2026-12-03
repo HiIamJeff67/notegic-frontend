@@ -1,4 +1,4 @@
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import { ItemType } from "@api/interfaces/enums/itemType.enum";
 
 export type ItemRecord = {
   id: string;

@@ -1,4 +1,4 @@
-import { Spinner } from "@packages/components/shadcn/spinner";
+import { Spinner } from "@ui/shadcn/spinner";
 
 interface InspectorLoadingCoverProps {
   label: string;

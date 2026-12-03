@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Routine } from "./routine.schema";
-import { RoutineTask } from "./routineTask.schema";
+import { Routine } from "@api/local/schemas/routine.schema";
+import { RoutineTask } from "@api/local/schemas/routineTask.schema";
 
 export const RoutinesToTasks = sqliteTable(
   "RoutinesToTasksTable",

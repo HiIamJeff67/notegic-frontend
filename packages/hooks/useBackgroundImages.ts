@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { BackgroundImagesContext } from "./providers/BackgroundImagesProvider";
+import { BackgroundImagesContext } from "@hooks/providers/BackgroundImagesProvider";
 
 export function useBackgroundImages() {
   const context = useContext(BackgroundImagesContext);

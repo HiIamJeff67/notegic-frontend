@@ -1,6 +1,6 @@
-import type { ToastPosition } from "@packages/components/toast/toast";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { cn } from "@packages/lib/classname/cn";
+import type { ToastPosition } from "@ui/toast/toast";
+import { useTranslation } from "@hooks/useTranslation";
+import { cn } from "@lib/classname/cn";
 import { CircleCheck, Info, OctagonX, TriangleAlert } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import {
@@ -14,7 +14,7 @@ import {
   ToastViewport,
   toastManager,
   useToastManager,
-} from "./toast";
+} from "@ui/shadcn/toast";
 
 const iconByType = {
   success: CircleCheck,

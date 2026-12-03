@@ -1,4 +1,4 @@
-import { useNetwork } from "@packages/hooks/useNetwork";
+import { useNetwork } from "@hooks/useNetwork";
 import { renderToString } from "react-dom/server";
 
 const Probe = () => <span>{String(useNetwork().isOnline)}</span>;

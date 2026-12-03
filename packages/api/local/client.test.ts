@@ -1,6 +1,6 @@
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
 import { sql } from "drizzle-orm";
-import { connectDefaultClient, defaultClient } from "./client";
+import { connectDefaultClient, defaultClient } from "@api/local/client";
 
 describe("defaultClient", () => {
   it("forwards sql after the app connects a driver", async () => {

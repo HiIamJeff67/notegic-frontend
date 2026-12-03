@@ -1,5 +1,5 @@
-import { RealtimePermissionSchema } from "@packages/api/interfaces/enums";
-import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
+import { RealtimePermissionSchema } from "@api/interfaces/enums";
+import { RealtimeProtocolVersion } from "@api/websocket/version";
 import type { z } from "zod";
 
 export type RealtimeConnectionTicket = {

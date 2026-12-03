@@ -1,4 +1,4 @@
-import { parseRealtimeErrorFrame } from "@packages/api/websocket/types/frames/error.frame";
+import { parseRealtimeErrorFrame } from "@api/websocket/types/frames/error.frame";
 
 describe("parseRealtimeErrorFrame", () => {
   it.each([

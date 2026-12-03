@@ -3,15 +3,12 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@packages/api/*": ["../api/*"],
-      "@packages/components/*": ["./*"],
-      "@packages/hooks/*": ["../hooks/*"],
-      "@packages/i18n": ["../i18n/index.ts"],
-      "@packages/i18n/*": ["../i18n/*"],
-      "@packages/lib/*": ["../lib/*"],
-      "@packages/styles/*": ["./styles/*"],
-      "@packages/types/*": ["../lib/types/*"],
-      "@packages/reducers/*": ["../lib/reducers/*"]
+      "@api/*": ["../api/*"],
+      "@hooks/*": ["../hooks/*"],
+      "@i18n": ["../i18n/index.ts"],
+      "@i18n/*": ["../i18n/*"],
+      "@lib/*": ["../lib/*"],
+      "@ui/*": ["./*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

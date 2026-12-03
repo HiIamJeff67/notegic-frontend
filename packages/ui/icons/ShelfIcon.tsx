@@ -1,4 +1,4 @@
-import type { IconProps } from "./iconProps.type";
+import type { IconProps } from "@ui/icons/iconProps.type";
 
 const ShelfIcon = ({ size = 24, className = "", ...props }: IconProps) => {
   return (

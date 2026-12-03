@@ -1,4 +1,4 @@
-import type { OutboxStatus } from "../inputs/outbox.input";
+import type { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
 
 export type SettleOutboxOutput = {
   sequence: number;

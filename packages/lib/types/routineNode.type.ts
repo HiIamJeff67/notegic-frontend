@@ -1,7 +1,8 @@
-import { RoutinePeriod, RoutinePhase } from "@packages/api/interfaces/enums";
-import type { RoutineAdmissionState } from "@packages/api/interfaces/routine.interface";
+import { RoutinePeriod } from "@lib/types/routinePeriod.type";
+import { RoutinePhase } from "@lib/types/routinePhase.type";
+import type { RoutineAdmissionState } from "@lib/types/routineAdmission.type";
 import type { UUID } from "crypto";
-import type { RoutineTaskNode } from "./routineTaskNode.type";
+import type { RoutineTaskNode } from "@lib/types/routineTaskNode.type";
 
 export interface RoutineNode {
   id: UUID;

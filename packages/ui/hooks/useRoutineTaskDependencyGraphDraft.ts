@@ -2,7 +2,7 @@ import { useContext } from "react";
 import {
   RoutineTaskDependencyGraphDraftContext,
   type RoutineTaskDependencyGraphDraftContextType,
-} from "@packages/components/providers/RoutineTaskDependencyGraphDraftProvider";
+} from "@ui/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 
 export const useRoutineTaskDependencyGraphDraft =
   (): RoutineTaskDependencyGraphDraftContextType => {

@@ -1,4 +1,4 @@
-import type { ChartMargin } from "@packages/components/charts/chart.type";
+import type { ChartMargin } from "@ui/charts/chart.type";
 
 export const DEFAULT_CHART_MARGIN: ChartMargin = {
   top: 16,

@@ -1,22 +1,25 @@
 import {
   fromGraphQLSupportedIcon,
   toGraphQLSupportedIcon,
-} from "@packages/api/graphql/conversions";
+} from "@api/graphql/conversions";
 import {
   type SearchStationInput,
   type SearchStationsQuery,
   UserPlan,
   UserRole,
   UserStatus,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 import {
   AccessControlPermission,
   AllAccessControlPermissions,
-} from "@packages/api/interfaces/enums";
-import { Station, User, UsersToStations } from "@packages/api/local/schemas";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+} from "@api/interfaces/enums";
+import { Station, User, UsersToStations } from "@api/local/schemas";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import { and, eq, inArray } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchStationsLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

@@ -1,4 +1,4 @@
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import * as React from "react";
 
 const Table = React.forwardRef<

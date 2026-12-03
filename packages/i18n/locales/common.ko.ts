@@ -1,4 +1,4 @@
-import { CommonTranslation } from "./common.type";
+import { CommonTranslation } from "@i18n/locales/common.type";
 
 export const KoreanCommonTranslation: CommonTranslation = {
   syntax: {
@@ -80,6 +80,7 @@ export const KoreanCommonTranslation: CommonTranslation = {
     invalidResponse: "작업을 완료할 수 없습니다. 잠시 후 다시 시도하세요.",
     nameRequired: "이름 또는 제목을 입력하세요.",
     nameTooLong: "이름 또는 제목은 128자 이하여야 합니다.",
+    shelfName: '선반 이름에는 / \\ : * ? " < > | 문자를 사용할 수 없습니다.',
     description: "설명은 1024자 이하여야 합니다.",
     backgroundUrl:
       "올바른 배경 이미지 URL을 입력하세요. 예: https://example.com/image.jpg",

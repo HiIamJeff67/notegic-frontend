@@ -1,9 +1,9 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { isAuthenticationFailure } from "@packages/api/exceptions/auth.exception";
+import { NotegicAPIError } from "@api/exceptions";
+import { isAuthenticationFailure } from "@api/exceptions/auth.exception";
 import {
   RealtimePermission,
   RealtimePermissionSchema,
-} from "@packages/api/interfaces/enums";
+} from "@api/interfaces/enums";
 import {
   encodeRealtimeBinaryFrame,
   encodeRealtimePingFrame,
@@ -24,9 +24,12 @@ import {
   type RealtimeResourceEventFrame,
   type RealtimeRoutineTaskLifecycleFrame,
   type RealtimeSubscribedFrame,
-} from "@packages/api/websocket/types";
-import { APIURLPathDictionary } from "@packages/lib/url/api";
+} from "@api/websocket/types";
+import { APIURLPathDictionary } from "@lib/url/api";
 import type { z } from "zod";
+import type { RealtimeSocket } from "@api/websocket/socket";
+import { RealtimeSocketState } from "@api/websocket/types/socketState.type";
+import type { RealtimeTransport } from "@api/websocket/types/transport.type";
 
 export type RealtimeClientOptions = {
   getConnectionTicket: () => Promise<RealtimeConnectionTicket>;
@@ -58,13 +61,15 @@ export type RealtimeClientOptions = {
   onRoutineTaskLifecycle?: (frame: RealtimeRoutineTaskLifecycleFrame) => void;
   onAuthFailure?: () => void;
   onError?: (error: unknown) => void;
+  transport: RealtimeTransport;
 };
 
-const logRealtimeClient = (message: string, data?: Record<string, unknown>) => {
-  if (import.meta.env.DEV) {
-    console.debug(`[RealtimeClient] ${message}`, data ?? "");
-  }
-};
+type RealtimeClientEventHandlers = Partial<
+  Omit<
+    RealtimeClientOptions,
+    "getConnectionTicket" | "getBlockPackChannelTicket" | "transport"
+  >
+>;
 
 const REALTIME_RECONNECT_BASE_DELAY_MS = 1_000;
 const REALTIME_RECONNECT_MAX_DELAY_MS = 10_000;
@@ -82,7 +87,7 @@ const serverDetachedChannelCodes = new Set<RealtimeErrorFrame["code"]>([
 ]);
 
 export class RealtimeClient {
-  private socket: WebSocket | null = null;
+  private socket: RealtimeSocket | null = null;
   private reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;
   private shouldReconnect = false;
@@ -100,12 +105,19 @@ export class RealtimeClient {
   private readonly seenResourceEventIds = new Set<string>();
   private readonly seenResourceEventOrder: string[] = [];
   private readonly seenRoutineTaskLifecycleEventIds = new Set<string>();
+  private readonly eventHandlers = new Set<RealtimeClientEventHandlers>();
   private hasEstablishedConnection = false;
-  private readonly textEncoder = new TextEncoder();
 
   private static readonly MaxSeenResourceEvents = 2048;
 
   constructor(private readonly options: RealtimeClientOptions) {}
+
+  subscribe(handlers: RealtimeClientEventHandlers): () => void {
+    this.eventHandlers.add(handlers);
+    return () => {
+      void this.eventHandlers.delete(handlers);
+    };
+  }
 
   start() {
     if (this.socket !== null || this.shouldReconnect) return;
@@ -141,7 +153,7 @@ export class RealtimeClient {
       this.socket = null;
       socket.close(1000, "Realtime root client stopped.");
     }
-    this.options.onState?.("closed");
+    this.notify(handlers => handlers.onState?.("closed"));
   }
 
   registerBlockPackChannel(
@@ -152,13 +164,6 @@ export class RealtimeClient {
     if (existing) {
       const previousPermission = existing.permission;
       existing.permission = permission;
-      logRealtimeClient("register existing block pack channel", {
-        blockPackId,
-        permission,
-        previousPermission,
-        connectorChannelId: existing.connectorChannelId,
-        pendingRequestId: existing.pendingRequestId,
-      });
       if (
         existing.connectorChannelId !== null &&
         previousPermission !== permission
@@ -188,10 +193,6 @@ export class RealtimeClient {
       maximumBlockCount: null,
     };
     this.channels.set(blockPackId, channel);
-    logRealtimeClient("register block pack channel", {
-      blockPackId,
-      permission,
-    });
     void this.subscribeBlockPackChannel(channel);
   }
 
@@ -208,7 +209,6 @@ export class RealtimeClient {
       this.isSocketOpen()
     ) {
       this.sendControlFrame(
-        "unsubscribe",
         encodeRealtimeUnsubscribeFrame({
           requestId: this.createRequestId("unsubscribe"),
           connectorChannelId,
@@ -226,7 +226,9 @@ export class RealtimeClient {
     channel.pendingRequestId = null;
     channel.resyncRequired = false;
     this.channels.delete(blockPackId);
-    this.options.onChannelStatus?.(blockPackId, "unsubscribed");
+    this.notify(handlers =>
+      handlers.onChannelStatus?.(blockPackId, "unsubscribed")
+    );
   }
 
   resetBlockPackChannel(blockPackId: string) {
@@ -253,57 +255,21 @@ export class RealtimeClient {
     payload: Uint8Array
   ): boolean {
     const channel = this.channels.get(blockPackId);
-    if (!channel) {
-      logRealtimeClient("skip binary send: channel not registered", {
-        blockPackId,
-        type,
-        byteLength: payload.byteLength,
-      });
+    if (
+      !channel ||
+      channel.resyncRequired ||
+      channel.connectorChannelId === null
+    )
       return false;
-    }
-    if (channel.resyncRequired) {
-      logRealtimeClient("skip binary send: channel requires explicit resync", {
-        blockPackId,
-        type,
-        byteLength: payload.byteLength,
-      });
-      return false;
-    }
-    if (channel.connectorChannelId === null) {
-      logRealtimeClient("skip binary send: channel not subscribed", {
-        blockPackId,
-        type,
-        byteLength: payload.byteLength,
-      });
-      return false;
-    }
     const socket = this.socket;
-    if (socket === null || socket.readyState !== WebSocket.OPEN) {
-      logRealtimeClient("skip binary send: socket not open", {
-        blockPackId,
-        type,
-        byteLength: payload.byteLength,
-      });
+    if (socket === null || socket.readyState !== RealtimeSocketState.Open)
       return false;
-    }
     if (
       channel.permission === RealtimePermission.Read &&
       type === RealtimeBinaryFrameType.YjsDocument
-    ) {
-      logRealtimeClient("skip binary send: read-only channel", {
-        blockPackId,
-        type,
-        byteLength: payload.byteLength,
-      });
+    )
       return false;
-    }
 
-    logRealtimeClient("send binary frame", {
-      blockPackId,
-      connectorChannelId: channel.connectorChannelId,
-      type,
-      byteLength: payload.byteLength,
-    });
     const frame = encodeRealtimeBinaryFrame({
       type,
       connectorChannelId: channel.connectorChannelId,
@@ -319,17 +285,14 @@ export class RealtimeClient {
   }
 
   private async connect() {
-    if (
-      typeof WebSocket === "undefined" ||
-      !this.shouldReconnect ||
-      this.socket !== null
-    )
-      return;
+    if (!this.shouldReconnect || this.socket !== null) return;
 
     const connectionVersion = ++this.connectionVersion;
 
-    this.options.onState?.(
-      this.reconnectAttempt > 0 ? "reconnecting" : "connecting"
+    this.notify(handlers =>
+      handlers.onState?.(
+        this.reconnectAttempt > 0 ? "reconnecting" : "connecting"
+      )
     );
 
     try {
@@ -337,19 +300,15 @@ export class RealtimeClient {
       if (!this.shouldReconnect || connectionVersion !== this.connectionVersion)
         return;
 
-      const socket = new WebSocket(
+      const socket = this.options.transport(
         APIURLPathDictionary.realtime.webSocket(ticket.realtimeEndpoint),
         ticket.connectionTicket
       );
-      socket.binaryType = "arraybuffer";
       this.socket = socket;
 
       socket.onopen = () => {
         if (this.socket !== socket || !this.shouldReconnect) return;
-        logRealtimeClient("socket opened", {
-          reconnectAttempt: this.reconnectAttempt,
-        });
-        this.options.onState?.("open");
+        this.notify(handlers => handlers.onState?.("open"));
       };
 
       socket.onmessage = event => {
@@ -372,20 +331,20 @@ export class RealtimeClient {
 
       if (isAuthenticationFailure(error)) {
         this.stop();
-        this.options.onAuthFailure?.();
+        this.notify(handlers => handlers.onAuthFailure?.());
         return;
       }
       this.scheduleReconnect();
     }
   }
 
-  private reconnect(socket: WebSocket) {
+  private reconnect(socket: RealtimeSocket) {
     if (this.socket !== socket || !this.shouldReconnect) return;
 
     this.socket = null;
     this.clearHeartbeat();
     this.clearConnectorState();
-    if (socket.readyState < WebSocket.CLOSING) {
+    if (socket.readyState < RealtimeSocketState.Closing) {
       socket.close(1000, "Realtime connection replaced.");
     }
     this.scheduleReconnect();
@@ -414,16 +373,13 @@ export class RealtimeClient {
       this.reconnect(socket);
     }, REALTIME_HEARTBEAT_TIMEOUT_MS);
     try {
-      this.sendControlFrame(
-        "ping",
-        encodeRealtimePingFrame(this.heartbeatRequestId)
-      );
+      this.sendControlFrame(encodeRealtimePingFrame(this.heartbeatRequestId));
     } catch {
       this.reconnect(socket);
     }
   }
 
-  private async handleMessage(event: MessageEvent, socket: WebSocket) {
+  private async handleMessage(event: MessageEvent, socket: RealtimeSocket) {
     try {
       if (typeof event.data === "string") {
         this.handleControlMessage(event.data);
@@ -436,13 +392,9 @@ export class RealtimeClient {
           frame.connectorChannelId
         );
         if (blockPackId) {
-          logRealtimeClient("received binary frame", {
-            blockPackId,
-            connectorChannelId: frame.connectorChannelId,
-            type: frame.type,
-            byteLength: frame.payload.byteLength,
-          });
-          this.options.onChannelBinary?.(blockPackId, frame);
+          this.notify(handlers =>
+            handlers.onChannelBinary?.(blockPackId, frame)
+          );
         }
         return;
       }
@@ -455,12 +407,14 @@ export class RealtimeClient {
           frame.connectorChannelId
         );
         if (blockPackId) {
-          this.options.onChannelBinary?.(blockPackId, frame);
+          this.notify(handlers =>
+            handlers.onChannelBinary?.(blockPackId, frame)
+          );
         }
       }
     } catch (error) {
       if (this.socket !== socket || !this.shouldReconnect) return;
-      this.options.onError?.(error);
+      this.notify(handlers => handlers.onError?.(error));
     }
   }
 
@@ -470,16 +424,12 @@ export class RealtimeClient {
     switch (frame.type) {
       case "ready":
         if (this.hasEstablishedConnection) {
-          this.options.onReconnect?.(frame.connectionId);
+          this.notify(handlers => handlers.onReconnect?.(frame.connectionId));
         }
         this.hasEstablishedConnection = true;
         this.reconnectAttempt = 0;
-        logRealtimeClient("received ready frame", {
-          connectionId: frame.connectionId,
-          registeredChannels: this.channels.size,
-        });
-        this.options.onState?.("ready");
-        this.options.onReady?.(frame.connectionId);
+        this.notify(handlers => handlers.onState?.("ready"));
+        this.notify(handlers => handlers.onReady?.(frame.connectionId));
         this.clearHeartbeat();
         this.heartbeatInterval = setInterval(() => {
           this.ping();
@@ -504,7 +454,7 @@ export class RealtimeClient {
           this.heartbeatTimeout = null;
         }
         this.heartbeatRequestId = null;
-        this.options.onState?.("connected");
+        this.notify(handlers => handlers.onState?.("connected"));
         break;
       case "subscribed":
         this.handleSubscribed(frame);
@@ -513,17 +463,17 @@ export class RealtimeClient {
         this.handleResourceEvent(frame);
         break;
       case "notification":
-        this.options.onNotification?.(frame);
+        this.notify(handlers => handlers.onNotification?.(frame));
         break;
       case "routine-task-lifecycle":
         if (this.seenRoutineTaskLifecycleEventIds.has(frame.eventId)) break;
         this.seenRoutineTaskLifecycleEventIds.add(frame.eventId);
-        this.options.onRoutineTaskLifecycle?.(frame);
+        this.notify(handlers => handlers.onRoutineTaskLifecycle?.(frame));
         break;
       case "presence-joined":
       case "presence-left":
       case "presence-updated":
-        this.options.onPresence?.(frame.channelId, frame);
+        this.notify(handlers => handlers.onPresence?.(frame.channelId, frame));
         break;
       case "unsubscribed":
         this.channelByConnectorId.delete(frame.connectorChannelId);
@@ -540,38 +490,20 @@ export class RealtimeClient {
 
   private async subscribeBlockPackChannel(channel: RealtimeRegisteredChannel) {
     if (this.channelRetries.get(channel.blockPackId)?.timeout != null) return;
-    if (!this.isSocketOpen()) {
-      logRealtimeClient("delay subscribe: socket not open", {
-        blockPackId: channel.blockPackId,
-        permission: channel.permission,
-      });
+    if (
+      !this.isSocketOpen() ||
+      channel.resyncRequired ||
+      channel.pendingRequestId !== null ||
+      channel.connectorChannelId !== null
+    )
       return;
-    }
-    if (channel.resyncRequired) {
-      logRealtimeClient("skip subscribe: explicit resync required", {
-        blockPackId: channel.blockPackId,
-      });
-      return;
-    }
-    if (channel.pendingRequestId !== null) {
-      logRealtimeClient("skip subscribe: request already pending", {
-        blockPackId: channel.blockPackId,
-        pendingRequestId: channel.pendingRequestId,
-      });
-      return;
-    }
-    if (channel.connectorChannelId !== null) {
-      logRealtimeClient("skip subscribe: channel already subscribed", {
-        blockPackId: channel.blockPackId,
-        connectorChannelId: channel.connectorChannelId,
-      });
-      return;
-    }
 
     const socket = this.socket;
     const requestId = this.createRequestId("subscribe");
     channel.pendingRequestId = requestId;
-    this.options.onChannelStatus?.(channel.blockPackId, "ticketing");
+    this.notify(handlers =>
+      handlers.onChannelStatus?.(channel.blockPackId, "ticketing")
+    );
     try {
       const ticket = await this.options.getBlockPackChannelTicket(
         channel.blockPackId,
@@ -586,21 +518,17 @@ export class RealtimeClient {
       )
         return;
 
-      const requestedPermission = channel.permission;
       channel.permission = ticket.permission;
       channel.documentQuotaPolicyVersion = ticket.documentQuotaPolicyVersion;
       channel.maximumBlockCount = ticket.maximumBlockCount;
-      this.options.onChannelTicket?.(channel.blockPackId, ticket);
+      this.notify(handlers =>
+        handlers.onChannelTicket?.(channel.blockPackId, ticket)
+      );
       this.channelByRequestId.set(requestId, channel.blockPackId);
-      this.options.onChannelStatus?.(channel.blockPackId, "subscribing");
-      logRealtimeClient("send subscribe frame", {
-        blockPackId: channel.blockPackId,
-        requestId,
-        requestedPermission,
-        grantedPermission: channel.permission,
-      });
+      this.notify(handlers =>
+        handlers.onChannelStatus?.(channel.blockPackId, "subscribing")
+      );
       this.sendControlFrame(
-        "subscribe",
         encodeRealtimeSubscribeFrame({
           requestId,
           channelId: ticket.channelId,
@@ -622,7 +550,7 @@ export class RealtimeClient {
       this.channelByRequestId.delete(requestId);
       if (isAuthenticationFailure(error)) {
         this.stop();
-        this.options.onAuthFailure?.();
+        this.notify(handlers => handlers.onAuthFailure?.());
         return;
       }
       if (
@@ -631,13 +559,17 @@ export class RealtimeClient {
           error.unWrap.status >= 500 ||
           error.unWrap.status === 429)
       ) {
-        this.options.onChannelStatus?.(channel.blockPackId, "idle");
+        this.notify(handlers =>
+          handlers.onChannelStatus?.(channel.blockPackId, "idle")
+        );
         this.scheduleChannelRetry(channel);
         return;
       }
       this.clearChannelRetry(channel.blockPackId);
-      this.options.onChannelStatus?.(channel.blockPackId, "error");
-      this.options.onError?.(error);
+      this.notify(handlers =>
+        handlers.onChannelStatus?.(channel.blockPackId, "error")
+      );
+      this.notify(handlers => handlers.onError?.(error));
     }
   }
 
@@ -654,11 +586,6 @@ export class RealtimeClient {
       frame.requestId !== undefined &&
       channel.pendingRequestId !== frame.requestId
     ) {
-      logRealtimeClient("ignore stale subscribed frame", {
-        blockPackId,
-        requestId: frame.requestId,
-        pendingRequestId: channel.pendingRequestId,
-      });
       return;
     }
 
@@ -670,16 +597,17 @@ export class RealtimeClient {
     channel.connectorChannelId = frame.connectorChannelId;
     channel.ticketRetryCount = 0;
     this.channelByConnectorId.set(frame.connectorChannelId, blockPackId);
-    logRealtimeClient("received subscribed frame", {
-      blockPackId,
-      connectorChannelId: frame.connectorChannelId,
-      permission: channel.permission,
-    });
-    this.options.onChannelStatus?.(
-      blockPackId,
-      channel.permission === RealtimePermission.Read ? "readOnly" : "subscribed"
+    this.notify(handlers =>
+      handlers.onChannelStatus?.(
+        blockPackId,
+        channel.permission === RealtimePermission.Read
+          ? "readOnly"
+          : "subscribed"
+      )
     );
-    this.options.onChannelSubscribed?.(blockPackId, frame, channel.permission);
+    this.notify(handlers =>
+      handlers.onChannelSubscribed?.(blockPackId, frame, channel.permission)
+    );
   }
 
   private handleResourceEvent(frame: RealtimeResourceEventFrame) {
@@ -694,7 +622,7 @@ export class RealtimeClient {
       if (oldestEventId) this.seenResourceEventIds.delete(oldestEventId);
     }
 
-    this.options.onResourceEvent?.(frame);
+    this.notify(handlers => handlers.onResourceEvent?.(frame));
   }
 
   private handleServerError(frame: RealtimeErrorFrame) {
@@ -708,14 +636,8 @@ export class RealtimeClient {
         : undefined);
 
     if (!blockPackId) {
-      if (frame.code === "channel_not_found") {
-        logRealtimeClient("ignore channel_not_found for detached channel", {
-          connectorChannelId: frame.connectorChannelId,
-          requestId: frame.requestId,
-        });
-        return;
-      }
-      this.options.onError?.(frame);
+      if (frame.code === "channel_not_found") return;
+      this.notify(handlers => handlers.onError?.(frame));
       return;
     }
 
@@ -757,7 +679,9 @@ export class RealtimeClient {
         }
         channel.pendingRequestId = null;
         channel.ticketRetryCount = 1;
-        this.options.onChannelStatus?.(blockPackId, "ticketing");
+        this.notify(handlers =>
+          handlers.onChannelStatus?.(blockPackId, "ticketing")
+        );
         queueMicrotask(() => {
           void this.subscribeBlockPackChannel(channel);
         });
@@ -777,7 +701,7 @@ export class RealtimeClient {
         channel.connectorChannelId = null;
         channel.pendingRequestId = null;
       }
-      this.options.onChannelError?.(blockPackId, frame);
+      this.notify(handlers => handlers.onChannelError?.(blockPackId, frame));
       return;
     }
 
@@ -801,15 +725,15 @@ export class RealtimeClient {
     }
 
     if (canResubscribe && !channel.resyncRequired) {
-      this.options.onChannelStatus?.(blockPackId, "idle");
-      this.options.onChannelError?.(blockPackId, frame);
+      this.notify(handlers => handlers.onChannelStatus?.(blockPackId, "idle"));
+      this.notify(handlers => handlers.onChannelError?.(blockPackId, frame));
       this.scheduleChannelRetry(channel);
       return;
     }
 
     this.clearChannelRetry(blockPackId);
-    this.options.onChannelStatus?.(blockPackId, "error");
-    this.options.onChannelError?.(blockPackId, frame);
+    this.notify(handlers => handlers.onChannelStatus?.(blockPackId, "error"));
+    this.notify(handlers => handlers.onChannelError?.(blockPackId, frame));
   }
 
   private clearConnectorState() {
@@ -822,7 +746,9 @@ export class RealtimeClient {
       channel.connectorChannelId = null;
       channel.pendingRequestId = null;
       channel.ticketRetryCount = 0;
-      this.options.onChannelStatus?.(channel.blockPackId, "idle");
+      this.notify(handlers =>
+        handlers.onChannelStatus?.(channel.blockPackId, "idle")
+      );
     }
   }
 
@@ -855,7 +781,7 @@ export class RealtimeClient {
   private scheduleReconnect() {
     if (!this.shouldReconnect || this.reconnectTimeout !== null) return;
 
-    this.options.onState?.("reconnecting");
+    this.notify(handlers => handlers.onState?.("reconnecting"));
     const delay = Math.min(
       REALTIME_RECONNECT_BASE_DELAY_MS * 2 ** this.reconnectAttempt,
       REALTIME_RECONNECT_MAX_DELAY_MS
@@ -868,16 +794,17 @@ export class RealtimeClient {
   }
 
   private isSocketOpen() {
-    return this.socket?.readyState === WebSocket.OPEN;
+    return this.socket?.readyState === RealtimeSocketState.Open;
   }
 
-  private sendControlFrame(label: string, frame: Record<string, unknown>) {
+  private sendControlFrame(frame: Record<string, unknown>) {
     const payload = JSON.stringify(frame);
-    logRealtimeClient("send control frame", {
-      label,
-      byteLength: this.textEncoder.encode(payload).byteLength,
-    });
     this.socket?.send(payload);
+  }
+
+  private notify(handler: (handlers: RealtimeClientEventHandlers) => void) {
+    handler(this.options);
+    for (const handlers of this.eventHandlers) handler(handlers);
   }
 
   private createRequestId(prefix: string) {

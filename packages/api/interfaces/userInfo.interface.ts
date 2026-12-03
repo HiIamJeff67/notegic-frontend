@@ -1,11 +1,11 @@
-import { Country, UserGender } from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
-import { UserInfoSchema } from "@packages/api/interfaces/types/user.type";
+import { Country, UserGender } from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { UserInfoSchema } from "@api/interfaces/types/user.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "./context.interface";
+} from "@api/interfaces/context.interface";
 
 /* ============================== GetMyInfo ============================== */
 

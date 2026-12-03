@@ -1,9 +1,7 @@
 import type { PartialBlock } from "@blocknote/core";
-import {
-  AccessControlPermission,
-  SupportedIcon,
-} from "@packages/api/interfaces/enums";
-import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+import { AccessControlPermission } from "@lib/types/accessControlPermission.type";
+import type { SupportedIcon } from "@lib/types/supportedIcon.type";
+import { generateUUID } from "@lib/uuid/uuidv4.type";
 import type { UUID } from "crypto";
 
 export interface BlockPackMeta {

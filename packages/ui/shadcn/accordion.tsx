@@ -1,5 +1,5 @@
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 

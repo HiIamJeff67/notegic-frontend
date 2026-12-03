@@ -1,11 +1,11 @@
 import type { ApolloClient } from "@apollo/client";
-import { searchItemsPolicy } from "./searchItems.policy";
-import { searchPaginationPolicy } from "./searchPagination.policy";
-import { searchRootShelvesPolicy } from "./searchRootShelves.policy";
-import { searchRoutinesPolicy } from "./searchRoutines.policy";
-import { searchRoutineTagsPolicy } from "./searchRoutineTags.policy";
-import { searchRoutineTasksPolicy } from "./searchRoutineTasks.policy";
-import { searchStationsPolicy } from "./searchStations.policy";
+import { searchItemsPolicy } from "@api/hooks/graphql/policies/searchItems.policy";
+import { searchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
+import { searchRootShelvesPolicy } from "@api/hooks/graphql/policies/searchRootShelves.policy";
+import { searchRoutinesPolicy } from "@api/hooks/graphql/policies/searchRoutines.policy";
+import { searchRoutineTagsPolicy } from "@api/hooks/graphql/policies/searchRoutineTags.policy";
+import { searchRoutineTasksPolicy } from "@api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { searchStationsPolicy } from "@api/hooks/graphql/policies/searchStations.policy";
 
 export const searchQueryFieldPolicies = {
   searchRootShelves: searchRootShelvesPolicy,

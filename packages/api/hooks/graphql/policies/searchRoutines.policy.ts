@@ -1,11 +1,11 @@
 import type { FieldPolicy } from "@apollo/client";
-import type { SearchRoutineInput } from "@packages/api/graphql/generated/graphql";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+import type { SearchRoutineInput } from "@api/graphql/generated/graphql";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import {
   readSearchFieldInput,
   searchFieldKey,
   searchPaginationPolicy,
-} from "./searchPagination.policy";
+} from "@api/hooks/graphql/policies/searchPagination.policy";
 
 type SearchRoutineNode = {
   id: string;

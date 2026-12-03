@@ -1,9 +1,9 @@
 import {
   RoutineTaskPurpose,
   RoutineTaskPurposeByAction,
-} from "@packages/api/interfaces/enums";
-import type { CreateRoutineTaskByRoutineIdRequest } from "@packages/api/interfaces/routineTask.interface";
-import { Button } from "@packages/components/shadcn/button";
+} from "@api/interfaces/enums";
+import type { CreateRoutineTaskByRoutineIdRequest } from "@api/interfaces/routineTask.interface";
+import { Button } from "@ui/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -11,9 +11,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@packages/components/shadcn/dialog";
-import { Input } from "@packages/components/shadcn/input";
-import { Label } from "@packages/components/shadcn/label";
+} from "@ui/shadcn/dialog";
+import { Input } from "@ui/shadcn/input";
+import { Label } from "@ui/shadcn/label";
 import {
   Select,
   SelectContent,
@@ -23,11 +23,11 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@packages/components/shadcn/select";
-import { Spinner } from "@packages/components/shadcn/spinner";
-import { tError } from "@packages/i18n/error";
-import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
-import toast from "@packages/components/toast/toast";
+} from "@ui/shadcn/select";
+import { Spinner } from "@ui/shadcn/spinner";
+import { tError } from "@i18n/error";
+import { routineTaskPurposeTKeys } from "@i18n/tKeys/routineTaskPurpose.tKey";
+import toast from "@ui/toast/toast";
 import type { UUID } from "crypto";
 import { ChevronDownIcon, ChevronUpIcon } from "lucide-react";
 import {
@@ -38,7 +38,7 @@ import {
   useState,
 } from "react";
 
-import { useTranslation } from "@packages/hooks/useTranslation";
+import { useTranslation } from "@hooks/useTranslation";
 export interface RoutineTaskPayloadEditorProps {
   isOpen: boolean;
   purpose: RoutineTaskPurpose;
@@ -46,7 +46,7 @@ export interface RoutineTaskPayloadEditorProps {
   onClose: () => void;
   onConfirm: (payload: string) => void;
 }
-import CreateRoutineTaskDialogSkeleton from "./CreateRoutineTaskDialogSkeleton";
+import CreateRoutineTaskDialogSkeleton from "@ui/dialogs/CreateRoutineTaskDialog/CreateRoutineTaskDialogSkeleton";
 
 export interface CreateRoutineTaskDialogProps {
   isOpen: boolean;

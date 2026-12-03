@@ -1,8 +1,8 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { FetchClientExceptions } from "@packages/api/exceptions/client/fetch.exception";
-import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NotegicAPIError } from "@api/exceptions";
+import { FetchClientExceptions } from "@api/exceptions/client/fetch.exception";
+import { ValidationClientException } from "@api/exceptions/client/validation.exception";
+import { NotegicFetchError } from "@api/exceptions/errors/fetch.error";
+import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
 import {
   CreateRoutineTaskDependencyByRoutineIdRequest,
   CreateRoutineTaskDependencyByRoutineIdRequestSchema,
@@ -24,8 +24,8 @@ import {
   UpdateRoutineTaskGraphByRoutineIdRequestSchema,
   type UpdateRoutineTaskGraphByRoutineIdResponse,
   UpdateRoutineTaskGraphByRoutineIdResponseSchema,
-} from "@packages/api/interfaces/routineTaskDependency.interface";
-import { parse } from "@packages/api/validation";
+} from "@api/interfaces/routineTaskDependency.interface";
+import { parse } from "@api/validation";
 import { ZodError } from "zod";
 
 export const mutationFnUpdateRoutineTaskGraphByRoutineId = async (

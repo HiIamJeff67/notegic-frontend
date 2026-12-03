@@ -1,4 +1,4 @@
-import migrationJournal from "./migrations/meta/_journal.json";
+import migrationJournal from "@api/local/migrations/meta/_journal.json";
 
 export { migrationJournal };
 

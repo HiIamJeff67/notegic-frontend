@@ -1,12 +1,15 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
-import { CountryCode } from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/context.interface";
+import { CountryCode } from "@api/interfaces/enums";
+import { AuthCodeSchema } from "@api/interfaces/types/auth.type";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import z from "zod";
-import { AuthCodeSchema } from "./auth.interface";
-import { AuthProviderTypeSchema, UserAccountSchema } from "./types/user.type";
+import {
+  AuthProviderTypeSchema,
+  UserAccountSchema,
+} from "@api/interfaces/types/user.type";
 
 /* ============================== GetMyAccount Context ============================== */
 

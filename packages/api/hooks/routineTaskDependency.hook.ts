@@ -1,21 +1,17 @@
+import { FetchClientExceptions } from "@api/exceptions/client/fetch.exception";
+import { NotegicFetchError } from "@api/exceptions/errors/fetch.error";
 import {
   mutationFnCreateRoutineTaskDependencyByRoutineId,
   mutationFnDeleteRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskGraphByRoutineId,
   queryFnGetRoutineTaskDependenciesByRoutineId,
-} from "@packages/api/invokers/routineTaskDependency.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/routineTaskDependency.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-
-const invalidateDependencies = () => {
-  void getQueryClient().invalidateQueries({
-    queryKey: queryKeys.routineTaskDependency.all(),
-  });
-};
 
 export const useGetRoutineTaskDependenciesByRoutineId = (
   func: Parameters<typeof queryFnGetRoutineTaskDependenciesByRoutineId>[1],
@@ -47,17 +43,28 @@ export const useCreateRoutineTaskDependencyByRoutineId = (
         typeof mutationFnCreateRoutineTaskDependencyByRoutineId
       >[0]
     ) => mutationFnCreateRoutineTaskDependencyByRoutineId(request, func),
-    onSuccess: invalidateDependencies,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTaskDependency.all(),
+      });
+    },
   });
 
 export const useUpdateRoutineTaskGraphByRoutineId = (
-  func: Parameters<typeof mutationFnUpdateRoutineTaskGraphByRoutineId>[1]
+  func: Parameters<typeof mutationFnUpdateRoutineTaskGraphByRoutineId>[1],
+  online: () => boolean
 ) =>
   useMutation({
+    retry: false,
+    networkMode: "always",
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateRoutineTaskGraphByRoutineId>[0]
-    ) => mutationFnUpdateRoutineTaskGraphByRoutineId(request, func),
-    onSuccess: invalidateDependencies,
+    ) => {
+      if (!online())
+        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+
+      return mutationFnUpdateRoutineTaskGraphByRoutineId(request, func);
+    },
   });
 
 export const useUpdateRoutineTaskDependencyByRoutineId = (
@@ -69,7 +76,11 @@ export const useUpdateRoutineTaskDependencyByRoutineId = (
         typeof mutationFnUpdateRoutineTaskDependencyByRoutineId
       >[0]
     ) => mutationFnUpdateRoutineTaskDependencyByRoutineId(request, func),
-    onSuccess: invalidateDependencies,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTaskDependency.all(),
+      });
+    },
   });
 
 export const useDeleteRoutineTaskDependencyByRoutineId = (
@@ -81,5 +92,9 @@ export const useDeleteRoutineTaskDependencyByRoutineId = (
         typeof mutationFnDeleteRoutineTaskDependencyByRoutineId
       >[0]
     ) => mutationFnDeleteRoutineTaskDependencyByRoutineId(request, func),
-    onSuccess: invalidateDependencies,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTaskDependency.all(),
+      });
+    },
   });

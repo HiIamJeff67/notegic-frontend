@@ -3,10 +3,14 @@ import type { UUID } from "crypto";
 export const queryKeys = {
   user: {
     all: () => ["user"] as const,
-    data: (isAsync: boolean = false) =>
-      ["user", isAsync ? "dataAsync" : "data"] as const,
-    me: (isAsync: boolean = false) =>
-      ["user", isAsync ? "meAsync" : "me"] as const,
+    data: (isAsync: boolean = false, ownerPublicId?: string) =>
+      ownerPublicId === undefined
+        ? (["user", isAsync ? "dataAsync" : "data"] as const)
+        : (["user", isAsync ? "dataAsync" : "data", ownerPublicId] as const),
+    me: (isAsync: boolean = false, ownerPublicId?: string) =>
+      ownerPublicId === undefined
+        ? (["user", isAsync ? "meAsync" : "me"] as const)
+        : (["user", isAsync ? "meAsync" : "me", ownerPublicId] as const),
   },
   userInfo: {
     all: () => ["userInfo"] as const,
@@ -30,8 +34,20 @@ export const queryKeys = {
   },
   rootShelf: {
     all: () => ["rootShelf"] as const,
-    oneById: (rootShelfId: UUID | undefined, isDeleted: boolean = false) =>
-      ["rootShelf", "oneById", rootShelfId, isDeleted] as const,
+    oneById: (
+      rootShelfId: UUID | undefined,
+      isDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      ownerPublicId === undefined
+        ? (["rootShelf", "oneById", rootShelfId, isDeleted] as const)
+        : ([
+            "rootShelf",
+            "oneById",
+            rootShelfId,
+            isDeleted,
+            ownerPublicId,
+          ] as const),
     permission: (rootShelfId?: UUID) =>
       ["rootShelf", "permission", rootShelfId] as const,
   },

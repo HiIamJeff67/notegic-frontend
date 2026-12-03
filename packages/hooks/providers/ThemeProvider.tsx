@@ -1,10 +1,7 @@
-import { useThemeStore } from "@packages/hooks/useThemeStore";
-import {
-  LocalStorage,
-  LocalStorageKey,
-} from "@packages/lib/storage/localStorage";
-import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
-import { ThemeData } from "@packages/lib/theme/theme.type";
+import { useThemeStore } from "@hooks/useThemeStore";
+import { LocalStorage, LocalStorageKey } from "@lib/storage/localStorage";
+import { DefaultStandardTheme } from "@lib/theme/defaults";
+import { ThemeData } from "@lib/theme/theme.type";
 import React, { createContext, useEffect, useState } from "react";
 
 interface ThemeContextType {

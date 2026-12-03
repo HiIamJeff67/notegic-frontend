@@ -15,29 +15,17 @@ import {
   queryFnGetAllMyStations,
   queryFnGetMyStationById,
   queryFnVisualizeMyTotalCount,
-} from "@packages/api/invokers/station.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/station.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { useContext } from "react";
 import {
   refreshSearchFields,
   routineSearchFields,
-} from "./graphql/policies/searchQueryFields.policy";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
-
-const invalidateStations = () => {
-  void getQueryClient().invalidateQueries({
-    queryKey: queryKeys.station.all(),
-  });
-};
+} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const useVisualizeMyTotalCount = (
   func: Parameters<typeof queryFnVisualizeMyTotalCount>[1],
@@ -53,7 +41,9 @@ export const useVisualizeMyTotalCount = (
         request as Parameters<typeof queryFnVisualizeMyTotalCount>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyStationById = (
@@ -71,7 +61,9 @@ export const useGetMyStationById = (
         request as Parameters<typeof queryFnGetMyStationById>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetAllMyStations = (
@@ -86,7 +78,9 @@ export const useGetAllMyStations = (
         request as Parameters<typeof queryFnGetAllMyStations>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useCreateStation = (
@@ -95,7 +89,11 @@ export const useCreateStation = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnCreateStation>[0]) =>
       mutationFnCreateStation(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });
 
 export const useCreateStations = (
@@ -104,7 +102,11 @@ export const useCreateStations = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnCreateStations>[0]) =>
       mutationFnCreateStations(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });
 
 export const useUpdateMyStationById = (
@@ -114,7 +116,11 @@ export const useUpdateMyStationById = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyStationById>[0]
     ) => mutationFnUpdateMyStationById(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });
 
 export const useUpdateMyStationsByIds = (
@@ -124,7 +130,11 @@ export const useUpdateMyStationsByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyStationsByIds>[0]
     ) => mutationFnUpdateMyStationsByIds(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });
 
 export const useRestoreMyStationById = (
@@ -137,7 +147,9 @@ export const useRestoreMyStationById = (
       request: Parameters<typeof mutationFnRestoreMyStationById>[0]
     ) => mutationFnRestoreMyStationById(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -153,7 +165,9 @@ export const useRestoreMyStationsByIds = (
       request: Parameters<typeof mutationFnRestoreMyStationsByIds>[0]
     ) => mutationFnRestoreMyStationsByIds(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -169,7 +183,9 @@ export const useDeleteMyStationById = (
       request: Parameters<typeof mutationFnDeleteMyStationById>[0]
     ) => mutationFnDeleteMyStationById(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -185,7 +201,9 @@ export const useDeleteMyStationsByIds = (
       request: Parameters<typeof mutationFnDeleteMyStationsByIds>[0]
     ) => mutationFnDeleteMyStationsByIds(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -201,7 +219,9 @@ export const useHardDeleteMyStationById = (
       request: Parameters<typeof mutationFnHardDeleteMyStationById>[0]
     ) => mutationFnHardDeleteMyStationById(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -217,7 +237,9 @@ export const useHardDeleteMyStationsByIds = (
       request: Parameters<typeof mutationFnHardDeleteMyStationsByIds>[0]
     ) => mutationFnHardDeleteMyStationsByIds(request, func),
     onSuccess: () => {
-      invalidateStations();
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
       refreshSearchFields(apollo, routineSearchFields);
     },
   });
@@ -230,7 +252,11 @@ export const useTransferMyStationOwnership = (
     mutationFn: (
       request: Parameters<typeof mutationFnTransferMyStationOwnership>[0]
     ) => mutationFnTransferMyStationOwnership(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });
 
 export const useLeaveMyStation = (
@@ -239,5 +265,9 @@ export const useLeaveMyStation = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnLeaveMyStation>[0]) =>
       mutationFnLeaveMyStation(request, func),
-    onSuccess: invalidateStations,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
   });

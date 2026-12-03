@@ -41,11 +41,11 @@ Prove two things:
 
 Tauri 2 is the default shell. Three processes stay separate:
 
-| Process | Owns |
-| --- | --- |
-| System webview | React UI, BlockNote, in-memory `Y.Doc`, TanStack Router and Query |
-| TypeScript sidecar (Node) | Native SQLite now; sync, RAG, and the agent later |
-| Tauri (Rust) | Window, signing, keychain, sidecar lifecycle, later file associations |
+| Process                   | Owns                                                                  |
+| ------------------------- | --------------------------------------------------------------------- |
+| System webview            | React UI, BlockNote, in-memory `Y.Doc`, TanStack Router and Query     |
+| TypeScript sidecar (Node) | Native SQLite driver                                                   |
+| Tauri (Rust)              | Window, signing, keychain, sidecar lifecycle, later file associations |
 
 Rust stays a thin operating-system boundary. Tauri commands are local IPC.
 They are not TanStack Start server functions, and domain logic stays in
@@ -79,7 +79,7 @@ implementations stay in the private frontend repository.
 
 The current editor schema lives in `packages/lib/blockpack/editor.ts`: code,
 math, diagram, calendar, and Yjs collaboration. Block bytes for the web app
-are cached in IndexedDB through `LocalYjsDocumentStore`.
+are cached in IndexedDB through `YjsDocumentStore`.
 
 The web app's local database is SQLocal (WASM SQLite in a worker, stored in
 OPFS) with Drizzle over `drizzle-orm/sqlite-proxy`. Table definitions currently
@@ -89,11 +89,27 @@ moves that schema to `packages/api/local/`. The sidecar opens the shared schema.
 It does not import `apps/web`. The web worker, OPFS, and cross-origin isolation
 stay on the web app.
 
-Desktop durable state stays in native SQLite. Shared GraphQL search adapters
-read through an app-supplied database; Desktop synchronizes search metadata
-through its native client. Web retains its SQLocal search synchronizers and
-REST mutation simulator/synchronizer path. Neither runtime borrows the other's
-connection, authentication or document store.
+Desktop durable state stays in native SQLite. Desktop's GraphQL local-search
+hooks and adapters use its app-supplied database; Desktop synchronizes search
+metadata through its native client. Web retains its own TanStack Query and
+GraphQL hooks, SQLocal search synchronizers, and REST mutation
+simulator/synchronizer path. Neither runtime borrows the other's connection,
+authentication, local-first hook lifecycle, or document store.
+
+`apps/desktop/src/api/hooks/` contains Desktop API hooks, including existing
+local simulator/synchronizer implementations. `packages/api/hooks/` is the
+shared location for Desktop's local-first behavior and can be imported by Web,
+but this Desktop feature does not switch Web to those hooks. The directory is
+mixed: not every hook there is local-first. Move each Desktop domain only with
+tests for local commit, remote response, failure, and account scope; keep
+Desktop request functions in the app. Do not add a forwarding hook when a
+direct shared-hook call is possible.
+
+Web keeps its existing TanStack and Apollo hooks, SQLocal simulators and
+synchronizers under `apps/web/src/api/`. Account-binding and browser OAuth
+hooks are Web-only. Web's Apollo search hooks use their app-local synchronization
+lifecycle; they may reuse pure GraphQL policies, documents and search algorithms
+from `packages/api/`. This is not a Web adoption of Desktop local-first hooks.
 
 ## Gate 1 — Editor on the system webview
 
@@ -157,10 +173,11 @@ npm run tauri:build --workspace @notegic/desktop -- --debug --bundles app
 `apps/desktop/test/integration/workspace.test.ts` covers the desktop Report,
 Trash, and command surface in Chromium with controlled API responses.
 `desktopSession.test.ts` covers logout, account-cache isolation, and a delayed
-native-session read. Sidecar tests cover authenticated forwarding, binary
-uploads, transaction isolation, and persistence. The Rust lifecycle test
-starts the real database process and verifies that stopping it releases its
-port. It does not record a user closing the Tauri window.
+native-session read. Sidecar tests cover database transactions and persistence.
+Request-helper tests cover native bearer transport, multipart bodies, and
+session renewal. The Rust lifecycle test starts the real database process and
+verifies that stopping it releases its port. It does not record a user closing
+the Tauri window.
 
 `shelves.spec.ts` uses the actual desktop shelf provider, repositories, and
 SQLite sidecar with an isolated persistent file. It verifies initial root

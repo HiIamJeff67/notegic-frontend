@@ -1,6 +1,10 @@
 # Frontend Architecture and Ownership
 
-This document describes the current Web application and the frontend monorepo. The Web workspace migration is implemented. `apps/desktop` is a Tauri 2 shell. It composes `packages/` and its own screens. It does not import `apps/web`. The current `@/` alias to `apps/web/src` violates that rule; [NOT-153](https://linear.app/notegic/issue/NOT-153/initialize-the-tauri-desktop-shell) removes it. Mobile remains a planned boundary without an implementation.
+This document describes the Web application and frontend monorepo. The Web
+workspace migration is implemented. `apps/desktop` is a Tauri 2 shell that
+composes shared packages with its own screens; it does not import `apps/web`.
+Each app's `@/` alias resolves to its own source tree. Mobile remains a planned
+boundary without an implementation.
 
 Which code may move into `packages/`, and which call sites stay inside one app, is decided in [Shared application boundaries](../systems/shared-application-boundaries.md).
 
@@ -12,11 +16,11 @@ and the shared portable code used by future applications:
 ```text
 apps/web/
   src/              routes, pages, providers, UI, Web API/runtime adapters
-  assets/           Web-owned images and icons
   public/           browser metadata and immutable public files
   vite.config.ts    Web build, TanStack Start, and Nitro configuration
 apps/desktop/       Tauri 2 shell. Its window uses `packages/` and desktop-owned screens, not `apps/web`.
 packages/
+  assets/           imported images, video and brand artwork
   api/              contracts, GraphQL inputs, generated client, codegen
   hooks/            DOM hooks and providers
   i18n/             translation resources and language checks
@@ -84,10 +88,9 @@ Reducers may move to `packages/lib/reducers/` when their state and actions are p
 
 ## Assets and styles
 
-There is no shared asset directory. The current Web assets are owned by
-`apps/web/assets/`; Desktop and Mobile will keep their own copies and
-packaging rules. Web favicon, manifest, and browser metadata remain
-Web-owned.
+Shared imported assets live in `packages/assets/` and apps resolve them through
+their `@assets/` alias. Web favicon, manifest, and browser metadata remain
+Web-owned under `apps/web/public/`.
 
 Theme and editor CSS that both DOM apps load live in `packages/ui/styles/`. Screen CSS stays with the owning app. Shared business logic must not import Web CSS or assume a specific styling framework.
 

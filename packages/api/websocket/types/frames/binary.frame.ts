@@ -1,6 +1,6 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { RealtimeError } from "@packages/api/exceptions/client/realtime.exception";
-import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
+import { NotegicAPIError } from "@api/exceptions";
+import { RealtimeError } from "@api/exceptions/client/realtime.exception";
+import { RealtimeProtocolVersion } from "@api/websocket/version";
 
 const REALTIME_BINARY_HEADER_BYTES = 6;
 

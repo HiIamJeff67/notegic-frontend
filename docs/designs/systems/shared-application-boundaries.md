@@ -21,25 +21,25 @@ the other app's UI to take that feature in the same change.
 
 - Moving every reusable-looking component into `packages/`.
 - Sharing app routes, page/session owners, or platform API callers.
-- Replacing the Web simulator and synchronizer path in this decision.
 - Opening SQLite from Rust or from a Tauri filesystem command.
 
 ## Ownership
 
 ```text
-packages/api/                 contracts, payloads, query keys
+packages/lib/                 shared domain types, reducers and pure libraries
+packages/i18n/                strings and translation keys
+packages/assets/              imported media and brand assets
+packages/api/                 contracts, payloads, query keys and local-first data hooks
 packages/api/local/           sqlite-core schema, ordered SQL, version cap
+packages/hooks/               shared React hooks, contexts and providers; may depend on api
 packages/ui/shadcn/           shadcn primitives with no product data
+packages/ui/hooks/            hooks and providers whose state is part of the UI package
 packages/ui/commons/          a file moves here only after it has no app API
 packages/ui/charts/           chart parts with no product screen
 packages/ui/widgets/          self-contained widgets with no account data
 packages/ui/styles/           theme and editor CSS both DOM apps load
-packages/hooks/               DOM hooks with no app API or product provider
-packages/hooks/providers/     DOM providers with no app API
-packages/lib/                 platform-neutral libraries
 packages/lib/types/           shared types without a narrower owner
 packages/lib/reducers/        portable metadata reducers
-packages/i18n/                strings and pure language checks
 
 apps/web/src/api/functions/       TanStack Start server functions
 apps/web/src/api/local/           SQLocal driver and the current Web sync path
@@ -71,6 +71,16 @@ function, or a local driver stays in that app.
 boundaries. An import from one `apps/*` tree into another is not allowed.
 `packages/` may be imported by every app. Package code must not import `apps/*`.
 
+### Package dependency direction
+
+`packages/lib/` owns shared domain types and logic and does not import `api`,
+`hooks`, `ui`, or app code. `packages/api/` may import `lib`; it does not import
+`hooks` or `ui`. `packages/hooks/` may import `api`, `lib`, and `i18n`; `api`
+does not import `hooks`, and `hooks` does not import `ui`. `packages/ui/` may
+import `api`, `hooks`, `lib`, and `i18n`; none of those packages imports `ui`.
+Applications may import any shared package and own platform transports,
+credentials, routes, and product-level composition.
+
 Desktop does not keep inert replacements for Web `db.ts`, SQLocal, Start
 server functions, or `node:async_hooks`. Those files existed only while the
 desktop bundle imported Web modules. Native SQLite stays in the sidecar.
@@ -85,10 +95,29 @@ share a core UI owner across apps. Keep their dialogs, inspectors and state owne
 with the interaction they belong to; do not replace a copied page with forwarding
 Body/Header components.
 
-Portable shadcn primitives, low-level controls, styles and runtime-neutral
-contracts remain under packages. Reuse those owners before adding a control.
-The `@/` alias resolves to the current app's src; `@packages/` resolves to packages.
-Neither alias permits importing another app's source.
+Portable shadcn primitives, low-level controls, styles, assets and
+runtime-neutral contracts remain under packages. Reuse those owners before
+adding a control. Each app's `@/` resolves only to its own `src/`, `@test/`
+resolves only to that app's `test/`, and `@assets/` resolves to
+`packages/assets/`. Desktop's `@sidecar/` resolves to its own SQLite sidecar.
+Apps use `@packages/` aliases only for shared packages they actually import.
+App TypeScript configs also map package-internal aliases needed by the shared
+source those apps compile; those mappings still target `packages/`. Vite reads
+app-local TypeScript paths for app aliases and explicitly maps the shared
+package namespaces used inside imported package source. Desktop also maps its
+shared style path for Tailwind's CSS import.
+
+Package source uses package-qualified aliases such as `@api/`, `@assets/`,
+`@hooks/`, `@i18n/`, `@lib/`, and `@ui/` for its own root and shared package
+dependencies. Each package config lists only aliases it uses; `packages/assets/`
+has only its `@assets/` self alias. Packages have no app or test aliases. The
+root TypeScript config has no module paths;
+root `test/` remains test infrastructure and is not importable by apps or
+packages. Do not use relative module imports in maintained app or package
+source. Generated route trees and GraphQL artifacts keep generator-owned paths,
+and Vite config may keep bootstrap imports that load before aliases are
+configured. When `apps/mobile` is created, give it only its own `@/` and
+`@test/` roots plus aliases for the shared packages and assets it imports.
 
 ### Local schema lives under `packages/api/local`
 
@@ -137,16 +166,39 @@ The desktop sidecar keeps the only SQLite connection, closes it when the
 process exits, and holds a transaction for the client that opened it until
 `COMMIT`, `ROLLBACK`, or five idle seconds.
 
-Hooks in `packages/api/hooks/` are the local-first call. A mutation writes
-through the `client`, calls that app's `api/functions/` function, then
-settles the outbox row. `packages/api/hooks/react/` holds the shared shelf
-interaction state and calls those hooks. Web keeps its current shelf provider and REST mutation
-simulators/synchronizers until the desktop path is confirmed. GraphQL search
-hooks and their read-only local queries are shared separately under
-`packages/api/hooks/graphql/`; Web still supplies its own SQLocal connection
-and existing search synchronization callbacks. The web
-switch is one change: its SQLocal driver is passed to `client(driver)`, and
-the web shelf path moves onto these hooks together.
+`packages/api/hooks/` is the shared location for the Desktop local-first
+implementation. Desktop supplies its native `client` and app-owned
+`api/functions/` calls. A local mutation and its outbox entry commit together;
+after a remote response, the hook applies canonical fields and settles the
+outbox. These hooks can be imported by Web, but their availability does not
+move Web to this implementation. Desktop is the adopter for this feature.
+Hooks in this package are mixed: some implement local-first behavior, while
+others remain remote-first. Classify each hook by its behavior, not its folder.
+
+Web keeps its own TanStack Query and GraphQL hooks under
+`apps/web/src/api/hooks/`, with its SQLocal lifecycle and existing
+simulators/synchronizers under `apps/web/src/api/local/`. This preserves Web's
+current local-data behavior without adopting Desktop's shared local-first
+hooks. Account-binding and browser OAuth flows are Web-only and stay in
+`apps/web/src/api/hooks/`. A later Web migration requires a separate explicit
+decision; NOT-159 does not perform it.
+
+`apps/desktop/src/api/hooks/` is the Desktop app's API-hook area, not another
+name for `packages/api/hooks/`. It currently contains app-specific API hooks
+and legacy local simulator/synchronizer behavior for several domains. Move
+Desktop's local-first behavior into the tested shared hooks as each domain is
+covered; keep Desktop transport and platform lifecycle in the app and remove
+the duplicate local behavior. Do not add forwarding hooks just to connect the
+two directories.
+
+The Desktop GraphQL local-search hooks under `packages/api/hooks/graphql/`
+share the local-first read path with Desktop's SQLite adapters. Web's Apollo
+hooks and their simulator/synchronizer lifecycle stay under
+`apps/web/src/api/hooks/`; platform-neutral GraphQL documents, cache policies,
+and database operations may remain in packages when they do not own a Web
+hook or lifecycle. Web's `useSearch*` hooks use its app-owned local search
+lifecycle and may call the package's pure search algorithms. Shared search
+does not implement outbox replay.
 
 `TransactionTable.status` is `pending`, `accepted`, `rejected`, or `unplaced`.
 `depends_on_sequence` ties a child operation to the local operation it needs.
@@ -157,37 +209,41 @@ An unplaced row stays on the device. A later success must not delete it.
 `packages/api` owns the contract, path, and validation. The function that
 performs the call stays in that app's `api/functions/` directory.
 
-| App | Implementation |
-| --- | --- |
-| Web | TanStack Start server functions |
-| Desktop | TypeScript calls the existing sidecar with its per-launch token; the sidecar sends the bearer request |
-| Mobile | That platform's request implementation |
+| App     | Implementation                                                                          |
+| ------- | --------------------------------------------------------------------------------------- |
+| Web     | TanStack Start server functions                                                         |
+| Desktop | The app-owned request helper uses Tauri's scoped native HTTP plugin for bearer requests |
+| Mobile  | That platform's request implementation                                                  |
 
 Desktop `api/functions/helpers/request.ts` preserves the method, headers, and
-raw body, including multipart files. `POST /request` on the existing sidecar
-allows only configured API origins and first-party request headers. It does
-not forward cookies or follow redirects. API error status and retry metadata
-survive the boundary. No backend CORS exception is needed for the webview.
-`NOTEGIC_API_ORIGINS` overrides the sidecar's ClientGateway and RealtimeGateway
-origins for isolated fixtures or another controlled environment.
+raw body, including multipart files. Tauri's HTTP plugin runs requests in the
+native backend, bypasses webview CORS, and restricts destinations through the
+Desktop capability's URL scope. It does not send cookies or follow redirects.
+API error status and retry metadata survive the boundary. The driver sidecar
+owns local SQLite access only.
 
 API paths must match the gateway's canonical route, including a trailing `/`
 where required. A 301/307 is a transport failure at this boundary because
 redirects are disabled; correct the shared path instead of following a bearer
-request to another URL. The desktop public API probe exercises the actual
-sidecar without credentials and checks that every function receives an API
-response rather than a transport 502.
+request to another URL. The desktop public API probe exercises every function
+without credentials and checks that each receives an API response rather than
+a transport failure.
 
 Web and Desktop own separate LocalPreferencesProvider implementations. They expose
 the existing portable context contract, while Desktop writes its own
 `desktop_preferences` storage key and owns native zoom/device settings. Web keeps
 its existing preference persistence and account synchronizer.
 
-Desktop's station/routine and user hooks copy Web's simulator/synchronizer
-structure, using the connected native `defaultClient` for SQLite. They do not
-import SQLocal, Web server functions or a second database wrapper. Shelf remote
-membership reconciliation remains a separate, unresolved diagnosis; copying a
-routine hook does not authorize changing shelf reconciliation.
+Desktop's current Station, Routine, RoutineTag, RoutineTask,
+RoutineTaskDependency and user hooks are still app-owned and retain
+simulator/synchronizer behavior, using the connected native `defaultClient` for
+SQLite. This is transitional: those local behaviors
+belong in `packages/api/hooks/` as each domain's shared Desktop local-first
+implementation is completed and tested. The app keeps Desktop request
+functions and platform lifecycle. These hooks do not import SQLocal, Web server
+functions or a second database wrapper. Shelf remote-membership reconciliation
+remains a separate, unresolved diagnosis; moving a routine hook does not
+authorize changing shelf reconciliation.
 
 The three folders use the same role and the same `api/functions/` path. They
 do not share an implementation. Server functions, cookie CSRF, and Start
@@ -209,11 +265,24 @@ driver. Rust does not open the database.
 
 ### BlockPack document storage
 
-| App | Document bytes |
-| --- | --- |
-| Web | Existing IndexedDB `LocalYjsDocumentStore`, scoped to the account |
-| Desktop | Native SQLite `BlockPackDocument`, through the existing sidecar SQL driver |
-| Mobile | Its own platform storage implementation; no Web or Desktop storage imports |
+| App     | Document bytes                                                             |
+| ------- | -------------------------------------------------------------------------- |
+| Web     | IndexedDB `YjsDocumentStore`, scoped to the account                    |
+| Desktop | SQLite `BlockPackDocument`, through the sidecar SQL driver                  |
+| Mobile  | Its own platform storage implementation; no Web or Desktop storage imports |
+
+The shared `BlockPackDocumentStore` contract lives in
+`packages/lib/blockpack/interfaces/blockPackDocumentStore.interface.ts`. Web
+implements it with IndexedDB in
+`apps/web/src/api/local/yjsDocumentStore.ts`; Desktop implements it with
+SQLite in `apps/desktop/src/api/local/yjsDocumentStore.ts`. Both app-local
+modules export a class named `YjsDocumentStore`; Web keeps static operations,
+while Desktop creates an instance with its SQLite dependencies.
+
+The shared `remove` operation removes document content from collaboration.
+Web deletes the IndexedDB cache entry. Desktop clears the snapshot and state
+vector while keeping the one-to-one `BlockPackDocument` row required by its
+schema.
 
 The shared document schema has a primary/foreign BlockPack ID, snapshot,
 state vector, dirty flag and modification time. Desktop loads the persisted
@@ -225,19 +294,19 @@ Membership and write permission are checked at the desktop document boundary.
 Web's coordinator continues to use its existing IndexedDB owner. A shared Yjs
 schema is not a shared persistence implementation or a remote sync connection.
 
-
 ## Validation
 
-- No file under `apps/desktop` imports `apps/web`, and the desktop `@/` alias does not point at `apps/web/src`.
+- App aliases target only that app and shared packages: Desktop cannot resolve Web or Web tests, Web cannot resolve Desktop, and neither app can resolve root `test/`.
+- Package aliases target only that package and other shared packages; no package can resolve an app or either app's tests.
 - A production desktop bundle contains no `sqlocal` and no `@tanstack/react-start` server runtime.
 - The migrator for an app whose cap is N does not apply migration N+1.
-- Web shelf create and rename still use the current simulator and synchronizer path until a later issue switches them.
+- The shared local-first hook migration is incomplete. Web still uses its app-owned REST simulators/synchronizers; generic outbox replay is not implemented.
 
 ## Current gap
 
-Desktop no longer maps `@/` to `apps/web/src`. Dashboard images and the
-workspace overview video that the desktop window renders are copied under
-`apps/desktop/assets`. `packages/ui/styles/globals.css` still lists
+Desktop maps `@/` to `apps/desktop/src`, `@test/` to its own tests and
+`@sidecar/` to its SQLite driver. Web has equivalent app-local aliases. Shared
+imported media lives in `packages/assets/`; `packages/ui/styles/globals.css` still lists
 `apps/web/src` as a Tailwind source because the Web app uses that stylesheet
 too. That scan is not a module import.
 
@@ -257,13 +326,15 @@ login loader. Route `head()` metadata is not applied. Pages that call
 Desktop routes are owned by `apps/desktop/src/router.tsx`. API calls stay in
 `apps/desktop/src/api/functions/` and send a bearer token. Web
 `apolloClient.ts` remains the cookie client. Desktop owns its bearer Apollo
-client and a cache scoped to the signed-in account. Both consume the shared
-GraphQL hooks and pagination policies; Web binds SQLocal while Desktop binds
-native SQLite metadata synchronization. This search reuse does not migrate
-Web REST mutations or make Apollo the desktop persistence engine. Native
-search synchronization preserves outstanding local writes and document bytes;
-it does not acknowledge outbox operations. Web shelf mutation simulators and
-synchronizers stay in place until the desktop shelf path is confirmed.
+client and a cache scoped to the signed-in account. Desktop uses the shared
+GraphQL local-search hooks with native SQLite metadata synchronization. Web
+uses its app-owned Apollo hooks and SQLocal lifecycle; it may reuse package
+GraphQL operations, pure search algorithms, and pagination/cache policies.
+This search reuse does not migrate Web REST mutations or make Apollo the desktop
+persistence engine. Native search synchronization preserves outstanding local
+writes and document bytes; it does not acknowledge outbox operations. Web shelf
+mutation simulators and synchronizers stay in place. Any Web migration to
+shared local-first hooks requires a separate decision.
 
 ## Full Desktop editor reuse
 
@@ -273,9 +344,11 @@ sharing dialogs and item breadcrumbs have shared owners as well. App routes
 bind session, data queries, navigation and authenticated API actions. Desktop
 never imports Web hooks, server functions or SQLocal.
 
-The WebSocket transport and graph-confirmation transaction live in
-`packages/api`; reconciliation and channel UI state are shared. Document
-storage remains explicit at coordinator construction. Web persists Yjs
+The WebSocket client, protocol and Yjs coordinator live in `packages/api`.
+Shared React connection and BlockPack channel providers live in
+`packages/hooks/providers/RealtimeProviders/`; apps supply transports, tickets,
+document stores and UI error presentation. Document storage remains explicit at
+coordinator construction. Web persists Yjs
 updates/vectors through IndexedDB. Desktop persists them in native SQLite
 schema 10, with a separate rejected update for quota recovery. Web remains
 at schema 8. Mobile must choose its own document storage implementation.

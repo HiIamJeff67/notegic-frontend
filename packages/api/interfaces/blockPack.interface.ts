@@ -1,14 +1,14 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
+} from "@api/interfaces/context.interface";
 import {
   AllAccessControlPermissions,
   AllSupportedIcons,
-} from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { ItemNameSchema } from "@api/interfaces/types/workspace.type";
 import { z } from "zod";
-import { ItemNameSchema } from "./workspaceInput.schema";
 
 /* ============================== GetMyBlockPackById ============================== */
 

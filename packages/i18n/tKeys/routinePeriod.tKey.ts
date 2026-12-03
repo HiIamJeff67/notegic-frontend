@@ -1,4 +1,4 @@
-import { RoutinePeriod } from "@packages/api/interfaces/enums";
+import { RoutinePeriod } from "@api/interfaces/enums";
 
 export const routinePeriodTKeys = {
   [RoutinePeriod.Daily]: "workspace.period.daily",

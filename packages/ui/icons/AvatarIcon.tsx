@@ -1,6 +1,6 @@
-import Image from "@packages/components/commons/Image/Image";
+import Image from "@ui/commons/Image/Image";
 import { useEffect, useState } from "react";
-import type { IconProps } from "./iconProps.type";
+import type { IconProps } from "@ui/icons/iconProps.type";
 
 interface AvatarIconProps extends IconProps {
   avatarURL: string | null;

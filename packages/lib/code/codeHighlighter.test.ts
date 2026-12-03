@@ -1,7 +1,4 @@
-import {
-  codeLanguages,
-  getCodeLanguage,
-} from "@packages/lib/code/codeHighlighter";
+import { codeLanguages, getCodeLanguage } from "@lib/code/codeHighlighter";
 
 test("resolves supported code languages and legacy aliases without changing stored values", () => {
   for (const [language, { aliases }] of Object.entries(codeLanguages)) {

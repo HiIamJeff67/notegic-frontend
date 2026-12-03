@@ -2,10 +2,10 @@
 
 // Adapted from shadcn/ui's Base UI Toast: https://ui.shadcn.com/docs/components/base/toast.
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
-import type { ToastPosition } from "@packages/components/toast/toast";
-import { cn } from "@packages/lib/classname/cn";
+import type { ToastPosition } from "@ui/toast/toast";
+import { cn } from "@lib/classname/cn";
 import { XIcon } from "lucide-react";
-import { Button } from "./button";
+import { Button } from "@ui/shadcn/button";
 
 const toastManager = ToastPrimitive.createToastManager<{
   position?: ToastPosition;

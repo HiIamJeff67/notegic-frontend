@@ -1,9 +1,1 @@
-export enum AccessControlPermission {
-  Owner = "Owner",
-  Admin = "Admin",
-  Write = "Write",
-  Read = "Read",
-}
-
-export const AllAccessControlPermissions: AccessControlPermission[] =
-  Object.values(AccessControlPermission);
+export * from "@lib/types/accessControlPermission.type";

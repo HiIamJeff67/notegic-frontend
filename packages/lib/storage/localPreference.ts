@@ -1,7 +1,4 @@
-import {
-  LocalStorage,
-  LocalStorageKey,
-} from "@packages/lib/storage/localStorage";
+import { LocalStorage, LocalStorageKey } from "@lib/storage/localStorage";
 
 export const isLocalPreferenceEnabled = (
   key: "localVault" | "offlineQueue" | "cacheAttachments"

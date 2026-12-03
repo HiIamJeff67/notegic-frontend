@@ -1,5 +1,5 @@
-import { UserPlan } from "@packages/api/interfaces/enums";
-import { PlanLimitations } from "@packages/api/interfaces/types/planLimitation.type";
+import { UserPlan } from "@api/interfaces/enums";
+import { PlanLimitations } from "@api/interfaces/types/planLimitation.type";
 
 test("execution-minute limits match every plan", () => {
   expect(

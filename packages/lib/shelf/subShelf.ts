@@ -1,22 +1,19 @@
-import { GetMyBlockPacksByParentSubShelfIdResponse } from "@packages/api/interfaces/blockPack.interface";
-import { GetMyMaterialsByParentSubShelfIdResponse } from "@packages/api/interfaces/material.interface";
-import { GetMySubShelvesByPrevSubShelfIdResponse } from "@packages/api/interfaces/subShelf.interface";
 import {
   MaxMaterialsOfRootShelf,
   MaxSubShelvesOfRootShelf,
-} from "@packages/lib/shelf/limits";
+} from "@lib/shelf/limits";
 import {
+  BlockPackRecord,
   BlockPackNode,
+  MaterialRecord,
   MaterialNode,
-} from "@packages/lib/shelf/itemNodes.type";
+} from "@lib/shelf/itemNodes.type";
 import {
   RootShelfNode,
+  SubShelfRecord,
   SubShelfNode,
-} from "@packages/lib/shelf/shelfNodes.type";
-import {
-  AnalysisStatus,
-  ShelfTreeSummary,
-} from "@packages/lib/shelf/summary.type";
+} from "@lib/shelf/shelfNodes.type";
+import { AnalysisStatus, ShelfTreeSummary } from "@lib/shelf/summary.type";
 import type { UUID } from "crypto";
 
 export class SubShelf {
@@ -51,7 +48,7 @@ export class SubShelf {
   public static initializeSubShelfNodesByResponse(
     rootShelfNode: RootShelfNode,
     subShelfNode: SubShelfNode | null,
-    responseOfSubShelves: GetMySubShelvesByPrevSubShelfIdResponse["data"]
+    responseOfSubShelves: SubShelfRecord[]
   ): SubShelfNode | null {
     for (const subShelf of responseOfSubShelves) {
       if (subShelfNode && subShelf.prevSubShelfId !== subShelfNode.id) {
@@ -89,7 +86,7 @@ export class SubShelf {
 
   public static initializeMaterialNodesByResponse(
     subShelfNode: SubShelfNode,
-    responseOfMaterials: GetMyMaterialsByParentSubShelfIdResponse["data"]
+    responseOfMaterials: MaterialRecord[]
   ): SubShelfNode {
     for (const material of responseOfMaterials) {
       if (material.parentSubShelfId !== subShelfNode.id) {
@@ -118,7 +115,7 @@ export class SubShelf {
 
   public static initializeBlockPackNodesByResponse(
     subShelfNode: SubShelfNode,
-    responseOfBlockPacks: GetMyBlockPacksByParentSubShelfIdResponse["data"]
+    responseOfBlockPacks: BlockPackRecord[]
   ): SubShelfNode {
     for (const blockPack of responseOfBlockPacks) {
       if (blockPack.parentSubShelfId !== subShelfNode.id) {

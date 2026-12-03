@@ -1,4 +1,4 @@
-import { AccessControlPermission } from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@api/interfaces/enums";
 import { relations, sql } from "drizzle-orm";
 import {
   index,
@@ -8,8 +8,8 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { Station } from "./station.schema";
-import { User } from "./user.schema";
+import { Station } from "@api/local/schemas/station.schema";
+import { User } from "@api/local/schemas/user.schema";
 
 export const UsersToStations = sqliteTable(
   "UsersToStationsTable",

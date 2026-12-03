@@ -1,149 +1,133 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
-import type { UpdateMeRequest } from "@packages/api/interfaces/user.interface";
+import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import type {
+  GetMeRequest,
+  GetUserDataRequest,
+  UpdateMeRequest,
+} from "@api/interfaces/user.interface";
 import {
   mutationFnUpdateMe,
   queryFnGetMe,
   queryFnGetUserData,
-} from "@packages/api/invokers/user.invoker";
-import type { Client } from "@packages/api/local/client";
-import type { UpsertLoggedInUserInput } from "@packages/api/local/repositories/inputs/user.input";
-import { UserRepository } from "@packages/api/local/repositories/user.repository";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/user.invoker";
+import type { Client } from "@api/local/client";
+import type { UpsertLoggedInUserInput } from "@api/local/repositories/inputs/user.input";
+import { UserRepository } from "@api/local/repositories/user.repository";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 
-export const useUpsertLoggedInUser = (
-  client: Client,
-  input: UpsertLoggedInUserInput
-) => {
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    void UserRepository.UpsertLoggedIn(client, input).then(
-      () => {
-        if (!cancelled) setReady(true);
-      },
-      () => undefined
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [client, input.displayName, input.email, input.name, input.publicId]);
-
-  return ready;
+type LoggedInUserResponse = {
+  data: UpsertLoggedInUserInput;
+  embedded: { publicId: string };
 };
 
-const kept = (error: unknown) =>
-  error instanceof NotegicAPIError ||
-  error instanceof NotegicFetchError ||
-  error instanceof NotegicValidationError ||
-  error instanceof NotegicLocalDatabaseError;
+const activeUserRefreshes = new WeakMap<
+  Client,
+  Map<string, Promise<boolean>>
+>();
 
-export const useGetMe = (
+const refreshLoggedInUser = (
   client: Client,
-  online: () => Promise<boolean>,
+  ownerPublicId: string,
+  endpoint: "me" | "data",
+  isCurrentAccount: () => boolean,
+  fetch: () => Promise<LoggedInUserResponse>
+): Promise<boolean> => {
+  let refreshes = activeUserRefreshes.get(client);
+  if (!refreshes) {
+    refreshes = new Map();
+    activeUserRefreshes.set(client, refreshes);
+  }
+
+  const key = `${ownerPublicId}:${endpoint}`;
+  const active = refreshes.get(key);
+  if (active) return active;
+
+  const refresh = (async () => {
+    if (!isCurrentAccount()) return false;
+
+    const response = await fetch();
+    if (!isCurrentAccount()) return false;
+
+    if (
+      response.data.publicId !== ownerPublicId ||
+      response.embedded.publicId !== ownerPublicId
+    ) {
+      throw new NotegicLocalDatabaseError(
+        LocalDatabaseClientExceptions.NotPermitted()
+      );
+    }
+
+    const result = await UserRepository.UpsertLoggedIn(client, response.data);
+    if (result.changed) {
+      await getQueryClient().invalidateQueries({
+        queryKey: queryKeys.user.all(),
+      });
+    }
+
+    return result.changed;
+  })();
+
+  refreshes.set(key, refresh);
+  const clear = () => {
+    if (refreshes?.get(key) === refresh) refreshes.delete(key);
+  };
+  void refresh.then(clear, clear);
+
+  return refresh;
+};
+
+export const refreshLoggedInMe = (
+  client: Client,
+  ownerPublicId: string,
   func: Parameters<typeof queryFnGetMe>[1],
-  request: Parameters<typeof queryFnGetMe>[0]
-) => {
-  const queryClient = getQueryClient();
-  const query = useQuery({
-    queryKey: queryKeys.user.me(),
-    queryFn: () => UserRepository.GetLoggedIn(client),
-    staleTime: UseQueryDefaultOptions.staleTime,
-    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-  });
+  request: GetMeRequest,
+  isCurrentAccount: () => boolean
+) =>
+  refreshLoggedInUser(client, ownerPublicId, "me", isCurrentAccount, () =>
+    queryFnGetMe(request, func)
+  );
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
-
-        const response = await queryFnGetMe(request, func);
-        const written = await UserRepository.UpsertLoggedIn(client, {
-          publicId: response.data.publicId,
-          name: response.data.name,
-          displayName: response.data.displayName,
-          email: response.data.email,
-        });
-
-        if (!written.changed || cancelled) return;
-
-        const account = await UserRepository.GetLoggedIn(client);
-
-        if (!cancelled) queryClient.setQueryData(queryKeys.user.me(), account);
-      } catch (error) {
-        if (kept(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [client, func, online, queryClient, request]);
-
-  return query;
-};
-
-export const useGetUserData = (
+export const refreshLoggedInUserData = (
   client: Client,
-  online: () => Promise<boolean>,
+  ownerPublicId: string,
   func: Parameters<typeof queryFnGetUserData>[1],
-  request: Parameters<typeof queryFnGetUserData>[0]
-) => {
-  const queryClient = getQueryClient();
-  const query = useQuery({
-    queryKey: queryKeys.user.data(),
-    queryFn: () => UserRepository.GetLoggedIn(client),
+  request: GetUserDataRequest,
+  isCurrentAccount: () => boolean
+) =>
+  refreshLoggedInUser(client, ownerPublicId, "data", isCurrentAccount, () =>
+    queryFnGetUserData(request, func)
+  );
+
+export const useGetMe = (client: Client, ownerPublicId: string) =>
+  useQuery({
+    queryKey: queryKeys.user.me(false, ownerPublicId),
+    enabled: Boolean(ownerPublicId),
+    queryFn: async () => {
+      const account = await UserRepository.GetLoggedIn(client);
+
+      return account?.publicId === ownerPublicId ? account : null;
+    },
     staleTime: UseQueryDefaultOptions.staleTime,
     refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
     refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
+export const useGetUserData = (client: Client, ownerPublicId: string) =>
+  useQuery({
+    queryKey: queryKeys.user.data(false, ownerPublicId),
+    enabled: Boolean(ownerPublicId),
+    queryFn: async () => {
+      const account = await UserRepository.GetLoggedIn(client);
 
-        const response = await queryFnGetUserData(request, func);
-        const written = await UserRepository.UpsertLoggedIn(client, {
-          publicId: response.data.publicId,
-          name: response.data.name,
-          displayName: response.data.displayName,
-          email: response.data.email,
-        });
-
-        if (!written.changed || cancelled) return;
-
-        const account = await UserRepository.GetLoggedIn(client);
-
-        if (!cancelled)
-          queryClient.setQueryData(queryKeys.user.data(), account);
-      } catch (error) {
-        if (kept(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [client, func, online, queryClient, request]);
-
-  return query;
-};
+      return account?.publicId === ownerPublicId ? account : null;
+    },
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
+  });
 
 export const useUpdateMe = (
   client: Client,
@@ -170,8 +154,16 @@ export const useUpdateMe = (
       if (!written.changed) return;
 
       const account = await UserRepository.GetLoggedIn(client);
-      queryClient.setQueryData(queryKeys.user.me(), account);
-      queryClient.setQueryData(queryKeys.user.data(), account);
+      if (!account) return;
+
+      queryClient.setQueryData(
+        queryKeys.user.me(false, account.publicId),
+        account
+      );
+      queryClient.setQueryData(
+        queryKeys.user.data(false, account.publicId),
+        account
+      );
     },
   });
 };

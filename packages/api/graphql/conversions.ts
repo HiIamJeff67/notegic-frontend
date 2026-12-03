@@ -5,7 +5,7 @@ import {
   RoutineTaskPurpose as GraphQLRoutineTaskPurpose,
   SupportedIcon as GraphQLSupportedIcon,
   UserStatus as GraphQLUserStatus,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 import {
   MaterialContentType,
   RoutinePeriod,
@@ -13,7 +13,7 @@ import {
   RoutineTaskPurpose,
   SupportedIcon,
   UserStatus,
-} from "@packages/api/interfaces/enums";
+} from "@api/interfaces/enums";
 
 const routinePeriodToGraphQL: Record<RoutinePeriod, GraphQLRoutinePeriod> = {
   [RoutinePeriod.Daily]: GraphQLRoutinePeriod.RoutinePeriodDaily,

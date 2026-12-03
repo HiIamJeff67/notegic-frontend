@@ -97,6 +97,8 @@ The source column gives a representative existing consumer, not every call site.
 | `AlertCircleIcon`, `CircleAlertIcon` | Important notification / alert | [NotificationPopover], [NotificationDialog] |
 | `AlertTriangleIcon`, `TriangleAlert` | Warning notification / toast | [NotificationPopover], [Toaster] |
 | `ArrowDownUp` | Routine and record sorting field / direction | [RoutineSearchOrder] |
+| `ArrowLeftIcon` | Desktop webview history back control (multi-page design) | [DesktopMultiPageDesign] |
+| `ArrowRightIcon` | Desktop webview history forward control (multi-page design) | [DesktopMultiPageDesign] |
 | `AppWindowIcon` | Browser permission settings | [PreferencesPage], [AppCommandItem] |
 | `ArchiveRestoreIcon` | Restore deleted workspace data | [TrashPage] |
 | `BellIcon` | Notifications, including preference reminders | [NotificationPopover], [PreferencesPage], [AppCommandItem] |
@@ -129,7 +131,7 @@ The source column gives a representative existing consumer, not every call site.
 | `Download`, `DownloadIcon` | Download / export | [GraphToolbar], [MaterialPDFViewer], [LocalDBRecoveryCover] |
 | `EllipsisVerticalIcon` | Overflow / more actions | [BlockSideMenu], [Extendable]; graph nodes use their context menu instead |
 | `EraserIcon` | Erase PDF annotation | [MaterialPDFViewer] |
-| `ExternalLink`, `ExternalLinkIcon` | Open externally / open linked item / view in overview | [MaterialMenu], [PrivacyPolicySections], [DocumentPrivacyPolicy], [StationMenu], [RoutineMenu], [AppCommandItem] |
+| `ExternalLink`, `ExternalLinkIcon` | Open externally / open linked item / view in overview | [MaterialMenu], [PrivacyPolicySections], [DocumentPrivacyPolicy], [StationMenu], [RoutineMenu], [DesktopAppSidebar], [AppCommandItem] |
 | `Eye` | View execution details | [RoutineRecordTable] |
 | `FileCode2`, `FileCode2Icon` | Source/code content / API reference | [CodeExamplePanel], [API] |
 | `FilePlus` | Import material content | [MaterialViewerFrame] |
@@ -139,7 +141,7 @@ The source column gives a representative existing consumer, not every call site.
 | `GaugeIcon` | Plan usage/limits | [UpgradeTab] |
 | `GitBranchIcon` | Versions / API-reference section | [Versions], [API] |
 | `Globe2`, `Globe2Icon` | Web / HTTP / API context | [CodeExamplePanel], [API] |
-| `GripHorizontalIcon` | App command trigger; horizontal six-dot grip, not a drag handle | [AppCommand], [ArticleCommand] |
+| `GripHorizontalIcon` | Web app command trigger and Article command trigger; horizontal six-dot grip, not a drag handle | [AppCommand], [ArticleCommand] |
 | `GripVertical`, `GripVerticalIcon` | Drag / reorder / resize handle | [BlockSideMenu], [Resizable], [TodoWidget], [PrivacyTab] |
 | `HardDriveIcon` | Local storage preferences | [PreferencesContent], [PreferencesPage], [AppCommandItem] |
 | `HeartIcon` | Support / upgrade page | [UpgradeTab], [AccountSettingsPage], [AppCommandItem] |
@@ -181,7 +183,7 @@ The source column gives a representative existing consumer, not every call site.
 | `RefreshCw`, `RefreshCwIcon` | Refresh / retry / browser permission check | [MaterialViewerFrame], [BrowserPermissionsTab], [LocalDBRecoveryCover] |
 | `RotateCcwIcon` | Reset preferences / PDF zoom / destructive local database rebuild | [AboutTab], [MaterialPDFViewer], [LocalDBRecoveryCover] |
 | `SaveIcon` | Save changes / submit graph layout | [MaterialPDFViewer], [GraphToolbar] |
-| `SearchIcon` | Search / command / filter | [SupportedIconTable], [Command] |
+| `SearchIcon` | Search / command / filter; Desktop app command trigger in the multi-page design | [SupportedIconTable], [Command], [DesktopMultiPageDesign] |
 | `SettingsIcon` | Settings navigation | [AppSidebar] |
 | `ShieldCheckIcon` | Security / authenticated API context / local rebuild eligibility check | [UpgradeTab], [API], [LocalDBRecoveryCover], [AccountSettingsPage], [AppCommandItem] |
 | `ShieldIcon` | Privacy documentation and privacy settings | [PrivacyPolicy], [PreferencesPage], [AppCommandItem] |
@@ -264,11 +266,11 @@ missing reusable glyph. Do not extract renderer SVGs into an icon library.
 | Analog clock face/hands | [ClockWidget] | Widget illustration, not the `ClockIcon` used for time selection. |
 | Chart canvas | [ChartFrame] | Data visualization renderer, not an icon asset. |
 | Start circle and execution status dots | [RoutineTaskGraphNode], [RoutineTaskStatusDot] | CSS/domain state visuals; preserve their existing behavior and semantics. |
-| Article/navigation logo | [transparent-background.svg](../../apps/web/assets/logo/transparent-background.svg), [ArticleNavigation] | Brand identity, not an entity icon. |
-| Common brand logo | [common.svg](../../apps/web/assets/logo/common.svg), [common.png](../../apps/web/assets/logo/common.png) | Retained brand assets; removing the unused wrapper does not remove these files. |
-| Other brand artwork | [unzoom.png](../../apps/web/assets/logo/unzoom.png), [header-image.png](../../apps/web/assets/logo/header-image.png) | Existing artwork, not general-purpose control glyphs. |
+| Article/navigation logo | [Web logo](../../packages/assets/logo/transparent-background.svg), [Desktop logo](../../packages/assets/logo/desktop/transparent-background.svg), [ArticleNavigation] | Brand identity, not an entity icon. |
+| Common brand logo | [common.svg](../../packages/assets/logo/common.svg), [common.png](../../packages/assets/logo/common.png) | Retained brand assets; removing the unused wrapper does not remove these files. |
+| Other brand artwork | [unzoom.png](../../packages/assets/logo/unzoom.png), [header-image.png](../../packages/assets/logo/header-image.png) | Existing artwork, not general-purpose control glyphs. |
 | Browser favicon | [public/favicon.ico](../../apps/web/public/favicon.ico), [root route](../../apps/web/src/routes/__root.tsx) | Root document's public favicon. |
-| Favicon/application variants | [asset directory](../../apps/web/assets/logo/) | `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `site.webmanifest`; inventory does not imply every variant is currently linked. |
+| Favicon/application variants | [asset directory](../../packages/assets/logo/) | `favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `android-chrome-192x192.png`, `android-chrome-512x512.png`, `site.webmanifest`; inventory does not imply every variant is currently linked. |
 
 ## Verification and change scope
 
@@ -337,6 +339,7 @@ assets or Docker services were removed. No commit or push was performed.
 [AboutTab]: ../../apps/web/src/pages/app/setting/preferences/tabs/AboutTab.tsx
 [TimePicker]: ../../packages/ui/commons/TimePicker/TimePicker.tsx
 [ArticleCommand]: ../../apps/web/src/components/commons/Article/ArticleCommand.tsx
+[DesktopAppSidebar]: ../../apps/desktop/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar.tsx
 [RoutineTaskMenu]: ../../apps/web/src/components/menus/RoutineTaskMenu/RoutineTaskMenuItem.tsx
 [RootShelfMenu]: ../../apps/web/src/components/menus/RootShelfMenu/RootShelfMenuItem.tsx
 [StationMenu]: ../../apps/web/src/components/menus/StationMenu/StationMenuItem.tsx
@@ -387,6 +390,7 @@ assets or Docker services were removed. No commit or push was performed.
 [NoteIcon]: ../../apps/web/src/components/icons/NoteIcon.tsx
 [OAuthIcon]: ../../apps/web/src/components/icons/OAuthIcon.tsx
 [AuthPanel]: ../../apps/web/src/components/panels/AuthPanel/AuthPanel.tsx
+[DesktopMultiPageDesign]: ../designs/ui/notegic-desktop-multi-pages/Screens/Dashboard.bl
 [PublicAvatarImage]: ../../packages/ui/icons/PublicAvatarImage.tsx
 [ShelfCaseIcon]: ../../packages/ui/icons/ShelfCaseIcon.tsx
 [ShelfIcon]: ../../packages/ui/icons/ShelfIcon.tsx

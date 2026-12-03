@@ -1,4 +1,4 @@
-import type { OAuthProviderType } from "@packages/types/oauthProvider.type";
+import type { OAuthProviderType } from "@lib/types/oauthProvider.type";
 
 export const AuthCodeBlockedSecond = 60;
 

@@ -1,12 +1,12 @@
 import type {
   BlockPackYjsDocumentCache,
   BlockPackYjsRejectedDraftCache,
-} from "@packages/lib/blockpack/localYjsDocumentStore";
+} from "@lib/blockpack/types/blockPackYjsCache.type";
 import type {
   ImageContent,
   ImageInfo,
   ImageThumbnailInfo,
-} from "@packages/types/imageInfo.type";
+} from "@lib/types/imageInfo.type";
 import type { UUID } from "crypto";
 import {
   clear,
@@ -19,7 +19,7 @@ import {
   setMany,
   update,
 } from "idb-keyval";
-import type { MaterialAttachmentCache } from "./materialAttachmentCache.type";
+import type { MaterialAttachmentCache } from "@lib/storage/materialAttachmentCache.type";
 
 export enum IndexedDBKey {
   backgroundImageThumbnails = "backgroundImageThumbnails",

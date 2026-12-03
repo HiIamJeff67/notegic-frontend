@@ -1,9 +1,5 @@
-import {
-  ToastProvider,
-  toastManager,
-  useToastManager,
-} from "@packages/components/shadcn/toast";
-import toast from "@packages/components/toast/toast";
+import { ToastProvider, toastManager, useToastManager } from "@ui/shadcn/toast";
+import toast from "@ui/toast/toast";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 

@@ -1,7 +1,7 @@
-import type { GetMyQuotaRequest } from "@packages/api/interfaces/userQuota.interface";
-import { queryFnGetMyQuota } from "@packages/api/invokers/userQuota.invoker";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+import type { GetMyQuotaRequest } from "@api/interfaces/userQuota.interface";
+import { queryFnGetMyQuota } from "@api/invokers/userQuota.invoker";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 
 export const useGetMyQuota = (

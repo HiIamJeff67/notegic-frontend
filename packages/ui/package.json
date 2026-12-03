@@ -6,6 +6,7 @@
   "dependencies": {
     "@notegic/api": "*",
     "@notegic/hooks": "*",
+    "@notegic/i18n": "*",
     "@notegic/lib": "*"
   },
   "scripts": {

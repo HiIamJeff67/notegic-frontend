@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { Migrator } from "./migrator";
+import { Migrator } from "@api/local/migrator";
 
 test("0007_outbox_status rolls back its columns and keeps queued rows", () => {
   const migrationsDir = path.join(__dirname, "migrations");

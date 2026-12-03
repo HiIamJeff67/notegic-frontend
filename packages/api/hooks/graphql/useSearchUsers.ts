@@ -3,7 +3,7 @@ import {
   SearchUsersDocument,
   type SearchUsersQuery,
   type SearchUsersQueryVariables,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 
 export const useSearchUsersLazyQuery = (
   options?: useLazyQuery.Options<SearchUsersQuery, SearchUsersQueryVariables>

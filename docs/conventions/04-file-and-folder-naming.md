@@ -202,7 +202,7 @@ packages/lib/
 
 Other existing groups are `browser`, `cache`, `code`, `list`, `search`, `set`,
 `text` and `toast`. Preserve meaningful module/class names such as `LRUCache`,
-`LocalYjsDocumentStore` and `CSRFTokenGenerator`; grouping is not permission to
+`YjsDocumentStore` and `CSRFTokenGenerator`; grouping is not permission to
 remove their role suffixes. Do not recreate the removed OAuth storage helper:
 the login, registration, binding and callback components own those operations.
 
@@ -211,6 +211,14 @@ Complete API object models and their schemas live under
 `userQuota.type.ts`. This is part of the API contract owner, distinct from
 `interfaces/enums/` and from the general-purpose `packages/lib/types/` directory.
 Keep their validation and pure operations together when moving them.
+Reusable API field schemas and their inferred types belong in the same `types/`
+folder, such as a shared name or description constraint used by multiple
+operation contracts. Reusable payload or parameter models shared by operations
+belong there as well. Keep operation-specific request and response schemas and
+their inferred types in the corresponding `*.interface.ts`; keep a request body
+or parameter fragment there when only that operation uses it. A shared column
+schema should have one owner in `types/` so each API operation applies the same
+constraints.
 
 The Shelf node/summary types remain separate files beside the tree operations.
 Station/Routine UI node models and their factories shared by the graph editors
@@ -220,10 +228,14 @@ conversion belong to `packages/hooks/providers/ScreenProvider.tsx`. Provider fil
 retain their `Provider` suffix. Do not make shared libraries depend on the
 Station/Routine Web models.
 
-Storage key catalogs live with their storage modules. Yjs persisted document
-types live with `packages/lib/blockpack/localYjsDocumentStore.ts`; attachment payload
-types live in `storage/materialAttachmentCache.type.ts`. The storage catalog
-uses type-only imports for these payloads, without importing a Web Provider.
+Storage key catalogs live with their storage modules. The cross-platform
+BlockPack document store contract lives in
+`packages/lib/blockpack/interfaces/blockPackDocumentStore.interface.ts`; Yjs
+cache payload types live in
+`packages/lib/blockpack/types/blockPackYjsCache.type.ts`. Web and Desktop
+provide their own document storage implementations. The IndexedDB storage
+catalog uses type-only imports for its payloads, without importing a Web
+Provider.
 Retain `packages/lib/types/cord.ts` and `range.type.ts` as general concepts, and keep
 `imageInfo.type.ts` in place until its dependency boundary is explicitly migrated.
 Theme models live in `packages/lib/theme/theme.type.ts`; built-in theme metadata
@@ -377,9 +389,8 @@ provenance in the source README. Review the complete source snapshot with
 generated output. Page content sources do not belong in a parallel folder in
 the contributor handbook. Never reference an external checkout directly from
 application imports, generation or build inputs.
-Relative paths between `apps/web` and `shared` remain valid because both are
-inside the same frontend repository. Check local import targets and configured
-aliases with
+Use the workspace aliases for imports in app and package source instead of
+relative module paths. Check local import targets and configured aliases with
 `npm run test:unit -- apps/web/test/integration/importBoundaries.test.ts`.
 Use `apps/web/test/integration/documentStructure.test.ts` to verify the approved
 Document tab structure.

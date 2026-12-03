@@ -224,7 +224,7 @@ including deletions that do not advance a state vector. No cache is cleared by
 temporary worker recovery.
 
 Run `npm run test:e2e -- realtimeClient.spec.ts --workers=1` and
-`npm run test:unit -- packages/lib/blockpack/blockPackYjsCoordinator.test.ts packages/lib/blockpack/localYjsDocumentStore.test.ts`
+`npm run test:unit -- packages/lib/blockpack/blockPackYjsCoordinator.test.ts apps/web/src/api/local/yjsDocumentStore.test.ts`
 locally. These cover the production client/provider with isolated browser
 storage and controlled worker failures, plus document retention, replay and
 read-only boundaries. They do not stop the normal development worker and are

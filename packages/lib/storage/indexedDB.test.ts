@@ -1,4 +1,4 @@
-import { IndexedDB } from "@packages/lib/storage/indexedDB";
+import { IndexedDB } from "@lib/storage/indexedDB";
 import { entries } from "idb-keyval";
 
 jest.mock("idb-keyval", () => ({ entries: jest.fn() }));

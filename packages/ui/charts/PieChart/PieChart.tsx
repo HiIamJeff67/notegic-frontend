@@ -3,18 +3,18 @@ import {
   formatInteger,
   formatNumber,
   type TooltipPosition,
-} from "@packages/components/charts/ChartFrame/ChartFrame";
+} from "@ui/charts/ChartFrame/ChartFrame";
 import type {
   ChartActive,
   ChartTooltipContext,
   ChartValueMode,
-} from "@packages/components/charts/chart.type";
-import { getChartColor } from "@packages/components/charts/color";
+} from "@ui/charts/chart.type";
+import { getChartColor } from "@ui/charts/color";
 import {
   DEFAULT_VIEWBOX_HEIGHT,
   DEFAULT_VIEWBOX_WIDTH,
-} from "@packages/components/charts/defaults";
-import type { PieChartData } from "@packages/components/charts/PieChart/PieChart.type";
+} from "@ui/charts/defaults";
+import type { PieChartData } from "@ui/charts/PieChart/PieChart.type";
 import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 

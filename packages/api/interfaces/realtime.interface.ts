@@ -1,10 +1,10 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
-import { RealtimePermissionSchema } from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
-import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
+} from "@api/interfaces/context.interface";
+import { RealtimePermissionSchema } from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { RealtimeProtocolVersion } from "@api/websocket/version";
 import { z } from "zod";
 
 /* ============================== CreateMyRealtimeConnectionTicket ============================== */

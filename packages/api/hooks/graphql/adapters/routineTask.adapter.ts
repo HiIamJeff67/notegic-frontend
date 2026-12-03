@@ -1,19 +1,22 @@
 import {
   SearchRoutineTaskInput,
   SearchRoutineTasksQuery,
-} from "@packages/api/graphql/generated/graphql";
-import { AllAccessControlPermissions } from "@packages/api/interfaces/enums";
+} from "@api/graphql/generated/graphql";
+import { AllAccessControlPermissions } from "@api/interfaces/enums";
 import {
   Routine,
   RoutineTask,
   Station,
   User,
   UsersToStations,
-} from "@packages/api/local/schemas";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+} from "@api/local/schemas";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import type { UUID } from "crypto";
 import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchRoutineTasksLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

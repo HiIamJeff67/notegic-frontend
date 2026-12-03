@@ -1,4 +1,4 @@
-import { NotegicException } from "@packages/api/exceptions";
+import { NotegicException } from "@api/exceptions";
 import { NotegicError } from ".";
 
 export class NotegicValidationError extends NotegicError {

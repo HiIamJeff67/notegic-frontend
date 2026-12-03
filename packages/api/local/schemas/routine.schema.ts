@@ -1,10 +1,10 @@
-import { RoutinePeriod, RoutinePhase } from "@packages/api/interfaces/enums";
+import { RoutinePeriod, RoutinePhase } from "@api/interfaces/enums";
 import { relations } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { RoutinesToItems } from "./routinesToItems.schema";
-import { RoutinesToTags } from "./routinesToTags.schema";
-import { RoutinesToTasks } from "./routinesToTasks.schema";
-import { Station } from "./station.schema";
+import { RoutinesToItems } from "@api/local/schemas/routinesToItems.schema";
+import { RoutinesToTags } from "@api/local/schemas/routinesToTags.schema";
+import { RoutinesToTasks } from "@api/local/schemas/routinesToTasks.schema";
+import { Station } from "@api/local/schemas/station.schema";
 
 export const Routine = sqliteTable(
   "RoutineTable",

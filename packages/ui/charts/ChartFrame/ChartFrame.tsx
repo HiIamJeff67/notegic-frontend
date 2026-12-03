@@ -1,12 +1,9 @@
-import type {
-  ChartActive,
-  ChartTooltipContext,
-} from "@packages/components/charts/chart.type";
+import type { ChartActive, ChartTooltipContext } from "@ui/charts/chart.type";
 import {
   DEFAULT_VIEWBOX_HEIGHT,
   DEFAULT_VIEWBOX_WIDTH,
-} from "@packages/components/charts/defaults";
-import { Spinner } from "@packages/components/shadcn/spinner";
+} from "@ui/charts/defaults";
+import { Spinner } from "@ui/shadcn/spinner";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 

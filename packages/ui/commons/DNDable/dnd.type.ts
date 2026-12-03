@@ -1,4 +1,4 @@
-import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+import { generateUUID } from "@lib/uuid/uuidv4.type";
 
 export enum DNDType {
   DraggableSubShelf = "DRAGGABLE_SUB_SHELF",

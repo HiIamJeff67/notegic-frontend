@@ -1,41 +1,41 @@
-import type { LocalSearchRuntime } from "../LocalSearchProvider";
-import type { SearchLocalDatabase } from "./adapter.type";
+import type { LocalSearchRuntime } from "@api/hooks/graphql/LocalSearchProvider";
+import type { SearchLocalDatabase } from "@api/hooks/graphql/adapters/adapter.type";
 import {
   createSearchBlockPacksLocalAdapter,
   simulateSearchBlockPacks,
-} from "./blockPack.adapter";
+} from "@api/hooks/graphql/adapters/blockPack.adapter";
 import {
   createSearchItemsLocalAdapter,
   simulateSearchItems,
-} from "./item.adapter";
+} from "@api/hooks/graphql/adapters/item.adapter";
 import {
   createSearchMaterialsLocalAdapter,
   simulateSearchMaterials,
-} from "./material.adapter";
+} from "@api/hooks/graphql/adapters/material.adapter";
 import {
   createSearchRootShelvesLocalAdapter,
   simulateSearchRootShelves,
-} from "./rootShelf.adapter";
+} from "@api/hooks/graphql/adapters/rootShelf.adapter";
 import {
   createSearchRoutinesLocalAdapter,
   simulateSearchRoutines,
-} from "./routine.adapter";
+} from "@api/hooks/graphql/adapters/routine.adapter";
 import {
   createSearchRoutineTagsLocalAdapter,
   simulateSearchRoutineTags,
-} from "./routineTag.adapter";
+} from "@api/hooks/graphql/adapters/routineTag.adapter";
 import {
   createSearchRoutineTasksLocalAdapter,
   simulateSearchRoutineTasks,
-} from "./routineTask.adapter";
+} from "@api/hooks/graphql/adapters/routineTask.adapter";
 import {
   createSearchStationsLocalAdapter,
   simulateSearchStations,
-} from "./station.adapter";
+} from "@api/hooks/graphql/adapters/station.adapter";
 import {
   createSearchSubShelvesLocalAdapter,
   simulateSearchSubShelves,
-} from "./subShelf.adapter";
+} from "@api/hooks/graphql/adapters/subShelf.adapter";
 
 export type SearchLocalSynchronizers = {
   rootShelves: NonNullable<

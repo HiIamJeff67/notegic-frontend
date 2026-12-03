@@ -1,9 +1,6 @@
 import { ServerError } from "@apollo/client/errors";
-import {
-  ExceptionReasonDictionary,
-  NotegicAPIError,
-} from "@packages/api/exceptions";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
+import { ExceptionReasonDictionary, NotegicAPIError } from "@api/exceptions";
+import { NotegicFetchError } from "@api/exceptions/errors/fetch.error";
 
 export class NetworkExceptions {
   static isMissingNetworkError = (error: unknown): boolean =>

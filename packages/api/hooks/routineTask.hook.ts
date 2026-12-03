@@ -7,24 +7,12 @@ import {
   queryFnGetMyRoutineTaskById,
   queryFnGetMyRoutineTasksByRoutineId,
   queryFnVisualizeMyRoutineTaskPurposeCount,
-} from "@packages/api/invokers/routineTask.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/routineTask.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
-
-const invalidateTasks = () => {
-  void getQueryClient().invalidateQueries({
-    queryKey: queryKeys.routineTask.all(),
-  });
-};
 
 export const useVisualizeMyRoutineTaskPurposeCount = (
   func: Parameters<typeof queryFnVisualizeMyRoutineTaskPurposeCount>[1],
@@ -42,7 +30,9 @@ export const useVisualizeMyRoutineTaskPurposeCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutineTaskById = (
@@ -60,7 +50,9 @@ export const useGetMyRoutineTaskById = (
         request as Parameters<typeof queryFnGetMyRoutineTaskById>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutineTasksByRoutineId = (
@@ -78,7 +70,9 @@ export const useGetMyRoutineTasksByRoutineId = (
         request as Parameters<typeof queryFnGetMyRoutineTasksByRoutineId>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetAllMyRoutineTasks = (
@@ -93,7 +87,9 @@ export const useGetAllMyRoutineTasks = (
         request as Parameters<typeof queryFnGetAllMyRoutineTasks>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useCreateRoutineTaskByRoutineId = (
@@ -103,7 +99,11 @@ export const useCreateRoutineTaskByRoutineId = (
     mutationFn: (
       request: Parameters<typeof mutationFnCreateRoutineTaskByRoutineId>[0]
     ) => mutationFnCreateRoutineTaskByRoutineId(request, func),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTask.all(),
+      });
+    },
   });
 
 export const useUpdateMyRoutineTaskById = (
@@ -113,7 +113,11 @@ export const useUpdateMyRoutineTaskById = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyRoutineTaskById>[0]
     ) => mutationFnUpdateMyRoutineTaskById(request, func),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTask.all(),
+      });
+    },
   });
 
 export const useHardDeleteMyRoutineTaskById = (
@@ -123,7 +127,11 @@ export const useHardDeleteMyRoutineTaskById = (
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineTaskById>[0]
     ) => mutationFnHardDeleteMyRoutineTaskById(request, func),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTask.all(),
+      });
+    },
   });
 
 export const useHardDeleteMyRoutineTasksByIds = (
@@ -133,5 +141,9 @@ export const useHardDeleteMyRoutineTasksByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineTasksByIds>[0]
     ) => mutationFnHardDeleteMyRoutineTasksByIds(request, func),
-    onSuccess: invalidateTasks,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTask.all(),
+      });
+    },
   });

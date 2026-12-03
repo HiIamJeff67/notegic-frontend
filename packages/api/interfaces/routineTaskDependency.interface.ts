@@ -1,32 +1,21 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
-import { z } from "zod";
+} from "@api/interfaces/context.interface";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import {
   CreateRoutineTaskBodySchema,
   RoutineTaskDefinitionSchema,
   RoutineTaskEditablePayloadSchema,
   RoutineTaskMaxAttemptsSchema,
   RoutineTaskPrioritySchema,
-} from "./routineTask.interface";
-import { ItemNameSchema } from "./workspaceInput.schema";
-
-const RoutineTaskDependencyIdentitySchema = z.object({
-  expectedDefinitionVersion: z.number().int().positive().optional(),
-  routineTaskId: z.uuidv4(),
-  previousRoutineTaskId: z.uuidv4(),
-});
-
-const RoutineTaskDependencySchema = RoutineTaskDependencyIdentitySchema.extend({
-  description: z.string().max(128),
-  progress: z.int32().min(0).max(100),
-  updatedAt: z.coerce.date(),
-  createdAt: z.coerce.date(),
-});
-
-export type RoutineTaskDependency = z.infer<typeof RoutineTaskDependencySchema>;
+} from "@api/interfaces/types/routineTask.type";
+import {
+  RoutineTaskDependencyIdentitySchema,
+  RoutineTaskDependencySchema,
+} from "@api/interfaces/types/routineTaskDependency.type";
+import { ItemNameSchema } from "@api/interfaces/types/workspace.type";
+import { z } from "zod";
 
 /* ============================== GetRoutineTaskDependenciesByRoutineId ============================== */
 

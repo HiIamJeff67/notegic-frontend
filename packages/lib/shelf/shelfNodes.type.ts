@@ -1,8 +1,5 @@
-import { AccessControlPermission } from "@packages/api/interfaces/enums";
-import {
-  BlockPackNode,
-  MaterialNode,
-} from "@packages/lib/shelf/itemNodes.type";
+import { AccessControlPermission } from "@lib/types/accessControlPermission.type";
+import { BlockPackNode, MaterialNode } from "@lib/shelf/itemNodes.type";
 import type { UUID } from "crypto";
 
 type ShelfType = "RootShelf" | "SubShelf";
@@ -32,6 +29,16 @@ export interface SubShelfNode {
   isOpen: boolean;
   nodeType: "SubShelf";
 }
+
+export type SubShelfRecord = {
+  id: string;
+  rootShelfId: string;
+  prevSubShelfId: string | null;
+  name: string;
+  path: string[];
+  updatedAt: Date;
+  createdAt: Date;
+};
 
 export interface RootShelfNode {
   id: UUID;

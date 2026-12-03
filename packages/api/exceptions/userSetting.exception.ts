@@ -4,10 +4,10 @@ import {
   ExceptionSubDomainCodeShiftAmount,
   NotegicAPIError,
   NotegicException,
-} from "@packages/api/exceptions";
+} from "@api/exceptions";
 import { StatusCodes } from "http-status-codes";
 import { ExceptionReasonDictionary } from ".";
-import { DatabaseException } from "./database.exception";
+import { DatabaseException } from "@api/exceptions/database.exception";
 
 const UserSettingExceptionSubDomainCode: ExceptionCode = 34;
 const ExceptionBaseCode_UserSetting: ExceptionCode =

@@ -1,4 +1,4 @@
-import { compare } from "@packages/lib/string/compare";
+import { compare } from "@lib/string/compare";
 
 test("matches UTF-8 byte ordering for ASCII, Unicode, emoji, prefixes and empty text", () => {
   const values = ["🌱", "\uE000", "中文", "é", "A", "a", "aa", ""];

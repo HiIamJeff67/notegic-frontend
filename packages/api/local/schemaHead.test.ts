@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { localSchemaHead } from "./schemaHead";
+import { localSchemaHead } from "@api/local/schemaHead";
 
 test("the catalog head matches the last migration version", () => {
   const journal = JSON.parse(

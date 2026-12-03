@@ -1,4 +1,4 @@
-import type { Client } from "@packages/api/local/client";
+import type { Client } from "@api/local/client";
 export type SearchLocalDatabase = Pick<Client, "select">;
 
 export type SearchLocalAdapter = {

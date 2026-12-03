@@ -1,4 +1,4 @@
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import { Loader2Icon } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

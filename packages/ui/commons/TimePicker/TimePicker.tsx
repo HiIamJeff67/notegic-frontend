@@ -1,10 +1,7 @@
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { Button } from "@packages/components/shadcn/button";
-import {
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@packages/components/shadcn/toggle-group";
-import { cn } from "@packages/lib/classname/cn";
+import { Button } from "@ui/shadcn/button";
+import { ToggleGroup, ToggleGroupItem } from "@ui/shadcn/toggle-group";
+import { cn } from "@lib/classname/cn";
 import { ClockIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

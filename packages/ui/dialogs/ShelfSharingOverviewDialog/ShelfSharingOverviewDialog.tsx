@@ -1,18 +1,14 @@
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarFallback,
-} from "@packages/components/shadcn/avatar";
-import { Button } from "@packages/components/shadcn/button";
-import { Checkbox } from "@packages/components/shadcn/checkbox";
+import { Avatar, AvatarBadge, AvatarFallback } from "@ui/shadcn/avatar";
+import { Button } from "@ui/shadcn/button";
+import { Checkbox } from "@ui/shadcn/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@packages/components/shadcn/dialog";
-import { Input } from "@packages/components/shadcn/input";
+} from "@ui/shadcn/dialog";
+import { Input } from "@ui/shadcn/input";
 import {
   Table,
   TableBody,
@@ -20,10 +16,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@packages/components/shadcn/table";
+} from "@ui/shadcn/table";
 import { SearchIcon, Trash2Icon, UserPlusIcon } from "lucide-react";
-import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
-import { useTranslation } from "@packages/hooks/useTranslation";
+import PublicAvatarImage from "@ui/icons/PublicAvatarImage";
+import { useTranslation } from "@hooks/useTranslation";
 
 export interface ShelfSharingOverviewRow {
   userPublicId: string;

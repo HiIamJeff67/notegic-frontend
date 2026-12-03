@@ -1,8 +1,8 @@
 import type {
   TwoDimensionalData,
   TwoDimensionalDatum,
-} from "@packages/components/charts/BaseChart/BaseChart.type";
-import type { ChartSeries } from "@packages/components/charts/chart.type";
+} from "@ui/charts/BaseChart/BaseChart.type";
+import type { ChartSeries } from "@ui/charts/chart.type";
 
 export interface CartesianChartDatum<
   TMeta = unknown,

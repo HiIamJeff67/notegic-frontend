@@ -1,5 +1,5 @@
 import type { Database } from "better-sqlite3";
-import type { Driver } from "./client";
+import type { Driver } from "@api/local/client";
 
 const transactionSql = /^(begin|commit|rollback|savepoint|release)\b/i;
 

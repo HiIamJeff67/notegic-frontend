@@ -1,5 +1,5 @@
-import { useLoading } from "@packages/components/hooks/useLoading";
-import LoadingIndicator from "./LoadingIndicator";
+import { useLoading } from "@ui/hooks/useLoading";
+import LoadingIndicator from "@ui/covers/LoadingCover/LoadingIndicator";
 
 interface LoadingCoverProps {
   condition?: boolean;

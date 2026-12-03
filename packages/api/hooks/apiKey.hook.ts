@@ -2,15 +2,15 @@ import type {
   CreateMyAPIKeyRequest,
   ListMyAPIKeysRequest,
   RevokeMyAPIKeyRequest,
-} from "@packages/api/interfaces/apiKey.interface";
+} from "@api/interfaces/apiKey.interface";
 import {
   mutationFnCreateMyAPIKey,
   mutationFnRevokeMyAPIKey,
   queryFnListMyAPIKeys,
-} from "@packages/api/invokers/apiKey.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/apiKey.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
 export const useMyAPIKeys = (

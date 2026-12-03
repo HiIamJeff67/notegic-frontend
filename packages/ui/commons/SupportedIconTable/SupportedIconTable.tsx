@@ -1,17 +1,9 @@
-import { SupportedIcon } from "@packages/api/interfaces/enums";
-import { Button } from "@packages/components/shadcn/button";
-import { Input } from "@packages/components/shadcn/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@packages/components/shadcn/popover";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@packages/components/shadcn/tooltip";
-import { cn } from "@packages/lib/classname/cn";
+import { SupportedIcon } from "@api/interfaces/enums";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@ui/shadcn/popover";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ui/shadcn/tooltip";
+import { cn } from "@lib/classname/cn";
 import { CheckIcon, SearchIcon, SmilePlusIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";

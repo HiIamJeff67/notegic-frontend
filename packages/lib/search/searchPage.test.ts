@@ -2,7 +2,7 @@ import {
   matchesSearch,
   searchContext,
   searchPage,
-} from "@packages/lib/search/searchPage";
+} from "@lib/search/searchPage";
 
 test.each([
   ["ASC", ["negative", "zero", "positive", "missing"]],

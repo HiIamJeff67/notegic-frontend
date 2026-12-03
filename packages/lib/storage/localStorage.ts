@@ -1,4 +1,4 @@
-import { ThemeData } from "@packages/lib/theme/theme.type";
+import { ThemeData } from "@lib/theme/theme.type";
 
 export enum LocalStorageKey {
   theme = "theme",

@@ -1,4 +1,4 @@
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
 import { relations, sql } from "drizzle-orm";
 import {
   index,
@@ -8,8 +8,8 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { RootShelf } from "./rootShelf.schema";
-import { User } from "./user.schema";
+import { RootShelf } from "@api/local/schemas/rootShelf.schema";
+import { User } from "@api/local/schemas/user.schema";
 
 export const UsersToShelves = sqliteTable(
   "UsersToShelvesTable",

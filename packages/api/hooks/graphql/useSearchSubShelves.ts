@@ -3,11 +3,11 @@ import {
   SearchSubShelvesDocument,
   type SearchSubShelvesQuery,
   type SearchSubShelvesQueryVariables,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 import {
   useLocalSearchLazyQuery,
   useLocalSearchQuery,
-} from "@packages/api/hooks/graphql/localSearch.hook";
+} from "@api/hooks/graphql/localSearch.hook";
 
 export const useSearchSubShelvesLazyQuery = (
   options?: useLazyQuery.Options<

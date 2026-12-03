@@ -1,10 +1,8 @@
-import {
-  AccessControlPermission,
-  SupportedIcon,
-} from "@packages/api/interfaces/enums";
+import { AccessControlPermission } from "@lib/types/accessControlPermission.type";
+import type { SupportedIcon } from "@lib/types/supportedIcon.type";
 import type { UUID } from "crypto";
-import type { RoutineNode } from "./routineNode.type";
-import type { RoutineTaskNode } from "./routineTaskNode.type";
+import type { RoutineNode } from "@lib/types/routineNode.type";
+import type { RoutineTaskNode } from "@lib/types/routineTaskNode.type";
 
 export interface StationNode {
   id: UUID;

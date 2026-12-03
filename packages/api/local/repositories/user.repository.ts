@@ -1,11 +1,11 @@
-import type { Client } from "@packages/api/local/client";
-import { User } from "@packages/api/local/schemas";
+import type { Client } from "@api/local/client";
+import { User } from "@api/local/schemas";
 import { and, eq, ne, sql } from "drizzle-orm";
-import type { UpsertLoggedInUserInput } from "./inputs/user.input";
+import type { UpsertLoggedInUserInput } from "@api/local/repositories/inputs/user.input";
 import type {
   GetLoggedInUserOutput,
   UpsertLoggedInUserOutput,
-} from "./outputs/user.output";
+} from "@api/local/repositories/outputs/user.output";
 
 export class UserRepository {
   static async UpsertLoggedIn(

@@ -1,4 +1,4 @@
-import { RealtimePermissionSchema } from "@packages/api/interfaces/enums";
+import { RealtimePermissionSchema } from "@api/interfaces/enums";
 import type { z } from "zod";
 
 export type RealtimeRegisteredChannel = {

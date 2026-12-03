@@ -1,5 +1,5 @@
 import type { FieldPolicy, Reference, StoreObject } from "@apollo/client";
-import { searchContext } from "@packages/lib/search/searchPage";
+import { searchContext } from "@lib/search/searchPage";
 
 export const readSearchFieldInput = (storeFieldName: string) =>
   JSON.parse(storeFieldName.slice(storeFieldName.indexOf(":") + 1)).input;

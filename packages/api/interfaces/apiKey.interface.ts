@@ -6,13 +6,13 @@ import {
   APIKeySecretSchema,
   APIKeySummarySchema,
   APIKeyTimestampSchema,
-} from "@packages/api/interfaces/types/apiKey.type";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/types/apiKey.type";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "./context.interface";
+} from "@api/interfaces/context.interface";
 
 /* ============================== CreateMyAPIKey ============================== */
 

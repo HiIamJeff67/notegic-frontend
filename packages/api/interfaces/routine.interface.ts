@@ -1,38 +1,27 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
+} from "@api/interfaces/context.interface";
 import {
   AllItemTypes,
   AllRoutinePeriods,
   AllRoutinePhases,
-} from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import {
+  RoutineAdmissionStates,
+  RoutineTimeoutSchema,
+} from "@api/interfaces/types/routine.type";
+import {
+  DescriptionSchema,
+  ItemNameSchema,
+} from "@api/interfaces/types/workspace.type";
 import { z } from "zod";
 import {
   VisualizePermissionRequestSchema,
   VisualizeResponseSchema,
   VisualizeTimeBucketRequestSchema,
-} from "./visualize.interface";
-import { DescriptionSchema, ItemNameSchema } from "./workspaceInput.schema";
-
-export const RoutineAdmissionStates = [
-  "Unknown",
-  "Paused",
-  "NoEntry",
-  "QuotaBlocked",
-  "DependencyBlocked",
-  "Eligible",
-  "Unavailable",
-] as const;
-
-export type RoutineAdmissionState = (typeof RoutineAdmissionStates)[number];
-
-export const RoutineTimeoutSchema = z
-  .number({ error: "validation.timeout" })
-  .int({ error: "validation.timeout" })
-  .min(60, { error: "validation.timeout" })
-  .max(3600, { error: "validation.timeout" });
+} from "@api/interfaces/visualize.interface";
 
 /* ============================== Visualize Routine Charts ============================== */
 

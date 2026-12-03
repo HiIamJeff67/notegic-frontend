@@ -1,9 +1,9 @@
 "use client";
 
 import * as HoverCardPrimitive from "@radix-ui/react-hover-card";
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import * as React from "react";
-import { useMobile } from "./use-mobile";
+import { useMobile } from "@ui/shadcn/use-mobile";
 
 const HoverCard = ({
   open,

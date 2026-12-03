@@ -1,6 +1,6 @@
 import * as LabelPrimitive from "@radix-ui/react-label";
 import { Slot } from "@radix-ui/react-slot";
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import * as React from "react";
 import {
   Controller,
@@ -12,7 +12,7 @@ import {
   useFormState,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Label } from "./label";
+import { Label } from "@ui/shadcn/label";
 
 const Form = FormProvider;
 

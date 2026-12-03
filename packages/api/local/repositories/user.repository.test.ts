@@ -1,12 +1,12 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { client } from "@packages/api/local/client";
-import { getSQLiteDriver } from "@packages/api/local/driver";
-import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
-import { UserRepository } from "@packages/api/local/repositories/user.repository";
-import { localSchemaHead } from "@packages/api/local/schemaHead";
-import { User } from "@packages/api/local/schemas";
+import { client } from "@api/local/client";
+import { getSQLiteDriver } from "@api/local/driver";
+import { type MigrationEntry, Migrator } from "@api/local/migrator";
+import { UserRepository } from "@api/local/repositories/user.repository";
+import { localSchemaHead } from "@api/local/schemaHead";
+import { User } from "@api/local/schemas";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 

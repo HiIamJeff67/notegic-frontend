@@ -5,17 +5,11 @@ import {
   queryFnVisualizeMyRoutineTaskRecordPurposeCount,
   queryFnVisualizeMyRoutineTaskRecordScheduledAtCount,
   queryFnVisualizeMyRoutineTaskRecordStatusCount,
-} from "@packages/api/invokers/routineTaskRecord.invoker";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/routineTaskRecord.invoker";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
 
 export const useVisualizeMyRoutineTaskRecordStatusCount = (
   func: Parameters<typeof queryFnVisualizeMyRoutineTaskRecordStatusCount>[1],
@@ -33,7 +27,9 @@ export const useVisualizeMyRoutineTaskRecordStatusCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineTaskRecordPurposeCount = (
@@ -54,7 +50,9 @@ export const useVisualizeMyRoutineTaskRecordPurposeCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineTaskRecordScheduledAtCount = (
@@ -80,7 +78,9 @@ export const useVisualizeMyRoutineTaskRecordScheduledAtCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineTaskRecordActualStartedAtCount = (
@@ -106,7 +106,9 @@ export const useVisualizeMyRoutineTaskRecordActualStartedAtCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useVisualizeMyRoutineTaskRecordActualEndedAtCount = (
@@ -132,7 +134,9 @@ export const useVisualizeMyRoutineTaskRecordActualEndedAtCount = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
@@ -152,5 +156,7 @@ export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
         >[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });

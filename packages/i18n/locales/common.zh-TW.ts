@@ -1,4 +1,4 @@
-import { CommonTranslation } from "./common.type";
+import { CommonTranslation } from "@i18n/locales/common.type";
 
 export const TraditionalChineseCommonTranslation: CommonTranslation = {
   syntax: {
@@ -80,6 +80,7 @@ export const TraditionalChineseCommonTranslation: CommonTranslation = {
     invalidResponse: "目前無法完成這項操作，請稍後再試。",
     nameRequired: "請輸入名稱或標題。",
     nameTooLong: "名稱或標題不得超過 128 個字元。",
+    shelfName: '層架名稱不可包含 / \\ : * ? " < > |。',
     description: "描述不得超過 1024 個字元。",
     backgroundUrl:
       "請輸入有效的背景圖片網址，例如 https://example.com/image.jpg。",

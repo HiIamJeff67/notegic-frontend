@@ -1,4 +1,5 @@
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import type { CreateBlockPackRequest } from "@api/interfaces/blockPack.interface";
+import { ItemType } from "@api/interfaces/enums/itemType.enum";
 
 export type CreateItemInput = {
   id: string;
@@ -7,6 +8,10 @@ export type CreateItemInput = {
   parentSubShelfId: string;
   ownerPublicId: string;
   type: ItemType;
+  blockPack?: Pick<
+    CreateBlockPackRequest["body"],
+    "icon" | "headerBackgroundURL"
+  >;
   at?: Date;
 };
 
@@ -31,12 +36,14 @@ export type GetManyItemsInput = {
 
 export type GetObservedItemInput = {
   id: string;
+  isDeleted?: boolean;
 };
 
 export type GetObservedManyItemsInput = {
   parentSubShelfId?: string;
   rootShelfId?: string;
   type?: ItemType;
+  areDeleted?: boolean;
 };
 
 export type UpsertObservedManyItemsInput = {
@@ -50,4 +57,14 @@ export type UpsertObservedItemInput = {
   parentSubShelfId: string;
   type: ItemType;
   at: Date;
+};
+
+export type AcknowledgeItemsInput = {
+  items: {
+    id: string;
+    sequence: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+    deletedAt?: Date | null;
+  }[];
 };

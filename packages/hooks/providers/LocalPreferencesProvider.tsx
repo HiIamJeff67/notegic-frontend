@@ -1,9 +1,6 @@
-import {
-  LocalStorage,
-  LocalStorageKey,
-} from "@packages/lib/storage/localStorage";
-import { isQuietHours } from "@packages/lib/time/timeString";
-import { WebURLPathDictionary } from "@packages/lib/url/web";
+import { LocalStorage, LocalStorageKey } from "@lib/storage/localStorage";
+import { isQuietHours } from "@lib/time/timeString";
+import { WebURLPathDictionary } from "@lib/url/web";
 import React, { createContext, useEffect, useState } from "react";
 
 export type PreferencePage =

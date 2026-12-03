@@ -1,9 +1,9 @@
-import { SupportedIcon } from "@packages/api/interfaces/enums";
+import { SupportedIcon } from "@api/interfaces/enums";
 import { relations } from "drizzle-orm";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Routine } from "./routine.schema";
-import { RoutineTask } from "./routineTask.schema";
-import { UsersToStations } from "./usersToStations.schema";
+import { Routine } from "@api/local/schemas/routine.schema";
+import { RoutineTask } from "@api/local/schemas/routineTask.schema";
+import { UsersToStations } from "@api/local/schemas/usersToStations.schema";
 
 export const Station = sqliteTable("StationTable", {
   id: text("id").primaryKey(),

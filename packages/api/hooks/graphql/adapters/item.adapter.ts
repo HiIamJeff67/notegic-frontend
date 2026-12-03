@@ -2,19 +2,22 @@ import {
   ItemType as GraphQLItemType,
   type SearchItemInput,
   type SearchItemsQuery,
-} from "@packages/api/graphql/generated/graphql";
-import { AllAccessControlPermissions } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+} from "@api/graphql/generated/graphql";
+import { AllAccessControlPermissions } from "@api/interfaces/enums/accessControlPermission.enum";
 import {
   BlockPack,
   Material,
   SubShelf,
   User,
   UsersToShelves,
-} from "@packages/api/local/schemas";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+} from "@api/local/schemas";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import type { UUID } from "crypto";
 import { and, eq, exists, inArray, sql } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchItemsLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

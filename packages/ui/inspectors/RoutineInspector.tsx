@@ -1,10 +1,10 @@
 import {
   useGetMyRoutineById,
   useUpdateMyRoutineById,
-} from "@packages/api/hooks/routine.hook";
-import { Button } from "@packages/components/shadcn/button";
-import { Input } from "@packages/components/shadcn/input";
-import { Label } from "@packages/components/shadcn/label";
+} from "@api/hooks/routine.hook";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Label } from "@ui/shadcn/label";
 import {
   Sheet,
   SheetContent,
@@ -12,14 +12,14 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@packages/components/shadcn/sheet";
-import { Spinner } from "@packages/components/shadcn/spinner";
-import { Switch } from "@packages/components/shadcn/switch";
-import { Textarea } from "@packages/components/shadcn/textarea";
-import toast from "@packages/components/toast/toast";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { tError } from "@packages/i18n/error";
-import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
+} from "@ui/shadcn/sheet";
+import { Spinner } from "@ui/shadcn/spinner";
+import { Switch } from "@ui/shadcn/switch";
+import { Textarea } from "@ui/shadcn/textarea";
+import toast from "@ui/toast/toast";
+import { useTranslation } from "@hooks/useTranslation";
+import { tError } from "@i18n/error";
+import { routinePhaseTKeys } from "@i18n/tKeys/routinePhase.tKey";
 import { useEffect, useState } from "react";
 
 type RoutineInspectorProps = {

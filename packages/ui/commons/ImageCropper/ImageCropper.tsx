@@ -1,4 +1,4 @@
-import { Button } from "@packages/components/shadcn/button";
+import { Button } from "@ui/shadcn/button";
 import React, { useState } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { useTranslation } from "react-i18next";

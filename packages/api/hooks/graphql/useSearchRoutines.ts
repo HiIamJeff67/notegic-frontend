@@ -3,11 +3,11 @@ import {
   SearchRoutinesDocument,
   type SearchRoutinesQuery,
   type SearchRoutinesQueryVariables,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 import {
   useLocalSearchLazyQuery,
   useLocalSearchQuery,
-} from "@packages/api/hooks/graphql/localSearch.hook";
+} from "@api/hooks/graphql/localSearch.hook";
 
 export const useSearchRoutinesLazyQuery = (
   options?: useLazyQuery.Options<

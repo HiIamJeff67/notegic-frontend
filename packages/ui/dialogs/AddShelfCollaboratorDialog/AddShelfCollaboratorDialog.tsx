@@ -1,5 +1,5 @@
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import { Button } from "@packages/components/shadcn/button";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import { Button } from "@ui/shadcn/button";
 import {
   Dialog,
   DialogContent,
@@ -7,17 +7,17 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@packages/components/shadcn/dialog";
-import { Input } from "@packages/components/shadcn/input";
+} from "@ui/shadcn/dialog";
+import { Input } from "@ui/shadcn/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@packages/components/shadcn/select";
+} from "@ui/shadcn/select";
 import type { UUID } from "crypto";
-import { useTranslation } from "@packages/hooks/useTranslation";
+import { useTranslation } from "@hooks/useTranslation";
 
 export type ShelfCollaboratorPermission =
   | AccessControlPermission.Admin

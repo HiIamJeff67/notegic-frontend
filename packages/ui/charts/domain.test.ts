@@ -1,7 +1,4 @@
-import {
-  createIntegerDomain,
-  createLinearDomain,
-} from "@packages/components/charts/domain";
+import { createIntegerDomain, createLinearDomain } from "@ui/charts/domain";
 
 describe("createLinearDomain", () => {
   test("should include zero and add padding by default", () => {

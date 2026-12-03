@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { Routine } from "./routine.schema";
+import { Routine } from "@api/local/schemas/routine.schema";
 
 export interface RoutineTaskDependencyGraphDraftNode {
   id: string;

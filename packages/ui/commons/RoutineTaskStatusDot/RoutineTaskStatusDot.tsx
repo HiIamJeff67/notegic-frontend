@@ -1,5 +1,5 @@
-import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
-import { cn } from "@packages/lib/classname/cn";
+import { RoutineTaskRecordStatus } from "@api/interfaces/enums";
+import { cn } from "@lib/classname/cn";
 
 interface RoutineTaskStatusDotProps {
   className?: string;

@@ -5,10 +5,10 @@ import {
   isAuthenticationFailureReason,
   NotegicAPIError,
   NotegicException,
-} from "@packages/api/exceptions";
+} from "@api/exceptions";
 import { StatusCodes } from "http-status-codes";
 import { ExceptionReasonDictionary } from ".";
-import { DatabaseException } from "./database.exception";
+import { DatabaseException } from "@api/exceptions/database.exception";
 
 const AuthExceptionSubDomainCode: ExceptionCode = 31;
 const ExceptionBaseCode_Auth: ExceptionCode =

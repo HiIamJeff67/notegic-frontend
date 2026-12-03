@@ -1,27 +1,27 @@
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { cn } from "@packages/lib/classname/cn";
+import { useTranslation } from "@hooks/useTranslation";
+import { cn } from "@lib/classname/cn";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, VariantProps } from "class-variance-authority";
 import { PanelLeftIcon } from "lucide-react";
 import * as React from "react";
-import { Button } from "./button";
-import { Input } from "./input";
-import { Separator } from "./separator";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Separator } from "@ui/shadcn/separator";
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "./sheet";
-import { Skeleton } from "./skeleton";
+} from "@ui/shadcn/sheet";
+import { Skeleton } from "@ui/shadcn/skeleton";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
-} from "./tooltip";
-import { useMobile } from "./use-mobile";
+} from "@ui/shadcn/tooltip";
+import { useMobile } from "@ui/shadcn/use-mobile";
 
 export const SIDEBAR_COOKIE_NAME = "sidebar_state";
 export const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;

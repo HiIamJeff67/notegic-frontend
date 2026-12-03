@@ -4,6 +4,9 @@
   "version": "0.1.0",
   "type": "module",
   "dependencies": {
+    "@notegic/api": "*",
+    "@notegic/assets": "*",
+    "@notegic/i18n": "*",
     "@notegic/lib": "*"
   },
   "scripts": {

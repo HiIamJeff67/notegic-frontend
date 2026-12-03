@@ -1,7 +1,7 @@
 import {
   SubmitFeedbackReportRequestSchema,
   SubmitFeedbackReportResponseSchema,
-} from "@packages/api/interfaces/feedback.interface";
+} from "@api/interfaces/feedback.interface";
 
 describe("Feedback report contracts", () => {
   test("accepts the browser report payload", () => {

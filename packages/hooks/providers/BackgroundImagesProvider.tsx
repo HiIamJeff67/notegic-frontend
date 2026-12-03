@@ -2,17 +2,14 @@ import {
   dashboardHeaderBackgroundImageNoneId,
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
-import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
-import {
-  LocalStorage,
-  LocalStorageKey,
-} from "@packages/lib/storage/localStorage";
-import { generateUUID } from "@packages/lib/uuid/uuidv4.type";
+import { IndexedDB, IndexedDBKey } from "@lib/storage/indexedDB";
+import { LocalStorage, LocalStorageKey } from "@lib/storage/localStorage";
+import { generateUUID } from "@lib/uuid/uuidv4.type";
 import {
   ImageContent,
   ImageInfo,
   ImageThumbnailInfo,
-} from "@packages/types/imageInfo.type";
+} from "@lib/types/imageInfo.type";
 import type { UUID } from "crypto";
 import { createContext, useCallback, useEffect, useState } from "react";
 

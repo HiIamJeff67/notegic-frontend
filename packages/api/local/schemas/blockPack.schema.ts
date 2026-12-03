@@ -1,8 +1,8 @@
-import { SupportedIcon } from "@packages/api/interfaces/enums";
+import { SupportedIcon } from "@api/interfaces/enums";
 import { relations } from "drizzle-orm";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { SubShelf } from ".";
-import { BlockPackDocument } from "./blockPackDocument.schema";
+import { BlockPackDocument } from "@api/local/schemas/blockPackDocument.schema";
 
 // the same schemas as the blockPack in api interface
 export const BlockPack = sqliteTable(

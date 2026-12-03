@@ -1,11 +1,11 @@
 "use client";
 
-import { cn } from "@packages/lib/classname/cn";
+import { cn } from "@lib/classname/cn";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
-import { Button } from "./button";
-import { Input } from "./input";
-import { Textarea } from "./textarea";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Textarea } from "@ui/shadcn/textarea";
 
 function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (

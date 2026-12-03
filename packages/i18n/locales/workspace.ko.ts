@@ -1,4 +1,4 @@
-import type { WorkspaceTranslation } from "./workspace.type";
+import type { WorkspaceTranslation } from "@i18n/locales/workspace.type";
 
 export const KoreanWorkspaceTranslation = {
   routineAdmission: {
@@ -904,10 +904,6 @@ export const KoreanWorkspaceTranslation = {
     reset: "재설정",
   },
   viewer: {
-    documentStorage: "문서 저장",
-    documentSaved: "기기에 저장됨",
-    documentSaving: "저장 중…",
-    documentSaveFailed: "저장되지 않음",
     documentLoadFailed: "문서를 불러올 수 없습니다.",
     mathAlignment: "정렬",
     alignLeft: "왼쪽",

@@ -4,7 +4,7 @@ import {
   UserPlan,
   UserRole,
   UserStatus,
-} from "@packages/api/interfaces/enums";
+} from "@api/interfaces/enums";
 import { z } from "zod";
 
 export const DisplayNameSchema = z

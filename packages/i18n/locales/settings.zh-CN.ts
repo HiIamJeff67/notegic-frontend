@@ -1,4 +1,4 @@
-import type { SettingsTranslation } from "./settings.type";
+import type { SettingsTranslation } from "@i18n/locales/settings.type";
 
 export const SimpleChineseSettingsTranslation: SettingsTranslation = {
   settingsPage: {

@@ -1,4 +1,4 @@
-import { toastManager } from "@packages/components/shadcn/toast";
+import { toastManager } from "@ui/shadcn/toast";
 import type { ReactNode } from "react";
 
 export type ToastPosition =

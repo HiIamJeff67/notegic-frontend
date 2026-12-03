@@ -1,10 +1,10 @@
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
-import { UserQuotaSchema } from "@packages/api/interfaces/types/userQuota.type";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { UserQuotaSchema } from "@api/interfaces/types/userQuota.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "./context.interface";
+} from "@api/interfaces/context.interface";
 
 /* ============================== GetMyQuota ============================== */
 

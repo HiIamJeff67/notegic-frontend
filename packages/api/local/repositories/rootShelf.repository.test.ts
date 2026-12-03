@@ -1,22 +1,22 @@
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import { client } from "@packages/api/local/client";
-import { getSQLiteDriver } from "@packages/api/local/driver";
-import { type MigrationEntry, Migrator } from "@packages/api/local/migrator";
-import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
-import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
-import { RootShelfRepository } from "@packages/api/local/repositories/rootShelf.repository";
-import { localSchemaHead } from "@packages/api/local/schemaHead";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import { client } from "@api/local/client";
+import { getSQLiteDriver } from "@api/local/driver";
+import { type MigrationEntry, Migrator } from "@api/local/migrator";
+import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { OutboxRepository } from "@api/local/repositories/outbox.repository";
+import { RootShelfRepository } from "@api/local/repositories/rootShelf.repository";
+import { localSchemaHead } from "@api/local/schemaHead";
 import {
   RootShelf,
   Transaction,
   User,
   UsersToShelves,
-} from "@packages/api/local/schemas";
-import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
+} from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
 import Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -149,7 +149,10 @@ describe("root shelf repository", () => {
       sequence: deleted.sequence,
       status: OutboxStatus.accepted,
     });
-    await RootShelfRepository.UpsertObserved(opened.client, observed);
+    await RootShelfRepository.UpsertObserved(opened.client, {
+      ...observed,
+      at: new Date("2026-01-04T00:00:00.000Z"),
+    });
     expect(readRootShelf(opened.db, shelfId)).toMatchObject({
       name: "Server",
       deletedAt: null,
@@ -339,6 +342,63 @@ describe("root shelf repository", () => {
       status: "unplaced",
       lastError: "parent was deleted",
     });
+    opened.close();
+  });
+
+  it("rolls back every outbox settlement when one sequence is missing", async () => {
+    const { opened } = await openFixture();
+    const committed = await RootShelfRepository.CreateMany(opened.client, {
+      shelves: [
+        { id: shelfId, name: "Desk", ownerPublicId, at: timestamp },
+        { id: secondShelfId, name: "Studio", ownerPublicId, at: timestamp },
+      ],
+    });
+
+    await expect(
+      OutboxRepository.SettleMany(opened.client, [
+        {
+          sequence: committed.shelves[0].sequence,
+          status: OutboxStatus.accepted,
+        },
+        {
+          sequence: committed.shelves[1].sequence + 1,
+          status: OutboxStatus.unplaced,
+        },
+      ])
+    ).rejects.toThrow(NotegicLocalDatabaseError);
+
+    expect(opened.db.select().from(Transaction).all()).toMatchObject([
+      { sequence: committed.shelves[0].sequence, status: OutboxStatus.pending },
+      { sequence: committed.shelves[1].sequence, status: OutboxStatus.pending },
+    ]);
+    opened.close();
+  });
+
+  it("rolls back canonical fields when an acknowledged outbox row is missing", async () => {
+    const { opened } = await openFixture();
+    const created = await RootShelfRepository.CreateOne(opened.client, {
+      id: shelfId,
+      name: "Desk",
+      ownerPublicId,
+      at: timestamp,
+    });
+
+    await expect(
+      RootShelfRepository.AcknowledgeMany(opened.client, {
+        shelves: [
+          {
+            id: shelfId,
+            sequence: created.sequence + 1,
+            updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+          },
+        ],
+      })
+    ).rejects.toThrow(NotegicLocalDatabaseError);
+
+    expect(readRootShelf(opened.db, shelfId)?.updatedAt).toEqual(timestamp);
+    expect(opened.db.select().from(Transaction).all()).toMatchObject([
+      { sequence: created.sequence, status: OutboxStatus.pending },
+    ]);
     opened.close();
   });
 
@@ -546,6 +606,7 @@ describe("root shelf repository", () => {
     const renamed = await RootShelfRepository.UpsertObserved(opened.client, {
       ...observed,
       name: "Studio",
+      at: new Date("2026-01-02T00:00:00.000Z"),
     });
     const repermissioned = await RootShelfRepository.UpsertObserved(
       opened.client,
@@ -553,6 +614,7 @@ describe("root shelf repository", () => {
         ...observed,
         name: "Studio",
         permission: AccessControlPermission.Read,
+        at: new Date("2026-01-03T00:00:00.000Z"),
       }
     );
     const shelf = readRootShelf(opened.db, shelfId);
@@ -578,5 +640,44 @@ describe("root shelf repository", () => {
       permission: AccessControlPermission.Read,
     });
     expect(outbox).toEqual([]);
+  });
+
+  it("reads active and deleted shelves from their matching local state", async () => {
+    const { opened } = await openFixture();
+    await RootShelfRepository.CreateOne(opened.client, {
+      id: shelfId,
+      name: "Desk",
+      ownerPublicId,
+      at: timestamp,
+    });
+
+    expect(
+      await RootShelfRepository.GetObserved(opened.client, {
+        id: shelfId,
+        ownerPublicId,
+      })
+    ).toMatchObject({ id: shelfId, name: "Desk", deletedAt: null });
+
+    const deletedAt = new Date("2026-01-02T00:00:00.000Z");
+    await RootShelfRepository.DeleteOne(opened.client, {
+      id: shelfId,
+      ownerPublicId,
+      at: deletedAt,
+    });
+
+    expect(
+      await RootShelfRepository.GetObserved(opened.client, {
+        id: shelfId,
+        ownerPublicId,
+      })
+    ).toBeUndefined();
+    expect(
+      await RootShelfRepository.GetObserved(opened.client, {
+        id: shelfId,
+        ownerPublicId,
+        isDeleted: true,
+      })
+    ).toMatchObject({ id: shelfId, name: "Desk", deletedAt });
+    opened.close();
   });
 });

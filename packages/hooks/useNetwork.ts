@@ -1,21 +1,49 @@
 import { useEffect, useState } from "react";
 
-export const useNetwork = () => {
+export const useNetwork = (readOnline?: () => Promise<boolean>) => {
   const [isOnline, setIsOnline] = useState(true);
 
   useEffect(() => {
-    const handleOnline = () => setIsOnline(true);
-    const handleOffline = () => setIsOnline(false);
+    let active = true;
+    let readVersion = 0;
 
-    window.addEventListener("online", handleOnline);
+    const updateNetworkStatus = () => {
+      if (!readOnline) {
+        setIsOnline(navigator.onLine !== false);
+        return;
+      }
+
+      const version = ++readVersion;
+      void readOnline()
+        .then(online => {
+          if (active && readVersion === version) setIsOnline(online);
+        })
+        .catch(() => {
+          if (active && readVersion === version)
+            setIsOnline(navigator.onLine !== false);
+        });
+    };
+
+    const handleOffline = () => {
+      if (readOnline) {
+        updateNetworkStatus();
+        return;
+      }
+
+      setIsOnline(false);
+    };
+
+    window.addEventListener("online", updateNetworkStatus);
     window.addEventListener("offline", handleOffline);
-    setIsOnline(navigator.onLine !== false);
+    updateNetworkStatus();
 
     return () => {
-      window.removeEventListener("online", handleOnline);
+      active = false;
+      readVersion++;
+      window.removeEventListener("online", updateNetworkStatus);
       window.removeEventListener("offline", handleOffline);
     };
-  }, []);
+  }, [readOnline]);
 
   return { isOnline };
 };

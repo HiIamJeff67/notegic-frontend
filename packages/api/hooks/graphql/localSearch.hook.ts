@@ -1,10 +1,10 @@
 import { NetworkStatus } from "@apollo/client";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
-import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import { NetworkExceptions } from "@api/exceptions/network.exception";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { LocalSearchField } from "./LocalSearchProvider";
-import { searchFieldKey } from "./policies/searchPagination.policy";
-import { useLocalSearch } from "./useLocalSearch";
+import type { LocalSearchField } from "@api/hooks/graphql/LocalSearchProvider";
+import { searchFieldKey } from "@api/hooks/graphql/policies/searchPagination.policy";
+import { useLocalSearch } from "@api/hooks/graphql/useLocalSearch";
 
 export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
   document: any,
@@ -37,29 +37,10 @@ export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
     key: string;
     data: TData;
   }>();
+  const fallbackResultRef = useRef(fallbackResult);
+  fallbackResultRef.current = fallbackResult;
   const variablesKey =
     runtime.scope + JSON.stringify(searchFieldKey(field, result.variables));
-
-  const syncOnce = useCallback(
-    async (data?: TData): Promise<void> => {
-      if (
-        !runtime.enabled ||
-        runtime.virtual ||
-        !active.current ||
-        scope.current !== runtime.scope ||
-        data === undefined
-      )
-        return;
-
-      const nextSignature = runtime.scope + adapter.signature(data);
-
-      if (nextSignature === latestSyncedSignatureRef.current) return;
-
-      await adapter.sync(data);
-      latestSyncedSignatureRef.current = nextSignature;
-    },
-    [adapter, runtime.scope, runtime.enabled, runtime.virtual]
-  );
 
   const writeFallback = useCallback(
     async (variables?: TVariables) => {
@@ -85,14 +66,60 @@ export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
         query: document,
         variables,
       });
-      setFallbackResult({
+      const localResult = {
         key: runtime.scope + JSON.stringify(searchFieldKey(field, variables)),
         data: cached ?? (data as TData),
-      });
+      };
+      fallbackResultRef.current = localResult;
+      setFallbackResult(localResult);
 
       return { data } as any;
     },
     [adapter, document, runtime.scope, runtime.enabled, field]
+  );
+
+  const syncOnce = useCallback(
+    async (data?: TData, variables?: TVariables) => {
+      if (
+        !runtime.enabled ||
+        runtime.virtual ||
+        !active.current ||
+        scope.current !== runtime.scope ||
+        data === undefined
+      )
+        return undefined;
+
+      const nextSignature = runtime.scope + adapter.signature(data);
+
+      const key =
+        runtime.scope + JSON.stringify(searchFieldKey(field, variables));
+
+      if (nextSignature === latestSyncedSignatureRef.current) {
+        const cached = fallbackResultRef.current;
+
+        return cached?.key === key
+          ? { data: cached.data }
+          : writeFallback(variables);
+      }
+
+      await adapter.sync(data);
+
+      if (!active.current || scope.current !== runtime.scope) {
+        return undefined;
+      }
+
+      latestSyncedSignatureRef.current = nextSignature;
+
+      return writeFallback(variables);
+    },
+    [
+      adapter,
+      field,
+      runtime.scope,
+      runtime.enabled,
+      runtime.virtual,
+      writeFallback,
+    ]
   );
 
   const executeWithSync = useCallback(
@@ -123,20 +150,24 @@ export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
       }
 
       const executeOptions = args[0];
+      const variables =
+        (executeOptions?.variables as TVariables | undefined) ??
+        (resultRef.current.variables as TVariables | undefined);
+      const localPromise = runtime.enabled
+        ? writeFallback(variables)
+        : undefined;
+      void localPromise?.catch(() => undefined);
       const queryPromise = (execute as any)(...args);
       const handledPromise = queryPromise
-        .then(async (queryResult: any) => {
-          await syncOnce(queryResult.data);
+        .then(async (remoteResult: any) => {
+          const local = await syncOnce(remoteResult.data, variables);
 
-          return queryResult;
+          return local ?? localPromise ?? remoteResult;
         })
         .catch(async (error: unknown) => {
           if (!NetworkExceptions.isNetworkFallbackError(error)) throw error;
 
-          const fallbackVariables =
-            (executeOptions?.variables as TVariables | undefined) ??
-            (resultRef.current.variables as TVariables | undefined);
-          const fallback = await writeFallback(fallbackVariables);
+          const fallback = await (localPromise ?? writeFallback(variables));
 
           return fallback;
         }) as ReturnType<typeof execute>;
@@ -171,9 +202,9 @@ export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
           ...fetchMoreOptions,
           variables,
         });
-        await syncOnce(fetched.data as TData);
+        const local = await syncOnce(fetched.data as TData, variables);
 
-        return fetched;
+        return local ?? fetched;
       } catch (error) {
         if (!NetworkExceptions.isNetworkFallbackError(error)) throw error;
 
@@ -198,20 +229,19 @@ export const useLocalSearchLazyQuery = <TData, TVariables extends object>(
   );
 
   const local =
-    fallbackResult?.key === variablesKey &&
-    (runtime.virtual || NetworkExceptions.isNetworkFallbackError(result.error))
-      ? fallbackResult
-      : undefined;
+    fallbackResult?.key === variablesKey ? fallbackResult : undefined;
 
   return [
     executeWithSync,
     useMemo(
       () => ({
         ...result,
+        data: local?.data,
         ...(local
           ? {
-              data: local.data,
-              error: undefined,
+              error: NetworkExceptions.isNetworkFallbackError(result.error)
+                ? undefined
+                : result.error,
               loading: false,
               networkStatus: NetworkStatus.ready,
               dataState: "complete" as const,
@@ -258,69 +288,84 @@ export const useLocalSearchQuery = <TData, TVariables extends object>(
     data: TData;
     signature: string;
   }>();
+  const variablesRef = useRef(variables);
+  variablesRef.current = variables;
   const variablesKey =
     runtime.scope + JSON.stringify(searchFieldKey(field, variables));
 
-  const syncOnce = (data?: TData) => {
+  const syncOnce = async (data?: TData, sourceVariables?: TVariables) => {
     if (
       !runtime.enabled ||
       runtime.virtual ||
       !active.current ||
       scope.current !== runtime.scope ||
       data === undefined
-    )
-      return;
+    ) {
+      return undefined;
+    }
 
     const nextSignature = runtime.scope + adapter.signature(data);
 
-    if (nextSignature === latestSyncedSignatureRef.current) return;
-
-    void adapter
-      .sync(data)
-      .then(() => {
-        if (active.current && scope.current === runtime.scope)
-          latestSyncedSignatureRef.current = nextSignature;
-      })
-      .catch(error => console.error(adapter.syncErrorMessage, error));
-  };
-
-  const writeFallback = async (fallbackVariables?: TVariables) => {
-    if (!runtime.enabled) {
-      throw new Error("Local database is disabled.");
+    if (nextSignature === latestSyncedSignatureRef.current) {
+      return writeFallback(sourceVariables ?? variablesRef.current);
     }
 
-    const input = (fallbackVariables as any)?.input;
+    await adapter.sync(data);
 
-    if (input === undefined) throw new Error("missing search input");
+    if (!active.current || scope.current !== runtime.scope) return undefined;
 
-    if (!active.current || scope.current !== runtime.scope)
-      throw new DOMException("Search session changed", "AbortError");
+    latestSyncedSignatureRef.current = nextSignature;
 
-    const fallback = await adapter.simulate(input);
-
-    if (!active.current || scope.current !== runtime.scope)
-      throw new DOMException("Search session changed", "AbortError");
-
-    const data = { __typename: "Query", [adapter.fieldName]: fallback };
-    queryResult.client.writeQuery({
-      query: document,
-      variables: fallbackVariables,
-      data,
-    });
-    setFallbackResult({
-      key:
-        runtime.scope +
-        JSON.stringify(searchFieldKey(field, fallbackVariables)),
-      data:
-        queryResult.client.readQuery<TData>({
-          query: document,
-          variables: fallbackVariables,
-        }) ?? (data as TData),
-      signature: adapter.signature(data),
-    });
-
-    return { data } as any;
+    return writeFallback(sourceVariables ?? variablesRef.current);
   };
+
+  const writeFallback = useCallback(
+    async (fallbackVariables?: TVariables) => {
+      if (!runtime.enabled) {
+        throw new Error("Local database is disabled.");
+      }
+
+      const input = (fallbackVariables as any)?.input;
+
+      if (input === undefined) throw new Error("missing search input");
+
+      if (!active.current || scope.current !== runtime.scope)
+        throw new DOMException("Search session changed", "AbortError");
+
+      const fallback = await adapter.simulate(input);
+
+      if (!active.current || scope.current !== runtime.scope)
+        throw new DOMException("Search session changed", "AbortError");
+
+      const data = { __typename: "Query", [adapter.fieldName]: fallback };
+      queryResult.client.writeQuery({
+        query: document,
+        variables: fallbackVariables,
+        data,
+      });
+      setFallbackResult({
+        key:
+          runtime.scope +
+          JSON.stringify(searchFieldKey(field, fallbackVariables)),
+        data:
+          queryResult.client.readQuery<TData>({
+            query: document,
+            variables: fallbackVariables,
+          }) ?? (data as TData),
+        signature: adapter.signature(data),
+      });
+
+      return { data } as any;
+    },
+    [
+      adapter,
+      document,
+      field,
+      queryResult.client,
+      runtime.enabled,
+      runtime.scope,
+    ]
+  );
 
   useEffect(() => {
     if (
@@ -331,19 +376,14 @@ export const useLocalSearchQuery = <TData, TVariables extends object>(
     )
       return;
 
-    if (
-      fallbackResult?.key === variablesKey &&
-      adapter.signature(queryResult.data) === fallbackResult.signature
-    )
-      return;
-
-    syncOnce(queryResult.data);
+    void syncOnce(queryResult.data, variables).catch(error =>
+      console.error(adapter.syncErrorMessage, error)
+    );
   }, [
     queryResult.data,
     queryResult.error,
     queryResult.loading,
     options?.skip,
-    fallbackResult,
     variablesKey,
     adapter,
     runtime.scope,
@@ -352,39 +392,36 @@ export const useLocalSearchQuery = <TData, TVariables extends object>(
   ]);
 
   useEffect(() => {
-    if (!runtime.virtual || options?.skip) return;
+    if (options?.skip) return;
 
-    const fallbackKey =
-      runtime.scope + JSON.stringify((variables as any)?.input);
+    if (
+      queryResult.error &&
+      !NetworkExceptions.isNetworkFallbackError(queryResult.error)
+    )
+      return;
 
-    if (fallbackKey === latestFallbackKeyRef.current) return;
-
-    latestFallbackKeyRef.current = fallbackKey;
-    void writeFallback(variables).catch(error => {
-      latestFallbackKeyRef.current = "";
-      console.error(adapter.simulateErrorMessage, error);
-    });
-  }, [variables, adapter, runtime.scope, runtime.virtual, runtime.enabled]);
-
-  useEffect(() => {
-    if (options?.skip || queryResult.error === undefined) return;
-
-    if (!NetworkExceptions.isNetworkFallbackError(queryResult.error)) return;
-
-    const fallbackVariables =
+    const sourceVariables =
       (queryResult.variables as TVariables | undefined) ?? variables;
-    const fallbackKey =
-      runtime.scope + JSON.stringify((fallbackVariables as any)?.input);
+    const localKey =
+      runtime.scope + JSON.stringify(searchFieldKey(field, sourceVariables));
 
-    if (fallbackKey === latestFallbackKeyRef.current) return;
+    if (localKey === latestFallbackKeyRef.current) return;
 
-    latestFallbackKeyRef.current = fallbackKey;
-
-    void writeFallback(fallbackVariables).catch(error => {
+    latestFallbackKeyRef.current = localKey;
+    void writeFallback(sourceVariables).catch(error => {
       latestFallbackKeyRef.current = "";
       console.error(adapter.simulateErrorMessage, error);
     });
-  }, [queryResult.client, queryResult.error, queryResult.variables, variables]);
+  }, [
+    adapter,
+    field,
+    options?.skip,
+    queryResult.error,
+    queryResult.variables,
+    runtime.scope,
+    variables,
+    writeFallback,
+  ]);
 
   const fetchMoreWithFallback = (async fetchMoreOptions => {
     const variables = {
@@ -403,9 +440,9 @@ export const useLocalSearchQuery = <TData, TVariables extends object>(
         ...fetchMoreOptions,
         variables,
       });
-      syncOnce(fetched.data as TData);
+      const local = await syncOnce(fetched.data as TData, variables);
 
-      return fetched;
+      return { ...fetched, data: local?.data ?? fetched.data };
     } catch (error) {
       if (!NetworkExceptions.isNetworkFallbackError(error)) throw error;
 
@@ -427,35 +464,41 @@ export const useLocalSearchQuery = <TData, TVariables extends object>(
     }
   }) as typeof queryResult.fetchMore;
 
-  const refetchWithFallback = ((nextVariables?: Partial<TVariables>) => {
-    const merged = { ...variables, ...nextVariables } as TVariables;
-    const remote = runtime.virtual
-      ? undefined
-      : queryResult.refetch(nextVariables);
-    const handled = (remote ?? writeFallback(merged)).catch(
-      (error: unknown) => {
-        if (!NetworkExceptions.isNetworkFallbackError(error)) throw error;
+  const refetchWithFallback = useCallback(
+    ((nextVariables?: Partial<TVariables>) => {
+      const merged = {
+        ...variablesRef.current,
+        ...nextVariables,
+      } as TVariables;
+      if (runtime.virtual) return writeFallback(merged);
 
-        return writeFallback(merged);
-      }
-    ) as ReturnType<typeof queryResult.refetch>;
+      return queryResult
+        .refetch(nextVariables)
+        .then(async result => {
+          const local = await syncOnce(result.data, merged);
 
-    return handled;
-  }) as typeof queryResult.refetch;
+          return { ...result, data: local?.data ?? result.data };
+        })
+        .catch((error: unknown) => {
+          if (!NetworkExceptions.isNetworkFallbackError(error)) throw error;
+
+          return writeFallback(merged);
+        }) as ReturnType<typeof queryResult.refetch>;
+    }) as typeof queryResult.refetch,
+    [queryResult.refetch, runtime.virtual, writeFallback]
+  );
   const local =
-    fallbackResult?.key === variablesKey &&
-    (runtime.virtual ||
-      NetworkExceptions.isNetworkFallbackError(queryResult.error))
-      ? fallbackResult
-      : undefined;
+    fallbackResult?.key === variablesKey ? fallbackResult : undefined;
 
   return useMemo(
     () => ({
       ...queryResult,
+      data: local?.data,
       ...(local
         ? {
-            data: local.data,
-            error: undefined,
+            error: NetworkExceptions.isNetworkFallbackError(queryResult.error)
+              ? undefined
+              : queryResult.error,
             loading: false,
             networkStatus: NetworkStatus.ready,
             dataState: "complete" as const,

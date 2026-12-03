@@ -1,7 +1,7 @@
 import type {
   TwoDimensionalData,
   TwoDimensionalDatum,
-} from "@packages/components/charts/BaseChart/BaseChart.type";
+} from "@ui/charts/BaseChart/BaseChart.type";
 
 export interface PieChartSlice<TMeta = unknown> {
   id: string;

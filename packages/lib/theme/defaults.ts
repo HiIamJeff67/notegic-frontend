@@ -1,4 +1,4 @@
-import { ThemeData } from "@packages/lib/theme/theme.type";
+import { ThemeData } from "@lib/theme/theme.type";
 
 export const DefaultStandardTheme: ThemeData = {
   id: "2a377bf8-6101-4237-9293-e23594529cdd",

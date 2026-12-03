@@ -1,9 +1,5 @@
 import { getApolloContext } from "@apollo/client/react";
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
+import { ItemType } from "@api/interfaces/enums/itemType.enum";
 import type {
   CreateMaterialObjectTicketRequest,
   DeleteMyMaterialsByIdsRequest,
@@ -16,7 +12,7 @@ import type {
   ResolveMaterialObjectTicketRequest,
   RestoreMyMaterialByIdRequest,
   RestoreMyMaterialsByIdsRequest,
-} from "@packages/api/interfaces/material.interface";
+} from "@api/interfaces/material.interface";
 import {
   mutationFnCreateMaterialObjectTicket,
   mutationFnDeleteMyMaterialsByIds,
@@ -29,117 +25,54 @@ import {
   queryFnGetMyMaterialsByParentSubShelfId,
   queryFnGetMyMaterialsByRootShelfId,
   queryFnResolveMaterialObjectTicket,
-} from "@packages/api/invokers/material.invoker";
-import type { Client } from "@packages/api/local/client";
-import { ItemRepository } from "@packages/api/local/repositories/item.repository";
-import { SubShelfRepository } from "@packages/api/local/repositories/subShelf.repository";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/material.invoker";
+import type { Client } from "@api/local/client";
+import { ItemRepository } from "@api/local/repositories/item.repository";
+import { SubShelfRepository } from "@api/local/repositories/subShelf.repository";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-import { useContext, useEffect } from "react";
+import { useContext } from "react";
 import {
   refreshSearchFields,
   shelfSearchFields,
-} from "./graphql/policies/searchQueryFields.policy";
-
-const keepsLocalRow = (error: unknown) =>
-  error instanceof NotegicAPIError ||
-  error instanceof NotegicFetchError ||
-  error instanceof NotegicValidationError ||
-  error instanceof NotegicLocalDatabaseError;
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
+} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const useGetMyMaterialById = (
   client: Client,
-  online: () => Promise<boolean>,
-  func: Parameters<typeof queryFnGetMyMaterialById>[1],
   request?: Parameters<typeof queryFnGetMyMaterialById>[0]
 ) => {
-  const queryClient = getQueryClient();
   const materialId = request?.param?.materialId;
   const isDeleted = request?.param?.isDeleted ?? false;
-  const query = useQuery({
+
+  return useQuery({
     queryKey: queryKeys.material.oneById(
       materialId as UUID | undefined,
       false,
       isDeleted
     ),
     enabled: Boolean(materialId),
-    queryFn: () => ItemRepository.GetObserved(client, { id: materialId ?? "" }),
-    ...queryOptions,
+    queryFn: () =>
+      ItemRepository.GetObserved(client, {
+        id: materialId ?? "",
+        isDeleted,
+      }),
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
-
-  useEffect(() => {
-    if (!request || !materialId) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
-
-        const response = await queryFnGetMyMaterialById(request, func);
-
-        if (cancelled || response.data.deletedAt) return;
-
-        const parent = await SubShelfRepository.GetObserved(client, {
-          id: response.data.parentSubShelfId,
-        });
-
-        if (!parent) return;
-
-        const changed = await ItemRepository.UpsertObserved(client, {
-          id: response.data.id,
-          name: response.data.name,
-          rootShelfId: parent.rootShelfId,
-          parentSubShelfId: response.data.parentSubShelfId,
-          type: ItemType.Material,
-          at: response.data.updatedAt,
-        });
-
-        if (!changed || cancelled) return;
-
-        const item = await ItemRepository.GetObserved(client, {
-          id: response.data.id,
-        });
-
-        if (!cancelled) {
-          queryClient.setQueryData(
-            queryKeys.material.oneById(materialId as UUID, false, isDeleted),
-            item
-          );
-        }
-      } catch (error) {
-        if (keepsLocalRow(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isDeleted, materialId, queryClient, request]);
-
-  return query;
 };
 
 export const useGetMyMaterialAndItsParentById = (
   client: Client,
-  online: () => Promise<boolean>,
-  func: Parameters<typeof queryFnGetMyMaterialAndItsParentById>[1],
   request?: Parameters<typeof queryFnGetMyMaterialAndItsParentById>[0]
 ) => {
-  const queryClient = getQueryClient();
   const materialId = request?.param?.materialId;
   const isDeleted = request?.param?.isDeleted ?? false;
-  const query = useQuery({
+
+  return useQuery({
     queryKey: queryKeys.material.oneById(
       materialId as UUID | undefined,
       true,
@@ -149,95 +82,31 @@ export const useGetMyMaterialAndItsParentById = (
     queryFn: async () => {
       const item = await ItemRepository.GetObserved(client, {
         id: materialId ?? "",
+        isDeleted,
       });
       const parent = item
         ? await SubShelfRepository.GetObserved(client, {
             id: item.parentSubShelfId,
+            isDeleted,
           })
         : undefined;
 
       return { item, parent };
     },
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
-
-  useEffect(() => {
-    if (!request || !materialId) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
-
-        const response = await queryFnGetMyMaterialAndItsParentById(
-          request,
-          func
-        );
-
-        if (
-          cancelled ||
-          response.data.deletedAt ||
-          response.data.parentSubShelfDeletedAt
-        )
-          return;
-
-        const shelfChanged = await SubShelfRepository.UpsertObserved(client, {
-          id: response.data.parentSubShelfId,
-          name: response.data.parentSubShelfName,
-          rootShelfId: response.data.rootShelfId,
-          prevSubShelfId: response.data.parentSubShelfPrevSubShelfId,
-          path: response.data.parentSubShelfPath,
-          at: response.data.parentSubShelfUpdatedAt,
-        });
-        const itemChanged = await ItemRepository.UpsertObserved(client, {
-          id: response.data.id,
-          name: response.data.name,
-          rootShelfId: response.data.rootShelfId,
-          parentSubShelfId: response.data.parentSubShelfId,
-          type: ItemType.Material,
-          at: response.data.updatedAt,
-        });
-
-        if ((!shelfChanged && !itemChanged) || cancelled) return;
-
-        const item = await ItemRepository.GetObserved(client, {
-          id: response.data.id,
-        });
-        const parent = await SubShelfRepository.GetObserved(client, {
-          id: response.data.parentSubShelfId,
-        });
-
-        if (!cancelled) {
-          queryClient.setQueryData(
-            queryKeys.material.oneById(materialId as UUID, true, isDeleted),
-            { item, parent }
-          );
-        }
-      } catch (error) {
-        if (keepsLocalRow(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isDeleted, materialId, queryClient, request]);
-
-  return query;
 };
 
 export const useGetMyMaterialsByParentSubShelfId = (
   client: Client,
-  online: () => Promise<boolean>,
-  func: Parameters<typeof queryFnGetMyMaterialsByParentSubShelfId>[1],
   request?: Parameters<typeof queryFnGetMyMaterialsByParentSubShelfId>[0]
 ) => {
-  const queryClient = getQueryClient();
   const parentSubShelfId = request?.param?.parentSubShelfId;
   const areDeleted = request?.param?.areDeleted ?? false;
-  const query = useQuery({
+
+  return useQuery({
     queryKey: queryKeys.material.manyByParentSubShelfId(
       parentSubShelfId as UUID | undefined,
       areDeleted
@@ -247,82 +116,22 @@ export const useGetMyMaterialsByParentSubShelfId = (
       ItemRepository.GetObservedMany(client, {
         parentSubShelfId: parentSubShelfId ?? "",
         type: ItemType.Material,
+        areDeleted,
       }),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
-
-  useEffect(() => {
-    if (!request || !parentSubShelfId) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
-
-        const response = await queryFnGetMyMaterialsByParentSubShelfId(
-          request,
-          func
-        );
-        const parent = await SubShelfRepository.GetObserved(client, {
-          id: parentSubShelfId,
-        });
-
-        if (cancelled || !parent) return;
-
-        const changed = await ItemRepository.UpsertObservedMany(client, {
-          items: response.data
-            .filter(item => item.deletedAt === null)
-            .map(item => ({
-              id: item.id,
-              name: item.name,
-              rootShelfId: parent.rootShelfId,
-              parentSubShelfId: item.parentSubShelfId,
-              type: ItemType.Material,
-              at: item.updatedAt,
-            })),
-        });
-
-        if (!changed || cancelled) return;
-
-        const items = await ItemRepository.GetObservedMany(client, {
-          parentSubShelfId,
-          type: ItemType.Material,
-        });
-
-        if (!cancelled) {
-          queryClient.setQueryData(
-            queryKeys.material.manyByParentSubShelfId(
-              parentSubShelfId as UUID,
-              areDeleted
-            ),
-            items
-          );
-        }
-      } catch (error) {
-        if (keepsLocalRow(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [areDeleted, parentSubShelfId, queryClient, request]);
-
-  return query;
 };
 
 export const useGetMyMaterialsByRootShelfId = (
   client: Client,
-  online: () => Promise<boolean>,
-  func: Parameters<typeof queryFnGetMyMaterialsByRootShelfId>[1],
   request?: Parameters<typeof queryFnGetMyMaterialsByRootShelfId>[0]
 ) => {
-  const queryClient = getQueryClient();
   const rootShelfId = request?.param?.rootShelfId;
   const areDeleted = request?.param?.areDeleted ?? false;
-  const query = useQuery({
+
+  return useQuery({
     queryKey: queryKeys.material.manyByRootShelfId(
       rootShelfId as UUID | undefined,
       areDeleted
@@ -332,67 +141,12 @@ export const useGetMyMaterialsByRootShelfId = (
       ItemRepository.GetObservedMany(client, {
         rootShelfId: rootShelfId ?? "",
         type: ItemType.Material,
+        areDeleted,
       }),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
-
-  useEffect(() => {
-    if (!request || !rootShelfId) return;
-
-    let cancelled = false;
-    void (async () => {
-      try {
-        if (!(await online())) return;
-
-        const response = await queryFnGetMyMaterialsByRootShelfId(
-          request,
-          func
-        );
-
-        if (cancelled) return;
-
-        const changed = await ItemRepository.UpsertObservedMany(client, {
-          items: response.data
-            .filter(item => item.deletedAt === null)
-            .map(item => ({
-              id: item.id,
-              name: item.name,
-              rootShelfId,
-              parentSubShelfId: item.parentSubShelfId,
-              type: ItemType.Material,
-              at: item.updatedAt,
-            })),
-        });
-
-        if (!changed || cancelled) return;
-
-        const items = await ItemRepository.GetObservedMany(client, {
-          rootShelfId,
-          type: ItemType.Material,
-        });
-
-        if (!cancelled) {
-          queryClient.setQueryData(
-            queryKeys.material.manyByRootShelfId(
-              rootShelfId as UUID,
-              areDeleted
-            ),
-            items
-          );
-        }
-      } catch (error) {
-        if (keepsLocalRow(error)) return;
-
-        throw error;
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [areDeleted, queryClient, request, rootShelfId]);
-
-  return query;
 };
 
 export const useResolveMaterialObjectTicket = (
@@ -407,7 +161,9 @@ export const useResolveMaterialObjectTicket = (
         request as ResolveMaterialObjectTicketRequest,
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useCreateMaterialObjectTicket = (

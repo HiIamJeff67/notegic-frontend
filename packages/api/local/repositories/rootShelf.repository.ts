@@ -1,17 +1,14 @@
-import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import type { Client } from "@packages/api/local/client";
-import {
-  RootShelf,
-  Transaction,
-  UsersToShelves,
-} from "@packages/api/local/schemas";
-import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { OutboxStatus } from "./inputs/outbox.input";
+import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import type { Client } from "@api/local/client";
+import { RootShelf, Transaction, UsersToShelves } from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
+import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
 import type {
+  AcknowledgeRootShelvesInput,
   CreateManyRootShelvesInput,
   CreateRootShelfInput,
   DeleteManyRootShelvesInput,
@@ -24,7 +21,7 @@ import type {
   UpdateManyRootShelvesInput,
   UpdateRootShelfInput,
   UpsertObservedRootShelfInput,
-} from "./inputs/rootShelf.input";
+} from "@api/local/repositories/inputs/rootShelf.input";
 import type {
   CreateManyRootShelvesOutput,
   CreateRootShelfOutput,
@@ -37,9 +34,73 @@ import type {
   RestoreRootShelfOutput,
   UpdateManyRootShelvesOutput,
   UpdateRootShelfOutput,
-} from "./outputs/rootShelf.output";
+} from "@api/local/repositories/outputs/rootShelf.output";
 
 export class RootShelfRepository {
+  static async AcknowledgeMany(
+    client: Client,
+    input: AcknowledgeRootShelvesInput
+  ): Promise<void> {
+    if (input.shelves.length === 0) return;
+
+    await client.transaction(async tx => {
+      for (const shelf of input.shelves) {
+        const values = {
+          ...(shelf.createdAt === undefined
+            ? {}
+            : { createdAt: shelf.createdAt }),
+          ...(shelf.lastAnalyzedAt === undefined
+            ? {}
+            : { lastAnalyzedAt: shelf.lastAnalyzedAt }),
+          ...(shelf.updatedAt === undefined
+            ? {}
+            : { updatedAt: shelf.updatedAt }),
+          ...(shelf.deletedAt === undefined
+            ? {}
+            : { deletedAt: shelf.deletedAt }),
+        };
+
+        if (Object.keys(values).length > 0) {
+          const updated = await tx
+            .update(RootShelf)
+            .set(values)
+            .where(eq(RootShelf.id, shelf.id))
+            .returning({ id: RootShelf.id })
+            .all();
+
+          if (updated.length !== 1) {
+            throw new NotegicLocalDatabaseError(
+              LocalDatabaseClientExceptions.NotPermitted()
+            );
+          }
+        }
+
+        const settled = await tx
+          .update(Transaction)
+          .set({
+            status: OutboxStatus.accepted,
+            dependsOnSequence: null,
+            lastError: null,
+          })
+          .where(eq(Transaction.sequence, shelf.sequence))
+          .returning({ sequence: Transaction.sequence })
+          .all();
+
+        if (settled.length !== 1) {
+          throw new NotegicLocalDatabaseError(
+            LocalDatabaseClientExceptions.NotPermitted()
+          );
+        }
+
+        await tx
+          .update(Transaction)
+          .set({ dependsOnSequence: null })
+          .where(eq(Transaction.dependsOnSequence, shelf.sequence))
+          .run();
+      }
+    });
+  }
+
   static async CreateOne(
     client: Client,
     input: CreateRootShelfInput
@@ -145,7 +206,14 @@ export class RootShelfRepository {
           eq(UsersToShelves.userPublicId, input.ownerPublicId)
         )
       )
-      .where(eq(RootShelf.id, input.id))
+      .where(
+        and(
+          eq(RootShelf.id, input.id),
+          input.isDeleted === true
+            ? isNotNull(RootShelf.deletedAt)
+            : isNull(RootShelf.deletedAt)
+        )
+      )
       .get();
 
     if (!row) return undefined;
@@ -299,6 +367,7 @@ export class RootShelfRepository {
               rootShelfId: shelf.id,
               values: { name: shelf.name },
             },
+            dependsOnSequence: sql`(select max(prior.sequence) from "TransactionTable" as prior where prior.owner_public_id = ${shelf.ownerPublicId} and prior.entity_type = ${TransactionEntityType.RootShelf} and prior.status <> ${OutboxStatus.accepted} and coalesce(json_extract(prior.body, '$.rootShelfId'), json_extract(prior.body, '$.id')) = ${shelf.id})`,
             status: OutboxStatus.pending,
           }))
         )
@@ -341,6 +410,7 @@ export class RootShelfRepository {
     const shelves = input.shelves.map(shelf => ({
       id: shelf.id,
       ownerPublicId: shelf.ownerPublicId,
+      affected: shelf.affected ?? { subShelfIds: [], materialIds: [] },
       at: shelf.at ?? at,
     }));
 
@@ -386,6 +456,8 @@ export class RootShelfRepository {
             entityType: TransactionEntityType.RootShelf,
             actionType: TransactionActionType.DELETE,
             body: { rootShelfId: shelf.id },
+            affected: shelf.affected,
+            dependsOnSequence: sql`(select max(prior.sequence) from "TransactionTable" as prior where prior.owner_public_id = ${shelf.ownerPublicId} and prior.entity_type = ${TransactionEntityType.RootShelf} and prior.status <> ${OutboxStatus.accepted} and coalesce(json_extract(prior.body, '$.rootShelfId'), json_extract(prior.body, '$.id')) = ${shelf.id})`,
             status: OutboxStatus.pending,
           }))
         )
@@ -474,6 +546,7 @@ export class RootShelfRepository {
             entityType: TransactionEntityType.RootShelf,
             actionType: TransactionActionType.RESTORE,
             body: { rootShelfId: shelf.id },
+            dependsOnSequence: sql`(select max(prior.sequence) from "TransactionTable" as prior where prior.owner_public_id = ${shelf.ownerPublicId} and prior.entity_type = ${TransactionEntityType.RootShelf} and prior.status <> ${OutboxStatus.accepted} and coalesce(json_extract(prior.body, '$.rootShelfId'), json_extract(prior.body, '$.id')) = ${shelf.id})`,
             status: OutboxStatus.pending,
           }))
         )
@@ -515,7 +588,7 @@ export class RootShelfRepository {
             itemCount: input.itemCount,
             updatedAt: input.at,
           },
-          setWhere: sql`(deleted_at is not excluded.deleted_at or name is not excluded.name or sub_shelf_count is not excluded.sub_shelf_count or item_count is not excluded.item_count or updated_at is not excluded.updated_at) and not exists (select 1 from ${Transaction} where ${Transaction.entityType} = ${TransactionEntityType.RootShelf} and ${Transaction.status} <> ${OutboxStatus.accepted} and coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
+          setWhere: sql`excluded.updated_at > updated_at and not exists (select 1 from ${Transaction} where ${Transaction.ownerPublicId} = ${input.ownerPublicId} and ${Transaction.entityType} = ${TransactionEntityType.RootShelf} and ${Transaction.status} <> ${OutboxStatus.accepted} and coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
         })
         .returning({ id: RootShelf.id })
         .all();
@@ -534,7 +607,7 @@ export class RootShelfRepository {
             permission: input.permission,
             updatedAt: input.at,
           },
-          setWhere: sql`permission is not excluded.permission or updated_at is not excluded.updated_at`,
+          setWhere: sql`excluded.updated_at > updated_at`,
         })
         .returning({ rootShelfId: UsersToShelves.rootShelfId })
         .all();

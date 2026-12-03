@@ -26,33 +26,44 @@ packages/
 
 ## Shared responsibilities
 
-Shared modules may own endpoint and payload contracts, schemas, generated
-types, query keys and cache policy, GraphQL operations and conversions,
-realtime frame/channel definitions, data mapping, and domain logic that does
-not need a runtime. Shared modules must not import app code, DOM APIs, Web
-CSS, browser/native storage, or a mandatory TanStack Start runtime.
+`packages/lib/` and `packages/api/` own runtime-neutral contracts, generated
+types, query keys/cache policy, GraphQL operations and conversions, realtime
+protocol/client logic, data mapping, and domain logic. They must not import app
+code, DOM APIs, Web CSS, browser/native storage, or a mandatory TanStack Start
+runtime. `packages/hooks/` owns shared React contexts, providers and hooks that
+compose those packages; it may depend on `packages/api/`, but API must not
+depend on hooks. `packages/ui/` owns components and may depend on api/hooks;
+neither api nor hooks may depend on ui.
 
 TanStack Query configuration can be shared when it remains runtime-neutral.
-Focus/online managers, persistence, hydration, and app lifecycle integration
-are supplied by each application.
+Platform transports, persistence, hydration and account lifecycle remain
+application-owned. Shared React providers may observe browser/WebView lifecycle
+events when the same behavior applies to both DOM applications.
 
-## Shared GraphQL search
+## GraphQL search ownership
 
-`packages/api/hooks/graphql/` owns Apollo search hooks, cache/pagination
-policies and read-only local query adapters. `LocalSearchProvider` receives the
-app's account scope, flags, database-bound adapters and search synchronizers.
-The shared layer imports neither SQLocal nor an app's request implementation.
-Transport failures may read authorized local metadata; HTTP 401/403 and query
-errors do not fall back to cached data.
+Desktop's local-first search hooks and read-only local query adapters live in
+`packages/api/hooks/graphql/`. Desktop supplies its account scope, native
+database and synchronization callbacks. The package layer does not import
+SQLocal or an app's request implementation. Transport failures may read
+authorized local metadata; HTTP 401/403 and query errors do not fall back to
+cached data.
 
-Web retains its cookie/CSRF Apollo transport, SQLocal lifecycle, existing search
-synchronizers and REST mutation simulators. Desktop owns a bearer Apollo client
-per account, forwards through its existing native request boundary, and writes
-search metadata to native SQLite in scoped transactions. Outstanding native
-local edits are protected; observing a search result never acknowledges an
-outbox operation. Apollo is an in-memory read cache, not the desktop persistence
-engine. Document snapshots/vectors remain separate: Web IndexedDB, Desktop
-`BlockPackDocument`, and a future Mobile-owned implementation.
+Web keeps its Apollo search hooks under `apps/web/src/api/hooks/`, plus its
+cookie/CSRF transport, SQLocal lifecycle, local simulators and existing search
+synchronizers. Desktop owns a bearer Apollo client per account, forwards
+through the scoped Tauri HTTP plugin in its request helper, and writes search
+metadata to native SQLite in scoped transactions. Observing a search result never acknowledges an
+outbox operation. Apollo is an in-memory read cache, not the desktop
+persistence engine. Document snapshots/vectors remain separate: Web IndexedDB,
+Desktop `BlockPackDocument`, and a future Mobile-owned implementation.
+
+Web's Apollo search hooks and simulator/synchronizer lifecycle are owned by
+`apps/web/src/api/hooks/graphql/`. They may reuse runtime-neutral search
+algorithms, GraphQL documents, and cache policies from `packages/api/`, but
+they do not import Desktop's `useSearch*` hooks or local-search lifecycle.
+Desktop uses the package hooks with its SQLite adapters. This is an ownership
+boundary, not a Web migration to Desktop's hooks.
 
 ## Current Web responsibilities
 

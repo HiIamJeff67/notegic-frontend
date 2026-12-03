@@ -56,7 +56,7 @@ Use `packages/ui/icons/WorkspaceEntityIcons.ts` for entity identity. The same ba
 - Set `alt`; use an empty `alt` only for decorative imagery.
 - Use `object-cover` for avatars, covers and thumbnails; preserve the source aspect ratio for document/material content.
 - User-selected application backgrounds belong in `BackgroundImagesProvider` and IndexedDB. Do not put user-uploaded background data in global CSS or static assets.
-- Local brand assets belong under `apps/web/assets/`; public immutable files such as favicon assets belong under `apps/web/public/`.
+- Shared brand assets belong under `packages/assets/`; public immutable files such as favicon assets belong under `apps/web/public/`.
 - Image upload/crop flows use the existing Image dialog and `ImageCropper`; do not add a second cropper or image cache.
 
 ### Shared Image loading and reveal

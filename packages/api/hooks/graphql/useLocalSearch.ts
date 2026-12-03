@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { LocalSearchContext } from "./LocalSearchProvider";
+import { LocalSearchContext } from "@api/hooks/graphql/LocalSearchProvider";
 
 export function useLocalSearch() {
   const runtime = useContext(LocalSearchContext);

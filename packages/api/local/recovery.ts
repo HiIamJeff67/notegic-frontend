@@ -1,5 +1,5 @@
-import type { Diagnostics } from "./diagnostics";
-import type { Result } from "./result";
+import type { Diagnostics } from "@api/local/diagnostics";
+import type { Result } from "@api/local/result";
 
 export type RecoveryClassification = {
   result: Result;

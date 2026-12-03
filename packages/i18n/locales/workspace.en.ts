@@ -911,10 +911,6 @@ export const EnglishWorkspaceTranslation = {
     reset: "Reset",
   },
   viewer: {
-    documentStorage: "Document storage",
-    documentSaved: "Saved locally",
-    documentSaving: "Saving…",
-    documentSaveFailed: "Not saved",
     documentLoadFailed: "Unable to load this document.",
     mathAlignment: "Alignment",
     alignLeft: "Left",

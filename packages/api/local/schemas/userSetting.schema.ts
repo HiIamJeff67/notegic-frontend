@@ -2,9 +2,9 @@ import {
   Language,
   UserSettingDensity,
   UserSettingStartSurface,
-} from "@packages/api/interfaces/enums";
+} from "@api/interfaces/enums";
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { User } from "./user.schema";
+import { User } from "@api/local/schemas/user.schema";
 
 export const UserSetting = sqliteTable("UserSettingTable", {
   userPublicId: text("user_public_id")

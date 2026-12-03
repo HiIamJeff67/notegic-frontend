@@ -3,23 +3,17 @@ import type {
   GetUnreadNotificationCountRequest,
   ListNotificationsRequest,
   MarkNotificationsReadRequest,
-} from "@packages/api/interfaces/notification.interface";
+} from "@api/interfaces/notification.interface";
 import {
   mutationFnDeleteNotifications,
   mutationFnMarkNotificationsRead,
   queryFnGetUnreadNotificationCount,
   queryFnListNotifications,
-} from "@packages/api/invokers/notification.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/notification.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
 
 export const useNotifications = (
   func: Parameters<typeof queryFnListNotifications>[1],
@@ -30,7 +24,9 @@ export const useNotifications = (
     enabled: request !== undefined,
     queryFn: () =>
       queryFnListNotifications(request as ListNotificationsRequest, func),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useUnreadNotificationCount = (
@@ -45,7 +41,9 @@ export const useUnreadNotificationCount = (
         request as GetUnreadNotificationCountRequest,
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useMarkNotificationsRead = (

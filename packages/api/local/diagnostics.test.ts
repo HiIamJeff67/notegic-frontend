@@ -1,7 +1,4 @@
-import {
-  DiagnosticManager,
-  type Diagnostics,
-} from "@packages/api/local/diagnostics";
+import { DiagnosticManager, type Diagnostics } from "@api/local/diagnostics";
 
 const createStorage = () => {
   const values = new Map<string, string>();

@@ -1,7 +1,7 @@
 import {
   CreateMyMaterialRequestSchema,
   HardDeleteMyMaterialsByIdsRequestSchema,
-} from "@packages/api/interfaces/material.interface";
+} from "@api/interfaces/material.interface";
 
 const materialIds = Array.from(
   { length: 1025 },

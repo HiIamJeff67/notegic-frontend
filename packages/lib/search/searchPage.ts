@@ -1,4 +1,4 @@
-import * as string from "../string/compare";
+import * as string from "@lib/string/compare";
 
 const createCursorFilters = (input: Record<string, unknown>) => {
   const filters: Record<string, unknown> = {};

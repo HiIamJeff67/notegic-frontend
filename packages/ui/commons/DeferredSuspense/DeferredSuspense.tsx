@@ -1,6 +1,6 @@
 // src/components/commons/DeferredSuspense/DeferredSuspense.tsx
 
-import { useDeferredMount } from "@packages/hooks/useDeferredMount";
+import { useDeferredMount } from "@hooks/useDeferredMount";
 import { ReactNode, Suspense } from "react";
 
 interface DeferredSuspenseProps {

@@ -11,9 +11,12 @@ that adds, moves, or removes a folder or a root module here.
 ## Now
 
 ```text
-interfaces/          request and response contracts, enums, types, seeds
+interfaces/          operation request/response contracts
+  types/             reusable API models, field schemas and inferred model types
+  enums/             API enum exports; shared domain enum definitions live in packages/lib/types/
+  seeds/             API seeds
 graphql/             conversions and generated operations; do not hand-edit generated/
-websocket/           frame, ticket, channel contracts, and runtime-neutral WebSocket client
+websocket/           shared ticket, channel, client and Yjs coordination; browser and Tauri transports
 exceptions/          NotegicException catalogs and NotegicError subclasses
 queryKeys.ts         TanStack Query keys
 queryClient.ts       shared QueryClient defaults and getQueryClient()
@@ -21,11 +24,15 @@ queryHookOptions.ts  staleTime presets for prefetch, useQuery, and queryAsync
 retryClient.ts       per-scope HTTP 429 deadline, including getRetryAt
 validation.ts        parse(schema, request) before transport or a draft write
 invokers/            request validation and error mapping; each call receives func
-hooks/graphql/       shared Apollo search hooks, pagination/cache policies, and read-only local search adapters; apps provide transport, actor scope, database and search synchronization
-hooks/               shared TanStack Query hooks. Each hook receives the app function as func. A mutation writes the client, calls func, then settles the outbox. A local query returns the stored row, writes the server row, and updates the cache when that write changes a row. Web keeps its own hooks until it moves onto these.
-hooks/react/         shared shelf, sidebar, and routine inspector interaction state. Each provider stays in *Provider.tsx and its hook stays in use*.ts. It calls hooks/ and does not import an app. Web pages keep their own providers.
-local/               sqlite-core tables, ordered SQL migrations, migrator, migration catalog, client.ts, repositories/, schemaHead.ts, phase.ts, and result.ts
+hooks/graphql/       Desktop local-first Apollo search hooks and read-only adapters; Desktop provides transport, actor scope, database and search synchronization
+hooks/               mixed shared TanStack Query hooks. Some are Desktop-first local-first hooks; others remain remote-first. Each receives the app function as func.
+local/               sqlite-core tables, ordered SQL migrations, migrator, migration catalog, client.ts, repositories/, transactionSynchronizer.ts, shelfTreeSynchronizer.ts, schemaHead.ts, phase.ts, and result.ts
 ```
+
+Shared React providers and context hooks live in `packages/hooks/`, including
+ShelfItem, Station/Routine sidebar and inspector state, and realtime lifecycle
+state. Hooks may use this package's API hooks and contracts; `packages/api/`
+does not import `packages/hooks/`.
 
 `client(driver)` composes SQL and does not open a database file. `defaultClient`
 is that client for the running app. The app connects its own driver before
@@ -33,21 +40,48 @@ use. Desktop connects the sidecar driver. Web still uses its SQLocal database
 until it connects the same client.
 
 `local/` does not read browser storage. Whether a local preference is enabled
-lives in `packages/lib/storage/localPreference.ts`, so this package does not
-import `packages/lib`.
+lives in `packages/lib/storage/localPreference.ts`. API hooks and realtime
+coordination may use shared domain types and utilities from `packages/lib/`;
+the API package does not import `packages/hooks/` or `packages/ui/`.
 
-Local mutation hooks validate requests before writing. Delete hooks publish the
-same optional `onCommitted` callback used by create/rename, so the sidebar can
-show the SQLite result before an HTTP response. Restore refresh accepts a shelf
-expansion target and rereads SQLite immediately, independently of remote changes.
+Desktop local-first hooks read their visible shelf and item data from SQLite.
+Root shelf, sub shelf, material, and BlockPack create, rename, and soft delete
+write the local row and outbox in one SQLite transaction. Their mutations return
+after the local commit; Desktop's single transaction synchronizer sends ready
+outbox entries and applies canonical fields with outbox settlement atomically.
+Root Shelf restore and root shelf bulk create, rename, delete, and restore use
+the same local transaction path. Pending root renames coalesce before transport;
+ambiguous operations retain their source rows and are not coalesced. The
+synchronizer preserves per-entity sequence dependencies, retries ambiguous
+transport failures, retains permanent API rejections, checks ambiguous creates
+before replay, and removes accepted rows after 30 days. If the active account
+changes while a request is in flight, the response is not applied to SQLite;
+its pending source rows remain retryable as unplaced work. Move, hard delete,
+permission changes, and SubShelf/Material/BlockPack bulk or restore operations
+remain remote-first.
+
+Desktop user profile queries read SQLite. `refreshLoggedInMe` and
+`refreshLoggedInUserData` are explicit remote refreshes; the Desktop session
+lifecycle validates and stores `GetMe` before replaying the outbox or refreshing
+the shelf tree at login, startup, and network recovery.
+
+The local-first implementation lives in `packages/api/hooks/` and is currently
+used by Desktop. Web can import these shared hooks, but this Desktop feature
+does not change Web's existing hook path. `apps/desktop/src/api/hooks/` still
+contains simulator/synchronizer behavior for several domains; move each local
+behavior into the shared hook as its coverage is completed. Web keeps its
+app-owned TanStack and Apollo hooks, SQLocal simulators and synchronizers.
+Account-binding and browser OAuth hooks are Web-only and stay under
+`apps/web/src/api/hooks/`.
 
 Search-backed mutations consume the optional Apollo context. The existing
 `hooks/graphql/policies/searchQueryFields.policy.ts` owns the shelf/routine field
 groups and `refreshSearchFields`: a confirmed mutation evicts all argument
 variants and refetches affected active searches. This avoids editing an edge by
 ID across incompatible filters/cursors. Without Apollo the local-first hooks
-continue to work. Web uses the same policy after online confirmation and keeps
-its original simulator/synchronizer and virtual-mode behavior.
+continue to work. Web may continue to use the platform-neutral cache policy
+from its own hooks while keeping its simulator/synchronizer and virtual-mode
+behavior.
 
 Their optional
 `onCommitted` callback publishes the SQLite result before the app's remote
@@ -73,7 +107,7 @@ in `schemaHead.ts`.
 `BlockPackDocument` relationship using the BlockPack ID as its primary and
 foreign key. Its `snapshot` property maps to the existing `document_update`
 BLOB column; `stateVector` is a second BLOB. Native desktop storage uses these
-columns. Web keeps `LocalYjsDocumentStore` in IndexedDB and does not read or
+columns. Web keeps `YjsDocumentStore` in IndexedDB and does not read or
 write document bytes through this table. Mobile must provide its own storage
 boundary; it must not reuse Web's IndexedDB or Desktop's sidecar implementation.
 
@@ -102,7 +136,7 @@ validation, and the local database. `exceptions/errors/` holds the thrown
 `NotegicError` subclasses. `RealtimeError` is an existing catalog that returns
 `NotegicException`. New catalogs use the `Exceptions` name.
 
-`hooks/graphql/` is the single owner of the Web and Desktop search hooks.
+Desktop's local-search hooks are under `hooks/graphql/`.
 `LocalSearchProvider` supplies the current account, local-vault/virtual flags,
 and nine domain adapters. `createLocalSearchAdapters` binds read-only Drizzle
 queries to an app-supplied database and synchronization callbacks. These
@@ -110,14 +144,22 @@ queries do not open SQLocal or a native connection. Network failures may fall
 back to authorized cached rows; authentication, permission and query errors
 remain errors. Pagination keeps the existing filter keys and cursor merging.
 
-Web supplies SQLocal readiness and its existing search synchronizers. Its REST
-mutation simulators/synchronizers and IndexedDB document storage stay in Web.
-Desktop supplies its native client and scoped metadata synchronizers. Apollo
-cache is per account and is not durable storage. Native search updates preserve
-pending, unplaced and rejected local operations, do not settle the outbox, and
-never overwrite BlockPack document bytes. A partial search page does not delete
-unseen rows or fabricate missing parent relationships. Mobile must supply its
-own runtime rather than importing either app's database.
+Web retains app-owned GraphQL hooks, SQLocal readiness, and its existing search
+synchronizers, REST mutation simulators/synchronizers, and IndexedDB document
+storage. Its Apollo `useSearch*` hooks and their local search lifecycle live in
+`apps/web/src/api/hooks/graphql/`; they can reuse pure search algorithms and
+cache policies from this package. Web does not use the package's local-first
+hook lifecycle in this feature. Desktop supplies its native client and scoped
+metadata synchronizers. Apollo cache is per account and is not durable storage.
+Native search updates preserve pending, unplaced and rejected local
+operations, do not settle the outbox, and never overwrite BlockPack document
+bytes. A partial search page does not delete unseen rows or fabricate missing
+parent relationships. Mobile must supply its own runtime rather than importing
+either app's database.
+
+Replay is implemented only for the listed Desktop shelf and item actions.
+Other outbox entity types and actions remain owned by their existing app-local
+synchronizers and are not covered by the shared transaction synchronizer.
 
 The connection that uses these contracts stays in the app: Web server
 functions, each app's Apollo client, and the WebSocket lifecycle are under
@@ -126,8 +168,8 @@ functions, each app's Apollo client, and the WebSocket lifecycle are under
 ## Next
 
 [NOT-159](https://linear.app/notegic/issue/NOT-159/commit-shelf-changes-on-the-desktop-sidecar-before-remote-sync)
-writes shelf changes through this schema. Web keeps its current simulator and
-synchronizer path until that desktop path is trusted. Rust does not open the
+writes Desktop shelf changes through this schema. Web keeps its current
+app-owned hooks and simulator/synchronizer path. Rust does not open the
 database.
 
 ## Last call
@@ -171,9 +213,15 @@ its SQLocal connection; Desktop passes its native sidecar connection. Draft
 reconciliation and the editing UI remain shared without importing Web RPCs.
 
 `websocket/client.ts` owns ticket-based WebSocket lifecycle, channel control,
-reconnection, and frame handling. Apps supply their authenticated ticket calls.
-The Yjs coordinator requires an explicit document store: Web supplies
-`LocalYjsDocumentStore`, while Desktop supplies native SQLite operations. There
+reconnection, and frame handling. `websocket/transport.ts` provides browser and
+Tauri transports; Desktop passes Tauri's `Channel` and `invoke` without making
+the shared package import the native runtime. Apps supply their authenticated
+ticket calls. The Yjs coordinator requires an explicit document store: Web
+supplies `YjsDocumentStore` from
+`apps/web/src/api/local/yjsDocumentStore.ts`, while Desktop creates a
+`YjsDocumentStore` instance with its SQLite dependencies from
+`apps/desktop/src/api/local/yjsDocumentStore.ts`. Both app-local modules use
+the same class name; Web retains its static cache-management operations. There
 is no implicit IndexedDB fallback on Desktop or Mobile.
 
 Migration `0009_block_pack_rejected_draft` adds `rejected_update` to the native

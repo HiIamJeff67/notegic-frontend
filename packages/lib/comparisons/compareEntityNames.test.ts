@@ -1,4 +1,4 @@
-import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { compareEntityNames } from "@lib/comparisons/compareEntityNames";
 
 describe("entity display order", () => {
   test("uses string ordering, including numbers and case", () => {

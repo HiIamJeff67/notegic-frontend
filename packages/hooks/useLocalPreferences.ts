@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { LocalPreferencesContext } from "./providers/LocalPreferencesProvider";
+import { LocalPreferencesContext } from "@hooks/providers/LocalPreferencesProvider";
 
 export const useLocalPreferences = () => {
   const context = useContext(LocalPreferencesContext);

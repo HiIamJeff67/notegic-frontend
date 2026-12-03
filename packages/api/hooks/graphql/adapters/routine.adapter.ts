@@ -3,13 +3,13 @@ import {
   fromGraphQLRoutinePhase,
   toGraphQLRoutinePeriod,
   toGraphQLRoutinePhase,
-} from "@packages/api/graphql/conversions";
+} from "@api/graphql/conversions";
 import {
   type SearchRoutineInput,
   type SearchRoutinesQuery,
-} from "@packages/api/graphql/generated/graphql";
-import { pageSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import { AllAccessControlPermissions } from "@packages/api/interfaces/enums";
+} from "@api/graphql/generated/graphql";
+import { pageSearchRoutines } from "@api/hooks/graphql/policies/searchRoutines.policy";
+import { AllAccessControlPermissions } from "@api/interfaces/enums";
 import {
   Routine,
   RoutinesToItems,
@@ -19,10 +19,13 @@ import {
   Station,
   User,
   UsersToStations,
-} from "@packages/api/local/schemas";
-import { matchesSearch } from "@packages/lib/search/searchPage";
+} from "@api/local/schemas";
+import { matchesSearch } from "@lib/search/searchPage";
 import { and, eq, inArray } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchRoutinesLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

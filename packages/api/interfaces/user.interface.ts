@@ -1,15 +1,15 @@
-import { UserStatus } from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+import { UserStatus } from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import {
   DisplayNameSchema,
   UserDataSchema,
   UserSchema,
-} from "@packages/api/interfaces/types/user.type";
+} from "@api/interfaces/types/user.type";
 import { z } from "zod";
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "./context.interface";
+} from "@api/interfaces/context.interface";
 
 /* ============================== GetUserData ============================== */
 

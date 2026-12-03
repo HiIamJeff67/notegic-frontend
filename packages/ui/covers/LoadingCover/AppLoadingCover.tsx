@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import LoadingIndicator from "./LoadingIndicator";
+import LoadingIndicator from "@ui/covers/LoadingCover/LoadingIndicator";
 
 interface AppLoadingCoverProps {
   isLoading: boolean;

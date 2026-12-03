@@ -1,12 +1,12 @@
 import {
   useGetMyStationById,
   useUpdateMyStationById,
-} from "@packages/api/hooks/station.hook";
-import type { SupportedIcon } from "@packages/api/interfaces/enums";
-import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
-import { Button } from "@packages/components/shadcn/button";
-import { Input } from "@packages/components/shadcn/input";
-import { Label } from "@packages/components/shadcn/label";
+} from "@api/hooks/station.hook";
+import type { SupportedIcon } from "@api/interfaces/enums";
+import SupportedIconTable from "@ui/commons/SupportedIconTable/SupportedIconTable";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Label } from "@ui/shadcn/label";
 import {
   Sheet,
   SheetContent,
@@ -14,12 +14,12 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@packages/components/shadcn/sheet";
-import { Spinner } from "@packages/components/shadcn/spinner";
-import { Textarea } from "@packages/components/shadcn/textarea";
-import toast from "@packages/components/toast/toast";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import { tError } from "@packages/i18n/error";
+} from "@ui/shadcn/sheet";
+import { Spinner } from "@ui/shadcn/spinner";
+import { Textarea } from "@ui/shadcn/textarea";
+import toast from "@ui/toast/toast";
+import { useTranslation } from "@hooks/useTranslation";
+import { tError } from "@i18n/error";
 import { useEffect, useState } from "react";
 
 type StationInspectorProps = {

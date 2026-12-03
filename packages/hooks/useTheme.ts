@@ -1,4 +1,4 @@
-import { ThemeContext } from "@packages/hooks/providers/ThemeProvider";
+import { ThemeContext } from "@hooks/providers/ThemeProvider";
 import { useContext } from "react";
 
 export const useTheme = () => {

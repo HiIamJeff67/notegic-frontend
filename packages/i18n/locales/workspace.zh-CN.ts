@@ -1,4 +1,4 @@
-import type { WorkspaceTranslation } from "./workspace.type";
+import type { WorkspaceTranslation } from "@i18n/locales/workspace.type";
 
 export const SimpleChineseWorkspaceTranslation = {
   routineAdmission: {
@@ -874,10 +874,6 @@ export const SimpleChineseWorkspaceTranslation = {
     reset: "重置",
   },
   viewer: {
-    documentStorage: "文档存储",
-    documentSaved: "已保存至本机",
-    documentSaving: "保存中…",
-    documentSaveFailed: "尚未保存",
     documentLoadFailed: "无法加载此文档。",
     mathAlignment: "对齐",
     alignLeft: "左对齐",

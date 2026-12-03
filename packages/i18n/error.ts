@@ -1,11 +1,8 @@
-import {
-  NotegicAPIError,
-  NotegicExceptionSchema,
-} from "@packages/api/exceptions";
-import { NotegicError } from "@packages/api/exceptions/errors";
-import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
+import { NotegicAPIError, NotegicExceptionSchema } from "@api/exceptions";
+import { NotegicError } from "@api/exceptions/errors";
+import { NotegicFetchError } from "@api/exceptions/errors/fetch.error";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
 import type { TFunction } from "i18next";
 
 export const tError = (error: unknown, t: TFunction): string => {

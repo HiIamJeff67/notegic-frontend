@@ -1,4 +1,4 @@
-import { WebURLPathDictionary } from "./web";
+import { WebURLPathDictionary } from "@lib/url/web";
 
 // Linked package source can run in SSR before Vite creates import.meta.env.
 const API_VERSION = import.meta.env?.VITE_APPLICATION_VERSION;

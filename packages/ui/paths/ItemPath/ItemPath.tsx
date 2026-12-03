@@ -3,23 +3,25 @@ import {
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbSeparator,
-} from "@packages/components/shadcn/breadcrumb";
+} from "@ui/shadcn/breadcrumb";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@packages/components/shadcn/dropdown-menu";
-import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
-import { ItemType } from "@packages/lib/shelf/itemNodes.type";
-import { SubShelfNode } from "@packages/lib/shelf/shelfNodes.type";
-import { ShelfTreeSummary } from "@packages/lib/shelf/summary.type";
+} from "@ui/shadcn/dropdown-menu";
+import { compareEntityNames } from "@lib/comparisons/compareEntityNames";
+import { ItemType } from "@lib/shelf/itemNodes.type";
+import { SubShelfNode } from "@lib/shelf/shelfNodes.type";
+import { ShelfTreeSummary } from "@lib/shelf/summary.type";
 import type { UUID } from "crypto";
 import { ChevronRightIcon } from "lucide-react";
 import { useCallback, useState, type WheelEvent } from "react";
 import { Fragment } from "react";
-import ItemPathItem, { type ItemPathActions } from "./ItemPathItem";
-import { useTranslation } from "@packages/hooks/useTranslation";
+import ItemPathItem, {
+  type ItemPathActions,
+} from "@ui/paths/ItemPath/ItemPathItem";
+import { useTranslation } from "@hooks/useTranslation";
 
 export interface ItemPathProps extends ItemPathActions {
   parentSubShelfId: UUID;

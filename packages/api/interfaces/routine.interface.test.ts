@@ -1,10 +1,10 @@
 import {
   CreateRoutineByStationIdRequestSchema,
   GetMyRoutineByIdResponseSchema,
-  RoutineAdmissionStates,
   UpdateMyRoutineByIdRequestSchema,
   UpdateMyRoutineByIdResponseSchema,
-} from "@packages/api/interfaces/routine.interface";
+} from "@api/interfaces/routine.interface";
+import { RoutineAdmissionStates } from "@api/interfaces/types/routine.type";
 
 const routine = {
   id: "09311e30-6adc-4979-84e1-2912dd200fa4",

@@ -1,14 +1,14 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
+} from "@api/interfaces/context.interface";
 import {
   AllMaterialContentTypes,
   AllSupportedIcons,
-} from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { ShelfNameSchema } from "@api/interfaces/types/workspace.type";
 import { z } from "zod";
-import { ItemNameSchema } from "./workspaceInput.schema";
 
 /* ============================== GetMySubShelfById ============================== */
 
@@ -199,7 +199,7 @@ export const CreateSubShelfByRootShelfIdRequestSchema =
       id: z.uuidv4().optional(),
       rootShelfId: z.uuidv4(),
       prevSubShelfId: z.uuidv4().nullable(),
-      name: ItemNameSchema,
+      name: ShelfNameSchema,
     }),
     affected: z.object({
       rootShelfId: z.uuidv4(),
@@ -237,7 +237,7 @@ export const CreateSubShelvesByRootShelfIdsRequestSchema =
           id: z.uuidv4().optional(),
           rootShelfId: z.uuidv4(),
           prevSubShelfId: z.uuidv4().nullable(),
-          name: ItemNameSchema,
+          name: ShelfNameSchema,
         })
       ),
     }),
@@ -274,7 +274,7 @@ export const UpdateMySubShelfByIdRequestSchema = NotegicRequestSchema.extend({
     subShelfId: z.uuidv4(),
     values: z
       .object({
-        name: ItemNameSchema,
+        name: ShelfNameSchema,
       })
       .partial(),
     setNull: z.record(z.string(), z.boolean()).optional(),
@@ -313,7 +313,7 @@ export const UpdateMySubShelvesByIdsRequestSchema = NotegicRequestSchema.extend(
           subShelfId: z.uuidv4(),
           values: z
             .object({
-              name: ItemNameSchema,
+              name: ShelfNameSchema,
             })
             .partial(),
           setNull: z.record(z.string(), z.boolean()).optional(),

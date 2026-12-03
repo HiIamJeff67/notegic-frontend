@@ -1,4 +1,4 @@
-import { AvatarImage } from "@packages/components/shadcn/avatar";
+import { AvatarImage } from "@ui/shadcn/avatar";
 import type { ComponentProps } from "react";
 
 interface PublicAvatarImageProps extends ComponentProps<typeof AvatarImage> {

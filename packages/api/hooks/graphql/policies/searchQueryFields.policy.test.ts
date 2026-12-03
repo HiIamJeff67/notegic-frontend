@@ -9,7 +9,7 @@ import {
   refreshSearchFields,
   searchQueryFieldPolicies,
   shelfSearchFields,
-} from "./searchQueryFields.policy";
+} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 const query = gql`query Shelves($input: SearchRootShelfInput!) { searchRootShelves(input: $input) { totalCount searchEdges { node { id name } } } }`;
 const variables = (deleted: boolean) => ({

@@ -1,8 +1,8 @@
 import {
   SearchRoutineSortBy,
   SearchSortOrder,
-} from "@packages/api/graphql/generated/graphql";
-import { routineSearchCursor } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+} from "@api/graphql/generated/graphql";
+import { routineSearchCursor } from "@api/hooks/graphql/policies/searchRoutines.policy";
 
 test.each([
   SearchRoutineSortBy.Title,

@@ -1,5 +1,5 @@
-import { Calendar } from "@packages/components/shadcn/calendar";
-import { cn } from "@packages/lib/classname/cn";
+import { Calendar } from "@ui/shadcn/calendar";
+import { cn } from "@lib/classname/cn";
 import { CSSProperties, useState } from "react";
 
 export interface CalendarWidgetProps {

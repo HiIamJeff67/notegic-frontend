@@ -1,4 +1,4 @@
-import type { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
+import type { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
 
 export type CreateRootShelfInput = {
   id: string;
@@ -18,6 +18,7 @@ export type GetRootShelfInput = {
 export type GetObservedRootShelfInput = {
   id: string;
   ownerPublicId: string;
+  isDeleted?: boolean;
 };
 
 export type UpsertObservedRootShelfInput = {
@@ -49,6 +50,10 @@ export type UpdateManyRootShelvesInput = {
 export type DeleteRootShelfInput = {
   id: string;
   ownerPublicId: string;
+  affected?: {
+    subShelfIds: string[];
+    materialIds: string[];
+  };
   at?: Date;
 };
 
@@ -64,4 +69,15 @@ export type RestoreRootShelfInput = {
 
 export type RestoreManyRootShelvesInput = {
   shelves: RestoreRootShelfInput[];
+};
+
+export type AcknowledgeRootShelvesInput = {
+  shelves: {
+    id: string;
+    sequence: number;
+    createdAt?: Date;
+    lastAnalyzedAt?: Date;
+    updatedAt?: Date;
+    deletedAt?: Date | null;
+  }[];
 };

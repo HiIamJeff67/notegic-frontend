@@ -3,7 +3,7 @@ import {
   SearchRoutineRecordsDocument,
   type SearchRoutineRecordsQuery,
   type SearchRoutineRecordsQueryVariables,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 
 export const useSearchRoutineRecordsLazyQuery = (
   options?: useLazyQuery.Options<

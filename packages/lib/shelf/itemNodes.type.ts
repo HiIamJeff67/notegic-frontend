@@ -1,4 +1,4 @@
-import { SupportedIcon } from "@packages/api/interfaces/enums";
+import { SupportedIcon } from "@lib/types/supportedIcon.type";
 import type { UUID } from "crypto";
 
 export type ItemType = "BlockPack" | "Material";
@@ -19,6 +19,14 @@ export interface MaterialNode {
   nodeType: "Material";
 }
 
+export type MaterialRecord = Omit<
+  MaterialNode,
+  "id" | "parentSubShelfId" | "isOpen" | "nodeType"
+> & {
+  id: string;
+  parentSubShelfId: string;
+};
+
 export interface BlockPackNode {
   id: UUID;
   parentSubShelfId: UUID;
@@ -32,3 +40,11 @@ export interface BlockPackNode {
   isOpen: boolean;
   nodeType: "BlockPack";
 }
+
+export type BlockPackRecord = Omit<
+  BlockPackNode,
+  "id" | "parentSubShelfId" | "isOpen" | "nodeType"
+> & {
+  id: string;
+  parentSubShelfId: string;
+};

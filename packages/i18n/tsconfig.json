@@ -3,9 +3,10 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@packages/api/*": ["../api/*"],
-      "@packages/i18n": ["./index.ts"],
-      "@packages/i18n/*": ["./*"]
+      "@api/*": ["../api/*"],
+      "@i18n": ["./index.ts"],
+      "@i18n/*": ["./*"],
+      "@lib/*": ["../lib/*"]
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],

@@ -1,19 +1,19 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
+import { NotegicAPIError } from "@api/exceptions";
 import {
   RoutineTaskPurpose,
   RoutineTaskPurposeByAction,
-} from "@packages/api/interfaces/enums";
-import type { GetMyRoutineTaskByIdResponse } from "@packages/api/interfaces/routineTask.interface";
-import ContainableSelect from "@packages/components/commons/ContainableSelect/ContainableSelect";
-import { Button } from "@packages/components/shadcn/button";
-import { Input } from "@packages/components/shadcn/input";
-import { Label } from "@packages/components/shadcn/label";
+} from "@api/interfaces/enums";
+import type { GetMyRoutineTaskByIdResponse } from "@api/interfaces/routineTask.interface";
+import ContainableSelect from "@ui/commons/ContainableSelect/ContainableSelect";
+import { Button } from "@ui/shadcn/button";
+import { Input } from "@ui/shadcn/input";
+import { Label } from "@ui/shadcn/label";
 import {
   SelectGroup,
   SelectItem,
   SelectLabel,
   SelectSeparator,
-} from "@packages/components/shadcn/select";
+} from "@ui/shadcn/select";
 import {
   Sheet,
   SheetContent,
@@ -21,30 +21,30 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
-} from "@packages/components/shadcn/sheet";
-import { Spinner } from "@packages/components/shadcn/spinner";
-import { Textarea } from "@packages/components/shadcn/textarea";
-import { tError } from "@packages/i18n/error";
-import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
-import toast from "@packages/components/toast/toast";
+} from "@ui/shadcn/sheet";
+import { Spinner } from "@ui/shadcn/spinner";
+import { Textarea } from "@ui/shadcn/textarea";
+import { tError } from "@i18n/error";
+import { routineTaskPurposeTKeys } from "@i18n/tKeys/routineTaskPurpose.tKey";
+import toast from "@ui/toast/toast";
 import type { UUID } from "crypto";
 import { Suspense, useEffect, useState } from "react";
 import type { ComponentType } from "react";
 import type {
   GetMyRoutineByIdRequest,
   GetMyRoutineByIdResponse,
-} from "@packages/api/interfaces/routine.interface";
+} from "@api/interfaces/routine.interface";
 import type {
   GetMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdRequest,
   UpdateMyRoutineTaskByIdResponse,
-} from "@packages/api/interfaces/routineTask.interface";
-import type { RequestHeader } from "@packages/api/interfaces/types/requestHeader.type";
-import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskPayloadEditorProps } from "@packages/components/dialogs/CreateRoutineTaskDialog/CreateRoutineTaskDialog";
-import InspectorLoadingCover from "./InspectorLoadingCover";
+} from "@api/interfaces/routineTask.interface";
+import type { RequestHeader } from "@api/interfaces/types/requestHeader.type";
+import type { RoutineNode } from "@lib/types/routineNode.type";
+import type { RoutineTaskNode } from "@lib/types/routineTaskNode.type";
+import { useTranslation } from "@hooks/useTranslation";
+import type { RoutineTaskPayloadEditorProps } from "@ui/dialogs/CreateRoutineTaskDialog/CreateRoutineTaskDialog";
+import InspectorLoadingCover from "@ui/inspectors/InspectorLoadingCover";
 
 export interface RoutineTaskInspectorProps {
   getClientRequestHeaders: (userAgent: string) => RequestHeader;

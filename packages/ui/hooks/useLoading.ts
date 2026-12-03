@@ -1,5 +1,5 @@
 import { useContext, useEffect, useRef } from "react";
-import { LoadingContext } from "../providers/LoadingProvider";
+import { LoadingContext } from "@ui/hooks/providers/LoadingProvider";
 
 export const useLoading = () => {
   const context = useContext(LoadingContext);

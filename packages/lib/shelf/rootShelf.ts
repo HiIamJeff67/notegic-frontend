@@ -1,4 +1,3 @@
-import { GetMySubShelvesByRootShelfIdResponse } from "@packages/api/interfaces/subShelf.interface";
 import {
   BytesOfArrayHeader,
   BytesOfDate,
@@ -6,20 +5,18 @@ import {
   BytesOfObjectHeader,
   BytesOfPtr,
   BytesOfUUIDString,
-} from "@packages/lib/byte/byte.type";
-import { MaterialNode } from "@packages/lib/shelf/itemNodes.type";
+} from "@lib/byte/byte.type";
+import { MaterialNode } from "@lib/shelf/itemNodes.type";
 import {
   MaxMaterialsOfRootShelf,
   MaxSubShelvesOfRootShelf,
-} from "@packages/lib/shelf/limits";
+} from "@lib/shelf/limits";
 import {
   RootShelfNode,
+  SubShelfRecord,
   SubShelfNode,
-} from "@packages/lib/shelf/shelfNodes.type";
-import {
-  AnalysisStatus,
-  ShelfTreeSummary,
-} from "@packages/lib/shelf/summary.type";
+} from "@lib/shelf/shelfNodes.type";
+import { AnalysisStatus, ShelfTreeSummary } from "@lib/shelf/summary.type";
 import type { UUID } from "crypto";
 
 export class RootShelf {
@@ -93,7 +90,7 @@ export class RootShelf {
 
   public static initializeSubShelfNodeTreeByResponse(
     newRootShelfNode: RootShelfNode,
-    responseOfSubShelves: GetMySubShelvesByRootShelfIdResponse
+    responseOfSubShelves: { data: SubShelfRecord[] }
   ): RootShelfNode {
     let i = 0,
       prevSubShelfNodes: Record<UUID, SubShelfNode> = {},

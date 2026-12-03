@@ -1,11 +1,8 @@
 import {
   LoginRequestSchema,
   RegisterRequestSchema,
-} from "@packages/api/interfaces/auth.interface";
-import {
-  UserDataSchema,
-  UserSchema,
-} from "@packages/api/interfaces/types/user.type";
+} from "@api/interfaces/auth.interface";
+import { UserDataSchema, UserSchema } from "@api/interfaces/types/user.type";
 
 describe("login credentials", () => {
   test.each([

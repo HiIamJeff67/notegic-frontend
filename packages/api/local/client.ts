@@ -1,5 +1,5 @@
-import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { drizzle, type SqliteRemoteResult } from "drizzle-orm/sqlite-proxy";
 

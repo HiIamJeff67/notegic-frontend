@@ -2,7 +2,7 @@ import {
   ExceptionCode,
   ExceptionPrefix,
   NotegicException,
-} from "@packages/api/exceptions";
+} from "@api/exceptions";
 import { StatusCodes } from "http-status-codes";
 import {
   APIExceptionReasons,

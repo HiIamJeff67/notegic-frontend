@@ -1,4 +1,4 @@
-import { UserPlan } from "@packages/api/interfaces/enums";
+import { UserPlan } from "@api/interfaces/enums";
 
 export type PlanLimitation = {
   maxRootShelfCount: number;

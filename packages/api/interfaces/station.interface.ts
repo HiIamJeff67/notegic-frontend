@@ -1,22 +1,22 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
+} from "@api/interfaces/context.interface";
 import {
   AllAccessControlPermissions,
   AllSupportedIcons,
-} from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
-import { z } from "zod";
-import {
-  VisualizePermissionRequestSchema,
-  VisualizeResponseSchema,
-} from "./visualize.interface";
+} from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import {
   BackgroundURLSchema,
   DescriptionSchema,
   ItemNameSchema,
-} from "./workspaceInput.schema";
+} from "@api/interfaces/types/workspace.type";
+import { z } from "zod";
+import {
+  VisualizePermissionRequestSchema,
+  VisualizeResponseSchema,
+} from "@api/interfaces/visualize.interface";
 
 /* ============================== VisualizeMyTotalCount ============================== */
 

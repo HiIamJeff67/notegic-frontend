@@ -17,12 +17,12 @@ import { createReactDiagramBlockSpec } from "@blocknote/diagram-block";
 import { createReactInlineMathSpec } from "@blocknote/math-block";
 import type { Plugin } from "@tiptap/pm/state";
 import { yUndoPluginKey } from "y-prosemirror";
-import { codeBlockShortcut } from "./extensions/codeblock";
-import { headingShortcuts } from "./extensions/heading";
-import { syntaxHighlighting } from "./extensions/syntaxHighlighting";
-import { calendarBlockSpec } from "./specs/calendar.spec";
-import { codeBlockSpec } from "./specs/codeBlock.spec";
-import { mathBlockSpec } from "./specs/mathBlock.spec";
+import { codeBlockShortcut } from "@lib/blockpack/extensions/codeblock";
+import { headingShortcuts } from "@lib/blockpack/extensions/heading";
+import { syntaxHighlighting } from "@lib/blockpack/extensions/syntaxHighlighting";
+import { calendarBlockSpec } from "@lib/blockpack/specs/calendar.spec";
+import { codeBlockSpec } from "@lib/blockpack/specs/codeBlock.spec";
+import { mathBlockSpec } from "@lib/blockpack/specs/mathBlock.spec";
 
 export const createBlockPackSchema = () =>
   BlockNoteSchema.create({

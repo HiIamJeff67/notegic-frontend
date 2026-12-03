@@ -1,4 +1,4 @@
-import { formatTimezone } from "@packages/lib/time/timezone";
+import { formatTimezone } from "@lib/time/timezone";
 
 describe("formatTimezone", () => {
   test("formats a timezone using the given locale", () => {

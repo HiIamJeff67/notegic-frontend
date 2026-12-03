@@ -2,22 +2,16 @@ import type {
   GetMyBlockByIdRequest,
   GetMyBlocksByBlockPackIdRequest,
   GetMyBlocksByIdsRequest,
-} from "@packages/api/interfaces/block.interface";
+} from "@api/interfaces/block.interface";
 import {
   queryFnGetMyBlockById,
   queryFnGetMyBlocksByBlockPackId,
   queryFnGetMyBlocksByIds,
-} from "@packages/api/invokers/block.invoker";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/block.invoker";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
 
 export const useGetMyBlockById = (
   func: Parameters<typeof queryFnGetMyBlockById>[1],
@@ -30,7 +24,9 @@ export const useGetMyBlockById = (
     enabled: Boolean(request),
     queryFn: () =>
       queryFnGetMyBlockById(request as GetMyBlockByIdRequest, func),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyBlocksByIds = (
@@ -44,7 +40,9 @@ export const useGetMyBlocksByIds = (
     enabled: Boolean(request),
     queryFn: () =>
       queryFnGetMyBlocksByIds(request as GetMyBlocksByIdsRequest, func),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetMyBlocksByBlockPackId = (
@@ -61,5 +59,7 @@ export const useGetMyBlocksByBlockPackId = (
         request as GetMyBlocksByBlockPackIdRequest,
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });

@@ -1,7 +1,7 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { isAuthenticationFailure } from "@packages/api/exceptions/auth.exception";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
-import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
+import { NotegicAPIError } from "@api/exceptions";
+import { isAuthenticationFailure } from "@api/exceptions/auth.exception";
+import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
+import { NetworkExceptions } from "@api/exceptions/network.exception";
 import { QueryClient } from "@tanstack/react-query";
 
 let queryClient: QueryClient | undefined;

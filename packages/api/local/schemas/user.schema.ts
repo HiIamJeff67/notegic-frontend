@@ -6,7 +6,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { RootShelf, Transaction, UsersToShelves } from ".";
-import { UsersToStations } from "./usersToStations.schema";
+import { UsersToStations } from "@api/local/schemas/usersToStations.schema";
 
 // the same schemas as the user in api interface and shard type
 export const User = sqliteTable(

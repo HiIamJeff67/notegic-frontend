@@ -1,18 +1,15 @@
-import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import type { Client } from "@packages/api/local/client";
-import {
-  SubShelf,
-  Transaction,
-  UsersToShelves,
-} from "@packages/api/local/schemas";
-import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import type { Client } from "@api/local/client";
+import { SubShelf, Transaction, UsersToShelves } from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
 import type { UUID } from "crypto";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { OutboxStatus } from "./inputs/outbox.input";
+import { and, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
+import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
 import type {
+  AcknowledgeSubShelvesInput,
   CreateSubShelfInput,
   DeleteSubShelfInput,
   GetManySubShelvesInput,
@@ -21,14 +18,14 @@ import type {
   UpdateSubShelfInput,
   UpsertObservedManySubShelvesInput,
   UpsertObservedSubShelfInput,
-} from "./inputs/subShelf.input";
+} from "@api/local/repositories/inputs/subShelf.input";
 import type {
   CreateSubShelfOutput,
   DeleteSubShelfOutput,
   GetManySubShelvesOutput,
   SubShelfRecord,
   UpdateSubShelfOutput,
-} from "./outputs/subShelf.output";
+} from "@api/local/repositories/outputs/subShelf.output";
 
 const requireShelfWriter = async (
   client: Client,
@@ -62,6 +59,67 @@ const requireShelfWriter = async (
 };
 
 export class SubShelfRepository {
+  static async AcknowledgeMany(
+    client: Client,
+    input: AcknowledgeSubShelvesInput
+  ): Promise<void> {
+    if (input.shelves.length === 0) return;
+
+    await client.transaction(async tx => {
+      for (const shelf of input.shelves) {
+        const values = {
+          ...(shelf.createdAt === undefined
+            ? {}
+            : { createdAt: shelf.createdAt }),
+          ...(shelf.updatedAt === undefined
+            ? {}
+            : { updatedAt: shelf.updatedAt }),
+          ...(shelf.deletedAt === undefined
+            ? {}
+            : { deletedAt: shelf.deletedAt }),
+        };
+
+        if (Object.keys(values).length > 0) {
+          const updated = await tx
+            .update(SubShelf)
+            .set(values)
+            .where(eq(SubShelf.id, shelf.id))
+            .returning({ id: SubShelf.id })
+            .all();
+
+          if (updated.length !== 1) {
+            throw new NotegicLocalDatabaseError(
+              LocalDatabaseClientExceptions.NotPermitted()
+            );
+          }
+        }
+
+        const settled = await tx
+          .update(Transaction)
+          .set({
+            status: OutboxStatus.accepted,
+            dependsOnSequence: null,
+            lastError: null,
+          })
+          .where(eq(Transaction.sequence, shelf.sequence))
+          .returning({ sequence: Transaction.sequence })
+          .all();
+
+        if (settled.length !== 1) {
+          throw new NotegicLocalDatabaseError(
+            LocalDatabaseClientExceptions.NotPermitted()
+          );
+        }
+
+        await tx
+          .update(Transaction)
+          .set({ dependsOnSequence: null })
+          .where(eq(Transaction.dependsOnSequence, shelf.sequence))
+          .run();
+      }
+    });
+  }
+
   static async CreateOne(
     client: Client,
     input: CreateSubShelfInput
@@ -82,6 +140,26 @@ export class SubShelfRepository {
           createdAt: at,
         })
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            or(
+              and(
+                eq(Transaction.entityType, TransactionEntityType.RootShelf),
+                sql`coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.rootShelfId}`
+              ),
+              and(
+                eq(Transaction.entityType, TransactionEntityType.SubShelf),
+                sql`coalesce(json_extract(${Transaction.body}, '$.subShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.prevSubShelfId ?? input.id}`
+              )
+            )
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -95,6 +173,7 @@ export class SubShelfRepository {
             prevSubShelfId: input.prevSubShelfId ?? null,
           },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -111,11 +190,28 @@ export class SubShelfRepository {
 
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
+      const current = await tx
+        .select({ prevSubShelfId: SubShelf.prevSubShelfId })
+        .from(SubShelf)
+        .where(eq(SubShelf.id, input.id))
+        .get();
       await tx
         .update(SubShelf)
         .set({ name: input.name, updatedAt: at })
         .where(eq(SubShelf.id, input.id))
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            eq(Transaction.entityType, TransactionEntityType.SubShelf),
+            sql`coalesce(json_extract(${Transaction.body}, '$.subShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.id}`
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -123,7 +219,12 @@ export class SubShelfRepository {
           entityType: TransactionEntityType.SubShelf,
           actionType: TransactionActionType.UPDATE,
           body: { subShelfId: input.id, values: { name: input.name } },
+          affected: {
+            rootShelfId: input.rootShelfId,
+            prevSubShelfId: current?.prevSubShelfId ?? null,
+          },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -140,11 +241,28 @@ export class SubShelfRepository {
 
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
+      const current = await tx
+        .select({ prevSubShelfId: SubShelf.prevSubShelfId })
+        .from(SubShelf)
+        .where(eq(SubShelf.id, input.id))
+        .get();
       await tx
         .update(SubShelf)
         .set({ deletedAt: at, updatedAt: at })
         .where(eq(SubShelf.id, input.id))
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            eq(Transaction.entityType, TransactionEntityType.SubShelf),
+            sql`coalesce(json_extract(${Transaction.body}, '$.subShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.id}`
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -152,7 +270,12 @@ export class SubShelfRepository {
           entityType: TransactionEntityType.SubShelf,
           actionType: TransactionActionType.DELETE,
           body: { subShelfId: input.id },
+          affected: {
+            rootShelfId: input.rootShelfId,
+            prevSubShelfId: current?.prevSubShelfId ?? null,
+          },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -210,7 +333,14 @@ export class SubShelfRepository {
         createdAt: SubShelf.createdAt,
       })
       .from(SubShelf)
-      .where(and(eq(SubShelf.id, input.id), isNull(SubShelf.deletedAt)))
+      .where(
+        and(
+          eq(SubShelf.id, input.id),
+          input.isDeleted === true
+            ? isNotNull(SubShelf.deletedAt)
+            : isNull(SubShelf.deletedAt)
+        )
+      )
       .get();
 
     if (!row) return undefined;
@@ -243,7 +373,9 @@ export class SubShelfRepository {
       .from(SubShelf)
       .where(
         and(
-          isNull(SubShelf.deletedAt),
+          input.areDeleted === true
+            ? isNotNull(SubShelf.deletedAt)
+            : isNull(SubShelf.deletedAt),
           ...(input.rootShelfId === undefined
             ? []
             : [eq(SubShelf.rootShelfId, input.rootShelfId)]),
@@ -277,7 +409,24 @@ export class SubShelfRepository {
     if (input.shelves.length === 0) return false;
 
     return await client.transaction(async tx => {
-      let changed = false;
+      const inserted = await tx
+        .insert(SubShelf)
+        .values(
+          input.shelves.map(shelf => ({
+            id: shelf.id,
+            name: shelf.name,
+            rootShelfId: shelf.rootShelfId,
+            prevSubShelfId: null,
+            path: shelf.path as UUID[],
+            deletedAt: null,
+            updatedAt: shelf.at,
+            createdAt: shelf.at,
+          }))
+        )
+        .onConflictDoNothing()
+        .returning({ id: SubShelf.id })
+        .all();
+      let changed = inserted.length > 0;
 
       for (const shelf of input.shelves) {
         const rows = await tx

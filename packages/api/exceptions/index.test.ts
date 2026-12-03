@@ -1,7 +1,4 @@
-import {
-  NotegicException,
-  NotegicExceptionSchema,
-} from "@packages/api/exceptions";
+import { NotegicException, NotegicExceptionSchema } from "@api/exceptions";
 
 test("accepts the backend public exception shape", () => {
   const exception = {

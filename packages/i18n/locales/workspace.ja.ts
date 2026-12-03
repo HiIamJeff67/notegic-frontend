@@ -1,4 +1,4 @@
-import type { WorkspaceTranslation } from "./workspace.type";
+import type { WorkspaceTranslation } from "@i18n/locales/workspace.type";
 
 export const JapaneseWorkspaceTranslation = {
   routineAdmission: {
@@ -912,10 +912,6 @@ export const JapaneseWorkspaceTranslation = {
     reset: "リセット",
   },
   viewer: {
-    documentStorage: "ドキュメントの保存",
-    documentSaved: "端末に保存済み",
-    documentSaving: "保存中…",
-    documentSaveFailed: "未保存",
     documentLoadFailed: "ドキュメントを読み込めませんでした。",
     mathAlignment: "配置",
     alignLeft: "左揃え",

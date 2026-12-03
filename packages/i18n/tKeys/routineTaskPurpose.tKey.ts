@@ -1,4 +1,4 @@
-import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@api/interfaces/enums";
 
 export const routineTaskPurposeTKeys = {
   [RoutineTaskPurpose.GetSubShelf]: {

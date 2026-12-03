@@ -1,9 +1,9 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
-import { AllSupportedIcons } from "@packages/api/interfaces/enums";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/context.interface";
+import { AllSupportedIcons } from "@api/interfaces/enums";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import { z } from "zod";
 
 /* ============================== GetMyRoutineTagById ============================== */

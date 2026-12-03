@@ -29,11 +29,13 @@ export type GetManySubShelvesInput = {
 
 export type GetObservedSubShelfInput = {
   id: string;
+  isDeleted?: boolean;
 };
 
 export type GetObservedManySubShelvesInput = {
   rootShelfId?: string;
   prevSubShelfId?: string;
+  areDeleted?: boolean;
 };
 
 export type UpsertObservedManySubShelvesInput = {
@@ -47,4 +49,14 @@ export type UpsertObservedSubShelfInput = {
   prevSubShelfId: string | null;
   path: string[];
   at: Date;
+};
+
+export type AcknowledgeSubShelvesInput = {
+  shelves: {
+    id: string;
+    sequence: number;
+    createdAt?: Date;
+    updatedAt?: Date;
+    deletedAt?: Date | null;
+  }[];
 };

@@ -1,5 +1,5 @@
-import type { SubmitFeedbackReportRequest } from "@packages/api/interfaces/feedback.interface";
-import { mutationFnSubmitFeedbackReport } from "@packages/api/invokers/feedback.invoker";
+import type { SubmitFeedbackReportRequest } from "@api/interfaces/feedback.interface";
+import { mutationFnSubmitFeedbackReport } from "@api/invokers/feedback.invoker";
 import { useMutation } from "@tanstack/react-query";
 
 export const useSubmitFeedbackReport = (

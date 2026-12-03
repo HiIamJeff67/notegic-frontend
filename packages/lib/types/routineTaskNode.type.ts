@@ -1,7 +1,5 @@
-import {
-  RoutineTaskPurpose,
-  RoutineTaskRecordStatus,
-} from "@packages/api/interfaces/enums";
+import { RoutineTaskPurpose } from "@lib/types/routineTaskPurpose.type";
+import type { RoutineTaskRecordStatus } from "@lib/types/routineTaskRecordStatus.type";
 import type { UUID } from "crypto";
 
 export interface RoutineTaskNode {

@@ -4,7 +4,7 @@ import {
   ExceptionReasonDictionary,
   ExceptionSubDomainCodeShiftAmount,
   NotegicException,
-} from "@packages/api/exceptions";
+} from "@api/exceptions";
 import { StatusCodes } from "http-status-codes";
 
 const FetchClientExceptionDomainCode: ExceptionCode = 990;

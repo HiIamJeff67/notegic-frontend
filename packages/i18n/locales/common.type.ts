@@ -78,6 +78,7 @@ export interface CommonTranslation {
     invalidResponse: string;
     nameRequired: string;
     nameTooLong: string;
+    shelfName: string;
     description: string;
     backgroundUrl: string;
     authCode: string;

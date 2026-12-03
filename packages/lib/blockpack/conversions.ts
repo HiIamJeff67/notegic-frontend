@@ -3,7 +3,7 @@ import { DOCXExporter } from "@blocknote/xl-docx-exporter";
 import { PDFExporter } from "@blocknote/xl-pdf-exporter";
 import * as ReactPDF from "@react-pdf/renderer";
 import { Packer } from "docx";
-import { createDocxMapping, createPdfMapping } from "./mapping";
+import { createDocxMapping, createPdfMapping } from "@lib/blockpack/mapping";
 
 export enum FileContentType {
   Markdown = "text/plain",

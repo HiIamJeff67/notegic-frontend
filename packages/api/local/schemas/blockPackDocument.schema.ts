@@ -5,7 +5,7 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
-import { BlockPack } from "./blockPack.schema";
+import { BlockPack } from "@api/local/schemas/blockPack.schema";
 
 const binary = customType<{ data: Uint8Array; driverData: Uint8Array }>({
   dataType: () => "blob",

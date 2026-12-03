@@ -1,14 +1,14 @@
 import {
   NotegicRequestSchema,
   NotegicResponseSchema,
-} from "@packages/api/interfaces/context.interface";
+} from "@api/interfaces/context.interface";
 import {
   AccessControlPermission,
   AllAccessControlPermissions,
-} from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import { RequestHeaderSchema } from "@packages/api/interfaces/types/requestHeader.type";
+} from "@api/interfaces/enums/accessControlPermission.enum";
+import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
+import { ShelfNameSchema } from "@api/interfaces/types/workspace.type";
 import z from "zod";
-import { ItemNameSchema } from "./workspaceInput.schema";
 
 /* ============================== GetMyRootShelfById ============================== */
 
@@ -51,7 +51,7 @@ export const CreateRootShelfRequestSchema = NotegicRequestSchema.extend({
   header: RequestHeaderSchema.optional(),
   body: z.object({
     id: z.uuidv4().optional(),
-    name: ItemNameSchema,
+    name: ShelfNameSchema,
   }),
 });
 
@@ -83,7 +83,7 @@ export const CreateRootShelvesRequestSchema = NotegicRequestSchema.extend({
       .array(
         z.object({
           id: z.uuidv4().optional(),
-          name: ItemNameSchema,
+          name: ShelfNameSchema,
         })
       )
       .min(1),
@@ -225,7 +225,7 @@ export const UpdateMyRootShelfByIdRequestSchema = NotegicRequestSchema.extend({
     rootShelfId: z.uuidv4(),
     values: z
       .object({
-        name: ItemNameSchema,
+        name: ShelfNameSchema,
       })
       .partial(),
     setNull: z.record(z.string(), z.boolean()).optional(),
@@ -262,7 +262,7 @@ export const UpdateMyRootShelvesByIdsRequestSchema =
           rootShelfId: z.uuidv4(),
           values: z
             .object({
-              name: ItemNameSchema,
+              name: ShelfNameSchema,
             })
             .partial(),
           setNull: z.record(z.string(), z.boolean()).optional(),

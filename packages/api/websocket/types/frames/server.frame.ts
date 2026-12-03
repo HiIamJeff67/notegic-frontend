@@ -1,44 +1,50 @@
-import { NotegicAPIError } from "@packages/api/exceptions";
-import { RealtimeError } from "@packages/api/exceptions/client/realtime.exception";
-import { RealtimeProtocolVersion } from "@packages/api/websocket/version";
-import { parseRealtimeAckFrame, type RealtimeAckFrame } from "./ack.frame";
+import { NotegicAPIError } from "@api/exceptions";
+import { RealtimeError } from "@api/exceptions/client/realtime.exception";
+import { RealtimeProtocolVersion } from "@api/websocket/version";
+import {
+  parseRealtimeAckFrame,
+  type RealtimeAckFrame,
+} from "@api/websocket/types/frames/ack.frame";
 import {
   parseRealtimeErrorFrame,
   type RealtimeErrorFrame,
-} from "./error.frame";
+} from "@api/websocket/types/frames/error.frame";
 import {
   parseRealtimeHeartbeatFrame,
   type RealtimeHeartbeatFrame,
-} from "./heartbeat.frame";
+} from "@api/websocket/types/frames/heartbeat.frame";
 import {
   parseRealtimeNotificationFrame,
   type RealtimeNotificationFrame,
-} from "./notification.frame";
-import { parseRealtimePongFrame, type RealtimePongFrame } from "./pong.frame";
+} from "@api/websocket/types/frames/notification.frame";
+import {
+  parseRealtimePongFrame,
+  type RealtimePongFrame,
+} from "@api/websocket/types/frames/pong.frame";
 import {
   parseRealtimePresenceFrame,
   type RealtimePresenceFrame,
-} from "./presence.frame";
+} from "@api/websocket/types/frames/presence.frame";
 import {
   parseRealtimeReadyFrame,
   type RealtimeReadyFrame,
-} from "./ready.frame";
+} from "@api/websocket/types/frames/ready.frame";
 import {
   parseRealtimeResourceEventFrame,
   type RealtimeResourceEventFrame,
-} from "./resourceEvent.frame";
+} from "@api/websocket/types/frames/resourceEvent.frame";
 import {
   parseRealtimeRoutineTaskLifecycleFrame,
   type RealtimeRoutineTaskLifecycleFrame,
-} from "./routineTaskLifecycle.frame";
+} from "@api/websocket/types/frames/routineTaskLifecycle.frame";
 import {
   parseRealtimeSubscribedFrame,
   type RealtimeSubscribedFrame,
-} from "./subscribed.frame";
+} from "@api/websocket/types/frames/subscribed.frame";
 import {
   parseRealtimeUnsubscribedFrame,
   type RealtimeUnsubscribedFrame,
-} from "./unsubscribed.frame";
+} from "@api/websocket/types/frames/unsubscribed.frame";
 
 export type RealtimeServerFrame =
   | RealtimeReadyFrame

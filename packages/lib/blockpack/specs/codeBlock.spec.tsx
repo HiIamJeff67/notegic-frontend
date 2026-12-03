@@ -1,5 +1,5 @@
 import { createCodeBlockSpec } from "@blocknote/core";
-import { codeLanguages, getCodeLanguage } from "../../code/codeHighlighter";
+import { codeLanguages, getCodeLanguage } from "@lib/code/codeHighlighter";
 
 const base = createCodeBlockSpec({
   defaultLanguage: "text",

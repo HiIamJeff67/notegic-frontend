@@ -7,24 +7,12 @@ import {
   mutationFnUpdateMyRoutineTagsByIds,
   queryFnGetAllMyRoutineTags,
   queryFnGetMyRoutineTagById,
-} from "@packages/api/invokers/routineTag.invoker";
-import { getQueryClient } from "@packages/api/queryClient";
-import { UseQueryDefaultOptions } from "@packages/api/queryHookOptions";
-import { queryKeys } from "@packages/api/queryKeys";
+} from "@api/invokers/routineTag.invoker";
+import { getQueryClient } from "@api/queryClient";
+import { UseQueryDefaultOptions } from "@api/queryHookOptions";
+import { queryKeys } from "@api/queryKeys";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
-
-const queryOptions = {
-  staleTime: UseQueryDefaultOptions.staleTime,
-  refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-  refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-};
-
-const invalidateTags = () => {
-  void getQueryClient().invalidateQueries({
-    queryKey: queryKeys.routineTag.all(),
-  });
-};
 
 export const useGetMyRoutineTagById = (
   func: Parameters<typeof queryFnGetMyRoutineTagById>[1],
@@ -41,7 +29,9 @@ export const useGetMyRoutineTagById = (
         request as Parameters<typeof queryFnGetMyRoutineTagById>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useGetAllMyRoutineTags = (
@@ -56,7 +46,9 @@ export const useGetAllMyRoutineTags = (
         request as Parameters<typeof queryFnGetAllMyRoutineTags>[0],
         func
       ),
-    ...queryOptions,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
 export const useCreateRoutineTag = (
@@ -65,7 +57,11 @@ export const useCreateRoutineTag = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnCreateRoutineTag>[0]) =>
       mutationFnCreateRoutineTag(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });
 
 export const useCreateRoutineTags = (
@@ -74,7 +70,11 @@ export const useCreateRoutineTags = (
   useMutation({
     mutationFn: (request: Parameters<typeof mutationFnCreateRoutineTags>[0]) =>
       mutationFnCreateRoutineTags(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });
 
 export const useUpdateMyRoutineTagById = (
@@ -84,7 +84,11 @@ export const useUpdateMyRoutineTagById = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyRoutineTagById>[0]
     ) => mutationFnUpdateMyRoutineTagById(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });
 
 export const useUpdateMyRoutineTagsByIds = (
@@ -94,7 +98,11 @@ export const useUpdateMyRoutineTagsByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnUpdateMyRoutineTagsByIds>[0]
     ) => mutationFnUpdateMyRoutineTagsByIds(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });
 
 export const useHardDeleteMyRoutineTagById = (
@@ -104,7 +112,11 @@ export const useHardDeleteMyRoutineTagById = (
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineTagById>[0]
     ) => mutationFnHardDeleteMyRoutineTagById(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });
 
 export const useHardDeleteMyRoutineTagsByIds = (
@@ -114,5 +126,9 @@ export const useHardDeleteMyRoutineTagsByIds = (
     mutationFn: (
       request: Parameters<typeof mutationFnHardDeleteMyRoutineTagsByIds>[0]
     ) => mutationFnHardDeleteMyRoutineTagsByIds(request, func),
-    onSuccess: invalidateTags,
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.routineTag.all(),
+      });
+    },
   });

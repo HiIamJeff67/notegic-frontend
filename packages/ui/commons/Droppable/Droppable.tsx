@@ -1,4 +1,4 @@
-import { DNDType } from "@packages/components/commons/DNDable/dnd.type";
+import { DNDType } from "@ui/commons/DNDable/dnd.type";
 import React from "react";
 import { DropTargetMonitor } from "react-dnd";
 

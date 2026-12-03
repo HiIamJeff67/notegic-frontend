@@ -3,7 +3,7 @@ import {
   SearchBlocksDocument,
   type SearchBlocksQuery,
   type SearchBlocksQueryVariables,
-} from "@packages/api/graphql/generated/graphql";
+} from "@api/graphql/generated/graphql";
 
 export const useSearchBlocksLazyQuery = (
   options?: useLazyQuery.Options<SearchBlocksQuery, SearchBlocksQueryVariables>

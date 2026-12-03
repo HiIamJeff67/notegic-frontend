@@ -1,13 +1,14 @@
-import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
-import { AccessControlPermission } from "@packages/api/interfaces/enums/accessControlPermission.enum";
-import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
-import type { Client } from "@packages/api/local/client";
-import { Item, Transaction, UsersToShelves } from "@packages/api/local/schemas";
-import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
-import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
+import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
+import { ItemType } from "@api/interfaces/enums/itemType.enum";
+import type { Client } from "@api/local/client";
+import { Item, Transaction, UsersToShelves } from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
+import { and, eq, inArray, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import type {
+  AcknowledgeItemsInput,
   CreateItemInput,
   DeleteItemInput,
   GetManyItemsInput,
@@ -16,15 +17,15 @@ import type {
   UpdateItemInput,
   UpsertObservedItemInput,
   UpsertObservedManyItemsInput,
-} from "./inputs/item.input";
-import { OutboxStatus } from "./inputs/outbox.input";
+} from "@api/local/repositories/inputs/item.input";
+import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
 import type {
   CreateItemOutput,
   DeleteItemOutput,
   GetManyItemsOutput,
   ItemRecord,
   UpdateItemOutput,
-} from "./outputs/item.output";
+} from "@api/local/repositories/outputs/item.output";
 
 const requireShelfWriter = async (
   client: Client,
@@ -63,6 +64,67 @@ const entityType = (type: ItemType) =>
     : TransactionEntityType.Material;
 
 export class ItemRepository {
+  static async AcknowledgeMany(
+    client: Client,
+    input: AcknowledgeItemsInput
+  ): Promise<void> {
+    if (input.items.length === 0) return;
+
+    await client.transaction(async tx => {
+      for (const item of input.items) {
+        const values = {
+          ...(item.createdAt === undefined
+            ? {}
+            : { createdAt: item.createdAt }),
+          ...(item.updatedAt === undefined
+            ? {}
+            : { updatedAt: item.updatedAt }),
+          ...(item.deletedAt === undefined
+            ? {}
+            : { deletedAt: item.deletedAt }),
+        };
+
+        if (Object.keys(values).length > 0) {
+          const updated = await tx
+            .update(Item)
+            .set(values)
+            .where(eq(Item.id, item.id))
+            .returning({ id: Item.id })
+            .all();
+
+          if (updated.length !== 1) {
+            throw new NotegicLocalDatabaseError(
+              LocalDatabaseClientExceptions.NotPermitted()
+            );
+          }
+        }
+
+        const settled = await tx
+          .update(Transaction)
+          .set({
+            status: OutboxStatus.accepted,
+            dependsOnSequence: null,
+            lastError: null,
+          })
+          .where(eq(Transaction.sequence, item.sequence))
+          .returning({ sequence: Transaction.sequence })
+          .all();
+
+        if (settled.length !== 1) {
+          throw new NotegicLocalDatabaseError(
+            LocalDatabaseClientExceptions.NotPermitted()
+          );
+        }
+
+        await tx
+          .update(Transaction)
+          .set({ dependsOnSequence: null })
+          .where(eq(Transaction.dependsOnSequence, item.sequence))
+          .run();
+      }
+    });
+  }
+
   static async CreateOne(
     client: Client,
     input: CreateItemInput
@@ -83,6 +145,26 @@ export class ItemRepository {
           createdAt: at,
         })
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            or(
+              and(
+                eq(Transaction.entityType, TransactionEntityType.RootShelf),
+                sql`coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.rootShelfId}`
+              ),
+              and(
+                eq(Transaction.entityType, TransactionEntityType.SubShelf),
+                sql`coalesce(json_extract(${Transaction.body}, '$.subShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.parentSubShelfId}`
+              )
+            )
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -95,8 +177,10 @@ export class ItemRepository {
             rootShelfId: input.rootShelfId,
             parentSubShelfId: input.parentSubShelfId,
             type: input.type,
+            ...(input.blockPack ?? {}),
           },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -114,7 +198,7 @@ export class ItemRepository {
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       const current = await tx
-        .select({ type: Item.type })
+        .select({ type: Item.type, parentSubShelfId: Item.parentSubShelfId })
         .from(Item)
         .where(eq(Item.id, input.id))
         .get();
@@ -123,6 +207,21 @@ export class ItemRepository {
         .set({ name: input.name, updatedAt: at })
         .where(eq(Item.id, input.id))
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            eq(
+              Transaction.entityType,
+              entityType(current?.type ?? ItemType.Material)
+            ),
+            sql`coalesce(json_extract(${Transaction.body}, '$.materialId'), json_extract(${Transaction.body}, '$.blockPackId'), json_extract(${Transaction.body}, '$.id')) = ${input.id}`
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -131,6 +230,11 @@ export class ItemRepository {
           actionType: TransactionActionType.UPDATE,
           body: { id: input.id, values: { name: input.name } },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
+          affected: {
+            rootShelfId: input.rootShelfId,
+            parentSubShelfId: current?.parentSubShelfId,
+          },
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -148,7 +252,7 @@ export class ItemRepository {
     return await client.transaction(async tx => {
       await requireShelfWriter(tx, input.rootShelfId, input.ownerPublicId);
       const current = await tx
-        .select({ type: Item.type })
+        .select({ type: Item.type, parentSubShelfId: Item.parentSubShelfId })
         .from(Item)
         .where(eq(Item.id, input.id))
         .get();
@@ -157,6 +261,21 @@ export class ItemRepository {
         .set({ deletedAt: at, updatedAt: at })
         .where(eq(Item.id, input.id))
         .run();
+      const dependency = await tx
+        .select({ sequence: sql<number | null>`max(${Transaction.sequence})` })
+        .from(Transaction)
+        .where(
+          and(
+            eq(Transaction.ownerPublicId, input.ownerPublicId),
+            ne(Transaction.status, OutboxStatus.accepted),
+            eq(
+              Transaction.entityType,
+              entityType(current?.type ?? ItemType.Material)
+            ),
+            sql`coalesce(json_extract(${Transaction.body}, '$.materialId'), json_extract(${Transaction.body}, '$.blockPackId'), json_extract(${Transaction.body}, '$.id')) = ${input.id}`
+          )
+        )
+        .get();
       const outbox = await tx
         .insert(Transaction)
         .values({
@@ -164,7 +283,12 @@ export class ItemRepository {
           entityType: entityType(current?.type ?? ItemType.Material),
           actionType: TransactionActionType.DELETE,
           body: { id: input.id },
+          affected: {
+            rootShelfId: input.rootShelfId,
+            parentSubShelfId: current?.parentSubShelfId,
+          },
           status: OutboxStatus.pending,
+          dependsOnSequence: dependency?.sequence,
         })
         .returning({ sequence: Transaction.sequence })
         .get();
@@ -216,7 +340,14 @@ export class ItemRepository {
         createdAt: Item.createdAt,
       })
       .from(Item)
-      .where(and(eq(Item.id, input.id), isNull(Item.deletedAt)))
+      .where(
+        and(
+          eq(Item.id, input.id),
+          input.isDeleted === true
+            ? isNotNull(Item.deletedAt)
+            : isNull(Item.deletedAt)
+        )
+      )
       .get();
 
     return row;
@@ -247,7 +378,9 @@ export class ItemRepository {
       .from(Item)
       .where(
         and(
-          isNull(Item.deletedAt),
+          input.areDeleted === true
+            ? isNotNull(Item.deletedAt)
+            : isNull(Item.deletedAt),
           ...(input.parentSubShelfId === undefined
             ? []
             : [eq(Item.parentSubShelfId, input.parentSubShelfId)]),

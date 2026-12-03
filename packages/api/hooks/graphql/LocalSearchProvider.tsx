@@ -1,5 +1,5 @@
 import { createContext, type ReactNode } from "react";
-import type { SearchLocalAdapter } from "./adapters/adapter.type";
+import type { SearchLocalAdapter } from "@api/hooks/graphql/adapters/adapter.type";
 
 export type LocalSearchField =
   | "searchRootShelves"

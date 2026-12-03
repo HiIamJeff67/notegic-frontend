@@ -1,15 +1,18 @@
 import {
   fromGraphQLSupportedIcon,
   toGraphQLSupportedIcon,
-} from "@packages/api/graphql/conversions";
+} from "@api/graphql/conversions";
 import {
   type SearchRoutineTagInput,
   type SearchRoutineTagsQuery,
-} from "@packages/api/graphql/generated/graphql";
-import { RoutineTag, User } from "@packages/api/local/schemas";
-import { matchesSearch, searchPage } from "@packages/lib/search/searchPage";
+} from "@api/graphql/generated/graphql";
+import { RoutineTag, User } from "@api/local/schemas";
+import { matchesSearch, searchPage } from "@lib/search/searchPage";
 import { and, eq } from "drizzle-orm";
-import type { SearchLocalAdapter, SearchLocalDatabase } from "./adapter.type";
+import type {
+  SearchLocalAdapter,
+  SearchLocalDatabase,
+} from "@api/hooks/graphql/adapters/adapter.type";
 
 export const createSearchRoutineTagsLocalAdapter = (
   simulate: SearchLocalAdapter["simulate"],

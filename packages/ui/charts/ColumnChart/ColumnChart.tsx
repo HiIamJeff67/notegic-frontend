@@ -4,36 +4,27 @@ import {
   formatInteger,
   formatNumber,
   type TooltipPosition,
-} from "@packages/components/charts/ChartFrame/ChartFrame";
+} from "@ui/charts/ChartFrame/ChartFrame";
 import type {
   CartesianChartData,
   CartesianChartDatum,
-} from "@packages/components/charts/cartesian";
+} from "@ui/charts/cartesian";
 import type {
   ChartActive,
   ChartMargin,
   ChartTooltipContext,
   ChartValueMode,
-} from "@packages/components/charts/chart.type";
-import { getChartColor } from "@packages/components/charts/color";
+} from "@ui/charts/chart.type";
+import { getChartColor } from "@ui/charts/color";
 import {
   DEFAULT_CHART_MARGIN,
   DEFAULT_VIEWBOX_HEIGHT,
   DEFAULT_VIEWBOX_WIDTH,
-} from "@packages/components/charts/defaults";
-import {
-  createIntegerDomain,
-  createLinearDomain,
-} from "@packages/components/charts/domain";
-import {
-  createBandScale,
-  createLinearScale,
-} from "@packages/components/charts/scale";
-import { splitSvgTextLines } from "@packages/components/charts/svgText";
-import {
-  createIntegerTicks,
-  createLinearTicks,
-} from "@packages/components/charts/ticks";
+} from "@ui/charts/defaults";
+import { createIntegerDomain, createLinearDomain } from "@ui/charts/domain";
+import { createBandScale, createLinearScale } from "@ui/charts/scale";
+import { splitSvgTextLines } from "@ui/charts/svgText";
+import { createIntegerTicks, createLinearTicks } from "@ui/charts/ticks";
 import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 
