@@ -4,14 +4,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("../..", import.meta.url)));
-const apiBaseURL = process.env.CROSS_PLATFORM_E2E_API_BASE_URL;
+const apiURL = new URL("http://127.0.0.1:4176/v1");
 const webPort = 4175;
 const webURL = `http://127.0.0.1:${webPort}`;
-const apiURL = apiBaseURL ? new URL(apiBaseURL) : undefined;
 let webServer: ChildProcess | undefined;
 
 export const config = {
-  specs: [resolve(root, "test/e2e/crossPlatformSync.spec.ts")],
+  specs: [resolve(root, "test/e2e/localCrossPlatformSync.spec.ts")],
   outputDir: resolve(root, "test/e2e/logs"),
   maxInstances: 1,
   logLevel: "warn",
@@ -28,7 +27,7 @@ export const config = {
         driverProvider: "embedded",
         embeddedPort: 4445,
         startTimeout: 90_000,
-        commandTimeout: 30_000,
+        commandTimeout: 60_000,
         captureFrontendLogs: true,
         captureBackendLogs: true,
       },
@@ -49,35 +48,40 @@ export const config = {
     timeout: 90_000,
   },
   onPrepare: async () => {
-    if (!apiURL) throw new Error("Missing production API base URL");
+    if (
+      apiURL.protocol !== "http:" ||
+      apiURL.hostname !== "127.0.0.1" ||
+      apiURL.pathname !== "/v1"
+    ) {
+      throw new Error("Cross-platform E2E must use the loopback fake API.");
+    }
 
-    webServer = spawn(
-      "npm",
-      [
-        "run",
-        "dev",
-        "--workspace",
-        "@notegic/web",
-        "--",
-        "--host",
-        "127.0.0.1",
-        "--port",
-        String(webPort),
-        "--strictPort",
-      ],
-      {
-        cwd: root,
-        env: {
-          ...process.env,
-          VITE_API_DOMAIN_URL: apiURL.origin,
-          VITE_API_BASE_PATH: apiURL.pathname.replace(/^\/+|\/+$/g, ""),
-          VITE_APP_BASE_PATH: "/",
-          HOST: "127.0.0.1",
-          PORT: String(webPort),
-        },
-        stdio: "inherit",
-      }
-    );
+    const webArgs = [
+      "run",
+      "dev",
+      "--workspace",
+      "@notegic/web",
+      "--",
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(webPort),
+      "--strictPort",
+      "--mode",
+      "local-fake-e2e",
+    ];
+    webServer = spawn("npm", webArgs, {
+      cwd: root,
+      env: {
+        ...process.env,
+        VITE_API_DOMAIN_URL: apiURL.origin,
+        VITE_API_BASE_PATH: apiURL.pathname.replace(/^\/+|\/+$/g, ""),
+        VITE_APP_BASE_PATH: "/",
+        HOST: "127.0.0.1",
+        PORT: String(webPort),
+      },
+      stdio: "inherit",
+    });
 
     const deadline = Date.now() + 120_000;
 
@@ -88,7 +92,7 @@ export const config = {
 
       try {
         const response = await fetch(`${webURL}/login`);
-        if (response.ok) return;
+        if (response.status === 200) return;
       } catch {
         // The Vite server is still starting.
       }
@@ -96,7 +100,9 @@ export const config = {
       await delay(250);
     }
 
-    throw new Error("Web dev server did not become ready within 120 seconds");
+    throw new Error(
+      "Local Web dev server did not become ready within 120 seconds"
+    );
   },
   onComplete: () => {
     webServer?.kill("SIGTERM");

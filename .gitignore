@@ -35,7 +35,6 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
-!test/.env.local.example
 
 # typescript
 *.tsbuildinfo
@@ -47,6 +46,7 @@ CONTRIBUTING.md
 
 # agent framework related
 .pi/
+.claude/
 
 # social medias
 promotions/

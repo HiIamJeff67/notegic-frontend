@@ -99,8 +99,6 @@ export default {
       "^@lib/(.*)$": "<rootDir>/packages/lib/$1",
       "^@ui/(.*)$": "<rootDir>/packages/ui/$1",
     }),
-    project("repo", ["<rootDir>/test"], {
-      "^@packages/api/(.*)$": "<rootDir>/packages/api/$1",
-    }),
+    project("repo", ["<rootDir>/test"], appPackageAliases),
   ],
 };

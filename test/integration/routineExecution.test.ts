@@ -12,8 +12,8 @@ import {
   RoutineTaskRecordErrorCode,
   RoutineTaskRecordStatus,
 } from "@packages/api/interfaces/enums";
-import { RoutineTaskPayloadSchema } from "@packages/api/interfaces/routineTaskPayload.interface";
-import { ExecutionResultSchema } from "@packages/api/interfaces/routineTaskRecord.interface";
+import { RoutineTaskPayloadSchema } from "@packages/api/interfaces/types/routineTaskPayload.type";
+import { ExecutionResultSchema } from "@packages/api/interfaces/types/routineTaskRecord.type";
 import { print } from "graphql";
 
 const routineId = "11111111-1111-4111-8111-111111111111";
