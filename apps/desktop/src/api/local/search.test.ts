@@ -1,5 +1,15 @@
 import { MaterialContentType as GraphQLMaterialContentType } from "@packages/api/graphql/generated/graphql";
-import { createLocalSearchAdapters } from "@packages/api/hooks/graphql/adapters/localSearch.adapter";
+import type { GraphQLSearchAdapter } from "@packages/api/hooks/graphql/adapters/adapter.type";
+import { BlockPackAdapter } from "@packages/api/hooks/graphql/adapters/blockPack.adapter";
+import { ItemAdapter } from "@packages/api/hooks/graphql/adapters/item.adapter";
+import { MaterialAdapter } from "@packages/api/hooks/graphql/adapters/material.adapter";
+import { RootShelfAdapter } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
+import { RoutineAdapter } from "@packages/api/hooks/graphql/adapters/routine.adapter";
+import { RoutineTagAdapter } from "@packages/api/hooks/graphql/adapters/routineTag.adapter";
+import { RoutineTaskAdapter } from "@packages/api/hooks/graphql/adapters/routineTask.adapter";
+import { StationAdapter } from "@packages/api/hooks/graphql/adapters/station.adapter";
+import { SubShelfAdapter } from "@packages/api/hooks/graphql/adapters/subShelf.adapter";
+import type { LocalFirstSearchField } from "@packages/api/hooks/graphql/localFirstSearchLink";
 import {
   AccessControlPermission,
   ItemType,
@@ -10,11 +20,11 @@ import { getSQLiteDriver } from "@packages/api/local/driver";
 import * as schema from "@packages/api/local/schemas";
 import { TransactionActionType } from "@packages/api/local/schemas/enums/transaction_action_type.enum";
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+import { initialize } from "@sidecar/db";
 import type Database from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import type { drizzle } from "drizzle-orm/better-sqlite3";
-import { initialize } from "@sidecar/db";
-import { createSearchSynchronizers } from "@/api/local/search";
+import { createSearchObservationWriters } from "@/api/local/search";
 
 const owner = "33333333-3333-4333-8333-333333333333";
 const other = "22222222-2222-4222-8222-222222222222";
@@ -24,7 +34,7 @@ const pack = "66666666-6666-4666-8666-666666666666";
 const at = new Date("2026-01-01T00:00:00Z");
 let sqlite: Database.Database;
 let db: ReturnType<typeof drizzle<typeof schema>>;
-let adapters: ReturnType<typeof createLocalSearchAdapters>;
+let adapters: Record<LocalFirstSearchField, GraphQLSearchAdapter>;
 
 beforeEach(async () => {
   const opened = await initialize(":memory:");
@@ -96,11 +106,45 @@ beforeEach(async () => {
     })
     .run();
   const connection = client(getSQLiteDriver(sqlite));
-  adapters = createLocalSearchAdapters(
-    () => connection,
-    owner,
-    createSearchSynchronizers(connection, owner)
-  );
+  const writers = createSearchObservationWriters(connection, owner);
+  adapters = {
+    searchRootShelves: RootShelfAdapter.createGraphQLSearchAdapter(
+      input => RootShelfAdapter.readLocalSearch(connection, owner, input),
+      writers.rootShelves
+    ),
+    searchSubShelves: SubShelfAdapter.createGraphQLSearchAdapter(
+      input => SubShelfAdapter.readLocalSearch(connection, owner, input),
+      writers.subShelves
+    ),
+    searchMaterials: MaterialAdapter.createGraphQLSearchAdapter(
+      input => MaterialAdapter.readLocalSearch(connection, owner, input),
+      writers.materials
+    ),
+    searchBlockPacks: BlockPackAdapter.createGraphQLSearchAdapter(
+      input => BlockPackAdapter.readLocalSearch(connection, owner, input),
+      writers.blockPacks
+    ),
+    searchItems: ItemAdapter.createGraphQLSearchAdapter(
+      input => ItemAdapter.readLocalSearch(connection, owner, input),
+      writers.items
+    ),
+    searchStations: StationAdapter.createGraphQLSearchAdapter(
+      input => StationAdapter.readLocalSearch(connection, owner, input),
+      writers.stations
+    ),
+    searchRoutines: RoutineAdapter.createGraphQLSearchAdapter(
+      input => RoutineAdapter.readLocalSearch(connection, owner, input),
+      writers.routines
+    ),
+    searchRoutineTasks: RoutineTaskAdapter.createGraphQLSearchAdapter(
+      input => RoutineTaskAdapter.readLocalSearch(connection, owner, input),
+      writers.routineTasks
+    ),
+    searchRoutineTags: RoutineTagAdapter.createGraphQLSearchAdapter(
+      input => RoutineTagAdapter.readLocalSearch(connection, owner, input),
+      writers.routineTags
+    ),
+  };
 });
 afterEach(() => sqlite.close());
 
@@ -166,12 +210,12 @@ test("all six Trash searches read synchronized native rows without Apollo cache"
     },
   };
   for (const [field, node] of Object.entries(observations)) {
-    await adapters[field as keyof typeof adapters].sync({
+    await adapters[field as keyof typeof adapters].applyRemote({
       [field]: { searchEdges: [{ node: { ...node, ...timestamps } }] },
     });
   }
   for (const [field, node] of Object.entries(observations)) {
-    const result = await adapters[field as keyof typeof adapters].simulate({
+    const result = await adapters[field as keyof typeof adapters].readLocal({
       query: "",
       isDeletedAt: true,
       first: 50,
@@ -188,7 +232,7 @@ test("all six Trash searches read synchronized native rows without Apollo cache"
     .set({ objectKey: "existing-object" })
     .where(eq(schema.Material.id, material))
     .run();
-  await adapters.searchMaterials.sync({
+  await adapters.searchMaterials.applyRemote({
     searchMaterials: {
       searchEdges: [
         {
@@ -225,7 +269,7 @@ test("search observations keep tombstones, fill native metadata and preserve doc
     .set({ snapshot: Uint8Array.of(7, 8, 9), stateVector: Uint8Array.of(1, 2) })
     .where(eq(schema.BlockPackDocument.blockPackId, pack))
     .run();
-  await adapters.searchRootShelves.sync({
+  await adapters.searchRootShelves.applyRemote({
     searchRootShelves: {
       searchEdges: [
         {
@@ -244,7 +288,7 @@ test("search observations keep tombstones, fill native metadata and preserve doc
       ],
     },
   });
-  await adapters.searchBlockPacks.sync({
+  await adapters.searchBlockPacks.applyRemote({
     searchBlockPacks: {
       searchEdges: [
         {
@@ -263,7 +307,7 @@ test("search observations keep tombstones, fill native metadata and preserve doc
       ],
     },
   });
-  const roots = await adapters.searchRootShelves.simulate({
+  const roots = await adapters.searchRootShelves.readLocal({
     query: "",
     isDeletedAt: true,
     first: 1,
@@ -277,7 +321,7 @@ test("search observations keep tombstones, fill native metadata and preserve doc
     permission: "Read",
     deletedAt: at,
   });
-  const packs = await adapters.searchBlockPacks.simulate({
+  const packs = await adapters.searchBlockPacks.readLocal({
     query: "",
     isDeletedAt: true,
     first: 10,
@@ -312,7 +356,7 @@ test.each([
       body: { rootShelfIds: [root] },
     })
     .run();
-  await adapters.searchRootShelves.sync({
+  await adapters.searchRootShelves.applyRemote({
     searchRootShelves: {
       searchEdges: [
         {
@@ -358,7 +402,7 @@ test("a later search cannot write through a session belonging to another account
     .where(eq(schema.User.publicId, other))
     .run();
   await expect(
-    adapters.searchRootShelves.sync({
+    adapters.searchRootShelves.applyRemote({
       searchRootShelves: {
         searchEdges: [
           {
@@ -374,7 +418,7 @@ test("a later search cannot write through a session belonging to another account
       },
     })
   ).rejects.toHaveProperty("name", "AbortError");
-  const result = await adapters.searchRootShelves.simulate({
+  const result = await adapters.searchRootShelves.readLocal({
     query: "",
     first: 10,
     sortBy: "NAME",
@@ -391,7 +435,7 @@ test("a later search cannot write through a session belonging to another account
 });
 
 test("an observed item with no authorized cached parent never invents a hierarchy", async () => {
-  await adapters.searchMaterials.sync({
+  await adapters.searchMaterials.applyRemote({
     searchMaterials: {
       searchEdges: [
         {
@@ -434,7 +478,7 @@ test("SQLite search pagination preserves its cursor after its anchor is removed"
       .run();
   }
   const input = { query: "", first: 1, sortBy: "NAME", sortOrder: "ASC" };
-  const first = await adapters.searchRootShelves.simulate(input);
+  const first = await adapters.searchRootShelves.readLocal(input);
   expect(first.totalCount).toBe(1);
   db.delete(schema.UsersToShelves)
     .where(eq(schema.UsersToShelves.rootShelfId, first.searchEdges[0].node.id))
@@ -442,7 +486,7 @@ test("SQLite search pagination preserves its cursor after its anchor is removed"
   db.delete(schema.RootShelf)
     .where(eq(schema.RootShelf.id, first.searchEdges[0].node.id))
     .run();
-  const next = await adapters.searchRootShelves.simulate({
+  const next = await adapters.searchRootShelves.readLocal({
     ...input,
     after: first.searchPageInfo.endEncodedSearchCursor,
   });

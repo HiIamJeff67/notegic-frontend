@@ -37,31 +37,6 @@ import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 import { withoutPathParams } from "@/api/functions/helpers/body";
 
-export const SaveMyMaterialById = async (
-  request: SaveMyMaterialByIdRequest
-): Promise<SaveMyMaterialByIdResponse> => {
-  const formData = new FormData();
-  formData.append("contentFile", request.body.contentFile);
-
-  const userAgent = request.header?.userAgent ?? "unknown";
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.saveMyMaterialById(request.body.materialId)}`,
-    {
-      method: "PUT",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "User-Agent": userAgent,
-      },
-      body: formData,
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as SaveMyMaterialByIdResponse;
-};
-
 export const GetMyMaterialById = async (
   request: GetMyMaterialByIdRequest
 ): Promise<GetMyMaterialByIdResponse> => {
@@ -169,6 +144,33 @@ export const GetMyMaterialsByRootShelfId = async (
   return (await response.json()) as GetMyMaterialsByRootShelfIdResponse;
 };
 
+export const ResolveMaterialObjectTicket = async (
+  request: ResolveMaterialObjectTicketRequest
+): Promise<ResolveMaterialObjectTicketResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.resolveObjectTicket}`,
+    {
+      method: "POST",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      body: JSON.stringify(request.body),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as ResolveMaterialObjectTicketResponse;
+};
+
 export const CreateMyMaterial = async (
   request: CreateMyMaterialRequest
 ): Promise<CreateMyMaterialResponse> => {
@@ -192,6 +194,58 @@ export const CreateMyMaterial = async (
   );
 
   return (await response.json()) as CreateMyMaterialResponse;
+};
+
+export const CreateMaterialObjectTicket = async (
+  request: CreateMaterialObjectTicketRequest
+): Promise<CreateMaterialObjectTicketResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createObjectTicket}`,
+    {
+      method: "POST",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      body: JSON.stringify(request.body),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as CreateMaterialObjectTicketResponse;
+};
+
+export const SaveMyMaterialById = async (
+  request: SaveMyMaterialByIdRequest
+): Promise<SaveMyMaterialByIdResponse> => {
+  const formData = new FormData();
+  formData.append("contentFile", request.body.contentFile);
+
+  const userAgent = request.header?.userAgent ?? "unknown";
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.saveMyMaterialById(request.body.materialId)}`,
+    {
+      method: "PUT",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "User-Agent": userAgent,
+      },
+      body: formData,
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as SaveMyMaterialByIdResponse;
 };
 
 export const UpdateMyMaterialById = async (
@@ -370,60 +424,6 @@ export const DeleteMyMaterialsByIds = async (
   );
 
   return (await response.json()) as DeleteMyMaterialsByIdsResponse;
-};
-
-export const CreateMaterialObjectTicket = async (
-  request: CreateMaterialObjectTicketRequest
-): Promise<CreateMaterialObjectTicketResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createObjectTicket}`,
-    {
-      method: "POST",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      body: JSON.stringify(request.body),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as CreateMaterialObjectTicketResponse;
-};
-
-export const ResolveMaterialObjectTicket = async (
-  request: ResolveMaterialObjectTicketRequest
-): Promise<ResolveMaterialObjectTicketResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.resolveObjectTicket}`,
-    {
-      method: "POST",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      body: JSON.stringify(request.body),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as ResolveMaterialObjectTicketResponse;
 };
 
 export const HardDeleteMyMaterialsByIds = async (

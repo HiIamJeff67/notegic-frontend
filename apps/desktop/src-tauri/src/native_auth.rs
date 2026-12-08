@@ -1,8 +1,8 @@
 use std::process::Command;
 use std::sync::Mutex;
 
-use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use base64::Engine;
 use keyring::Entry;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -89,6 +89,9 @@ impl NativeSession {
     }
 
     pub(crate) fn manage(app: &AppHandle) {
+        #[cfg(feature = "local-fake-account-e2e")]
+        let pending = None;
+        #[cfg(not(feature = "local-fake-account-e2e"))]
         let pending = Entry::new(SERVICE, PENDING_ACCOUNT)
             .and_then(|entry| entry.get_password())
             .ok()
@@ -100,12 +103,28 @@ impl NativeSession {
             pending: Mutex::new(pending),
             exchange_state: Mutex::new(None),
         });
-        let handle = app.clone();
-        tauri::async_runtime::spawn(async move {
-            let session = handle.state::<NativeSession>();
-            let _update = session.session_update.lock().await;
-            let _ = Self::restore(&handle).await;
-        });
+        #[cfg(not(feature = "local-fake-account-e2e"))]
+        {
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                let session = handle.state::<NativeSession>();
+                let _update = session.session_update.lock().await;
+                let _ = Self::restore(&handle).await;
+            });
+        }
+    }
+
+    #[cfg(feature = "local-fake-account-e2e")]
+    fn fake_view() -> NativeSessionView {
+        NativeSessionView {
+            signed_in: true,
+            offline: false,
+            access_token: "notegic-local-fake-e2e-token".to_string(),
+            public_id: "00000000-0000-4000-8000-0000000000f1".to_string(),
+            name: "fakeuser1".to_string(),
+            display_name: "fakeuser1".to_string(),
+            email: "fake-account@notegic.test".to_string(),
+        }
     }
 
     fn ensure_dev_callback(app: &AppHandle) -> Result<(), String> {
@@ -641,24 +660,50 @@ pub async fn native_session(
     state: State<'_, NativeSession>,
     expired_access_token: Option<String>,
 ) -> Result<NativeSessionView, String> {
-    let _update = state.session_update.lock().await;
-    if let Some(expired) = expired_access_token {
-        let current = state
-            .access_token
-            .lock()
-            .map_err(|error| error.to_string())?
-            .clone();
-        if expired.is_empty() || current != expired {
-            return Err("Desktop session changed".to_string());
+    #[cfg(feature = "local-fake-account-e2e")]
+    {
+        let _ = (app, state, expired_access_token);
+        return Ok(NativeSession::fake_view());
+    }
+
+    #[cfg(not(feature = "local-fake-account-e2e"))]
+    {
+        if expired_access_token.is_none() {
+            let Ok(update) = state.session_update.try_lock() else {
+                return state.view().await;
+            };
+            let view = state.view().await?;
+            if view.offline && NetworkStatus::online() != Some(false) {
+                drop(update);
+                let handle = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let session = handle.state::<NativeSession>();
+                    let _update = session.session_update.lock().await;
+                    if session.view().await.is_ok_and(|view| view.offline)
+                        && NetworkStatus::online() != Some(false)
+                    {
+                        let _ = NativeSession::restore(&handle).await;
+                    }
+                });
+            }
+
+            return Ok(view);
         }
-        NativeSession::restore(&app).await?;
+
+        let _update = state.session_update.lock().await;
+        if let Some(expired) = expired_access_token {
+            let current = state
+                .access_token
+                .lock()
+                .map_err(|error| error.to_string())?
+                .clone();
+            if expired.is_empty() || current != expired {
+                return Err("Desktop session changed".to_string());
+            }
+            NativeSession::restore(&app).await?;
+        }
+        state.view().await
     }
-    let view = state.view().await?;
-    if view.offline && NetworkStatus::online() != Some(false) {
-        NativeSession::restore(&app).await?;
-        return state.view().await;
-    }
-    Ok(view)
 }
 
 #[tauri::command]
@@ -734,12 +779,10 @@ mod tests {
     #[test]
     fn credentials_use_the_native_keychain_backend() {
         let entry = keyring::Entry::new("com.notegic.desktop.test", "backend").unwrap();
-        assert!(
-            entry
-                .get_credential()
-                .downcast_ref::<keyring::macos::MacCredential>()
-                .is_some()
-        );
+        assert!(entry
+            .get_credential()
+            .downcast_ref::<keyring::macos::MacCredential>()
+            .is_some());
     }
 
     #[cfg(target_os = "macos")]
@@ -763,11 +806,9 @@ mod tests {
     fn verifier_is_43_url_safe_characters() {
         let token = NativeSession::random_token();
         assert_eq!(token.len(), 43);
-        assert!(
-            token
-                .chars()
-                .all(|char| char.is_ascii_alphanumeric() || char == '-' || char == '_')
-        );
+        assert!(token
+            .chars()
+            .all(|char| char.is_ascii_alphanumeric() || char == '-' || char == '_'));
         assert_eq!(NativeSession::challenge(&token).len(), 43);
     }
 
@@ -782,11 +823,9 @@ mod tests {
             NativeSession::parse_callback("https://example.test/callback?code=one&state=two")
                 .is_err()
         );
-        assert!(
-            NativeSession::parse_callback(
-                "com.notegic.desktop:/callback?code=one&state=two&extra=3"
-            )
-            .is_err()
-        );
+        assert!(NativeSession::parse_callback(
+            "com.notegic.desktop:/callback?code=one&state=two&extra=3"
+        )
+        .is_err());
     }
 }

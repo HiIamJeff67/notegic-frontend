@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "cross-platform-e2e",
-  "description": "Native WebDriver permissions for the opt-in cross-platform test build",
+  "description": "Native WebDriver permissions for local fake-account E2E",
   "windows": ["main"],
   "permissions": ["wdio:default", "wdio-webdriver:default"]
 }

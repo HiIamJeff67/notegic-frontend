@@ -187,6 +187,11 @@ const UpgradeTab = ({ layout = "panel" }: UpgradeTabProps) => {
   const { isOnline } = useNetwork();
   const userManager = useUser();
   const currentPlan = userManager.userData?.plan;
+  const currentOption = useMemo(
+    () =>
+      planOptions.find(option => option.plan === currentPlan) ?? planOptions[0],
+    [currentPlan]
+  );
 
   if (!currentPlan) {
     return isOnline ? (
@@ -197,12 +202,6 @@ const UpgradeTab = ({ layout = "panel" }: UpgradeTabProps) => {
       </p>
     );
   }
-
-  const currentOption = useMemo(
-    () =>
-      planOptions.find(option => option.plan === currentPlan) ?? planOptions[0],
-    [currentPlan]
-  );
 
   return (
     <div

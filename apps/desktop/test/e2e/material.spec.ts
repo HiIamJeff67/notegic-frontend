@@ -18,32 +18,72 @@ const fixture = `
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {QueryClientProvider} from '@tanstack/react-query';
-import {getQueryClient} from '@packages/api/queryClient';
-import {ThemeProvider} from '@packages/hooks/providers/ThemeProvider';
-import {LocalPreferencesProvider} from '@packages/hooks/providers/LocalPreferencesProvider';
-import {Sidebar,SidebarProvider,SidebarTrigger} from '@packages/components/shadcn/sidebar';
-import {WindowTitleBar} from '@/components/core/AppUtilitiesWrapper/WindowTitleBar';
-import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
-import {LoadingContext} from '@packages/components/hooks/providers/LoadingProvider';
-import {Toaster} from '@packages/components/shadcn/toaster';
-import {setAccessToken} from '@/api/tokens/accessToken';
-import MaterialViewerPage from '@/pages/app/materials/MaterialViewerPage';
-import {GraphQLProvider} from '@/providers/GraphQLProvider';
-import {db} from '@/providers/DesktopSessionProvider';
-import '@/i18n';
-import '@/styles.css';
+import {getQueryClient} from '@api/queryClient';
+import {ThemeProvider} from '@hooks/providers/ThemeProvider';
+import {LocalPreferencesProvider} from '@hooks/providers/LocalPreferencesProvider';
+import {Sidebar,SidebarProvider,SidebarTrigger} from '@ui/shadcn/sidebar';
+import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
+import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import {LoadingContext} from '@ui/hooks/providers/LoadingProvider';
+import {Toaster} from '@ui/shadcn/toaster';
+import {setAccessToken} from '/src/api/tokens/accessToken';
+import MaterialViewerPage from '/src/pages/app/material-viewer/MaterialViewerPage';
+import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {db} from '/src/providers/DesktopSessionProvider';
+import {TransactionSynchronizerProvider} from '@hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider';
+import {GetMyMaterialAndItsParentById} from '/src/api/functions/material.function';
+import '/src/i18n';
+import '/src/styles.css';
 setAccessToken('material-access-fixture');
 window.materialMutationStates=()=>getQueryClient().getMutationCache().getAll().map(mutation=>mutation.state.status);
 function FixturePage(){const[show,setShow]=React.useState(true);window.hideMaterialViewer=()=>setShow(false);return show?React.createElement(MaterialViewerPage):null;}
 const surface=React.createElement(FixturePage);
-const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,surface)):surface;
+const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,{zoomFactor:1},React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,surface)):surface;
+const transactionSynchronizerProps = {
+ client: db,
+ ownerPublicId: '${owner}',
+ offline: false,
+ functions: { getMaterialAndItsParent: GetMyMaterialAndItsParentById },
+ isOnline: async () => true,
+ isCurrentAccount: () => true,
+ refreshLoggedInUser: async () => false,
+ onSynchronizationError: error => console.error(error),
+};
 createRoot(document.getElementById('root')).render(
- React.createElement(QueryClientProvider,{client:getQueryClient()},
- React.createElement(ThemeProvider,null,
- React.createElement(LocalPreferencesProvider,{persistAll:true},
- React.createElement(SidebarProvider,{mobile:false,className:'h-full'},
- React.createElement(LoadingContext.Provider,{value:{isStrictLoading:false,registerLoadingDependency(){},unregisterLoadingDependency(){}}},
- React.createElement(Toaster,null,React.createElement(GraphQLProvider,{client:db,ownerPublicId:'${owner}'},layout))))))));
+ React.createElement(
+  QueryClientProvider,
+  { client: getQueryClient() },
+  React.createElement(
+   ThemeProvider,
+   null,
+   React.createElement(
+    LocalPreferencesProvider,
+    { persistAll: true },
+    React.createElement(
+     SidebarProvider,
+     { mobile: false, className: 'h-full', style: { '--desktop-titlebar-height': '44px' } },
+     React.createElement(
+      LoadingContext.Provider,
+      { value: { isStrictLoading: false, registerLoadingDependency() {}, unregisterLoadingDependency() {} } },
+      React.createElement(
+       Toaster,
+       null,
+       React.createElement(
+        TransactionSynchronizerProvider,
+        transactionSynchronizerProps,
+        React.createElement(
+         GraphQLProvider,
+         { client: db, ownerPublicId: '${owner}' },
+         layout
+        )
+       )
+      )
+     )
+    )
+   )
+  )
+ )
+ );
 `;
 let api: Server;
 let vite: ViteDevServer;
@@ -386,7 +426,10 @@ test.beforeAll(async () => {
         enforce: "pre",
         resolveId(value) {
           if (value === "/__material.tsx") return "\0material-entry";
-          if (value.endsWith("/providers/DesktopSessionProvider"))
+          if (
+            value.endsWith("/providers/DesktopSessionProvider") ||
+            value.endsWith("/hooks/useDesktopSession")
+          )
             return "\0material-session";
           if (value.endsWith("/invocations/sidecar.invocation"))
             return "\0material-sidecar";
@@ -396,18 +439,18 @@ test.beforeAll(async () => {
           if (value === "\0material-entry") return fixture;
           if (value === "\0material-session")
             return `
-import {client} from '@packages/api/local/client';
-import {User,RootShelf,SubShelf,Item,Transaction} from '@packages/api/local/schemas';
-import {sidecarDriver} from '@/api/local/driver';
-import {sidecarSession} from '@/invocations/sidecar.invocation';
+import {client} from '@api/local/client';
+import {User,RootShelf,SubShelf,Item,Material,Transaction} from '@api/local/schemas';
+import {sidecarDriver} from '/src/api/local/driver';
+import {sidecarSession} from '/src/invocations/sidecar.invocation';
 export const db=client(sidecarDriver(await sidecarSession()));
 const pending=new URLSearchParams(location.search).has('pending');
-if(pending){
  await db.insert(User).values({publicId:'${owner}',name:'Fixture',email:'fixture@example.invalid',displayName:'Fixture'}).onConflictDoNothing().run();
  await db.insert(RootShelf).values({id:'${owner}',name:'Fixture root',lastAnalyzedAt:new Date()}).onConflictDoNothing().run();
- const {UsersToShelves}=await import('@packages/api/local/schemas');
+ const {UsersToShelves}=await import('@api/local/schemas');
  await db.insert(UsersToShelves).values({userPublicId:'${owner}',rootShelfId:'${owner}',permission:'Owner'}).onConflictDoNothing().run();
  await db.insert(SubShelf).values({id:'22222222-2222-4222-8222-222222222222',rootShelfId:'${owner}',name:'Folder',path:[]}).onConflictDoNothing().run();
+if(pending){
  await db.insert(Item).values({id:'${id}',rootShelfId:'${owner}',parentSubShelfId:'22222222-2222-4222-8222-222222222222',name:'Native material',type:'Material'}).onConflictDoNothing().run();
  if(!sessionStorage.getItem('seeded-material-recovery')){await db.delete(Transaction).run();await db.insert(Transaction).values([
  {ownerPublicId:'${owner}',entityType:'SubShelf',actionType:'CREATE',body:{id:'22222222-2222-4222-8222-222222222222',rootShelfId:'${owner}',name:'Folder',prevSubShelfId:null},status:'rejected',lastError:'Unauthorized'},
@@ -415,6 +458,8 @@ if(pending){
  if(new URLSearchParams(location.search).has('accepted'))await db.update(Transaction).set({status:'accepted',lastError:null}).run();
 }
 window.readMaterialOutbox=()=>db.select({status:Transaction.status}).from(Transaction);
+window.readMaterial=async()=> (await db.select().from(Material).all()).find(row=>row.id==='${id}')??null;
+window.clearMaterialOutbox=async()=>db.delete(Transaction).run();
 export const useDesktopSession=()=>({client:db,account:{publicId:new URLSearchParams(location.search).has('foreign')?'33333333-3333-4333-8333-333333333334':'${owner}'}});`;
           if (value === "\0material-sidecar")
             return `export const sidecarSession=async()=>({port:${port},token:'material-launch-fixture'});`;
@@ -547,6 +592,21 @@ test("desktop reads and replaces a material through its bearer sidecar", async (
   await expect(
     page.getByText("Original material text", { exact: true })
   ).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (
+          window as unknown as Window & {
+            readMaterial: () => Promise<Record<string, unknown> | null>;
+          }
+        ).readMaterial()
+      )
+    )
+    .toMatchObject({
+      name: "Native material",
+      objectKey: "object-0",
+      contentType: "text/plain",
+    });
   await page.getByRole("button", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: "Import", exact: true }).hover();
   await page.locator("input[type=file]").setInputFiles({
@@ -757,11 +817,21 @@ test("leaving the viewer stops a recovery waiting for its parent", async ({
   releaseParent!();
   await expect
     .poll(() => page.evaluate(() => window.materialMutationStates()))
-    .toEqual(["error"]);
+    .toContain("error");
+  await expect
+    .poll(() => page.evaluate(() => window.materialMutationStates()))
+    .not.toContain("pending");
   await expect(
     page.getByRole("button", { name: "Retry", exact: true })
   ).toHaveCount(0);
   expect(creates).toEqual([]);
+  await page.evaluate(() =>
+    (
+      window as unknown as Window & {
+        clearMaterialOutbox: () => Promise<void>;
+      }
+    ).clearMaterialOutbox()
+  );
 });
 
 test("PDF annotations survive a failed save, native multipart save and reload", async ({

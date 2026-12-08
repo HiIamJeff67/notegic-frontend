@@ -6,12 +6,14 @@ import {
   SelectValue,
 } from "@packages/components/shadcn/select";
 import { useTranslation } from "@packages/hooks/useTranslation";
+import { useEffect } from "react";
 import { useLocalPreferences } from "@/hooks/useLocalPreferences";
 import {
   AppearanceSettings,
   DashboardSettings,
   EditorSettings,
 } from "@/pages/app/setting/preferences/PreferencesPageContent";
+import FeedbackTab from "@/pages/app/setting/preferences/tabs/FeedbackTab";
 import { SettingRow } from "@/pages/app/setting/preferences/tabs/PreferenceRows";
 
 export default function PreferencesPage({
@@ -23,6 +25,24 @@ export default function PreferencesPage({
 }) {
   const { t } = useTranslation();
   const { preferences, updatePreference } = useLocalPreferences();
+
+  useEffect(() => {
+    const section =
+      initialSection ??
+      (typeof window === "undefined"
+        ? ""
+        : decodeURIComponent(window.location.hash.slice(1)));
+    if (!section) return;
+
+    const animationFrame = requestAnimationFrame(() => {
+      document.getElementById(section)?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+    });
+
+    return () => cancelAnimationFrame(animationFrame);
+  }, [initialSection]);
 
   return (
     <main className="mx-auto w-full max-w-4xl min-w-0 space-y-8 overflow-auto p-6">
@@ -52,6 +72,7 @@ export default function PreferencesPage({
       <AppearanceSettings />
       <DashboardSettings />
       <EditorSettings />
+      <FeedbackTab />
     </main>
   );
 }

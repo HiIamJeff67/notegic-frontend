@@ -1,36 +1,33 @@
-import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
-import type { RootShelfTree } from "@packages/hooks/providers/ShelfItemProvider";
-
-import { useStationRoutine } from "@/hooks/useStationRoutine";
-import type { Client } from "@packages/api/local/client";
+import { useGetMyRoutinesByStationId } from "@packages/api/hooks/routine.hook";
+import { useGetMyRoutineTasksByRoutineId } from "@packages/api/hooks/routineTask.hook";
+import { useCreateSubShelfByRootShelfId } from "@packages/api/hooks/subShelf.hook";
+import { useUpdateMe } from "@packages/api/hooks/user.hook";
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import {
   AllUserStatus,
   UserStatus,
 } from "@packages/api/interfaces/enums/userStatus.enum";
-import { useUpdateMe } from "@packages/api/hooks/user.hook";
-import { useGetMyRoutinesByStationId } from "@packages/api/hooks/routine.hook";
-import { useGetMyRoutineTasksByRoutineId } from "@packages/api/hooks/routineTask.hook";
-import { useCreateSubShelfByRootShelfId } from "@packages/api/hooks/subShelf.hook";
+import type { Client } from "@packages/api/local/client";
+import { defaultClient } from "@packages/api/local/client";
 import {
-  AppCommandContext,
   type AppCommandCandidate,
+  AppCommandContext,
   type AppCommandIcon,
 } from "@packages/components/hooks/useAppCommand";
 import toast from "@packages/components/toast/toast";
-import { tError } from "@packages/i18n/error";
-import { useTheme } from "@packages/hooks/useTheme";
-import { useDebounceValue } from "@packages/hooks/useDebounce";
-import { useNetwork } from "@packages/hooks/useNetwork";
 import {
   type Density,
   type EditorWidth,
   type LocalPreferences,
   type StartSurface,
 } from "@packages/hooks/providers/LocalPreferencesProvider";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTheme } from "@packages/hooks/useTheme";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { AllLanguageData } from "@packages/i18n/availableLanguages";
+import { tError } from "@packages/i18n/error";
 import { matchesSearch } from "@packages/lib/search/searchPage";
 import { useNavigate } from "@tanstack/react-router";
 import type { UUID } from "crypto";
@@ -43,11 +40,13 @@ import {
   useState,
 } from "react";
 import { GetMyRoutinesByStationId } from "@/api/functions/routine.function";
-import { GetMyRoutineTasksByRoutineId } from "@/api/functions/routineTask.function";
 import { CreateSubShelfByRootShelfId } from "@/api/functions/subShelf.function";
 import { UpdateMe } from "@/api/functions/user.function";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { useModal } from "@/hooks/useModal";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { useShelfItem } from "@/hooks/useShelfItem";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
+import type { RootShelfTree } from "@/providers/ShelfItemProvider/ShelfItemTreeProvider";
 
 const searchPageSize = 10;
 
@@ -186,6 +185,7 @@ const CommandState = ({
   const theme = useTheme();
   const { isOnline } = useNetwork();
   const preferences = useLocalPreferences();
+  const desktopSession = useDesktopSession();
   const [query, setQuery] = useState("");
   const [steps, setSteps] = useState<CommandStep[]>([]);
   const [fetchedRoutines, setFetchedRoutines] = useState<Hit[]>([]);
@@ -232,13 +232,15 @@ const CommandState = ({
                 ? last.domain
                 : null;
   const stationRoutines = useGetMyRoutinesByStationId(
-    GetMyRoutinesByStationId,
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? "",
     lockedStation
       ? { param: { stationId: lockedStation.id, areDeleted: false } }
       : undefined
   );
   const routineTasks = useGetMyRoutineTasksByRoutineId(
-    GetMyRoutineTasksByRoutineId,
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? "",
     lockedRoutine
       ? { param: { routineId: lockedRoutine.id, areDeleted: false } }
       : undefined
@@ -1055,7 +1057,14 @@ const CommandState = ({
 
       if (id === "navigate:trash") return go("/app/trash");
 
-      if (id === "operation:report") return go("/app/report");
+      if (id === "operation:report") {
+        void navigate({
+          to: "/app/setting/preferences",
+          hash: "feedback",
+        });
+
+        return finish();
+      }
 
       if (id === "operation:openPreferences")
         return go("/app/setting/preferences");
@@ -1402,21 +1411,25 @@ const CommandState = ({
       }
 
       if (id === "operation:overview" && last?.kind === "instance") {
-        return go("/app/stations/$stationId", { stationId: last.id });
+        return go("/app/routines/$stationId", { stationId: last.id });
       }
 
       if (id === "operation:openMaterial" && last?.kind === "instance") {
-        return go("/app/materials/$materialId", { materialId: last.id });
+        return go("/app/material-viewer/$materialId", {
+          materialId: last.id,
+        });
       }
 
       if (id === "operation:openBlockPack" && last?.kind === "instance") {
-        return go("/app/block-packs/$blockPackId", { blockPackId: last.id });
+        return go("/app/block-pack-editor/$blockPackId", {
+          blockPackId: last.id,
+        });
       }
 
       if (id === "operation:open" && last?.kind === "instance") {
         if (last.domain !== "routine" || !last.stationId) return false;
 
-        return go("/app/stations/$stationId", { stationId: last.stationId });
+        return go("/app/routines/$stationId", { stationId: last.stationId });
       }
 
       if (id === "operation:viewTaskRecords" && last?.kind === "instance") {
@@ -1622,13 +1635,10 @@ const SignedInCommand = ({
   const shelf = useShelfItem();
   const sidebar = useStationRoutine();
   const inspector = useStationRoutine();
-  const { synchronizeTransactions } = useDesktopSession();
   const updateMe = useUpdateMe(client, UpdateMe);
   const createSubShelfAfter = useCreateSubShelfByRootShelfId(
     client,
-    ownerPublicId,
-    undefined,
-    synchronizeTransactions
+    ownerPublicId
   );
   const host: CommandHost = {
     shelves: shelf.shelvesRef.current,

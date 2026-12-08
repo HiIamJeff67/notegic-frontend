@@ -2,7 +2,9 @@ import {
   SearchRoutineTaskSortBy,
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
+import { useSearchRoutineTasksQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import { RoutineTaskIcon } from "@packages/components/icons/WorkspaceEntityIcons";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -26,19 +28,17 @@ import {
   TableHeader,
   TableRow,
 } from "@packages/components/shadcn/table";
+import toast from "@packages/components/toast/toast";
+import { useDebounceValue } from "@packages/hooks/useDebounce";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { routineTaskPurposeTKeys } from "@packages/i18n/tKeys/routineTaskPurpose.tKey";
-import toast from "@packages/components/toast/toast";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import type { UUID } from "crypto";
 import { ListFilter, SquarePen } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useSearchRoutineTasksQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
-import { RoutineTaskIcon } from "@packages/components/icons/WorkspaceEntityIcons";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useDebounceValue } from "@packages/hooks/useDebounce";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import RoutineSearchOrder from "@/components/core/RoutineOverviewer/RoutineSearchOrder/RoutineSearchOrder";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
 
 const RoutineTaskTable = () => {
   const { t } = useTranslation();
@@ -79,7 +79,7 @@ const RoutineTaskTable = () => {
   };
   const routineTaskSearch = useSearchRoutineTasksQuery(
     { input },
-    { skip: skipSearch, fetchPolicy: "cache-and-network", ssr: false }
+    { skip: skipSearch, ssr: false }
   );
   const connection = routineTaskSearch.data?.searchRoutineTasks;
   const routineTaskTotalCount = skipSearch ? 0 : (connection?.totalCount ?? 0);

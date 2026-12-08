@@ -1,16 +1,20 @@
 import { ApolloClient, HttpLink, InMemoryCache } from "@apollo/client";
 import { SetContextLink } from "@apollo/client/link/context";
-import { searchQueryFieldPolicies } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import {
+  createLocalFirstSearchLink,
+  type LocalFirstSearchOptions,
+} from "@packages/api/hooks/graphql/localFirstSearchLink";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { request } from "@/api/functions/helpers/request";
 import { getAccessToken } from "@/api/tokens/accessToken";
 
-export const createApolloClient = () =>
+export const createApolloClient = (searchOptions: LocalFirstSearchOptions) =>
   new ApolloClient({
     cache: new InMemoryCache({
       typePolicies: {
         PrivateItem: { keyFields: ["id", "type"] },
-        Query: { fields: searchQueryFieldPolicies },
+        Query: { fields: SearchQueryFieldsPolicy.fields },
       },
     }),
     link: new SetContextLink(context => {
@@ -21,11 +25,13 @@ export const createApolloClient = () =>
       else headers.delete("Authorization");
 
       return { headers: Object.fromEntries(headers) };
-    }).concat(
-      new HttpLink({
-        uri: `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/graphql/`,
-        credentials: "omit",
-        fetch: (url, options) => request(String(url), options),
-      })
-    ),
+    })
+      .concat(createLocalFirstSearchLink(searchOptions))
+      .concat(
+        new HttpLink({
+          uri: `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/graphql/`,
+          credentials: "omit",
+          fetch: (url, options) => request(String(url), options),
+        })
+      ),
   });

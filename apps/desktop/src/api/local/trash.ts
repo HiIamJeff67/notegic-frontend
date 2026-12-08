@@ -19,12 +19,11 @@ import {
 import { and, eq, inArray, or, sql } from "drizzle-orm";
 import type { TrashEntry } from "@/hooks/useTrashActions";
 
-// Apply only entries confirmed by the server. This does not enqueue or replay a mutation.
-export const synchronizeTrash = async (
+// Remove local rows only after the server confirms permanent deletion.
+export const removeTrashRecords = async (
   client: Client,
   ownerPublicId: string,
-  entries: TrashEntry[],
-  action: "restore" | "hardDelete"
+  entries: TrashEntry[]
 ) => {
   if (!entries.length) return;
 
@@ -102,25 +101,17 @@ export const synchronizeTrash = async (
         case "rootShelf": {
           if (!roots.includes(entry.id)) continue;
 
-          if (action === "restore") {
-            await tx
-              .update(RootShelf)
-              .set({ deletedAt: null })
-              .where(eq(RootShelf.id, entry.id))
-              .run();
-          } else {
-            const items = await tx
-              .select({ id: Item.id })
-              .from(Item)
-              .where(eq(Item.rootShelfId, entry.id))
-              .all();
-            await removeItems(items.map(row => row.id));
-            await tx
-              .delete(UsersToShelves)
-              .where(eq(UsersToShelves.rootShelfId, entry.id))
-              .run();
-            await tx.delete(RootShelf).where(eq(RootShelf.id, entry.id)).run();
-          }
+          const items = await tx
+            .select({ id: Item.id })
+            .from(Item)
+            .where(eq(Item.rootShelfId, entry.id))
+            .all();
+          await removeItems(items.map(row => row.id));
+          await tx
+            .delete(UsersToShelves)
+            .where(eq(UsersToShelves.rootShelfId, entry.id))
+            .run();
+          await tx.delete(RootShelf).where(eq(RootShelf.id, entry.id)).run();
 
           break;
         }
@@ -139,33 +130,25 @@ export const synchronizeTrash = async (
 
           if (!shelf) continue;
 
-          if (action === "restore") {
-            await tx
-              .update(SubShelf)
-              .set({ deletedAt: null })
-              .where(eq(SubShelf.id, entry.id))
-              .run();
-          } else {
-            const descendants = tx
-              .select({ id: SubShelf.id })
-              .from(SubShelf)
-              .where(
-                and(
-                  eq(SubShelf.rootShelfId, shelf.rootShelfId),
-                  or(
-                    eq(SubShelf.id, entry.id),
-                    sql`exists (select 1 from json_each(${SubShelf.path}) where value = ${entry.id})`
-                  )
+          const descendants = tx
+            .select({ id: SubShelf.id })
+            .from(SubShelf)
+            .where(
+              and(
+                eq(SubShelf.rootShelfId, shelf.rootShelfId),
+                or(
+                  eq(SubShelf.id, entry.id),
+                  sql`exists (select 1 from json_each(${SubShelf.path}) where value = ${entry.id})`
                 )
-              );
-            const items = await tx
-              .select({ id: Item.id })
-              .from(Item)
-              .where(inArray(Item.parentSubShelfId, descendants))
-              .all();
-            await removeItems(items.map(row => row.id));
-            await tx.delete(SubShelf).where(eq(SubShelf.id, entry.id)).run();
-          }
+              )
+            );
+          const items = await tx
+            .select({ id: Item.id })
+            .from(Item)
+            .where(inArray(Item.parentSubShelfId, descendants))
+            .all();
+          await removeItems(items.map(row => row.id));
+          await tx.delete(SubShelf).where(eq(SubShelf.id, entry.id)).run();
 
           break;
         }
@@ -191,52 +174,24 @@ export const synchronizeTrash = async (
 
           if (!item) continue;
 
-          if (action === "hardDelete") await removeItems([entry.id]);
-          else {
-            await tx
-              .update(Item)
-              .set({ deletedAt: null })
-              .where(eq(Item.id, entry.id))
-              .run();
-
-            if (entry.type === "material")
-              await tx
-                .update(Material)
-                .set({ deletedAt: null })
-                .where(eq(Material.id, entry.id))
-                .run();
-            else
-              await tx
-                .update(BlockPack)
-                .set({ deletedAt: null })
-                .where(eq(BlockPack.id, entry.id))
-                .run();
-          }
+          await removeItems([entry.id]);
 
           break;
         }
         case "station": {
           if (!stations.includes(entry.id)) continue;
 
-          if (action === "restore")
-            await tx
-              .update(Station)
-              .set({ deletedAt: null })
-              .where(eq(Station.id, entry.id))
-              .run();
-          else {
-            const routines = await tx
-              .select({ id: Routine.id })
-              .from(Routine)
-              .where(eq(Routine.stationId, entry.id))
-              .all();
-            await removeRoutines(routines.map(row => row.id));
-            await tx
-              .delete(UsersToStations)
-              .where(eq(UsersToStations.stationId, entry.id))
-              .run();
-            await tx.delete(Station).where(eq(Station.id, entry.id)).run();
-          }
+          const routines = await tx
+            .select({ id: Routine.id })
+            .from(Routine)
+            .where(eq(Routine.stationId, entry.id))
+            .all();
+          await removeRoutines(routines.map(row => row.id));
+          await tx
+            .delete(UsersToStations)
+            .where(eq(UsersToStations.stationId, entry.id))
+            .run();
+          await tx.delete(Station).where(eq(Station.id, entry.id)).run();
 
           break;
         }
@@ -255,13 +210,7 @@ export const synchronizeTrash = async (
 
           if (!routine) continue;
 
-          if (action === "restore")
-            await tx
-              .update(Routine)
-              .set({ deletedAt: null })
-              .where(eq(Routine.id, entry.id))
-              .run();
-          else await removeRoutines([entry.id]);
+          await removeRoutines([entry.id]);
 
           break;
         }

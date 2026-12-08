@@ -4,6 +4,7 @@ import {
 } from "@packages/api/exceptions";
 import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
 import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { useGetMyMaterialAndItsParentById } from "@packages/api/hooks/material.hook";
 import {
   AccessControlPermission,
   ItemType,
@@ -15,7 +16,6 @@ import {
 import {
   mutationFnCreateMaterialObjectTicket,
   mutationFnCreateMyMaterial,
-  queryFnGetMyMaterialAndItsParentById,
   queryFnResolveMaterialObjectTicket,
 } from "@packages/api/invokers/material.invoker";
 import {
@@ -35,6 +35,7 @@ import { TransactionActionType } from "@packages/api/local/schemas/enums/transac
 import { queryKeys } from "@packages/api/queryKeys";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { Button } from "@packages/components/shadcn/button";
+import { useTransactionSynchronizer } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -45,7 +46,6 @@ import { useEffect, useRef } from "react";
 import {
   CreateMaterialObjectTicket,
   CreateMyMaterial,
-  GetMyMaterialAndItsParentById,
   ResolveMaterialObjectTicket,
   SaveMyMaterialById,
 } from "@/api/functions/material.function";
@@ -55,12 +55,13 @@ import {
 } from "@/api/functions/subShelf.function";
 import ItemPath from "@/components/core/ItemPath";
 import MaterialViewer from "@/components/core/MaterialViewer/MaterialViewer";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 
 export default function MaterialViewerPage() {
-  const materialId = useParams({ from: "/app/materials/$materialId" })
+  const materialId = useParams({ from: "/app/material-viewer/$materialId" })
     .materialId as UUID;
   const session = useDesktopSession();
+  const { shelfRevision, refreshMaterial } = useTransactionSynchronizer();
   const database = session.client!;
   const accountId = session.account!.publicId;
   const { t } = useTranslation();
@@ -75,23 +76,25 @@ export default function MaterialViewerPage() {
   }, []);
 
   const client = useQueryClient();
-  const materialQuery = useQuery({
-    queryKey: [
-      ...queryKeys.material.oneById(materialId, true, false),
-      "viewer",
-      accountId,
-    ],
-    queryFn: () =>
-      queryFnGetMyMaterialAndItsParentById(
-        { param: { materialId, isDeleted: false } },
-        GetMyMaterialAndItsParentById
-      ),
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-  });
+  const materialRequest = { param: { materialId, isDeleted: false } };
+  const refreshKey = `${accountId}:${materialId}:${shelfRevision}`;
+  const requestedRefreshKey = useRef<string | null>(null);
+  const materialQuery = useGetMyMaterialAndItsParentById(
+    database,
+    accountId,
+    materialRequest
+  );
+  useEffect(() => {
+    active.current = true;
+    if (requestedRefreshKey.current === refreshKey) return;
+
+    requestedRefreshKey.current = refreshKey;
+    refreshMaterial.mutate({ param: { materialId, isDeleted: false } });
+  }, [refreshKey, refreshMaterial.mutate, materialId]);
+
   const missing =
-    materialQuery.error instanceof NotegicAPIError &&
-    materialQuery.error.unWrap.status === 404;
+    refreshMaterial.error instanceof NotegicAPIError &&
+    refreshMaterial.error.unWrap.status === 404;
   const pendingCreation = useQuery({
     queryKey: ["desktop-material-creation", accountId, materialId],
     enabled: missing,
@@ -163,20 +166,25 @@ export default function MaterialViewerPage() {
     mutationFn: async () => {
       const pending = (await pendingCreation.refetch({ throwOnError: true }))
         .data;
-      const remote = await materialQuery.refetch();
+      let remoteError: unknown;
+      try {
+        await refreshMaterial.mutateAsync(materialRequest);
+      } catch (error) {
+        remoteError = error;
+      }
 
       if (!pending) {
-        if (remote.error) throw remote.error;
+        if (remoteError) throw remoteError;
 
         return;
       }
 
-      if (remote.error) {
+      if (remoteError) {
         if (
-          !(remote.error instanceof NotegicAPIError) ||
-          remote.error.unWrap.status !== 404
+          !(remoteError instanceof NotegicAPIError) ||
+          remoteError.unWrap.status !== 404
         )
-          throw remote.error;
+          throw remoteError;
 
         if (pending.parentCreate) {
           try {
@@ -254,7 +262,8 @@ export default function MaterialViewerPage() {
       });
     },
     onSuccess: async () => {
-      await materialQuery.refetch({ throwOnError: true });
+      await refreshMaterial.mutateAsync(materialRequest);
+      await materialQuery.refetch();
       await pendingCreation.refetch();
     },
   });
@@ -302,9 +311,8 @@ export default function MaterialViewerPage() {
       );
     },
     onSuccess: async () => {
-      await client.invalidateQueries({
-        queryKey: queryKeys.material.oneById(materialId, true, false),
-      });
+      await refreshMaterial.mutateAsync(materialRequest);
+      await materialQuery.refetch();
 
       if (material)
         await client.invalidateQueries({
@@ -315,16 +323,25 @@ export default function MaterialViewerPage() {
     },
   });
 
-  if (materialQuery.isPending || (missing && pendingCreation.isLoading))
+  if (
+    materialQuery.isPending ||
+    (!material && refreshMaterial.isPending) ||
+    (missing && pendingCreation.isLoading)
+  )
     return <LoadingCover />;
 
+  const missingWithoutPendingCreation = missing && !pendingCreation.data;
   const unavailable =
     material?.deletedAt ||
     !material ||
-    (materialQuery.error instanceof NotegicAPIError &&
-      [401, 403, 404].includes(materialQuery.error.unWrap.status));
+    materialQuery.isError ||
+    missingWithoutPendingCreation;
 
-  if (unavailable || materialQuery.isError)
+  if (
+    unavailable ||
+    materialQuery.isError ||
+    (missing && Boolean(pendingCreation.data))
+  )
     return (
       <main className="flex h-full min-w-0 flex-col items-center justify-center gap-3 p-6">
         <p role="alert">
@@ -332,9 +349,11 @@ export default function MaterialViewerPage() {
             ? tError(recover.error, t)
             : pendingCreation.data
               ? t("workspace.fields.pendingSync")
-              : materialQuery.error
-                ? tError(materialQuery.error, t)
-                : t("workspace.viewer.failedFilePreview")}
+              : refreshMaterial.error
+                ? tError(refreshMaterial.error, t)
+                : materialQuery.error
+                  ? tError(materialQuery.error, t)
+                  : t("workspace.viewer.failedFilePreview")}
         </p>
         {pendingCreation.data && (
           <p className="text-sm text-muted-foreground">
@@ -346,7 +365,7 @@ export default function MaterialViewerPage() {
           disabled={recover.isPending}
           onClick={() => {
             if (pendingCreation.data) recover.mutate();
-            else void materialQuery.refetch();
+            else refreshMaterial.mutate(materialRequest);
           }}
         >
           {t("localDBRecovery.actions.retry")}
@@ -385,7 +404,11 @@ export default function MaterialViewerPage() {
         isLoading: materialQuery.isFetching || object.isLoading,
         isError: materialQuery.isError || object.isError,
         onRefresh: () => {
-          void materialQuery.refetch();
+          refreshMaterial.mutate(materialRequest, {
+            onSuccess: () => {
+              void materialQuery.refetch();
+            },
+          });
         },
         onSave: async file => {
           await save.mutateAsync(file);

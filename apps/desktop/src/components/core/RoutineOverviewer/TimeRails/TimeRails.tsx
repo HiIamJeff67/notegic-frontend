@@ -1,4 +1,6 @@
+import { useGetMyRoutinesByTimeRange } from "@packages/api/hooks/routine.hook";
 import { RoutinePeriod } from "@packages/api/interfaces/enums";
+import { defaultClient } from "@packages/api/local/client";
 import { Button } from "@packages/components/shadcn/button";
 import { Calendar } from "@packages/components/shadcn/calendar";
 import {
@@ -6,23 +8,22 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@packages/components/shadcn/popover";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { cn } from "@packages/lib/classname/cn";
 import {
   LocalStorage,
   LocalStorageKey,
 } from "@packages/lib/storage/localStorage";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import { CalendarClock, CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useGetMyRoutinesByTimeRange } from "@/api/hooks/routine.hook";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useUser } from "@/hooks/useUser";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { StationNode } from "@packages/types/stationNode.type";
 import RoutineTrain from "@/components/core/RoutineOverviewer/TimeRails/RoutineTrain";
 import TimeRailsStationBar from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsStationBar";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
+import { useUser } from "@/hooks/useUser";
 
 const DayBufferHours = 24;
 const WeekVisibleDays = 7;
@@ -39,9 +40,11 @@ const TimeRails = () => {
   const { i18n, t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
   const userManager = useUser();
-  const timeRangeRoutinesQuerier = useGetMyRoutinesByTimeRange(undefined, {
-    enabled: false,
-  });
+  const desktopSession = useDesktopSession();
+  const timeRangeRoutinesQuerier = useGetMyRoutinesByTimeRange(
+    desktopSession.client ?? defaultClient,
+    userManager.userData?.publicId ?? ""
+  );
 
   const previousScaleRef = useRef(stationRoutineManager.timeRailScale);
   const timeRangeRoutinesFetchRef = useRef(timeRangeRoutinesQuerier.fetch);
@@ -167,7 +170,6 @@ const TimeRails = () => {
     timeRangeFetchTokenRef.current = currentToken;
     void timeRangeRoutinesFetchRef
       .current({
-        header: getClientRequestHeaders(navigator.userAgent),
         param: {
           from: timeRangeFetchWindow.from,
           to: timeRangeFetchWindow.to,

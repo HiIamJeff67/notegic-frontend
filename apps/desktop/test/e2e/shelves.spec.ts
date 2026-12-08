@@ -13,20 +13,36 @@ const desktopRoot = path.resolve(
 );
 const ownerId = "33333333-3333-4333-8333-333333333333";
 const roots = [
-  { id: "44444444-4444-4444-8444-444444444444", name: "Existing shelf A" },
-  { id: "44444444-4444-4444-8444-444444444445", name: "Existing shelf B" },
+  {
+    id: "44444444-4444-4444-8444-444444444444",
+    name: "Existing shelf A",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
+  {
+    id: "44444444-4444-4444-8444-444444444445",
+    name: "Existing shelf B",
+    updatedAt: "2026-01-01T00:00:00Z",
+  },
 ];
 const fixture = `
 import React, {useContext, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {QueryClientProvider} from '@tanstack/react-query';
-import {getQueryClient} from '@packages/api/queryClient';
-import {client} from '@packages/api/local/client';
-import {ShelfItemContext} from '@packages/hooks/providers/ShelfItemProvider';
-import {ShelfItemProvider} from '@/providers/ShelfItemProvider';
-import {sidecarDriver} from '@/api/local/driver';
-import {sidecarSession} from '@/invocations/sidecar.invocation';
-import {setAccessToken} from '@/api/tokens/accessToken';
+import {getQueryClient} from '@api/queryClient';
+import {client} from '@api/local/client';
+import { ShelfItemContext } from '/src/providers/ShelfItemProvider/ShelfItemTreeProvider';
+import { ShelfItemProvider } from '/src/providers/ShelfItemProvider/ShelfItemProvider';
+import { TransactionSynchronizerProvider } from '@hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider';
+import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {sidecarDriver} from '/src/api/local/driver';
+import {sidecarSession} from '/src/invocations/sidecar.invocation';
+import {CreateRootShelf,DeleteMyRootShelfById,GetMyRootShelfById,RestoreMyRootShelfById,UpdateMyRootShelfById} from '/src/api/functions/rootShelf.function';
+import {SearchRootShelves} from '/src/api/functions/search.function';
+import {GetMySubShelvesByRootShelfId} from '/src/api/functions/subShelf.function';
+import {GetMyMaterialsByRootShelfId} from '/src/api/functions/material.function';
+import {GetMyBlockPacksByRootShelfId} from '/src/api/functions/blockPack.function';
+import {setAccessToken} from '/src/api/tokens/accessToken';
+import '/src/i18n';
 setAccessToken('workspace-access-fixture');
 function Probe() {
   const shelf = useContext(ShelfItemContext);
@@ -41,10 +57,15 @@ function Probe() {
   );
 }
 const db = client(sidecarDriver(await sidecarSession()));
+const transactionFunctions={create:CreateRootShelf,get:GetMyRootShelfById,update:UpdateMyRootShelfById,delete:DeleteMyRootShelfById,restore:RestoreMyRootShelfById,searchRootShelves:SearchRootShelves,getSubShelves:GetMySubShelvesByRootShelfId,getMaterials:GetMyMaterialsByRootShelfId,getBlockPacks:GetMyBlockPacksByRootShelfId};
 createRoot(document.getElementById('root')).render(
   React.createElement(QueryClientProvider, {client:getQueryClient()},
-    React.createElement(ShelfItemProvider, {client:db,owner:{publicId:'${ownerId}',name:'workspace-fixture',displayName:'Workspace fixture',email:'workspace@example.invalid'}},
-      React.createElement(Probe)
+    React.createElement(GraphQLProvider, {client:db,ownerPublicId:'${ownerId}'},
+      React.createElement(TransactionSynchronizerProvider,{client:db,ownerPublicId:'${ownerId}',offline:false,functions:transactionFunctions,isOnline:async()=>window.fixtureOnline??true,isCurrentAccount:()=>true,refreshLoggedInUser:async()=>false,onSynchronizationError:error=>console.error(error)},
+        React.createElement(ShelfItemProvider, {client:db,owner:{publicId:'${ownerId}',name:'workspace-fixture',displayName:'Workspace fixture',email:'workspace@example.invalid'}},
+          React.createElement(Probe)
+        )
+      )
     )
   )
 );
@@ -81,6 +102,56 @@ test.beforeAll(async () => {
     }
     if (request.url === "/v1/graphql/") {
       reads++;
+      let body = "";
+      for await (const chunk of request) body += chunk;
+      const query = JSON.parse(body) as {
+        query: string;
+        variables: { input?: { rootShelfId?: string } };
+      };
+
+      if (query.query.includes("searchSubShelves")) {
+        const subShelves =
+          query.variables.input?.rootShelfId === roots[0].id
+            ? [
+                {
+                  __typename: "SearchSubShelfEdge",
+                  encodedSearchCursor: "child-cursor",
+                  node: {
+                    __typename: "PrivateSubShelf",
+                    id: "55555555-5555-4555-8555-555555555555",
+                    name: "Existing child",
+                    rootShelfId: roots[0].id,
+                    prevSubShelfId: null,
+                    path: [],
+                    deletedAt: null,
+                    updatedAt: "2026-01-01T00:00:00Z",
+                    createdAt: "2026-01-01T00:00:00Z",
+                  },
+                },
+              ]
+            : [];
+        response.end(
+          JSON.stringify({
+            data: {
+              searchSubShelves: {
+                __typename: "SearchSubShelfConnection",
+                searchEdges: subShelves,
+                searchPageInfo: {
+                  __typename: "SearchPageInfo",
+                  hasNextPage: false,
+                  hasPreviousPage: false,
+                  startEncodedSearchCursor: null,
+                  endEncodedSearchCursor: null,
+                },
+                totalCount: subShelves.length,
+                searchTime: 0,
+              },
+            },
+          })
+        );
+        return;
+      }
+
       response.end(
         JSON.stringify({
           data: {
@@ -91,12 +162,41 @@ test.beforeAll(async () => {
                   permission: "Owner",
                   subShelfCount: 0,
                   itemCount: 0,
-                  updatedAt: "2026-01-01T00:00:00Z",
+                  updatedAt: root.updatedAt,
                   deletedAt: null,
                 },
               })),
+              searchPageInfo: {
+                hasNextPage: false,
+                hasPreviousPage: false,
+                startEncodedSearchCursor: null,
+                endEncodedSearchCursor: null,
+              },
+              totalCount: roots.length,
+              searchTime: 0,
             },
           },
+        })
+      );
+      return;
+    }
+    if (request.method === "GET" && request.url === "/v1/users/me") {
+      response.end(
+        JSON.stringify({
+          success: true,
+          data: {
+            publicId: ownerId,
+            name: "workspace-fixture",
+            displayName: "Workspace fixture",
+            email: "workspace@example.invalid",
+            role: "Normal",
+            plan: "Free",
+            status: "Online",
+            updatedAt: "2026-01-01T00:00:00Z",
+            createdAt: "2026-01-01T00:00:00Z",
+          },
+          exception: null,
+          embedded: { publicId: ownerId },
         })
       );
       return;
@@ -155,6 +255,21 @@ test.beforeAll(async () => {
               updatedAt: "2026-01-01T00:00:00Z",
             },
           ],
+        })
+      );
+      return;
+    }
+    if (
+      request.method === "GET" &&
+      (request.url?.includes("/materials/root-shelf/") ||
+        request.url?.includes("/block-packs/root-shelf/"))
+    ) {
+      response.end(
+        JSON.stringify({
+          success: true,
+          data: [],
+          exception: null,
+          embedded: { publicId: ownerId },
         })
       );
       return;
@@ -223,11 +338,23 @@ test.beforeAll(async () => {
     plugins: [
       {
         name: "desktop-shelves-fixture",
+        enforce: "pre",
         resolveId(id) {
           if (id === "/__shelves-fixture.js") return "\0shelves-fixture.js";
+          if (id.endsWith("/invocations/nativeAuth.invocation"))
+            return "\0shelf-native-auth";
+          if (
+            id === "@tauri-apps/api/event" ||
+            id.endsWith("/@tauri-apps/api/event")
+          )
+            return "\0shelf-events";
         },
         load(id) {
           if (id === "\0shelves-fixture.js") return fixture;
+          if (id === "\0shelf-native-auth")
+            return `export const readNativeSession=async()=>({signedIn:true,accessToken:'workspace-access-fixture',publicId:'${ownerId}',name:'workspace-fixture',displayName:'Workspace fixture',email:'workspace@example.invalid'});`;
+          if (id === "\0shelf-events")
+            return "export const listen=async()=>()=>{};";
         },
         configureServer(server) {
           server.middlewares.use(async (request, response, next) => {
@@ -291,6 +418,7 @@ test("startup publishes roots despite child failure, creates once, and reopens o
   await expect(shelves).toContainText('"open":true');
   const before = reads;
   roots[1].name = "Existing shelf B refreshed";
+  roots[1].updatedAt = "2026-01-02T00:00:00Z";
   await page.getByRole("button", { name: "Refresh shelves" }).click();
   await expect.poll(() => reads).toBeGreaterThan(before);
   await expect(shelves).toContainText("Existing shelf B refreshed");
@@ -330,7 +458,7 @@ test("startup publishes roots despite child failure, creates once, and reopens o
   expect(creates).toHaveLength(1);
   expect(errors).toEqual([]);
   const deletion = page.evaluate(
-    "window.fixtureOnline=true;window.deleteFixture()"
+    "window.fixtureOnline=true;window.deleteFixture().then(()=>window.dispatchEvent(new Event('online')))"
   );
   try {
     await expect.poll(() => typeof releaseDelete).toBe("function");

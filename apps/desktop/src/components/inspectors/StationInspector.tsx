@@ -1,7 +1,11 @@
+import { useGetMyStationById } from "@packages/api/hooks/station.hook";
 import type {
   AccessControlPermission,
   SupportedIcon,
 } from "@packages/api/interfaces/enums";
+import { defaultClient } from "@packages/api/local/client";
+import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -15,17 +19,14 @@ import {
 } from "@packages/components/shadcn/sheet";
 import { Spinner } from "@packages/components/shadcn/spinner";
 import { Textarea } from "@packages/components/shadcn/textarea";
-import { tError } from "@packages/i18n/error";
 import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
+import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useGetMyStationById } from "@/api/hooks/station.hook";
-import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { StationNode } from "@packages/types/stationNode.type";
-import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface StationInspectorProps {
   stationId: UUID;
@@ -40,9 +41,14 @@ const StationInspector = ({
 }: StationInspectorProps) => {
   const { t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
-  const getStationQuerier = useGetMyStationById();
+  const session = useDesktopSession();
+  const stationQuery = useGetMyStationById(
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
+    isOpen ? { param: { stationId } } : undefined
+  );
 
-  const [isLoadingStationDetail, setIsLoadingStationDetail] = useState(false);
+  const isLoadingStationDetail = isOpen && stationQuery.isLoading;
   const [values, setValues] = useState<{
     name: string;
     description: string;
@@ -57,62 +63,25 @@ const StationInspector = ({
 
   useEffect(() => {
     if (!isOpen) return;
+    const data = stationQuery.data?.data;
+    if (!data) return;
 
-    let cancelled = false;
-    setValues({
-      name: "",
-      description: "",
-      icon: null,
-      headerBackgroundURL: "",
-    });
-
-    setIsLoadingStationDetail(true);
-
-    getStationQuerier
-      .fetch({
-        header: getClientRequestHeaders(navigator.userAgent),
-        param: {
-          stationId,
-        },
-      })
-      .then(response => {
-        if (cancelled || response.success === false || !response.data) return;
-
-        const stationNode: StationNode = {
-          id: response.data.id as UUID,
-          name: response.data.name,
-          description: response.data.description,
-          icon: response.data.icon,
-          headerBackgroundURL: response.data.headerBackgroundURL,
-          permission: response.data.permission as AccessControlPermission,
-          routineCount: response.data.routineCount,
-          deletedAt: response.data.deletedAt,
-          updatedAt: response.data.updatedAt,
-          createdAt: response.data.createdAt,
-          isOpen: false,
-          isExpanded: true,
-          routines: [],
-          routineTasks: [],
-        };
-        stationRoutineManager.upsertStationNode(stationNode);
-        setValues({
-          name: response.data.name,
-          description: response.data.description,
-          icon: response.data.icon,
-          headerBackgroundURL: response.data.headerBackgroundURL ?? "",
-        });
-      })
-      .catch(error => {
-        if (!cancelled) toast.error(tError(error, t));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoadingStationDetail(false);
-      });
-
-    return () => {
-      cancelled = true;
+    const stationNode: StationNode = {
+      ...data,
+      id: data.id as UUID,
+      isOpen: false,
+      isExpanded: true,
+      routines: [],
+      routineTasks: [],
     };
-  }, [isOpen, stationId]);
+    stationRoutineManager.upsertStationNode(stationNode);
+    setValues({
+      name: data.name,
+      description: data.description,
+      icon: data.icon,
+      headerBackgroundURL: data.headerBackgroundURL ?? "",
+    });
+  }, [isOpen, stationId, stationQuery.data]);
 
   const updateStation = async () => {
     const name = values.name.trim();

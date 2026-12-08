@@ -56,6 +56,16 @@ export const GetMe = async (request: GetMeRequest): Promise<GetMeResponse> => {
   return (await response.json()) as GetMeResponse;
 };
 
+export const TryGetUserData = async (
+  request: GetUserDataRequest
+): Promise<boolean> => {
+  if (getAccessToken().length === 0) return false;
+
+  const response = await GetUserData(request);
+
+  return response.success === true && response.exception == null;
+};
+
 export const UpdateMe = async (
   request: UpdateMeRequest
 ): Promise<UpdateMeResponse> => {
@@ -79,14 +89,4 @@ export const UpdateMe = async (
   );
 
   return (await response.json()) as UpdateMeResponse;
-};
-
-export const TryGetUserData = async (
-  request: GetUserDataRequest
-): Promise<boolean> => {
-  if (getAccessToken().length === 0) return false;
-
-  const response = await GetUserData(request);
-
-  return response.success === true && response.exception == null;
 };

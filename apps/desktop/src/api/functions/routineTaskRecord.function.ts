@@ -16,6 +16,44 @@ import type {
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 
+export const GetMyRoutineTaskRecordsByRoutineTaskId = async (
+  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
+): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
+  const params = new URLSearchParams();
+
+  if (request.param.limit !== undefined) {
+    params.set("limit", String(request.param.limit));
+  }
+
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    APIURLPathDictionary.routineTaskRecord.getMyRoutineTaskRecordsByRoutineTaskId(
+      request.param.routineTaskId
+    ) +
+    "?" +
+    params.toString();
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+    "unknown";
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent": userAgent,
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
+};
+
 export const VisualizeMyRoutineTaskRecordStatusCount = async (
   request: VisualizeMyRoutineTaskRecordStatusCountRequest
 ): Promise<VisualizeMyRoutineTaskRecordStatusCountResponse> => {
@@ -299,42 +337,4 @@ export const VisualizeMyRoutineTaskRecordActualEndedAtCount = async (
   });
 
   return (await response.json()) as VisualizeMyRoutineTaskRecordActualEndedAtCountResponse;
-};
-
-export const GetMyRoutineTaskRecordsByRoutineTaskId = async (
-  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
-): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
-  const params = new URLSearchParams();
-
-  if (request.param.limit !== undefined) {
-    params.set("limit", String(request.param.limit));
-  }
-
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    APIURLPathDictionary.routineTaskRecord.getMyRoutineTaskRecordsByRoutineTaskId(
-      request.param.routineTaskId
-    ) +
-    "?" +
-    params.toString();
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-    "unknown";
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent": userAgent,
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
 };

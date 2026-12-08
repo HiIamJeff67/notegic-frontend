@@ -4,7 +4,6 @@ import {
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
 import { useSearchItemsLazyQuery } from "@packages/api/hooks/graphql/useSearchItems";
-import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import {
   BlockPackIcon,
@@ -35,9 +34,9 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@packages/components/shadcn/sidebar";
+import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
-import toast from "@packages/components/toast/toast";
 import type { RoutineNode } from "@packages/types/routineNode.type";
 import type { StationNode } from "@packages/types/stationNode.type";
 import { useNavigate } from "@tanstack/react-router";
@@ -56,9 +55,10 @@ import {
   Workflow,
 } from "lucide-react";
 import { useCallback } from "react";
-import { useModal } from "@/hooks/useModal";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
 import RoutineTaskMenuItem from "@/components/menus/RoutineTaskMenu/RoutineTaskMenuItem";
+import { useModal } from "@/hooks/useModal";
+import { useShelfItem } from "@/hooks/useShelfItem";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
 
 interface RoutineMenuItemProps {
   station: StationNode;
@@ -227,7 +227,7 @@ const RoutineMenuItem = ({ station, routine }: RoutineMenuItemProps) => {
               <ContextMenuItem
                 onSelect={() =>
                   void navigate({
-                    to: "/app/stations/$stationId",
+                    to: "/app/routines/$stationId",
                     params: { stationId: station.id },
                   })
                 }

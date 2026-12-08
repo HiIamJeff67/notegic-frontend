@@ -6,26 +6,41 @@ import {
   UsersToShelves,
 } from "@packages/api/local/schemas";
 import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { useTransactionSynchronizer } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { getDefaultBlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import { and, eq, isNull } from "drizzle-orm";
+import { useEffect, useRef } from "react";
 import BlockPackEditor from "@/components/core/BlockPackEditor/BlockPackEditor";
 import ItemPath from "@/components/core/ItemPath";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 
 export default function BlockPackEditorPage() {
-  const { blockPackId } = useParams({ from: "/app/block-packs/$blockPackId" });
+  const { blockPackId } = useParams({
+    from: "/app/block-pack-editor/$blockPackId",
+  });
   const session = useDesktopSession();
+  const { shelfRevision, refreshBlockPack } = useTransactionSynchronizer();
   const client = session.client!;
   const ownerPublicId = session.account!.publicId;
   const authorName = session.account!.displayName || session.account!.name;
   const { t } = useTranslation();
-  const blockPack = useGetMyBlockPackById(client, {
+  const refreshKey = `${ownerPublicId}:${blockPackId}:${shelfRevision}`;
+  const requestedRefreshKey = useRef<string | null>(null);
+  const blockPack = useGetMyBlockPackById(client, ownerPublicId, {
     param: { blockPackId, isDeleted: false },
   });
+
+  useEffect(() => {
+    if (requestedRefreshKey.current === refreshKey) return;
+
+    requestedRefreshKey.current = refreshKey;
+    refreshBlockPack.mutate({ param: { blockPackId } });
+  }, [refreshKey, blockPackId, refreshBlockPack.mutate]);
+
   const metadata = useQuery({
     queryKey: [
       "desktop-pack-meta",
@@ -79,7 +94,8 @@ export default function BlockPackEditorPage() {
     retry: false,
   });
 
-  if (metadata.isPending) return <LoadingCover />;
+  if (metadata.isPending || (!metadata.data && refreshBlockPack.isPending))
+    return <LoadingCover />;
 
   if (!metadata.data)
     return (

@@ -8,7 +8,10 @@ import {
   UserInfo,
 } from "@packages/api/interfaces/types/user.type";
 import type { UserQuota } from "@packages/api/interfaces/types/userQuota.type";
+import { useLoading } from "@packages/components/hooks/useLoading";
 import toast from "@packages/components/toast/toast";
+import { useNetwork } from "@packages/hooks/useNetwork";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { WebURLPathDictionary } from "@packages/lib/url/web";
 import React, {
   createContext,
@@ -18,17 +21,13 @@ import React, {
   useState,
 } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-
 import { useGetMe, useGetUserData } from "@/api/hooks/user.hook";
 import { useGetMyInfo } from "@/api/hooks/userInfo.hook";
 import { useGetMyQuota } from "@/api/hooks/userQuota.hook";
 import { UserLocalSynchronizer } from "@/api/local/synchronizers/user.synchronizer";
 import { useAppRouterActions } from "@/hooks/useAppRouter";
-import { useLoading } from "@packages/components/hooks/useLoading";
-import { useNetwork } from "@packages/hooks/useNetwork";
-import { useTranslation } from "@packages/hooks/useTranslation";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { logoutNative } from "@/invocations/nativeAuth.invocation";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
 
 interface UserContextType {
   userData: UserData | null;

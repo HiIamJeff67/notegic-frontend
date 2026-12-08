@@ -9,7 +9,6 @@ import {
   useHardDeleteMyMaterialsByIds,
   useRestoreMyMaterialsByIds,
 } from "@packages/api/hooks/material.hook";
-import type { ShelfExpansion } from "@packages/hooks/providers/ShelfItemProvider";
 import {
   useHardDeleteMyRootShelvesByIds,
   useRestoreMyRootShelvesByIds,
@@ -27,35 +26,20 @@ import {
   useRestoreMySubShelvesByIds,
 } from "@packages/api/hooks/subShelf.hook";
 import type { NotegicResponse } from "@packages/api/interfaces/context.interface";
+import { defaultClient } from "@packages/api/local/client";
 import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import type { UUID } from "crypto";
 import { useRef, useState } from "react";
-import {
-  GetMyBlockPackById,
-  HardDeleteMyBlockPacksByIds,
-  RestoreMyBlockPacksByIds,
-} from "@/api/functions/blockPack.function";
-import {
-  GetMyMaterialAndItsParentById,
-  HardDeleteMyMaterialsByIds,
-  RestoreMyMaterialsByIds,
-} from "@/api/functions/material.function";
+import { HardDeleteMyBlockPacksByIds } from "@/api/functions/blockPack.function";
+import { HardDeleteMyMaterialsByIds } from "@/api/functions/material.function";
 import { HardDeleteMyRootShelvesByIds } from "@/api/functions/rootShelf.function";
-import {
-  HardDeleteMyRoutinesByIds,
-  RestoreMyRoutinesByIds,
-} from "@/api/functions/routine.function";
-import {
-  HardDeleteMyStationsByIds,
-  RestoreMyStationsByIds,
-} from "@/api/functions/station.function";
-import {
-  HardDeleteMySubShelvesByIds,
-  RestoreMySubShelvesByIds,
-} from "@/api/functions/subShelf.function";
-import { synchronizeTrash } from "@/api/local/trash";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { HardDeleteMyRoutinesByIds } from "@/api/functions/routine.function";
+import { HardDeleteMyStationsByIds } from "@/api/functions/station.function";
+import { HardDeleteMySubShelvesByIds } from "@/api/functions/subShelf.function";
+import { removeTrashRecords } from "@/api/local/trash";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import type { ShelfExpansion } from "@/providers/ShelfItemProvider/ShelfItemTreeProvider";
 
 export type TrashEntry = {
   id: UUID;
@@ -81,24 +65,21 @@ export const getTrashEntryKey = (entry: TrashEntry) =>
   `${entry.type}-${entry.id}-${new Date(entry.deletedAt ?? 0).getTime()}`;
 
 export const useTrashActions = (
-  onChanged: (expansion?: ShelfExpansion) => Promise<void>
+  onChanged: (expansion?: ShelfExpansion) => void
 ) => {
   const { t } = useTranslation();
   const session = useDesktopSession();
+  const client = session.client ?? defaultClient;
+  const ownerPublicId = session.account?.publicId ?? "";
   const restoreRootShelves = useRestoreMyRootShelvesByIds(
     session.client,
-    session.account?.publicId,
-    session.synchronizeTransactions
+    session.account?.publicId
   );
-  const restoreSubShelves = useRestoreMySubShelvesByIds(
-    RestoreMySubShelvesByIds
-  );
-  const restoreMaterials = useRestoreMyMaterialsByIds(RestoreMyMaterialsByIds);
-  const restoreBlockPacks = useRestoreMyBlockPacksByIds(
-    RestoreMyBlockPacksByIds
-  );
-  const restoreStations = useRestoreMyStationsByIds(RestoreMyStationsByIds);
-  const restoreRoutines = useRestoreMyRoutinesByIds(RestoreMyRoutinesByIds);
+  const restoreSubShelves = useRestoreMySubShelvesByIds(client, ownerPublicId);
+  const restoreMaterials = useRestoreMyMaterialsByIds(client, ownerPublicId);
+  const restoreBlockPacks = useRestoreMyBlockPacksByIds(client, ownerPublicId);
+  const restoreStations = useRestoreMyStationsByIds(client, ownerPublicId);
+  const restoreRoutines = useRestoreMyRoutinesByIds(client, ownerPublicId);
   const deleteRootShelves = useHardDeleteMyRootShelvesByIds(
     HardDeleteMyRootShelvesByIds
   );
@@ -129,7 +110,7 @@ export const useTrashActions = (
   ) => {
     if (busy.current || entries.length === 0) return false;
 
-    if (session.offline)
+    if (session.offline && action === "hardDelete")
       throw new NotegicFetchError(FetchClientExceptions.NetworkRequired());
 
     if (!session.client || !session.account) return false;
@@ -148,7 +129,7 @@ export const useTrashActions = (
     let failure: unknown;
 
     try {
-      const rootShelfIds = new Map<UUID, UUID>();
+      const rootShelfIds = new Map<string, string>();
 
       for (const entry of remaining) {
         if (entry.type === "subShelf")
@@ -182,43 +163,7 @@ export const useTrashActions = (
 
           const ids = batch.map(entry => entry.id);
 
-          const parents: UUID[] = [];
-          const roots: UUID[] = [];
           let locallyRestored: TrashEntry[] | undefined;
-
-          if (action === "restore") {
-            for (const entry of batch) {
-              if (entry.type !== "material" && entry.type !== "blockPack")
-                continue;
-
-              let rootShelfId = rootShelfIds.get(entry.parentSubShelfId);
-
-              if (!rootShelfId) {
-                const detail =
-                  entry.type === "material"
-                    ? await GetMyMaterialAndItsParentById({
-                        param: { materialId: entry.id, isDeleted: true },
-                      })
-                    : await GetMyBlockPackById({
-                        param: { blockPackId: entry.id, isDeleted: true },
-                      });
-
-                if (!detail.success || !detail.data) {
-                  throw detail.exception
-                    ? new NotegicAPIError(
-                        new NotegicException(detail.exception)
-                      )
-                    : new Error("workspace.trash.actionFailed");
-                }
-
-                rootShelfId = detail.data.rootShelfId as UUID;
-                rootShelfIds.set(entry.parentSubShelfId, rootShelfId);
-              }
-
-              parents.push(entry.parentSubShelfId);
-              roots.push(rootShelfId);
-            }
-          }
 
           let response: NotegicResponse | undefined;
 
@@ -269,33 +214,48 @@ export const useTrashActions = (
                 });
                 break;
               case "subShelf": {
-                const shelves = batch.filter(
-                  entry => entry.type === "subShelf"
-                );
+                const shelves = await restoreSubShelves.mutateAsync({
+                  subShelfIds: ids,
+                });
+                locallyRestored = shelves.local.flatMap(shelf => {
+                  const entry = batch.find(item => item.id === shelf.id);
+                  if (!entry || entry.type !== "subShelf") return [];
 
-                response = (await restoreSubShelves.mutateAsync({
-                  body: { subShelfIds: ids },
-                  affected: {
-                    rootShelfIds: shelves.map(entry => entry.rootShelfId),
-                    prevSubShelfIds: shelves.flatMap(entry =>
-                      entry.prevSubShelfId ? [entry.prevSubShelfId] : []
-                    ),
-                  },
-                })) as NotegicResponse;
+                  rootShelfIds.set(entry.id, shelf.rootShelfId);
+                  return [entry];
+                });
                 break;
               }
-              case "material":
-                response = await restoreMaterials.mutateAsync({
-                  body: { materialIds: ids },
-                  affected: { rootShelfIds: roots, parentSubShelfIds: parents },
+              case "material": {
+                const items = await restoreMaterials.mutateAsync({
+                  materialIds: ids,
+                });
+                locallyRestored = items.local.flatMap(item => {
+                  const entry = batch.find(
+                    candidate => candidate.id === item.id
+                  );
+                  if (!entry || entry.type !== "material") return [];
+
+                  rootShelfIds.set(item.parentSubShelfId, item.rootShelfId);
+                  return [entry];
                 });
                 break;
-              case "blockPack":
-                response = await restoreBlockPacks.mutateAsync({
-                  body: { blockPackIds: ids },
-                  affected: { rootShelfIds: roots, parentSubShelfIds: parents },
+              }
+              case "blockPack": {
+                const items = await restoreBlockPacks.mutateAsync({
+                  blockPackIds: ids,
+                });
+                locallyRestored = items.local.flatMap(item => {
+                  const entry = batch.find(
+                    candidate => candidate.id === item.id
+                  );
+                  if (!entry || entry.type !== "blockPack") return [];
+
+                  rootShelfIds.set(item.parentSubShelfId, item.rootShelfId);
+                  return [entry];
                 });
                 break;
+              }
               case "station":
                 response = await restoreStations.mutateAsync({
                   body: { stationIds: ids },
@@ -357,12 +317,12 @@ export const useTrashActions = (
               }
             }
 
-          await synchronizeTrash(
-            session.client,
-            session.account.publicId,
-            confirmed,
-            action
-          );
+          if (action === "hardDelete")
+            await removeTrashRecords(
+              session.client,
+              session.account.publicId,
+              confirmed
+            );
 
           if (confirmed.length !== batch.length) {
             throw new Error("workspace.trash.actionFailed");
@@ -379,15 +339,11 @@ export const useTrashActions = (
       failure = error;
     } finally {
       if (changed) {
-        try {
-          await onChanged(
-            action === "restore"
-              ? { rootShelfIds: [...openedRoots], subShelfIds: [...openedSubs] }
-              : undefined
-          );
-        } catch {
-          toast.error(t("workspace.trash.refreshFailed"));
-        }
+        onChanged(
+          action === "restore"
+            ? { rootShelfIds: [...openedRoots], subShelfIds: [...openedSubs] }
+            : undefined
+        );
       }
 
       busy.current = false;

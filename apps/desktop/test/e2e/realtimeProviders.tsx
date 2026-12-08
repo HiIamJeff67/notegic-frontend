@@ -1,20 +1,20 @@
 import {
   mutationFnCreateMyBlockPackChannelTicket,
   mutationFnCreateMyRealtimeConnectionTicket,
-} from "@packages/api/invokers/realtime.invoker";
-import { createBrowserRealtimeTransport } from "@packages/api/websocket/transport";
-import type { RealtimeClientOptions } from "@packages/api/websocket/client";
+} from "@api/invokers/realtime.invoker";
+import type { RealtimeClientOptions } from "@api/websocket/client";
+import { createBrowserRealtimeTransport } from "@api/websocket/transport";
 import {
   AppRealtimeProvider,
   BlockPackRealtimeProvider,
   RealtimeConnectionProvider,
-} from "@packages/hooks/providers/RealtimeProviders";
-import type { BlockPackDocumentStore } from "@packages/lib/blockpack/interfaces/blockPackDocumentStore.interface";
+} from "@hooks/providers/RealtimeProviders";
+import type { BlockPackDocumentStore } from "@lib/blockpack/interfaces/blockPackDocumentStore.interface";
 import type {
   BlockPackYjsDocumentCacheContent,
   BlockPackYjsRejectedDraft,
-} from "@packages/lib/blockpack/types/blockPackYjsCache.type";
-import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
+} from "@lib/blockpack/types/blockPackYjsCache.type";
+import { IndexedDB, IndexedDBKey } from "@lib/storage/indexedDB";
 import type { ReactNode } from "react";
 import {
   CreateMyBlockPackChannelTicket,

@@ -51,6 +51,145 @@ import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 import { withoutPathParams } from "@/api/functions/helpers/body";
 
+export const GetMyRoutineById = async (
+  request: GetMyRoutineByIdRequest
+): Promise<GetMyRoutineByIdResponse> => {
+  const params = new URLSearchParams(
+    Object.entries(request.param || {}).reduce<Record<string, string>>(
+      (acc, [key, value]) => {
+        if (key !== "routineId" && value !== undefined && value !== null)
+          acc[key] = String(value);
+
+        return acc;
+      },
+      {}
+    )
+  );
+
+  if (request.param?.isDeleted === undefined) {
+    params.set("isDeleted", "false");
+  }
+
+  const query = params.toString();
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    APIURLPathDictionary.routine.getMyRoutineById(request.param.routineId) +
+    "?" +
+    query;
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent": userAgent,
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as GetMyRoutineByIdResponse;
+};
+
+export const GetMyRoutinesByStationId = async (
+  request: GetMyRoutinesByStationIdRequest
+): Promise<GetMyRoutinesByStationIdResponse> => {
+  const params = new URLSearchParams(
+    Object.entries(request.param || {}).reduce<Record<string, string>>(
+      (acc, [key, value]) => {
+        if (key !== "stationId" && value !== undefined && value !== null)
+          acc[key] = String(value);
+
+        return acc;
+      },
+      {}
+    )
+  );
+
+  if (request.param?.areDeleted === undefined) {
+    params.set("areDeleted", "false");
+  }
+
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    APIURLPathDictionary.routine.getMyRoutinesByStationId(
+      request.param.stationId
+    ) +
+    "?" +
+    params.toString();
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+    "unknown";
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent": userAgent,
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as GetMyRoutinesByStationIdResponse;
+};
+
+export const GetMyRoutinesByTimeRange = async (
+  request: GetMyRoutinesByTimeRangeRequest
+): Promise<GetMyRoutinesByTimeRangeResponse> => {
+  const params = new URLSearchParams();
+  params.set(
+    "from",
+    new Date(request.param.from as string | number | Date).toISOString()
+  );
+  params.set(
+    "to",
+    new Date(request.param.to as string | number | Date).toISOString()
+  );
+  params.set("areDeleted", String(request.param.areDeleted ?? false));
+
+  for (const stationId of request.param.stationIds) {
+    params.append("stationIds", stationId);
+  }
+
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    APIURLPathDictionary.routine.getMyRoutinesByTimeRange +
+    "?" +
+    params.toString();
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+    "unknown";
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent": userAgent,
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as GetMyRoutinesByTimeRangeResponse;
+};
+
 export const VisualizeMyRoutineStatusCount = async (
   request: VisualizeMyRoutineStatusCountRequest
 ): Promise<VisualizeMyRoutineStatusCountResponse> => {
@@ -271,145 +410,6 @@ export const VisualizeMyRoutineScheduledEndAtCount = async (
   });
 
   return (await response.json()) as VisualizeMyRoutineScheduledEndAtCountResponse;
-};
-
-export const GetMyRoutineById = async (
-  request: GetMyRoutineByIdRequest
-): Promise<GetMyRoutineByIdResponse> => {
-  const params = new URLSearchParams(
-    Object.entries(request.param || {}).reduce<Record<string, string>>(
-      (acc, [key, value]) => {
-        if (key !== "routineId" && value !== undefined && value !== null)
-          acc[key] = String(value);
-
-        return acc;
-      },
-      {}
-    )
-  );
-
-  if (request.param?.isDeleted === undefined) {
-    params.set("isDeleted", "false");
-  }
-
-  const query = params.toString();
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    APIURLPathDictionary.routine.getMyRoutineById(request.param.routineId) +
-    "?" +
-    query;
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent": userAgent,
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as GetMyRoutineByIdResponse;
-};
-
-export const GetMyRoutinesByStationId = async (
-  request: GetMyRoutinesByStationIdRequest
-): Promise<GetMyRoutinesByStationIdResponse> => {
-  const params = new URLSearchParams(
-    Object.entries(request.param || {}).reduce<Record<string, string>>(
-      (acc, [key, value]) => {
-        if (key !== "stationId" && value !== undefined && value !== null)
-          acc[key] = String(value);
-
-        return acc;
-      },
-      {}
-    )
-  );
-
-  if (request.param?.areDeleted === undefined) {
-    params.set("areDeleted", "false");
-  }
-
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    APIURLPathDictionary.routine.getMyRoutinesByStationId(
-      request.param.stationId
-    ) +
-    "?" +
-    params.toString();
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-    "unknown";
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent": userAgent,
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as GetMyRoutinesByStationIdResponse;
-};
-
-export const GetMyRoutinesByTimeRange = async (
-  request: GetMyRoutinesByTimeRangeRequest
-): Promise<GetMyRoutinesByTimeRangeResponse> => {
-  const params = new URLSearchParams();
-  params.set(
-    "from",
-    new Date(request.param.from as string | number | Date).toISOString()
-  );
-  params.set(
-    "to",
-    new Date(request.param.to as string | number | Date).toISOString()
-  );
-  params.set("areDeleted", String(request.param.areDeleted ?? false));
-
-  for (const stationId of request.param.stationIds) {
-    params.append("stationIds", stationId);
-  }
-
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    APIURLPathDictionary.routine.getMyRoutinesByTimeRange +
-    "?" +
-    params.toString();
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-    "unknown";
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent": userAgent,
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as GetMyRoutinesByTimeRangeResponse;
 };
 
 export const CreateRoutineByStationId = async (

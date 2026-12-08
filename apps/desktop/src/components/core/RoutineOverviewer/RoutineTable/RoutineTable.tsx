@@ -6,9 +6,13 @@ import {
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
 import { useSearchRoutinesQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
+import { useUpdateMyRoutineById } from "@packages/api/hooks/routine.hook";
 import { RoutinePeriod } from "@packages/api/interfaces/enums";
 import type { RoutineAdmissionState } from "@packages/api/interfaces/types/routine.type";
-import { defaultClient as localDB } from "@packages/api/local/client";
+import {
+  defaultClient,
+  defaultClient as localDB,
+} from "@packages/api/local/client";
 import { Transaction, User } from "@packages/api/local/schemas";
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
@@ -51,15 +55,19 @@ import { and, eq } from "drizzle-orm";
 import { Bookmark, ListFilter, SquarePen } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useUpdateMyRoutineById } from "@/api/hooks/routine.hook";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
 import RoutineSearchOrder from "@/components/core/RoutineOverviewer/RoutineSearchOrder/RoutineSearchOrder";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
 
 const RoutineTable = () => {
   const { i18n, t } = useTranslation();
   const id = useId();
   const stationRoutineManager = useStationRoutine();
-  const updateRoutine = useUpdateMyRoutineById();
+  const desktopSession = useDesktopSession();
+  const updateRoutine = useUpdateMyRoutineById(
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? ""
+  );
   const activeMutations = useIsMutating();
   const [searchQuery, setSearchQuery] = useState("");
   const query = useDebounceValue(searchQuery);
@@ -106,7 +114,7 @@ const RoutineTable = () => {
   };
   const routineSearch = useSearchRoutinesQuery(
     { input },
-    { skip: skipSearch, fetchPolicy: "cache-and-network", ssr: false }
+    { skip: skipSearch, ssr: false }
   );
   const connection = routineSearch.data?.searchRoutines;
   const routineTotalCount = skipSearch ? 0 : (connection?.totalCount ?? 0);

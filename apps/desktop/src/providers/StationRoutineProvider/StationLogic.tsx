@@ -3,30 +3,33 @@ import {
   SearchSortOrder,
   SearchStationSortBy,
 } from "@packages/api/graphql/generated/graphql";
+import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
+import {
+  useCreateStation,
+  useDeleteMyStationById,
+  useUpdateMyStationById,
+} from "@packages/api/hooks/station.hook";
 import {
   AccessControlPermission,
   SupportedIcon,
 } from "@packages/api/interfaces/enums";
 import type { UpdateMyStationByIdRequest } from "@packages/api/interfaces/station.interface";
 import { CreateStationRequestSchema } from "@packages/api/interfaces/station.interface";
+import type { Client } from "@packages/api/local/client";
 import { parse } from "@packages/api/validation";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { LRUCache } from "@packages/lib/cache/LRUCache";
 import { MaxSearchLimit } from "@packages/lib/search/limits";
-import toast from "@packages/components/toast/toast";
+import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchStationsLazyQuery } from "@packages/api/hooks/graphql/useSearchStations";
 import {
-  useCreateStation,
-  useDeleteMyStationById,
   useLeaveMyStation,
   useTransferMyStationOwnership,
-  useUpdateMyStationById,
 } from "@/api/hooks/station.hook";
-import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { StationNode } from "@packages/types/stationNode.type";
 
 interface UseStationLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -37,6 +40,8 @@ interface UseStationLogicProps {
   getMyRoutineTasksByRoutineIds: (routineIds: UUID[]) => Promise<unknown>;
   selectedRoutineId: UUID | null;
   selectRoutine: (routineId: UUID | null) => void;
+  client: Client;
+  ownerPublicId: string;
 }
 
 export const useStationLogic = ({
@@ -48,11 +53,13 @@ export const useStationLogic = ({
   getMyRoutineTasksByRoutineIds,
   selectedRoutineId,
   selectRoutine,
+  client,
+  ownerPublicId,
 }: UseStationLogicProps) => {
   const { t } = useTranslation();
-  const createStationMutator = useCreateStation();
-  const deleteStationMutator = useDeleteMyStationById();
-  const updateStationMutator = useUpdateMyStationById();
+  const createStationMutator = useCreateStation(client, ownerPublicId);
+  const deleteStationMutator = useDeleteMyStationById(client, ownerPublicId);
+  const updateStationMutator = useUpdateMyStationById(client, ownerPublicId);
   const leaveStationMutator = useLeaveMyStation();
   const transferStationOwnershipMutator = useTransferMyStationOwnership();
 
@@ -131,8 +138,6 @@ export const useStationLogic = ({
         body,
       });
 
-      if (response.success === false) throw response.exception;
-
       const stationNode: StationNode = {
         id: response.data.id as UUID,
         name: body.name,
@@ -199,8 +204,6 @@ export const useStationLogic = ({
         },
       });
 
-      if (response.success === false) throw response.exception;
-
       Object.assign(stationNode, values);
 
       if (setNull?.icon) stationNode.icon = null;
@@ -229,7 +232,7 @@ export const useStationLogic = ({
         return;
       }
 
-      const response = await updateStationMutator.mutateAsync({
+      await updateStationMutator.mutateAsync({
         header: getClientRequestHeaders(navigator.userAgent),
         body: {
           stationId,
@@ -238,8 +241,6 @@ export const useStationLogic = ({
           },
         },
       });
-
-      if (response.success === false) throw response.exception;
     },
     [stationsRef, updateStation, updateStationMutator]
   );
@@ -294,8 +295,6 @@ export const useStationLogic = ({
         header: getClientRequestHeaders(navigator.userAgent),
         body: { stationId },
       });
-
-      if (response.success === false) throw response.exception;
 
       removeStationOptimistically(stationId);
 

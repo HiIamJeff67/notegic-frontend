@@ -1,7 +1,6 @@
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
-import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
 import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
 import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import type {
   GetMeRequest,
@@ -27,6 +26,7 @@ import {
 } from "@tanstack/react-query";
 import { GetMe, GetUserData, UpdateMe } from "@/api/functions/user.function";
 import { UserLocalSynchronizer } from "@/api/local/synchronizers/user.synchronizer";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 
 export const useGetUserData = (
   hookRequest?: GetUserDataRequest,

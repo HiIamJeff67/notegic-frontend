@@ -8,22 +8,20 @@ import { Outlet, useRouterState } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import SettingsSheet from "@/components/sheets/SettingsSheet/SettingsSheet";
-import { AppRouterProvider } from "@/providers/AppRouterProvider";
-import { SettingsDisplayProvider } from "@/providers/SettingsDisplayProvider";
-import { StationRoutineProvider } from "@/providers/StationRoutineProvider/StationRoutineProvider";
-import { UserProvider } from "@/providers/UserProvider";
 import AppUtilitiesWrapper from "@/components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
 import StationRoutineInspectorHost from "@/components/inspectors/StationRoutineInspectorHost";
-import {
-  DesktopSessionProvider,
-  useDesktopSession,
-} from "@/providers/DesktopSessionProvider";
+import SettingsSheet from "@/components/sheets/SettingsSheet/SettingsSheet";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { AppRouterProvider } from "@/providers/AppRouterProvider";
+import { DesktopSessionProvider } from "@/providers/DesktopSessionProvider";
 import { GraphQLProvider } from "@/providers/GraphQLProvider";
 import { LocalPreferencesProvider } from "@/providers/LocalPreferencesProvider";
 import { ModalProvider } from "@/providers/ModalProvider";
 import { RealtimeProviders } from "@/providers/RealtimeProviders/RealtimeProviders";
-import { ShelfItemProvider } from "@/providers/ShelfItemProvider";
+import { SettingsDisplayProvider } from "@/providers/SettingsDisplayProvider";
+import { ShelfItemProvider } from "@/providers/ShelfItemProvider/ShelfItemProvider";
+import { StationRoutineProvider } from "@/providers/StationRoutineProvider/StationRoutineProvider";
+import { UserProvider } from "@/providers/UserProvider";
 
 const SignedInFrame = ({ children }: { children: ReactNode }) => {
   const session = useDesktopSession();

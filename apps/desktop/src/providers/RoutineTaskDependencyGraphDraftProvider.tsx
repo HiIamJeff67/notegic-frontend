@@ -710,7 +710,7 @@ export interface RoutineTaskDependencyGraphDraftProviderProps {
   ensureReady?: () => Promise<void>;
   getClientRequestHeaders: (userAgent: string) => RequestHeader;
   routineQuery: {
-    data?: GetMyRoutineByIdResponse;
+    data?: GetMyRoutineByIdResponse | null;
     error: Error | null;
     isPending: boolean;
     fetch: (
@@ -1551,36 +1551,16 @@ export const RoutineTaskDependencyGraphDraftProvider = ({
         if (!client)
           throw new Error("local graph draft persistence is disabled");
 
-        const pending = await client
-          .select({ sequence: Transaction.sequence })
-          .from(Transaction)
-          .where(
-            sql`json_extract(${Transaction.body}, '$.routineId') = ${routineId} OR json_extract(${Transaction.affected}, '$.routineId') = ${routineId}`
-          )
-          .limit(1);
-
-        if (pending.length) {
-          toast.info(
-            t("workspace.notifications.routineDependencyGraphSaveFailed")
-          );
-
-          return false;
-        }
-
         const response = await updateGraph.mutateAsync(request);
 
         if (!response.success)
           throw new NotegicAPIError(new NotegicException(response.exception));
 
         confirmed = response.data;
-        // A confirmed remote commit is never replayed if local reconciliation fails.
-        await saveDraft({
-          ...current,
-          snapshot: { ...current.snapshot, confirmed },
-        });
+      } else {
+        await applyGraph(request, confirmed);
       }
 
-      await applyGraph(request, confirmed);
       stationRoutineManager.updateRoutineTaskGraph(routineId, confirmed);
 
       const baselineEdges = confirmed.dependencies.map(edge => ({

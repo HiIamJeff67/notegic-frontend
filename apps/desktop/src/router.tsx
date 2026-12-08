@@ -10,17 +10,15 @@ import {
 import { useEffect } from "react";
 import { syncStoredLanguage } from "@/i18n";
 import AppLayout from "@/pages/app/AppLayout";
-import BlockPackEditorPage from "@/pages/app/block-packs/BlockPackEditorPage";
+import BlockPackEditorPage from "@/pages/app/block-pack-editor/BlockPackEditorPage";
 import DashboardLayout from "@/pages/app/dashboard/DashboardLayout";
 import DashboardPage from "@/pages/app/dashboard/DashboardPage";
-import MaterialViewerPage from "@/pages/app/materials/MaterialViewerPage";
-import ReportPage from "@/pages/app/report/ReportPage";
-import RoutinesOverviewPage from "@/pages/app/routines/RoutinesOverviewPage";
-import RoutinesPage from "@/pages/app/routines/RoutinesPage";
-import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routines/RoutineTaskDependencyGraphEditorPage";
+import MaterialViewerPage from "@/pages/app/material-viewer/MaterialViewerPage";
+import RoutineOverviewerPage from "@/pages/app/routine-overviewer/RoutineOverviewerPage";
+import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routine-overviewer/RoutineTaskDependencyGraphEditorPage";
+import StationRoutinesPage from "@/pages/app/routine-overviewer/StationRoutinesPage";
 import AccountSettingsPage from "@/pages/app/setting/account/AccountSettingsPage";
 import PreferencesPage from "@/pages/app/setting/preferences/PreferencesPage";
-import ShelfPage from "@/pages/app/shelves/ShelfPage";
 import TrashPage from "@/pages/app/trash/TrashPage";
 import { RootNotFoundPage } from "@/pages/RootNotFoundPage";
 
@@ -73,42 +71,30 @@ const dashboardRoute = createRoute({
   component: DashboardScreen,
 });
 
-const shelfRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/shelves/$rootShelfId",
-  component: ShelfPage,
-});
-
 const materialRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/materials/$materialId",
+  path: "/material-viewer/$materialId",
   component: MaterialViewerPage,
   remountDeps: ({ params }) => params.materialId,
 });
 
 const blockPackRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/block-packs/$blockPackId",
+  path: "/block-pack-editor/$blockPackId",
   component: BlockPackEditorPage,
   remountDeps: ({ params }) => params.blockPackId,
 });
 
 const stationRoute = createRoute({
   getParentRoute: () => appRoute,
-  path: "/stations/$stationId",
-  component: RoutinesPage,
+  path: "/routines/$stationId",
+  component: StationRoutinesPage,
 });
 
 const routineOverviewRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/routines",
-  component: RoutinesOverviewPage,
-});
-
-const routineRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/routines/$routineId",
-  component: RoutineTaskDependencyGraphEditorPage,
+  component: RoutineOverviewerPage,
 });
 const routineGraphRoute = createRoute({
   getParentRoute: () => appRoute,
@@ -134,25 +120,16 @@ const preferencesRoute = createRoute({
   component: PreferencesPage,
 });
 
-const reportRoute = createRoute({
-  getParentRoute: () => appRoute,
-  path: "/report",
-  component: ReportPage,
-});
-
 const routeTree = rootRoute.addChildren([
   indexRoute,
   appRoute.addChildren([
     dashboardRoute,
-    shelfRoute,
     materialRoute,
     blockPackRoute,
     stationRoute,
     routineOverviewRoute,
-    routineRoute,
     routineGraphRoute,
     trashRoute,
-    reportRoute,
     preferencesRoute,
     accountRoute,
   ]),

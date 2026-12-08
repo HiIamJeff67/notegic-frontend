@@ -1,11 +1,11 @@
-import { ShelfItemProvider as SharedShelfItemProvider } from "@packages/hooks/providers/ShelfItemProvider";
 import { useGetMe } from "@packages/api/hooks/user.hook";
 import type { Client } from "@packages/api/local/client";
 import { UserRepository } from "@packages/api/local/repositories/user.repository";
 import { getQueryClient } from "@packages/api/queryClient";
 import { queryKeys } from "@packages/api/queryKeys";
+import { useTransactionSynchronizer } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import { type ReactNode, useEffect, useState } from "react";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { ShelfItemTreeProvider } from "@/providers/ShelfItemProvider/ShelfItemTreeProvider";
 
 export const ShelfItemProvider = ({
   client,
@@ -28,8 +28,7 @@ export const ShelfItemProvider = ({
   }) => void;
   children: ReactNode;
 }) => {
-  const { synchronizeTransactions, shelfRevision, refreshShelfTree } =
-    useDesktopSession();
+  const { shelfRevision, synchronizeShelfTree } = useTransactionSynchronizer();
   const [ready, setReady] = useState(false);
   const account = useGetMe(client, owner.publicId);
 
@@ -60,13 +59,12 @@ export const ShelfItemProvider = ({
   useEffect(() => {
     const next = account.data;
 
-    if (!next || next.publicId !== owner.publicId) return;
-
     if (
-      next.publicId === owner.publicId &&
-      next.name === owner.name &&
-      next.displayName === owner.displayName &&
-      next.email === owner.email
+      !next ||
+      next.publicId !== owner.publicId ||
+      (next.name === owner.name &&
+        next.displayName === owner.displayName &&
+        next.email === owner.email)
     ) {
       return;
     }
@@ -77,14 +75,13 @@ export const ShelfItemProvider = ({
   if (!ready) return null;
 
   return (
-    <SharedShelfItemProvider
+    <ShelfItemTreeProvider
       ownerPublicId={owner.publicId}
       client={client}
-      synchronizeTransactions={synchronizeTransactions}
       shelfRevision={shelfRevision}
-      refreshShelfTree={refreshShelfTree}
+      synchronizeShelfTree={synchronizeShelfTree}
     >
       {children}
-    </SharedShelfItemProvider>
+    </ShelfItemTreeProvider>
   );
 };

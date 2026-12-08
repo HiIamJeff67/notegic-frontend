@@ -1,8 +1,17 @@
 import { RoutineTaskRecordStatus } from "@packages/api/interfaces/enums";
 import type { UpdateRoutineTaskGraphByRoutineIdResponse } from "@packages/api/interfaces/routineTaskDependency.interface";
+import { defaultClient } from "@packages/api/local/client";
 import type { RealtimeRoutineTaskLifecycleFrame } from "@packages/api/websocket";
+import toast from "@packages/components/toast/toast";
+import { useTransactionSynchronizer } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
+import { useStateTrigger } from "@packages/hooks/useStateTrigger";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import { LRUCache } from "@packages/lib/cache/LRUCache";
 import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import React, {
   createContext,
@@ -12,15 +21,12 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { useUser } from "@/hooks/useUser";
-import { useStateTrigger } from "@packages/hooks/useStateTrigger";
-import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import type { StationNode } from "@packages/types/stationNode.type";
 import { useRoutineLogic } from "@/providers/StationRoutineProvider/RoutineLogic";
 import { useRoutineTagLogic } from "@/providers/StationRoutineProvider/RoutineTagLogic";
 import { useRoutineTaskLogic } from "@/providers/StationRoutineProvider/RoutineTaskLogic";
+import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import { useStationLogic } from "@/providers/StationRoutineProvider/StationLogic";
 
 export type StationRoutineInspectorTarget =
@@ -109,6 +115,16 @@ export const StationRoutineProvider = ({
   children: React.ReactNode;
 }) => {
   const userManager = useUser();
+  const desktopSession = useDesktopSession();
+  const {
+    refreshRoutineById,
+    refreshRoutineTagById,
+    refreshRoutineTaskById,
+    refreshStationById,
+  } = useTransactionSynchronizer();
+  const { t } = useTranslation();
+  const client = desktopSession.client ?? defaultClient;
+  const ownerPublicId = desktopSession.account?.publicId ?? "";
 
   const initialStartAt = new Date();
   initialStartAt.setHours(0, 0, 0, 0);
@@ -167,6 +183,8 @@ export const StationRoutineProvider = ({
     forceUpdate,
     getMyRoutineTasksByRoutineIds:
       routineTaskLogic.getMyRoutineTasksByRoutineIds,
+    client,
+    ownerPublicId,
   });
   const stationLogic = useStationLogic({
     inputRef,
@@ -178,6 +196,8 @@ export const StationRoutineProvider = ({
       routineTaskLogic.getMyRoutineTasksByRoutineIds,
     selectedRoutineId: routineLogic.selectedRoutineId,
     selectRoutine: routineLogic.selectRoutine,
+    client,
+    ownerPublicId,
   });
   const routineTagLogic = useRoutineTagLogic({
     inputRef: routineTagNameInputRef,
@@ -185,6 +205,8 @@ export const StationRoutineProvider = ({
     routineTagsRef,
     forceUpdate,
     expandRoutinesByTagId: routineLogic.expandRoutinesByTagId,
+    client,
+    ownerPublicId,
   });
 
   const initializeStationRoutineData = useCallback(async (): Promise<void> => {
@@ -661,11 +683,51 @@ export const StationRoutineProvider = ({
     [routineTasksMap]
   );
 
-  const openInspector = useCallback((target: StationRoutineInspectorTarget) => {
-    window.setTimeout(() => {
-      setInspectorTarget(target);
-    }, 0);
-  }, []);
+  const openInspector = useCallback(
+    (target: StationRoutineInspectorTarget) => {
+      if (
+        desktopSession.client &&
+        desktopSession.account &&
+        !desktopSession.offline
+      ) {
+        if (target.type === "routineTask")
+          void refreshRoutineTaskById(target.id).catch(error =>
+            toast.error(tError(error, t))
+          );
+
+        if (target.type === "station")
+          void refreshStationById(target.id).catch(error =>
+            toast.error(tError(error, t))
+          );
+
+        if (target.type === "routineTag")
+          void refreshRoutineTagById(target.id).catch(error =>
+            toast.error(tError(error, t))
+          );
+
+        if (target.type === "routine")
+          void refreshRoutineById(target.id).catch(error =>
+            toast.error(tError(error, t))
+          );
+      }
+
+      window.setTimeout(() => {
+        setInspectorTarget(target);
+      }, 0);
+    },
+    [
+      client,
+      desktopSession.account,
+      desktopSession.client,
+      desktopSession.offline,
+      ownerPublicId,
+      refreshRoutineById,
+      refreshRoutineTagById,
+      refreshRoutineTaskById,
+      refreshStationById,
+      t,
+    ]
+  );
 
   const closeInspector = useCallback(() => {
     setInspectorTarget(null);

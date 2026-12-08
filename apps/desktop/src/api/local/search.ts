@@ -2,11 +2,12 @@ import {
   fromGraphQLMaterialContentType,
   fromGraphQLSupportedIcon,
 } from "@packages/api/graphql/conversions";
-import type { SearchLocalSynchronizers } from "@packages/api/hooks/graphql/adapters/localSearch.adapter";
+import type { SearchObservationWriter } from "@packages/api/hooks/graphql/adapters/adapter.type";
 import { ItemType } from "@packages/api/interfaces/enums";
 import type { Client } from "@packages/api/local/client";
 import {
   BlockPack,
+  BlockPackDocument,
   Item,
   Material,
   RootShelf,
@@ -23,7 +24,19 @@ import {
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
 import { and, eq, ne, sql } from "drizzle-orm";
 
-const getTimestamps = (row: {
+export type SearchObservationWriters = {
+  rootShelves: SearchObservationWriter;
+  subShelves: SearchObservationWriter;
+  materials?: SearchObservationWriter;
+  blockPacks?: SearchObservationWriter;
+  items?: SearchObservationWriter;
+  stations: SearchObservationWriter;
+  routines: SearchObservationWriter;
+  routineTags: SearchObservationWriter;
+  routineTasks?: SearchObservationWriter;
+};
+
+const toLocalTimestamps = (row: {
   deletedAt?: string | Date | null;
   updatedAt?: string | Date | null;
   createdAt?: string | Date | null;
@@ -33,15 +46,15 @@ const getTimestamps = (row: {
   createdAt: new Date(row.createdAt ?? 0),
 });
 
-export const createSearchSynchronizers = (
+export const createSearchObservationWriters = (
   client: Client,
   ownerPublicId: string
-): SearchLocalSynchronizers => {
+): SearchObservationWriters => {
   // Search pages are observations, not acknowledgements of pending local writes.
-  const synchronize = async <TRow extends { id: string }>(
+  const applySearchObservations = async <TRow extends { id: string }>(
     entity: TransactionEntityType,
     rows: TRow[],
-    apply: (tx: Client, row: TRow, blocked: boolean) => Promise<void>
+    apply: (tx: Client, row: TRow, hasPendingWrite: boolean) => Promise<void>
   ) => {
     if (!rows.length) return;
 
@@ -87,20 +100,20 @@ export const createSearchSynchronizers = (
 
   return {
     rootShelves: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.RootShelf,
         rows,
-        async (tx, row, blocked) => {
+        async (tx, row, hasPendingWrite) => {
           const values = {
             id: row.id,
             name: row.name,
             subShelfCount: row.subShelfCount,
             itemCount: row.itemCount,
             lastAnalyzedAt: new Date(row.lastAnalyzedAt ?? 0),
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
 
-          if (!blocked)
+          if (!hasPendingWrite)
             await tx
               .insert(RootShelf)
               .values(values)
@@ -137,11 +150,11 @@ export const createSearchSynchronizers = (
         }
       ),
     subShelves: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.SubShelf,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           const [root] = await tx
             .select({ id: RootShelf.id })
@@ -181,7 +194,7 @@ export const createSearchSynchronizers = (
             rootShelfId: row.rootShelfId,
             prevSubShelfId: row.prevSubShelfId,
             path: row.path ?? [],
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(SubShelf)
@@ -195,11 +208,11 @@ export const createSearchSynchronizers = (
         }
       ),
     materials: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.Material,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           const [parent] = await tx
             .select({ rootId: SubShelf.rootShelfId })
@@ -223,7 +236,7 @@ export const createSearchSynchronizers = (
             parentSubShelfId: row.parentSubShelfId,
             rootShelfId: parent.rootId,
             type: ItemType.Material,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(Item)
@@ -242,7 +255,7 @@ export const createSearchSynchronizers = (
             size: row.size,
             contentType: fromGraphQLMaterialContentType(row.contentType),
             parseMediaType: row.parseMediaType,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(Material)
@@ -256,11 +269,11 @@ export const createSearchSynchronizers = (
         }
       ),
     blockPacks: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.BlockPack,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           const [parent] = await tx
             .select({ rootId: SubShelf.rootShelfId })
@@ -284,7 +297,7 @@ export const createSearchSynchronizers = (
             parentSubShelfId: row.parentSubShelfId,
             rootShelfId: parent.rootId,
             type: ItemType.BlockPack,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(Item)
@@ -302,7 +315,7 @@ export const createSearchSynchronizers = (
             icon: row.icon ? fromGraphQLSupportedIcon(row.icon) : null,
             headerBackgroundURL: row.headerBackgroundURL,
             blockCount: row.blockCount,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(BlockPack)
@@ -313,23 +326,34 @@ export const createSearchSynchronizers = (
               setWhere: sql`${BlockPack.updatedAt} <= excluded.updated_at`,
             })
             .run();
+          await tx
+            .insert(BlockPackDocument)
+            .values({
+              blockPackId: row.id,
+              snapshot: Uint8Array.of(0, 0),
+              stateVector: Uint8Array.of(0),
+              needsFlush: false,
+              updatedAt: values.updatedAt,
+            })
+            .onConflictDoNothing()
+            .run();
         }
       ),
     stations: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.Station,
         rows,
-        async (tx, row, blocked) => {
+        async (tx, row, hasPendingWrite) => {
           const values = {
             id: row.id,
             name: row.name,
             icon: row.icon,
             headerBackgroundURL: row.headerBackgroundURL,
             routineCount: row.routineCount,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
 
-          if (!blocked)
+          if (!hasPendingWrite)
             await tx
               .insert(Station)
               .values(values)
@@ -366,11 +390,11 @@ export const createSearchSynchronizers = (
         }
       ),
     routines: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.Routine,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           const [station] = await tx
             .select({ id: Station.id })
@@ -402,7 +426,7 @@ export const createSearchSynchronizers = (
             scheduledEndAt: row.scheduledEndAt,
             period: row.period,
             timezone: row.timezone,
-            ...getTimestamps(row),
+            ...toLocalTimestamps(row),
           };
           await tx
             .insert(Routine)
@@ -416,11 +440,11 @@ export const createSearchSynchronizers = (
         }
       ),
     routineTags: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.RoutineTag,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           const values = {
             id: row.id,
@@ -443,11 +467,11 @@ export const createSearchSynchronizers = (
         }
       ),
     routineTasks: rows =>
-      synchronize(
+      applySearchObservations(
         TransactionEntityType.RoutineTask,
         rows,
-        async (tx, row, blocked) => {
-          if (blocked) return;
+        async (tx, row, hasPendingWrite) => {
+          if (hasPendingWrite) return;
 
           // A graph read does not invent a missing parent or overwrite local graph drafts.
           const [task] = await tx

@@ -8,6 +8,30 @@ import type {
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 
+export const GetMyInfo = async (
+  request: GetMyInfoRequest
+): Promise<GetMyInfoResponse> => {
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userInfo.getMyInfo}`,
+    {
+      method: "GET",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent": userAgent,
+      },
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as GetMyInfoResponse;
+};
+
 export const UpdateMyInfo = async (
   request: UpdateMyInfoRequest
 ): Promise<UpdateMyInfoResponse> => {
@@ -42,28 +66,4 @@ export const UpdateMyInfo = async (
   );
 
   return (await response.json()) as UpdateMyInfoResponse;
-};
-
-export const GetMyInfo = async (
-  request: GetMyInfoRequest
-): Promise<GetMyInfoResponse> => {
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown");
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.userInfo.getMyInfo}`,
-    {
-      method: "GET",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent": userAgent,
-      },
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as GetMyInfoResponse;
 };

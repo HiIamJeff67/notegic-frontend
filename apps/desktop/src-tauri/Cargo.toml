@@ -29,6 +29,7 @@ tauri-plugin-wdio-webdriver = { version = "1", optional = true }
 
 [features]
 cross-platform-e2e = ["dep:tauri-plugin-wdio", "dep:tauri-plugin-wdio-webdriver"]
+local-fake-account-e2e = []
 
 [profile.release]
 codegen-units = 1

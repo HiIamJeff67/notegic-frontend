@@ -1,6 +1,15 @@
+import { useGetMyRoutineById } from "@packages/api/hooks/routine.hook";
 import { RoutinePeriod, RoutinePhase } from "@packages/api/interfaces/enums";
+import { defaultClient } from "@packages/api/local/client";
 import ContainableSelect from "@packages/components/commons/ContainableSelect/ContainableSelect";
+import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
 import MonthlyDayPicker from "@packages/components/commons/MonthlyDayPicker/MonthlyDayPicker";
+import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
+import TimezoneSelector, {
+  SupportedTimezones,
+} from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
+import WeekdayPicker from "@packages/components/commons/WeekdayPicker/WeekdayPicker";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -15,25 +24,18 @@ import {
 import { Spinner } from "@packages/components/shadcn/spinner";
 import { Switch } from "@packages/components/shadcn/switch";
 import { Textarea } from "@packages/components/shadcn/textarea";
+import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { routinePeriodTKeys } from "@packages/i18n/tKeys/routinePeriod.tKey";
 import { routinePhaseTKeys } from "@packages/i18n/tKeys/routinePhase.tKey";
-import toast from "@packages/components/toast/toast";
+import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
-import DatePicker from "@packages/components/commons/DatePicker/DatePicker";
-import TimePicker from "@packages/components/commons/TimePicker/TimePicker";
-import TimezoneSelector, {
-  SupportedTimezones,
-} from "@packages/components/commons/TimezoneSelector/TimezoneSelector";
-import WeekdayPicker from "@packages/components/commons/WeekdayPicker/WeekdayPicker";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface RoutineInspectorProps {
   routineId: UUID;
@@ -48,7 +50,12 @@ const RoutineInspector = ({
 }: RoutineInspectorProps) => {
   const { t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
-  const getRoutineQuerier = useGetMyRoutineById();
+  const desktopSession = useDesktopSession();
+  const getRoutineQuerier = useGetMyRoutineById(
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? "",
+    { param: { routineId } }
+  );
 
   const [isLoadingRoutineDetail, setIsLoadingRoutineDetail] = useState(false);
   const [values, setValues] = useState<{

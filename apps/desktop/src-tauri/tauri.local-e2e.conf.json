@@ -1,0 +1,13 @@
+{
+  "productName": "Notegic Local E2E",
+  "identifier": "com.notegic.desktop.local-e2e",
+  "app": {
+    "withGlobalTauri": true,
+    "security": {
+      "capabilities": ["default", "cross-platform-e2e", "local-fake-e2e"]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

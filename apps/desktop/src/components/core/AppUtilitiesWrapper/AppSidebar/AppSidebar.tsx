@@ -1,4 +1,3 @@
-import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
 import AvatarIcon from "@packages/components/icons/AvatarIcon";
 import {
@@ -50,24 +49,25 @@ import {
   UserRoundPlus,
 } from "lucide-react";
 import { useRef } from "react";
+import { setAccessToken } from "@/api/tokens/accessToken";
+import {
+  WorkspaceSidebar,
+  type WorkspaceSidebarProps,
+} from "@/components/core/AppUtilitiesWrapper/WorkspaceSidebar/WorkspaceSidebar";
 import RoutineMenuItem from "@/components/menus/RoutineMenu/RoutineMenuItem";
 import RoutineTagMenuItem from "@/components/menus/RoutineTagMenu/RoutineTagMenuItem";
+import { NotificationPopover } from "@/components/popovers/NotificationPopover";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useModal } from "@/hooks/useModal";
+import { useShelfItem } from "@/hooks/useShelfItem";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 import { useWindow } from "@/hooks/useWindow";
-import { setAccessToken } from "@/api/tokens/accessToken";
-import { useModal } from "@/hooks/useModal";
 import {
   logoutNative,
   startNativeLogin,
   startNativeRegister,
 } from "@/invocations/nativeAuth.invocation";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
-import { NotificationPopover } from "@/components/popovers/NotificationPopover";
-import {
-  WorkspaceSidebar,
-  type WorkspaceSidebarProps,
-} from "@/components/core/AppUtilitiesWrapper/WorkspaceSidebar/WorkspaceSidebar";
 
 export function AppSidebar({
   sidebarResize,
@@ -111,7 +111,13 @@ export function AppSidebar({
       onTrash={account ? () => void navigate({ to: "/app/trash" }) : undefined}
       reportLabel={t("workspace.navigation.report")}
       onReport={
-        account ? () => void navigate({ to: "/app/report" }) : undefined
+        account
+          ? () =>
+              void navigate({
+                to: "/app/setting/preferences",
+                hash: "feedback",
+              })
+          : undefined
       }
       shelvesLabel={t("workspace.navigation.shelves")}
       createShelfLabel={t("workspace.navigation.createRootShelf")}
@@ -540,8 +546,8 @@ const DesktopShelfMenu = ({
                                         void navigate({
                                           to:
                                             item.type === ItemType.BlockPack
-                                              ? "/app/block-packs/$blockPackId"
-                                              : "/app/materials/$materialId",
+                                              ? "/app/block-pack-editor/$blockPackId"
+                                              : "/app/material-viewer/$materialId",
                                           params:
                                             item.type === ItemType.BlockPack
                                               ? { blockPackId: item.id }
@@ -649,7 +655,7 @@ const DesktopStationMenu = () => {
                   <ContextMenuItem
                     onSelect={() =>
                       void navigate({
-                        to: "/app/stations/$stationId",
+                        to: "/app/routines/$stationId",
                         params: { stationId: station.id },
                       })
                     }

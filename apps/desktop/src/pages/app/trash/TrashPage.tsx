@@ -1,4 +1,3 @@
-import HardDeleteDialog from "@/pages/app/trash/HardDeleteDialog";
 import {
   type FragmentedBasicPrivateBlockPackFragment,
   type FragmentedBasicPrivateMaterialFragment,
@@ -20,7 +19,6 @@ import { useSearchRoutinesQuery } from "@packages/api/hooks/graphql/useSearchRou
 import { useSearchShelvesQuery } from "@packages/api/hooks/graphql/useSearchShelves";
 import { useSearchStationsQuery } from "@packages/api/hooks/graphql/useSearchStations";
 import { useSearchSubShelvesQuery } from "@packages/api/hooks/graphql/useSearchSubShelves";
-import { useShelfItem } from "@packages/hooks/providers/useShelfItem";
 import {
   BlockPackIcon,
   MaterialIcon,
@@ -48,13 +46,15 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { ArchiveRestoreIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useShelfItem } from "@/hooks/useShelfItem";
 import {
   getTrashEntryKey,
   type TrashEntry,
   type TrashItemType,
   useTrashActions,
 } from "@/hooks/useTrashActions";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import HardDeleteDialog from "@/pages/app/trash/HardDeleteDialog";
 import { pageTitle } from "@/seo/pageTitle";
 
 const typeIcon = {
@@ -87,37 +87,29 @@ export default function TrashPage() {
     [debouncedQuery]
   );
 
-  const roots = useSearchShelvesQuery(
-    { input: { ...input, sortBy: SearchRootShelfSortBy.LastUpdate } },
-    { fetchPolicy: "network-only" }
-  );
-  const subs = useSearchSubShelvesQuery(
-    { input: { ...input, sortBy: SearchSubShelfSortBy.LastUpdate } },
-    { fetchPolicy: "network-only" }
-  );
-  const materials = useSearchMaterialsQuery(
-    { input: { ...input, sortBy: SearchMaterialSortBy.LastUpdate } },
-    { fetchPolicy: "network-only" }
-  );
-  const packs = useSearchBlockPacksQuery(
-    { input: { ...input, sortBy: SearchBlockPackSortBy.LastUpdate } },
-    { fetchPolicy: "network-only" }
-  );
-  const stations = useSearchStationsQuery(
-    { input: { ...input, sortBy: SearchStationSortBy.LastUpdate } },
-    { fetchPolicy: "network-only" }
-  );
-  const routines = useSearchRoutinesQuery(
-    {
-      input: {
-        ...input,
-        stationIds: [],
-        tagIds: [],
-        sortBy: SearchRoutineSortBy.LastUpdate,
-      },
+  const roots = useSearchShelvesQuery({
+    input: { ...input, sortBy: SearchRootShelfSortBy.LastUpdate },
+  });
+  const subs = useSearchSubShelvesQuery({
+    input: { ...input, sortBy: SearchSubShelfSortBy.LastUpdate },
+  });
+  const materials = useSearchMaterialsQuery({
+    input: { ...input, sortBy: SearchMaterialSortBy.LastUpdate },
+  });
+  const packs = useSearchBlockPacksQuery({
+    input: { ...input, sortBy: SearchBlockPackSortBy.LastUpdate },
+  });
+  const stations = useSearchStationsQuery({
+    input: { ...input, sortBy: SearchStationSortBy.LastUpdate },
+  });
+  const routines = useSearchRoutinesQuery({
+    input: {
+      ...input,
+      stationIds: [],
+      tagIds: [],
+      sortBy: SearchRoutineSortBy.LastUpdate,
     },
-    { fetchPolicy: "network-only" }
-  );
+  });
   const searches = [roots, subs, materials, packs, stations, routines];
   const deleted = {
     isPending: searches.some(search => search.loading),
@@ -203,9 +195,11 @@ export default function TrashPage() {
     ]),
   };
 
-  const actions = useTrashActions(async expansion => {
+  const actions = useTrashActions(expansion => {
     shelf.refresh(expansion);
-    await Promise.all(searches.map(search => search.refetch()));
+    void Promise.all(searches.map(search => search.refetch())).catch(() =>
+      toast.error(t("workspace.trash.refreshFailed"))
+    );
   });
 
   const [deleteTargets, setDeleteTargets] = useState<TrashEntry[]>([]);

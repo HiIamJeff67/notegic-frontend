@@ -55,7 +55,15 @@ pub fn run() {
             }
             let directory = app.path().app_data_dir().expect("app data directory");
             std::fs::create_dir_all(&directory).expect("app data directory");
+            #[cfg(feature = "local-fake-account-e2e")]
+            let database_path = std::env::var("NOTEGIC_E2E_DATABASE_PATH")
+                .map(std::path::PathBuf::from)
+                .unwrap_or_else(|_| directory.join("notegic.sqlite"));
+            #[cfg(not(feature = "local-fake-account-e2e"))]
             let database_path = directory.join("notegic.sqlite");
+            if let Some(parent) = database_path.parent() {
+                std::fs::create_dir_all(parent).expect("database directory");
+            }
             app.manage(Sidecar::start(
                 database_path.to_str().expect("database path"),
             ));

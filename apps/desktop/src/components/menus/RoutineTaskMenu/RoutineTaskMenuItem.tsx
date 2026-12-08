@@ -1,7 +1,5 @@
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useHardDeleteMyRoutineTaskById } from "@/api/hooks/routineTask.hook";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useModal } from "@/hooks/useModal";
+import { useHardDeleteMyRoutineTaskById } from "@packages/api/hooks/routineTask.hook";
+import { defaultClient } from "@packages/api/local/client";
 import RoutineTaskStatusDot from "@packages/components/commons/RoutineTaskStatusDot/RoutineTaskStatusDot";
 import {
   ContextMenu,
@@ -16,11 +14,14 @@ import {
   SidebarMenuSubButton,
   SidebarMenuSubItem,
 } from "@packages/components/shadcn/sidebar";
+import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
-import toast from "@packages/components/toast/toast";
-import { Copy, HistoryIcon, SquarePen, Trash2 } from "lucide-react";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import { Copy, HistoryIcon, SquarePen, Trash2 } from "lucide-react";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useModal } from "@/hooks/useModal";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
 
 const RoutineTaskMenuItem = ({
   routineTask,
@@ -30,7 +31,11 @@ const RoutineTaskMenuItem = ({
   const { t } = useTranslation();
   const modal = useModal();
   const stationRoutine = useStationRoutine();
-  const deleteRoutineTask = useHardDeleteMyRoutineTaskById();
+  const desktopSession = useDesktopSession();
+  const deleteRoutineTask = useHardDeleteMyRoutineTaskById(
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? ""
+  );
   const executionStatus = routineTask.executionStatus;
 
   return (
@@ -96,7 +101,6 @@ const RoutineTaskMenuItem = ({
               onSelect={() => {
                 void deleteRoutineTask
                   .mutateAsync({
-                    header: getClientRequestHeaders(navigator.userAgent),
                     body: { routineTaskId: routineTask.id },
                   })
                   .then(async response => {

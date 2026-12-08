@@ -42,6 +42,91 @@ import {
 } from "@/api/functions/routineTaskRecord.function";
 import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
 
+export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
+  hookRequest?: GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
+  options?: Partial<
+    UseQueryOptions<GetMyRoutineTaskRecordsByRoutineTaskIdResponse, Error>
+  >
+) => {
+  const queryClient = getQueryClient();
+
+  const perform = async (
+    request?: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
+  ): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
+    if (!request) {
+      throw new NotegicValidationError(
+        ValidationClientException.ReceivedUndefinedRequest()
+      );
+    }
+
+    try {
+      if (isRemoteUnavailable()) {
+        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+      }
+
+      const response = await queryFnGetMyRoutineTaskRecordsByRoutineTaskId(
+        request,
+        GetMyRoutineTaskRecordsByRoutineTaskId
+      );
+
+      return response;
+    } catch (error) {
+      if (
+        error instanceof NotegicAPIError ||
+        error instanceof NotegicFetchError
+      ) {
+        return (
+          NetworkExceptions.isMissingNetworkError(error)
+            ? {
+                success: true,
+                data: [],
+                exception: null,
+                embedded: { publicId: "" },
+              }
+            : {
+                success: false,
+                data: [],
+                exception: error.unWrap,
+                embedded: { publicId: "" },
+              }
+        ) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
+      }
+
+      throw error;
+    }
+  };
+
+  const query = useQuery<GetMyRoutineTaskRecordsByRoutineTaskIdResponse, Error>(
+    {
+      queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
+        hookRequest?.param.routineTaskId as UUID | undefined,
+        hookRequest?.param.limit
+      ),
+      queryFn: async () => perform(hookRequest),
+      staleTime: UseQueryDefaultOptions.staleTime,
+      refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+      refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
+      ...options,
+      enabled: hookRequest ? (options?.enabled ?? true) : false,
+    }
+  );
+
+  const fetch = async (
+    callbackRequest: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
+  ): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> =>
+    queryClient.fetchQuery({
+      queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
+        callbackRequest.param.routineTaskId as UUID,
+        callbackRequest.param.limit
+      ),
+      queryFn: async () => perform(callbackRequest),
+      staleTime: UseQueryDefaultOptions.staleTime,
+      ...options,
+    });
+
+  return { ...query, fetch };
+};
+
 export const useVisualizeMyRoutineTaskRecordStatusCount = (
   request?: VisualizeMyRoutineTaskRecordStatusCountRequest,
   options?: Partial<
@@ -161,88 +246,3 @@ export const useVisualizeMyRoutineTaskRecordActualEndedAtCount = (
       ),
     options
   );
-
-export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
-  hookRequest?: GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
-  options?: Partial<
-    UseQueryOptions<GetMyRoutineTaskRecordsByRoutineTaskIdResponse, Error>
-  >
-) => {
-  const queryClient = getQueryClient();
-
-  const perform = async (
-    request?: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
-  ): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
-    if (!request) {
-      throw new NotegicValidationError(
-        ValidationClientException.ReceivedUndefinedRequest()
-      );
-    }
-
-    try {
-      if (isRemoteUnavailable()) {
-        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-      }
-
-      const response = await queryFnGetMyRoutineTaskRecordsByRoutineTaskId(
-        request,
-        GetMyRoutineTaskRecordsByRoutineTaskId
-      );
-
-      return response;
-    } catch (error) {
-      if (
-        error instanceof NotegicAPIError ||
-        error instanceof NotegicFetchError
-      ) {
-        return (
-          NetworkExceptions.isMissingNetworkError(error)
-            ? {
-                success: true,
-                data: [],
-                exception: null,
-                embedded: { publicId: "" },
-              }
-            : {
-                success: false,
-                data: [],
-                exception: error.unWrap,
-                embedded: { publicId: "" },
-              }
-        ) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
-      }
-
-      throw error;
-    }
-  };
-
-  const query = useQuery<GetMyRoutineTaskRecordsByRoutineTaskIdResponse, Error>(
-    {
-      queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
-        hookRequest?.param.routineTaskId as UUID | undefined,
-        hookRequest?.param.limit
-      ),
-      queryFn: async () => perform(hookRequest),
-      staleTime: UseQueryDefaultOptions.staleTime,
-      refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-      refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-      ...options,
-      enabled: hookRequest ? (options?.enabled ?? true) : false,
-    }
-  );
-
-  const fetch = async (
-    callbackRequest: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
-  ): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> =>
-    queryClient.fetchQuery({
-      queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
-        callbackRequest.param.routineTaskId as UUID,
-        callbackRequest.param.limit
-      ),
-      queryFn: async () => perform(callbackRequest),
-      staleTime: UseQueryDefaultOptions.staleTime,
-      ...options,
-    });
-
-  return { ...query, fetch };
-};

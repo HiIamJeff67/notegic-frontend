@@ -6,7 +6,7 @@ import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 import { pageTitle } from "@/seo/pageTitle";
 
-const RoutinesOverviewPage = () => {
+const RoutineOverviewerPage = () => {
   usePageTitle(pageTitle("Routines Overview"));
 
   const { initializeStationRoutineData } = useStationRoutine();
@@ -27,4 +27,4 @@ const RoutinesOverviewPage = () => {
   );
 };
 
-export default RoutinesOverviewPage;
+export default RoutineOverviewerPage;

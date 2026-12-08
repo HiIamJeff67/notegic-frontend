@@ -1,4 +1,8 @@
+import { useGetMyRoutineTagById } from "@packages/api/hooks/routineTag.hook";
 import type { SupportedIcon } from "@packages/api/interfaces/enums";
+import { defaultClient } from "@packages/api/local/client";
+import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
+import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 import { Button } from "@packages/components/shadcn/button";
 import { Input } from "@packages/components/shadcn/input";
 import { Label } from "@packages/components/shadcn/label";
@@ -11,18 +15,15 @@ import {
   SheetTitle,
 } from "@packages/components/shadcn/sheet";
 import { Spinner } from "@packages/components/shadcn/spinner";
-import { tError } from "@packages/i18n/error";
 import toast from "@packages/components/toast/toast";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useGetMyRoutineTagById } from "@/api/hooks/routineTag.hook";
 import ColorSelector from "@/components/commons/ColorSelector/ColorSelector";
-import SupportedIconTable from "@packages/components/commons/SupportedIconTable/SupportedIconTable";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
-import { useTranslation } from "@packages/hooks/useTranslation";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
-import InspectorLoadingCover from "@packages/components/inspectors/InspectorLoadingCover";
 
 interface RoutineTagInspectorProps {
   routineTagId: UUID;
@@ -37,7 +38,12 @@ const RoutineTagInspector = ({
 }: RoutineTagInspectorProps) => {
   const { t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
-  const getRoutineTagQuerier = useGetMyRoutineTagById();
+  const desktopSession = useDesktopSession();
+  const routineTagQuery = useGetMyRoutineTagById(
+    desktopSession.client ?? defaultClient,
+    desktopSession.account?.publicId ?? "",
+    isOpen ? { param: { routineTagId } } : undefined
+  );
 
   const [isLoadingRoutineTagDetail, setIsLoadingRoutineTagDetail] =
     useState(false);
@@ -54,55 +60,43 @@ const RoutineTagInspector = ({
   useEffect(() => {
     if (!isOpen) return;
 
-    let cancelled = false;
     setValues({
       name: "",
       color: "#64748b",
       icon: null,
     });
 
-    setIsLoadingRoutineTagDetail(true);
+    setIsLoadingRoutineTagDetail(routineTagQuery.isLoading);
+    const tag = routineTagQuery.data?.success
+      ? routineTagQuery.data.data
+      : null;
+    if (!tag) return;
 
-    getRoutineTagQuerier
-      .fetch({
-        header: getClientRequestHeaders(navigator.userAgent),
-        param: {
-          routineTagId,
-        },
-      })
-      .then(response => {
-        if (cancelled || response.success === false || !response.data) return;
-
-        const routineTagNode: RoutineTagNode = {
-          id: response.data.id as UUID,
-          name: response.data.name,
-          color: response.data.color,
-          icon: response.data.icon,
-          updatedAt: response.data.updatedAt,
-          createdAt: response.data.createdAt,
-          routines: [],
-          routineCount: 0,
-          isOpen: false,
-          isExpanded: true,
-        };
-        stationRoutineManager.upsertRoutineTagNode(routineTagNode);
-        setValues({
-          name: response.data.name,
-          color: response.data.color,
-          icon: response.data.icon,
-        });
-      })
-      .catch(error => {
-        if (!cancelled) toast.error(tError(error, t));
-      })
-      .finally(() => {
-        if (!cancelled) setIsLoadingRoutineTagDetail(false);
-      });
-
-    return () => {
-      cancelled = true;
+    const routineTagNode: RoutineTagNode = {
+      id: tag.id as UUID,
+      name: tag.name,
+      color: tag.color,
+      icon: tag.icon,
+      updatedAt: tag.updatedAt,
+      createdAt: tag.createdAt,
+      routines: [],
+      routineCount: 0,
+      isOpen: false,
+      isExpanded: true,
     };
-  }, [isOpen, routineTagId]);
+    stationRoutineManager.upsertRoutineTagNode(routineTagNode);
+    setValues({ name: tag.name, color: tag.color, icon: tag.icon });
+  }, [
+    isOpen,
+    routineTagId,
+    routineTagQuery.data,
+    routineTagQuery.isLoading,
+    stationRoutineManager.upsertRoutineTagNode,
+  ]);
+
+  useEffect(() => {
+    if (routineTagQuery.error) toast.error(tError(routineTagQuery.error, t));
+  }, [routineTagQuery.error, t]);
 
   const updateRoutineTag = async () => {
     const name = values.name.trim();

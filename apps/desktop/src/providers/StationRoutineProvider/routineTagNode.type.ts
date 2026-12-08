@@ -1,6 +1,6 @@
 import { SupportedIcon } from "@packages/api/interfaces/enums";
-import type { UUID } from "crypto";
 import type { RoutineNode } from "@packages/types/routineNode.type";
+import type { UUID } from "crypto";
 
 export interface RoutineTagNode {
   id: UUID;

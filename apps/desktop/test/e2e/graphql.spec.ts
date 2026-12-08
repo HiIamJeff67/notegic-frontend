@@ -4,8 +4,8 @@ import { createServer as createHTTPServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { searchPage } from "@lib/search/searchPage";
 import { expect, test } from "@playwright/test";
-import { searchPage } from "@packages/lib/search/searchPage";
 import { createServer, type ViteDevServer } from "vite";
 
 const root = path.resolve(
@@ -22,16 +22,16 @@ const ids = [
 const at = new Date("2026-01-01T00:00:00Z");
 const fixture = `
 import React,{useState} from 'react';import {createRoot} from 'react-dom/client';
-import {GraphQLProvider} from '@/providers/GraphQLProvider';
-import {useSearchShelvesQuery,useSearchRootShelvesLazyQuery} from '@packages/api/hooks/graphql/useSearchShelves';
-import {client} from '@packages/api/local/client';import {sidecarDriver} from '@/api/local/driver';import {sidecarSession} from '@/invocations/sidecar.invocation';
-import {User,RootShelf,UsersToShelves} from '@packages/api/local/schemas';import {eq} from 'drizzle-orm';import {setAccessToken} from '@/api/tokens/accessToken';
+import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {useSearchShelvesQuery,useSearchRootShelvesLazyQuery} from '@api/hooks/graphql/useSearchShelves';
+import {client} from '@api/local/client';import {sidecarDriver} from '/src/api/local/driver';import {sidecarSession} from '/src/invocations/sidecar.invocation';
+import {User,RootShelf,UsersToShelves} from '@api/local/schemas';import {eq} from 'drizzle-orm';import {setAccessToken} from '/src/api/tokens/accessToken';
 setAccessToken('graphql-fixture');
 const db=client(sidecarDriver(await sidecarSession()));
 if(new URLSearchParams(location.search).has('fresh')){await db.delete(UsersToShelves).run();await db.delete(RootShelf).run();await db.delete(User).run();history.replaceState(null,'','/__graphql');}
 const at=new Date('2026-01-01T00:00:00Z');
 await db.insert(User).values([{publicId:'${owner}',name:'owner',displayName:'Owner',email:'owner@example.invalid',isLoggedIn:true,updatedAt:at,createdAt:at},{publicId:'${other}',name:'other',displayName:'Other',email:'other@example.invalid',isLoggedIn:false,updatedAt:at,createdAt:at}]).onConflictDoNothing().run();
-for(const [id,name,actor] of [['${ids[0]}','Local A','${owner}'],['${ids[1]}','Local B','${owner}'],['${other}','Foreign root','${other}']]){
+for(const [id,name,actor] of [['${ids[0]}','Remote A','${owner}'],['${other}','Foreign root','${other}']]){
  await db.insert(RootShelf).values({id,name,deletedAt:at,lastAnalyzedAt:at,createdAt:at,updatedAt:at}).onConflictDoNothing().run();
  await db.insert(UsersToShelves).values({userPublicId:actor,rootShelfId:id,permission:'Owner'}).onConflictDoNothing().run();
 }
@@ -41,10 +41,10 @@ function Probe(){
  const result=useSearchShelvesQuery({input:{query,isDeletedAt:true,first:1,sortBy:'NAME',sortOrder:'ASC'}},{fetchPolicy:'network-only'});
  const [search,lazy]=useSearchRootShelvesLazyQuery({fetchPolicy:'network-only'});
  window.state=()=>({loading:result.loading,error:!!result.error,names:result.data?.searchRootShelves.searchEdges.map(e=>e.node.name) ?? [],total:result.data?.searchRootShelves.totalCount});
- window.more=()=>result.fetchMore({variables:{input:{after:result.data.searchRootShelves.searchPageInfo.endEncodedSearchCursor}}});
+ window.more=()=>result.fetchMore({variables:{input:{query,isDeletedAt:true,first:1,sortBy:'NAME',sortOrder:'ASC',after:result.data.searchRootShelves.searchPageInfo.endEncodedSearchCursor}}});
  window.refetch=()=>result.refetch();
  window.lazyState=()=>({error:!!lazy.error,names:lazy.data?.searchRootShelves.searchEdges.map(e=>e.node.name)??[]});
- window.search=async query=>(await search({variables:{input:{query,isDeletedAt:true,first:10,sortBy:'NAME',sortOrder:'ASC'}}})).data.searchRootShelves.searchEdges.map(e=>e.node.name);
+ window.search=async query=>{try{return {names:(await search({variables:{input:{query,isDeletedAt:true,first:10,sortBy:'NAME',sortOrder:'ASC'}}})).data.searchRootShelves.searchEdges.map(e=>e.node.name),error:false}}catch{return {names:[],error:true}}};
  return React.createElement(React.Fragment,null,React.createElement('output',null,JSON.stringify(window.state())),React.createElement('output',null,lazy.error?'lazy error':''));
 }
 function Fixture(){const [actor,setActor]=useState('${owner}');window.switchOwner=async()=>{await db.update(User).set({isLoggedIn:false}).where(eq(User.publicId,'${owner}')).run();await db.update(User).set({isLoggedIn:true}).where(eq(User.publicId,'${other}')).run();setActor('${other}')};return React.createElement(GraphQLProvider,{key:actor,client:db,ownerPublicId:actor},React.createElement(Probe));}
@@ -270,10 +270,10 @@ test("Apollo pages append, synchronize SQLite and survive a fresh offline sessio
       names: ["Remote A"],
       total: 1,
     });
-  expect(await page.evaluate("window.search('Remote')")).toEqual([
-    "Remote A",
-    "Remote B",
-  ]);
+  expect(await page.evaluate("window.search('Remote')")).toEqual({
+    names: ["Remote A", "Remote B"],
+    error: false,
+  });
   await expect
     .poll(() => page.evaluate("window.lazyState()"))
     .toEqual({ error: false, names: ["Remote A", "Remote B"] });
@@ -281,14 +281,14 @@ test("Apollo pages append, synchronize SQLite and survive a fresh offline sessio
   await expect.poll(() => page.evaluate("window.state().error")).toBe(false);
 });
 
-test("authorization rejection never returns the existing SQLite fallback", async ({
+test("authorization rejection surfaces alongside account scoped SQLite data", async ({
   page,
 }) => {
   mode = "forbidden";
   await page.goto(`${origin}/__graphql?fresh=1`, { waitUntil: "commit" });
   await expect
     .poll(() => page.evaluate("window.state?.()"))
-    .toMatchObject({ loading: false, error: true, names: [] });
+    .toMatchObject({ loading: false, error: true, names: ["Remote A"] });
   expect(calls).toBeGreaterThan(0);
 });
 
@@ -299,7 +299,7 @@ test("account changes isolate both Apollo and SQLite search results", async ({
   await page.goto(`${origin}/__graphql?fresh=1`, { waitUntil: "commit" });
   await expect
     .poll(() => page.evaluate("window.state?.()"))
-    .toMatchObject({ error: false, names: ["Local A"] });
+    .toMatchObject({ error: false, names: ["Remote A"] });
   await page.evaluate("window.switchOwner()");
   await expect
     .poll(() => page.evaluate("window.state?.()"))
@@ -309,5 +309,8 @@ test("account changes isolate both Apollo and SQLite search results", async ({
       names: ["Foreign root"],
       total: 1,
     });
-  expect(await page.evaluate("window.search('Local')")).toEqual([]);
+  expect(await page.evaluate("window.search('Local')")).toEqual({
+    names: [],
+    error: true,
+  });
 });

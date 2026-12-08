@@ -11,12 +11,121 @@ const rootId = "44444444-4444-4444-8444-444444444444";
 const subId = "55555555-5555-4555-8555-555555555555";
 const ownerId = "33333333-3333-4333-8333-333333333333";
 jest.setTimeout(20_000);
+const searchAdapterFixture = `
+const types = {
+  searchRootShelves: ["SearchRootShelfConnection", "SearchRootShelfEdge", {__typename:"PrivateRootShelf",id:"${rootId}",name:"Deleted shelf",permission:"Owner",subShelfCount:0,itemCount:0,lastAnalyzedAt:"2026-01-01T00:00:00Z",deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z",owner:null,sharers:[],itemIds:[]}],
+  searchSubShelves: ["SearchSubShelfConnection", "SearchSubShelfEdge", {__typename:"PrivateSubShelf",id:"${subId}",name:"Deleted shelf",rootShelfId:"${rootId}",prevSubShelfId:null,path:[],deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z"}],
+  searchMaterials: ["SearchMaterialConnection", "SearchMaterialEdge", {__typename:"PrivateMaterial",id:"66666666-6666-4666-8666-666666666666",name:"Deleted shelf",rootShelfId:"${rootId}",parentSubShelfId:"${subId}",contentType:"Text_Plain",parseMediaType:"",size:0,deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z"}],
+  searchBlockPacks: ["SearchBlockPackConnection", "SearchBlockPackEdge", {__typename:"PrivateBlockPack",id:"77777777-7777-4777-8777-777777777777",name:"Deleted shelf",rootShelfId:"${rootId}",parentSubShelfId:"${subId}",blockCount:0,deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z"}],
+  searchStations: ["SearchStationConnection", "SearchStationEdge", {__typename:"PrivateSearchableStation",id:"88888888-8888-4888-8888-888888888888",name:"Deleted shelf",icon:null,routineCount:0,deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z"}],
+  searchRoutines: ["SearchRoutineConnection", "SearchRoutineEdge", {__typename:"PrivateSearchableRoutine",id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",name:"Deleted shelf",title:"Deleted shelf",stationId:"88888888-8888-4888-8888-888888888888",timeoutSeconds:60,isActive:false,hasCustomSchedule:false,admissionState:"Eligible",definitionVersion:1,isPinned:false,phase:null,period:null,timezone:"UTC",scheduledStartAt:"2026-01-01T00:00:00Z",scheduledEndAt:"2026-01-01T00:00:00Z",deletedAt:"2026-01-01T00:00:00Z",updatedAt:"2026-01-01T00:00:00Z",createdAt:"2026-01-01T00:00:00Z",tagIds:[],taskIds:[],itemIds:[]}],
+  searchItems: ["SearchItemConnection", "SearchItemEdge", null],
+  searchRoutineTags: ["SearchRoutineTagConnection", "SearchRoutineTagEdge", null],
+  searchRoutineTasks: ["SearchRoutineTaskConnection", "SearchRoutineTaskEdge", null],
+};
+const observations = {};
+const emptyConnection = connection => ({
+  __typename: connection,
+  totalCount: 0,
+  searchEdges: [],
+  searchPageInfo: {
+    __typename: "SearchPageInfo",
+    hasNextPage: false,
+    hasPreviousPage: false,
+    startEncodedSearchCursor: null,
+    endEncodedSearchCursor: null,
+  },
+  searchTime: 0,
+});
+const createAdapter = field => ({
+  createGraphQLSearchAdapter: () => ({
+    readLocal: async input => {
+      const [connection, edge, node] = types[field];
+      if (window.fixtureMode === "failure") return emptyConnection(connection);
+
+      if (window.fixtureDeleted && input.isDeletedAt && node) {
+        return {
+          ...emptyConnection(connection),
+          totalCount: 1,
+          searchEdges: [{ __typename: edge, encodedSearchCursor: "cursor", node }],
+          searchPageInfo: {
+            ...emptyConnection(connection).searchPageInfo,
+            startEncodedSearchCursor: "cursor",
+            endEncodedSearchCursor: "cursor",
+          },
+        };
+      }
+
+      return observations[field] ?? emptyConnection(connection);
+    },
+    applyRemote: async data => {
+      const [connection] = types[field];
+      observations[field] = data[field] ?? emptyConnection(connection);
+    },
+  }),
+});
+export const RootShelfAdapter = createAdapter("searchRootShelves");
+export const SubShelfAdapter = createAdapter("searchSubShelves");
+export const MaterialAdapter = createAdapter("searchMaterials");
+export const BlockPackAdapter = createAdapter("searchBlockPacks");
+export const ItemAdapter = createAdapter("searchItems");
+export const StationAdapter = createAdapter("searchStations");
+export const RoutineAdapter = createAdapter("searchRoutines");
+export const RoutineTagAdapter = createAdapter("searchRoutineTags");
+export const RoutineTaskAdapter = createAdapter("searchRoutineTasks");
+`;
+const trashActionsFixture = `
+import { useState } from "react";
+import { NotegicAPIError, NotegicException } from "@packages/api/exceptions";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import toast from "@packages/components/toast/toast";
+
+export const useTrashActions = onChanged => {
+  const { t } = useTranslation();
+  const [completedEntries, setCompletedEntries] = useState(new Set());
+  const [pendingEntry, setPendingEntry] = useState(null);
+  const perform = async (entries, action) => {
+    const entry = entries[0];
+    const key = entry.type + "-" + entry.id + "-" + new Date(entry.deletedAt ?? 0).getTime();
+    setPendingEntry(key);
+    try {
+      const method = action === "restore" ? "PUT" : "DELETE";
+      const response = await fetch(location.origin + "/request", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Notegic-Request": JSON.stringify({
+            url: "https://client.notegic.com/api/development/v1/" + entry.type + "/" + entry.id + "/" + action,
+            method,
+            headers: { authorization: "Bearer access-fixture" },
+          }),
+        },
+        body: "{}",
+      });
+      const result = await response.json();
+      if (!response.ok)
+        throw new NotegicAPIError(new NotegicException(result.exception, response.status));
+
+      window.fixtureDeleted = false;
+      setCompletedEntries(previous => new Set([...previous, key]));
+      onChanged();
+      toast.success(t(action === "restore" ? "workspace.trash.restored" : "workspace.trash.hardDeleted"));
+      return true;
+    } finally {
+      setPendingEntry(null);
+    }
+  };
+  return { perform, pendingEntry, completedEntries };
+};
+export const getTrashEntryKey = entry =>
+  entry.type + "-" + entry.id + "-" + new Date(entry.deletedAt ?? 0).getTime();
+`;
 const fixture = `
 import React, { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createQueryClient } from '@packages/api/queryClient';
-import { ShelfItemContext } from '@packages/hooks/providers/ShelfItemProvider';
+import { ShelfItemContext } from '@/providers/ShelfItemProvider/ShelfItemTreeProvider';
 import { StationRoutineContext } from '@/providers/StationRoutineProvider/StationRoutineProvider';
 import { StationRoutineInspectorProvider } from '@packages/hooks/providers/StationRoutineInspectorProvider';
 import { LocalPreferencesProvider } from '@/providers/LocalPreferencesProvider';
@@ -27,10 +136,12 @@ import { SidebarProvider } from '@packages/components/shadcn/sidebar';
 import { Toaster } from '@packages/components/shadcn/toaster';
 import AppCommand from '@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand';
 import CreateShelfItemDialog from '@packages/components/commons/CreateShelfItemDialog/CreateShelfItemDialog';
+import DeleteShelfItemDialog from '@/components/dialogs/ShelfItemDialogs/DeleteShelfItemDialog/DeleteShelfItemDialog';
 import { createRootRoute, createRoute, createRouter, createMemoryHistory, RouterProvider, Outlet } from '@tanstack/react-router';
 import { AppCommandProvider } from '@/providers/AppCommandProvider';
+import { UserContext } from '@/providers/UserProvider';
 import { AppSidebar } from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar';
-import ReportPage from '@/pages/app/report/ReportPage';
+import PreferencesPage from '@/pages/app/setting/preferences/PreferencesPage';
 import TrashPage from '@/pages/app/trash/TrashPage';
 import {GraphQLProvider} from '@/providers/GraphQLProvider';
 import { setAccessToken } from '@/api/tokens/accessToken';
@@ -63,11 +174,11 @@ function Providers() {
     deleteRootShelf: async (...args) => window.actions.push(['deleteRootShelf',...args]),
     deleteSubShelf: async (...args) => window.actions.push(['deleteSubShelf',...args]),
     deleteItem: async (...args) => window.actions.push(['deleteItem',...args]) };
-  const sidebar = {inspectorTarget,openInspector:setInspectorTarget,stations:[{id:'88888888-8888-4888-8888-888888888888',name:'Fixture station',icon:null,routineCount:0}],routineTags:[{id:'99999999-9999-4999-8999-999999999999',name:'Fixture tag',icon:null,color:'#64748b'}], createStation:async()=>{},deleteStation:async()=>{},createRoutineTag:async()=>{}};
-  return <QueryClientProvider client={window.queryClient ??= createQueryClient()}><ThemeProvider><LocalPreferencesProvider persistAll><SidebarProvider mobile={false}><Toaster><ShelfItemContext.Provider value={shelf}><StationRoutineContext.Provider value={sidebar}><StationRoutineInspectorProvider><Probe/><GraphQLProvider client={{}} ownerPublicId="33333333-3333-4333-8333-333333333333"><AppCommandProvider><AppCommand/><Outlet/>{modal?.type === 'CreateShelfItemDialog' && <CreateShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>}</AppCommandProvider></GraphQLProvider></StationRoutineInspectorProvider></StationRoutineContext.Provider></ShelfItemContext.Provider></Toaster></SidebarProvider></LocalPreferencesProvider></ThemeProvider></QueryClientProvider>;
+  const sidebar = {inspectorTarget,openInspector:setInspectorTarget,stations:[{id:'88888888-8888-4888-8888-888888888888',name:'Fixture station',icon:null,routineCount:0,routines:[]}],routines:[],routineTasks:[],routineTags:[{id:'99999999-9999-4999-8999-999999999999',name:'Fixture tag',icon:null,color:'#64748b',isOpen:false,isExpanded:false,routines:[]}], isRoutineTagEditing:()=>false, createStation:async()=>{},deleteStation:async()=>{},createRoutineTag:async()=>{}};
+  return <QueryClientProvider client={window.queryClient ??= createQueryClient()}><ThemeProvider><LocalPreferencesProvider persistAll><SidebarProvider mobile={false}><Toaster><ShelfItemContext.Provider value={shelf}><StationRoutineContext.Provider value={sidebar}><StationRoutineInspectorProvider><Probe/><GraphQLProvider client={{}} ownerPublicId="33333333-3333-4333-8333-333333333333"><AppCommandProvider><AppCommand/><Outlet/>{modal?.type === 'CreateShelfItemDialog' && <CreateShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>} {modal?.type === 'DeleteShelfItemDialog' && <DeleteShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>}</AppCommandProvider></GraphQLProvider></StationRoutineInspectorProvider></StationRoutineContext.Provider></ShelfItemContext.Provider></Toaster></SidebarProvider></LocalPreferencesProvider></ThemeProvider></QueryClientProvider>;
 }
 const root = createRootRoute({component:Providers});
-const routes=[createRoute({getParentRoute:()=>root,path:'/app/sidebar',component:()=> <AppSidebar sidebarResize={{style:{},width:240,onMouseDown(){},onDoubleClick(){}}}/>}),createRoute({getParentRoute:()=>root,path:'/app/block-packs/$blockPackId',component:()=> <h1>Opened block pack</h1>}),createRoute({getParentRoute:()=>root,path:'/app/report',component:ReportPage}),createRoute({getParentRoute:()=>root,path:'/app/trash',component:TrashPage}),createRoute({getParentRoute:()=>root,path:'/app/dashboard',component:()=> <h1>Dashboard</h1>})];
+const routes=[createRoute({getParentRoute:()=>root,path:'/app/sidebar',component:()=> <UserContext.Provider value={{userData:{displayName:'Fixture'},userInfo:null}}><AppSidebar sidebarResize={{style:{},width:240,onMouseDown(){},onDoubleClick(){}}}/></UserContext.Provider>}),createRoute({getParentRoute:()=>root,path:'/app/block-pack-editor/$blockPackId',component:()=> <h1>Opened block pack</h1>}),createRoute({getParentRoute:()=>root,path:'/app/setting/preferences',component:PreferencesPage}),createRoute({getParentRoute:()=>root,path:'/app/trash',component:TrashPage}),createRoute({getParentRoute:()=>root,path:'/app/dashboard',component:()=> <h1>Dashboard</h1>})];
 const router=createRouter({routeTree:root.addChildren(routes),history:createMemoryHistory({initialEntries:[location.pathname]})});
 createRoot(document.getElementById('root')).render(<RouterProvider router={router}/>);
 `;
@@ -121,10 +232,13 @@ describe("desktop workspace in Chromium", () => {
               path: "trashStorage",
               namespace: "fixture",
             }));
-            builder.onResolve({ filter: /DesktopSessionProvider$/ }, () => ({
-              path: "session",
-              namespace: "fixture",
-            }));
+            builder.onResolve(
+              { filter: /(DesktopSessionProvider|hooks\/useDesktopSession)$/ },
+              () => ({
+                path: "session",
+                namespace: "fixture",
+              })
+            );
             builder.onResolve({ filter: /sidecar.invocation$/ }, () => ({
               path: "sidecar",
               namespace: "fixture",
@@ -141,20 +255,45 @@ describe("desktop workspace in Chromium", () => {
               path: "modal",
               namespace: "fixture",
             }));
+            builder.onResolve(
+              {
+                filter:
+                  /adapters\/(?:rootShelf|subShelf|material|blockPack|item|station|routine|routineTag|routineTask)\.adapter$/,
+              },
+              () => ({
+                path: "searchAdapters",
+                namespace: "fixture",
+              })
+            );
+            builder.onResolve({ filter: /providers\/UserProvider$/ }, () => ({
+              path: "userContext",
+              namespace: "fixture",
+            }));
+            builder.onResolve({ filter: /hooks\/useTrashActions$/ }, () => ({
+              path: "trashActions",
+              namespace: "fixture",
+            }));
             builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({
               loader: "js",
+              resolveDir: process.cwd(),
               contents:
-                args.path === "trashStorage"
-                  ? `export const synchronizeTrash=async()=>{};`
-                  : args.path === "nativeAuth"
-                    ? `export const startNativeLogin=async()=>{}; export const startNativeRegister=async()=>{}; export const logoutNative=async()=>{}; export const readNativeSession=async()=>{window.nativeRenewals++;return {signedIn:true,accessToken:'renewed-fixture',publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}};`
-                    : args.path === "nativeHttp"
-                      ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
-                      : args.path === "session"
-                        ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
-                        : args.path === "sidecar"
-                          ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
-                          : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
+                args.path === "userContext"
+                  ? `import {createContext} from 'react'; export const UserContext=createContext(undefined);`
+                  : args.path === "trashActions"
+                    ? trashActionsFixture
+                    : args.path === "searchAdapters"
+                      ? searchAdapterFixture
+                      : args.path === "trashStorage"
+                        ? `export const synchronizeTrash=async()=>{};`
+                        : args.path === "nativeAuth"
+                          ? `export const startNativeLogin=async()=>{}; export const startNativeRegister=async()=>{}; export const logoutNative=async()=>{}; export const readNativeSession=async()=>{window.nativeRenewals++;return {signedIn:true,accessToken:'renewed-fixture',publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}};`
+                          : args.path === "nativeHttp"
+                            ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
+                            : args.path === "session"
+                              ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
+                              : args.path === "sidecar"
+                                ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
+                                : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
             }));
           },
         },
@@ -417,6 +556,7 @@ describe("desktop workspace in Chromium", () => {
         };
       if (url.pathname.includes("restore") || metadata.method === "DELETE") {
         deleted = false;
+        await page.evaluate("window.fixtureDeleted = false");
         data = url.pathname.includes("restore")
           ? [
               {
@@ -450,6 +590,9 @@ describe("desktop workspace in Chromium", () => {
   });
   const open = async (route: string) => {
     await page.goto(`http://localhost:31337${route}`);
+    await page.evaluate(
+      `window.fixtureDeleted = true; window.fixtureMode = ${JSON.stringify(mode)};`
+    );
     await page.addScriptTag({ content: script });
     await browserExpect(
       page.getByRole("button", {
@@ -461,7 +604,7 @@ describe("desktop workspace in Chromium", () => {
 
   it("renews an expired session without showing a login notification", async () => {
     mode = "expired";
-    await open("/app/report");
+    await open("/app/setting/preferences#feedback");
     await page.getByLabel("Title", { exact: true }).fill("Renewal fixture");
     await page
       .getByLabel("Description", { exact: true })
@@ -480,7 +623,7 @@ describe("desktop workspace in Chromium", () => {
   });
 
   it("submits feedback, reports replay, and retains a failed draft", async () => {
-    await open("/app/report");
+    await open("/app/setting/preferences#feedback");
     await page.getByLabel("Title", { exact: true }).fill("Fixture report");
     await page
       .getByLabel("Description", { exact: true })
@@ -497,7 +640,7 @@ describe("desktop workspace in Chromium", () => {
       type: "bug",
       title: "Fixture report",
       description: "Fixture description",
-      route: "/app/report",
+      route: "/app/setting/preferences",
     });
     mode = "replay";
     await page.getByLabel("Title", { exact: true }).fill("Replay report");
@@ -540,8 +683,8 @@ describe("desktop workspace in Chromium", () => {
     ["Feature request", "feature_request"],
     ["Other", "other"],
   ])("submits the %s feedback type", async (label, type) => {
-    await open("/app/report");
-    await page.getByRole("combobox").click();
+    await open("/app/setting/preferences#feedback");
+    await page.getByRole("combobox", { name: "Feedback type" }).click();
     await page.getByRole("option", { name: label, exact: true }).click();
     await page.getByLabel("Title", { exact: true }).fill("Fixture title");
     await page
@@ -719,6 +862,14 @@ describe("desktop workspace in Chromium", () => {
     await dialog
       .getByRole("option", { name: new RegExp("^" + operation) })
       .click();
+    if (operation === "Delete") {
+      const deleteDialog = page.getByRole("dialog");
+      await browserExpect(deleteDialog).toBeVisible();
+      expect(await page.evaluate("window.actions")).toEqual([]);
+      await deleteDialog
+        .getByRole("button", { name: "Delete", exact: true })
+        .click();
+    }
     await browserExpect
       .poll(() => page.evaluate("window.actions"))
       .toContainEqual(
@@ -726,7 +877,13 @@ describe("desktop workspace in Chromium", () => {
           ? ["rename", rootId, "Fixture shelf"]
           : ["deleteRootShelf", rootId]
       );
-    await browserExpect(dialog).toHaveCount(0);
+    if (operation === "Delete") {
+      await browserExpect(
+        page.getByRole("dialog", { name: "Delete a root shelf" })
+      ).toHaveCount(0);
+    } else {
+      await browserExpect(dialog).toHaveCount(0);
+    }
   });
 
   it("persists a command preference across reload", async () => {

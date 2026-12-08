@@ -5,18 +5,6 @@ import {
   SearchRoutineSortBy,
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
-import { ItemType, RoutinePeriod } from "@packages/api/interfaces/enums";
-import type { UpdateMyRoutineByIdRequest } from "@packages/api/interfaces/routine.interface";
-import { CreateRoutineByStationIdRequestSchema } from "@packages/api/interfaces/routine.interface";
-import { parse } from "@packages/api/validation";
-import { LRUCache } from "@packages/lib/cache/LRUCache";
-import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
-import { MaxSearchLimit } from "@packages/lib/search/limits";
-import toast from "@packages/components/toast/toast";
-import type { UUID } from "crypto";
-import { type RefObject, useCallback, useEffect, useState } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { isVirtualMode } from "@/api/functions/helpers/availability";
 import { useSearchRoutinesLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutines";
 import {
   useCreateRoutineByStationId,
@@ -24,12 +12,24 @@ import {
   useLinkRoutineItemById,
   useLinkRoutineTagById,
   useUpdateMyRoutineById,
-} from "@/api/hooks/routine.hook";
+} from "@packages/api/hooks/routine.hook";
+import { ItemType, RoutinePeriod } from "@packages/api/interfaces/enums";
+import type { UpdateMyRoutineByIdRequest } from "@packages/api/interfaces/routine.interface";
+import { CreateRoutineByStationIdRequestSchema } from "@packages/api/interfaces/routine.interface";
+import type { Client } from "@packages/api/local/client";
+import { parse } from "@packages/api/validation";
+import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
 import type { RoutineNode } from "@packages/types/routineNode.type";
-import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import type { StationNode } from "@packages/types/stationNode.type";
+import type { UUID } from "crypto";
+import { type RefObject, useCallback, useEffect, useState } from "react";
+import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
+import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 
 interface UseRoutineLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -37,6 +37,8 @@ interface UseRoutineLogicProps {
   routineTagsRef: RefObject<LRUCache<UUID, RoutineTagNode>>;
   forceUpdate: () => void;
   getMyRoutineTasksByRoutineIds: (routineIds: UUID[]) => Promise<unknown>;
+  client: Client;
+  ownerPublicId: string;
 }
 
 export const useRoutineLogic = ({
@@ -45,13 +47,18 @@ export const useRoutineLogic = ({
   routineTagsRef,
   forceUpdate,
   getMyRoutineTasksByRoutineIds,
+  client,
+  ownerPublicId,
 }: UseRoutineLogicProps) => {
   const { t } = useTranslation();
-  const createRoutineMutator = useCreateRoutineByStationId();
-  const deleteRoutineMutator = useDeleteMyRoutineById();
-  const updateRoutineMutator = useUpdateMyRoutineById();
-  const linkRoutineTagMutator = useLinkRoutineTagById();
-  const linkRoutineItemMutator = useLinkRoutineItemById();
+  const createRoutineMutator = useCreateRoutineByStationId(
+    client,
+    ownerPublicId
+  );
+  const deleteRoutineMutator = useDeleteMyRoutineById(client, ownerPublicId);
+  const updateRoutineMutator = useUpdateMyRoutineById(client, ownerPublicId);
+  const linkRoutineTagMutator = useLinkRoutineTagById(client, ownerPublicId);
+  const linkRoutineItemMutator = useLinkRoutineItemById(client, ownerPublicId);
 
   const [selectedRoutineId, selectRoutine] = useState<UUID | null>(null);
   const [editingRoutineNode, setEditingRoutineNode] =
@@ -67,10 +74,7 @@ export const useRoutineLogic = ({
       variables: searchRoutinesVariables,
       fetchMore: fetchMoreRoutines,
     },
-  ] = useSearchRoutinesLazyQuery({
-    fetchPolicy: isVirtualMode() ? "cache-only" : "network-only",
-    nextFetchPolicy: isVirtualMode() ? "cache-only" : "network-only",
-  });
+  ] = useSearchRoutinesLazyQuery();
 
   const searchRoutines = useCallback(
     async (
@@ -455,8 +459,6 @@ export const useRoutineLogic = ({
         body,
       });
 
-      if (response.success === false) throw response.exception;
-
       const scheduledStartAt =
         values.scheduledStartAt ?? new Date(response.data.createdAt);
       const routineNode: RoutineNode = {
@@ -547,8 +549,6 @@ export const useRoutineLogic = ({
           routineId,
         },
       });
-
-      if (response.success === false) throw response.exception;
 
       let routineNode: RoutineNode | undefined;
 
@@ -661,9 +661,6 @@ export const useRoutineLogic = ({
           },
         });
 
-        if (response.success === false)
-          toast.info(t("workspace.fields.pendingSync"));
-
         for (const routineNode of routineNodes) {
           routineNode.updatedAt = response.data.updatedAt;
 
@@ -737,8 +734,6 @@ export const useRoutineLogic = ({
           },
         },
       });
-
-      if (response.success === false) throw response.exception;
     },
     [routineTagsRef, stationsRef, updateRoutine, updateRoutineMutator]
   );
@@ -881,8 +876,6 @@ export const useRoutineLogic = ({
           },
         });
 
-        if (response.success === false) throw response.exception;
-
         routineNode.updatedAt = response.data.updatedAt;
         forceUpdate();
 
@@ -948,8 +941,6 @@ export const useRoutineLogic = ({
             isUnlink,
           },
         });
-
-        if (response.success === false) throw response.exception;
 
         for (const routineNode of routineNodes) {
           routineNode.updatedAt = response.data.updatedAt;

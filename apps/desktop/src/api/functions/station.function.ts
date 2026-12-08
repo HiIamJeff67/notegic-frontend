@@ -35,115 +35,6 @@ import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 import { withoutPathParams } from "@/api/functions/helpers/body";
 
-export const VisualizeMyTotalCount = async (
-  request: VisualizeMyTotalCountRequest
-): Promise<VisualizeMyTotalCountResponse> => {
-  const path = APIURLPathDictionary.station.visualizeMyTotalCount;
-  const params = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(request.param) as [
-    string,
-    unknown,
-  ][]) {
-    if (value === undefined || value === null) continue;
-
-    if (Array.isArray(value)) {
-      for (const entry of value) {
-        params.append(
-          key,
-          entry instanceof Date ? entry.toISOString() : String(entry)
-        );
-      }
-
-      continue;
-    }
-
-    params.set(
-      key,
-      value instanceof Date ? value.toISOString() : String(value)
-    );
-  }
-
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    path +
-    "?" +
-    params.toString();
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent":
-        request.header?.userAgent ??
-        (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-        "unknown",
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as VisualizeMyTotalCountResponse;
-};
-
-export const TransferMyStationOwnership = async (
-  request: TransferMyStationOwnershipRequest
-): Promise<TransferMyStationOwnershipResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.transferOwnership(request.param.stationId as import("node:crypto").UUID)}`,
-    {
-      method: "POST",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      body: JSON.stringify(request.body ?? {}),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as TransferMyStationOwnershipResponse;
-};
-
-export const LeaveMyStation = async (
-  request: LeaveMyStationRequest
-): Promise<LeaveMyStationResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.leave(request.param.stationId as import("node:crypto").UUID)}`,
-    {
-      method: "DELETE",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      body: JSON.stringify(request.body ?? {}),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as LeaveMyStationResponse;
-};
-
 export const GetMyStationById = async (
   request: GetMyStationByIdRequest
 ): Promise<GetMyStationByIdResponse> => {
@@ -220,6 +111,61 @@ export const GetAllMyStations = async (
   return (await response.json()) as GetAllMyStationsResponse;
 };
 
+export const VisualizeMyTotalCount = async (
+  request: VisualizeMyTotalCountRequest
+): Promise<VisualizeMyTotalCountResponse> => {
+  const path = APIURLPathDictionary.station.visualizeMyTotalCount;
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(request.param) as [
+    string,
+    unknown,
+  ][]) {
+    if (value === undefined || value === null) continue;
+
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        params.append(
+          key,
+          entry instanceof Date ? entry.toISOString() : String(entry)
+        );
+      }
+
+      continue;
+    }
+
+    params.set(
+      key,
+      value instanceof Date ? value.toISOString() : String(value)
+    );
+  }
+
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    path +
+    "?" +
+    params.toString();
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent":
+        request.header?.userAgent ??
+        (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+        "unknown",
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as VisualizeMyTotalCountResponse;
+};
+
 export const CreateStation = async (
   request: CreateStationRequest
 ): Promise<CreateStationResponse> => {
@@ -274,6 +220,33 @@ export const CreateStations = async (
   });
 
   return (await response.json()) as CreateStationsResponse;
+};
+
+export const TransferMyStationOwnership = async (
+  request: TransferMyStationOwnershipRequest
+): Promise<TransferMyStationOwnershipResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.transferOwnership(request.param.stationId as import("node:crypto").UUID)}`,
+    {
+      method: "POST",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      body: JSON.stringify(request.body ?? {}),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as TransferMyStationOwnershipResponse;
 };
 
 export const UpdateMyStationById = async (
@@ -388,6 +361,33 @@ export const RestoreMyStationsByIds = async (
   });
 
   return (await response.json()) as RestoreMyStationsByIdsResponse;
+};
+
+export const LeaveMyStation = async (
+  request: LeaveMyStationRequest
+): Promise<LeaveMyStationResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.leave(request.param.stationId as import("node:crypto").UUID)}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      body: JSON.stringify(request.body ?? {}),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as LeaveMyStationResponse;
 };
 
 export const DeleteMyStationById = async (

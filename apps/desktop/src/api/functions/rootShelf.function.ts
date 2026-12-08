@@ -137,34 +137,6 @@ export const UpsertRootShelfPermission = async (
   return (await response.json()) as UpsertRootShelfPermissionResponse;
 };
 
-export const DeleteRootShelfPermissions = async (
-  request: DeleteRootShelfPermissionsRequest
-): Promise<DeleteRootShelfPermissionsResponse> => {
-  const userAgent =
-    request.header?.userAgent ??
-    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-    "unknown";
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteRootShelfPermissions(
-      request.param.rootShelfId as UUID
-    )}`,
-    {
-      method: "DELETE",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent": userAgent,
-      },
-      body: JSON.stringify(request.body),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as DeleteRootShelfPermissionsResponse;
-};
-
 export const TransferMyRootShelfOwnership = async (
   request: TransferMyRootShelfOwnershipRequest
 ): Promise<TransferMyRootShelfOwnershipResponse> => {
@@ -190,35 +162,6 @@ export const TransferMyRootShelfOwnership = async (
   );
 
   return (await response.json()) as TransferMyRootShelfOwnershipResponse;
-};
-
-export const LeaveMyRootShelf = async (
-  request: LeaveMyRootShelfRequest
-): Promise<LeaveMyRootShelfResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.leave(request.param.rootShelfId as UUID)}`,
-    {
-      method: "DELETE",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      ...(request.body !== undefined
-        ? { body: JSON.stringify(request.body) }
-        : {}),
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as LeaveMyRootShelfResponse;
 };
 
 export const UpdateMyRootShelfById = async (
@@ -323,6 +266,63 @@ export const RestoreMyRootShelvesByIds = async (
   );
 
   return (await response.json()) as RestoreMyRootShelvesByIdsResponse;
+};
+
+export const DeleteRootShelfPermissions = async (
+  request: DeleteRootShelfPermissionsRequest
+): Promise<DeleteRootShelfPermissionsResponse> => {
+  const userAgent =
+    request.header?.userAgent ??
+    (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+    "unknown";
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteRootShelfPermissions(
+      request.param.rootShelfId as UUID
+    )}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent": userAgent,
+      },
+      body: JSON.stringify(request.body),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as DeleteRootShelfPermissionsResponse;
+};
+
+export const LeaveMyRootShelf = async (
+  request: LeaveMyRootShelfRequest
+): Promise<LeaveMyRootShelfResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.leave(request.param.rootShelfId as UUID)}`,
+    {
+      method: "DELETE",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      ...(request.body !== undefined
+        ? { body: JSON.stringify(request.body) }
+        : {}),
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as LeaveMyRootShelfResponse;
 };
 
 export const DeleteMyRootShelfById = async (

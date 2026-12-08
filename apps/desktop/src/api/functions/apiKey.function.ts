@@ -10,6 +10,32 @@ import type {
 import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 
+export const ListMyAPIKeys = async (
+  request: ListMyAPIKeysRequest
+): Promise<ListMyAPIKeysResponse> => {
+  const response = await requestRemote(
+    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.list}`,
+    {
+      method: "GET",
+      headers: {
+        ...(getAccessToken()
+          ? { Authorization: `Bearer ${getAccessToken()}` }
+          : {}),
+        "Content-Type": "application/json",
+        "User-Agent":
+          request.header?.userAgent ??
+          (typeof navigator !== "undefined"
+            ? navigator.userAgent
+            : "unknown") ??
+          "unknown",
+      },
+      credentials: "omit",
+    }
+  );
+
+  return (await response.json()) as ListMyAPIKeysResponse;
+};
+
 export const CreateMyAPIKey = async (
   request: CreateMyAPIKeyRequest
 ): Promise<CreateMyAPIKeyResponse> => {
@@ -35,32 +61,6 @@ export const CreateMyAPIKey = async (
   );
 
   return (await response.json()) as CreateMyAPIKeyResponse;
-};
-
-export const ListMyAPIKeys = async (
-  request: ListMyAPIKeysRequest
-): Promise<ListMyAPIKeysResponse> => {
-  const response = await requestRemote(
-    `${APIURLPathDictionary.origin()}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.list}`,
-    {
-      method: "GET",
-      headers: {
-        ...(getAccessToken()
-          ? { Authorization: `Bearer ${getAccessToken()}` }
-          : {}),
-        "Content-Type": "application/json",
-        "User-Agent":
-          request.header?.userAgent ??
-          (typeof navigator !== "undefined"
-            ? navigator.userAgent
-            : "unknown") ??
-          "unknown",
-      },
-      credentials: "omit",
-    }
-  );
-
-  return (await response.json()) as ListMyAPIKeysResponse;
 };
 
 export const RevokeMyAPIKey = async (

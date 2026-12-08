@@ -4,7 +4,7 @@ import { getSQLiteDriver } from "@packages/api/local/driver";
 import * as schema from "@packages/api/local/schemas";
 import { initialize } from "@sidecar/db";
 import { eq } from "drizzle-orm";
-import { synchronizeTrash } from "@/api/local/trash";
+import { removeTrashRecords } from "@/api/local/trash";
 import type { TrashEntry } from "@/hooks/useTrashActions";
 
 const id = (n: number) =>
@@ -84,32 +84,8 @@ const tables = {
 
 test.each(
   entries
-)("confirmed $type restore clears only its tombstone", async entry => {
-  await synchronizeTrash(connection, owner, [entry], "restore");
-  const table = tables[entry.type];
-  expect(
-    db.select().from(table).where(eq(table.id, entry.id)).get()?.deletedAt
-  ).toBeNull();
-  for (const other of entries.filter(other => other.id !== entry.id)) {
-    const table = tables[other.type];
-    expect(
-      db.select().from(table).where(eq(table.id, other.id)).get()?.deletedAt
-    ).not.toBeNull();
-  }
-  expect(
-    Array.from(
-      db
-        .select()
-        .from(schema.BlockPackDocument)
-        .where(eq(schema.BlockPackDocument.blockPackId, pack))
-        .get()!.snapshot
-    )
-  ).toEqual([1, 2, 3]);
-});
-test.each(
-  entries
 )("confirmed $type permanent deletion removes descendants without FK leaks", async entry => {
-  await synchronizeTrash(connection, owner, [entry], "hardDelete");
+  await removeTrashRecords(connection, owner, [entry]);
   const table = tables[entry.type];
   expect(
     db.select().from(table).where(eq(table.id, entry.id)).get()
@@ -142,12 +118,7 @@ test.each(
     expect(db.select().from(schema.RoutineTask).all()).toEqual([]);
 });
 test("foreign entries are excluded and a changed session cannot modify cached rows", async () => {
-  await synchronizeTrash(
-    connection,
-    owner,
-    [{ ...entries[0], id: foreign }],
-    "hardDelete"
-  );
+  await removeTrashRecords(connection, owner, [{ ...entries[0], id: foreign }]);
   expect(
     db
       .select()
@@ -157,7 +128,7 @@ test("foreign entries are excluded and a changed session cannot modify cached ro
   ).toBeDefined();
   db.update(schema.User).set({ isLoggedIn: false }).run();
   await expect(
-    synchronizeTrash(connection, owner, entries, "hardDelete")
+    removeTrashRecords(connection, owner, entries)
   ).rejects.toMatchObject({ name: "AbortError" });
   expect(
     db
@@ -172,7 +143,7 @@ test("a storage failure rolls back every confirmed entry in the batch", async ()
     `CREATE TRIGGER fixture_failure BEFORE DELETE ON StationTable BEGIN SELECT RAISE(ABORT,'fixture'); END;`
   );
   await expect(
-    synchronizeTrash(connection, owner, [entries[0], entries[4]], "hardDelete")
+    removeTrashRecords(connection, owner, [entries[0], entries[4]])
   ).rejects.toThrow();
   expect(
     db

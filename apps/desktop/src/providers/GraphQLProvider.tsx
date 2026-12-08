@@ -1,10 +1,18 @@
 import { ApolloProvider } from "@apollo/client/react";
-import { createLocalSearchAdapters } from "@packages/api/hooks/graphql/adapters/localSearch.adapter";
-import { LocalSearchProvider } from "@packages/api/hooks/graphql/LocalSearchProvider";
+import { BlockPackAdapter } from "@packages/api/hooks/graphql/adapters/blockPack.adapter";
+import { ItemAdapter } from "@packages/api/hooks/graphql/adapters/item.adapter";
+import { MaterialAdapter } from "@packages/api/hooks/graphql/adapters/material.adapter";
+import { RootShelfAdapter } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
+import { RoutineAdapter } from "@packages/api/hooks/graphql/adapters/routine.adapter";
+import { RoutineTagAdapter } from "@packages/api/hooks/graphql/adapters/routineTag.adapter";
+import { RoutineTaskAdapter } from "@packages/api/hooks/graphql/adapters/routineTask.adapter";
+import { StationAdapter } from "@packages/api/hooks/graphql/adapters/station.adapter";
+import { SubShelfAdapter } from "@packages/api/hooks/graphql/adapters/subShelf.adapter";
+import type { LocalFirstSearchOptions } from "@packages/api/hooks/graphql/localFirstSearchLink";
 import type { Client } from "@packages/api/local/client";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useMemo, useRef } from "react";
 import { createApolloClient } from "@/api/apolloClient";
-import { createSearchSynchronizers } from "@/api/local/search";
+import { createSearchObservationWriters } from "@/api/local/search";
 
 export function GraphQLProvider({
   client,
@@ -17,25 +25,62 @@ export function GraphQLProvider({
   offline?: boolean;
   children: ReactNode;
 }) {
-  const apollo = useMemo(() => createApolloClient(), [ownerPublicId]);
+  const session = useRef({ ownerPublicId, offline });
+  session.current = { ownerPublicId, offline };
 
-  const value = useMemo(
-    () => ({
-      scope: ownerPublicId,
-      enabled: true,
-      virtual: offline,
-      adapters: createLocalSearchAdapters(
-        () => client,
-        ownerPublicId,
-        createSearchSynchronizers(client, ownerPublicId)
-      ),
-    }),
-    [client, ownerPublicId, offline]
-  );
+  const value = useMemo((): LocalFirstSearchOptions => {
+    const writers = createSearchObservationWriters(client, ownerPublicId);
 
-  return (
-    <ApolloProvider client={apollo}>
-      <LocalSearchProvider value={value}>{children}</LocalSearchProvider>
-    </ApolloProvider>
-  );
+    return {
+      offline: () => session.current.offline,
+      isScopeCurrent: () => session.current.ownerPublicId === ownerPublicId,
+      adapters: {
+        searchRootShelves: RootShelfAdapter.createGraphQLSearchAdapter(
+          input =>
+            RootShelfAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.rootShelves
+        ),
+        searchSubShelves: SubShelfAdapter.createGraphQLSearchAdapter(
+          input =>
+            SubShelfAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.subShelves
+        ),
+        searchMaterials: MaterialAdapter.createGraphQLSearchAdapter(
+          input =>
+            MaterialAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.materials
+        ),
+        searchBlockPacks: BlockPackAdapter.createGraphQLSearchAdapter(
+          input =>
+            BlockPackAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.blockPacks
+        ),
+        searchItems: ItemAdapter.createGraphQLSearchAdapter(
+          input => ItemAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.items
+        ),
+        searchStations: StationAdapter.createGraphQLSearchAdapter(
+          input => StationAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.stations
+        ),
+        searchRoutines: RoutineAdapter.createGraphQLSearchAdapter(
+          input => RoutineAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.routines
+        ),
+        searchRoutineTags: RoutineTagAdapter.createGraphQLSearchAdapter(
+          input =>
+            RoutineTagAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.routineTags
+        ),
+        searchRoutineTasks: RoutineTaskAdapter.createGraphQLSearchAdapter(
+          input =>
+            RoutineTaskAdapter.readLocalSearch(client, ownerPublicId, input),
+          writers.routineTasks
+        ),
+      },
+    };
+  }, [client, ownerPublicId]);
+  const apollo = useMemo(() => createApolloClient(value), [value]);
+
+  return <ApolloProvider client={apollo}>{children}</ApolloProvider>;
 }

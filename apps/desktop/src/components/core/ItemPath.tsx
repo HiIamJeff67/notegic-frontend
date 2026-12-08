@@ -1,13 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { and, eq, isNull } from "drizzle-orm";
-import type { UUID } from "crypto";
 import {
+  BlockPack,
+  Item,
+  Material,
   RootShelf,
   SubShelf,
-  Item,
-  BlockPack,
-  Material,
   UsersToShelves,
 } from "@packages/api/local/schemas";
 import Path from "@packages/components/paths/ItemPath/ItemPath";
@@ -15,7 +11,12 @@ import type {
   RootShelfNode,
   SubShelfNode,
 } from "@packages/lib/shelf/shelfNodes.type";
-import { useDesktopSession } from "@/providers/DesktopSessionProvider";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import type { UUID } from "crypto";
+import { and, eq, isNull } from "drizzle-orm";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useShelfItem } from "@/hooks/useShelfItem";
 export default function ItemPath({
   rootShelfId,
   parentSubShelfId,
@@ -31,6 +32,7 @@ export default function ItemPath({
 }) {
   const session = useDesktopSession();
   const navigate = useNavigate();
+  const shelfItem = useShelfItem();
   const query = useQuery({
     queryKey: [
       "desktop-item-path",
@@ -148,22 +150,25 @@ export default function ItemPath({
       summary={{ root: query.data.root }}
       onOpenBlockPack={node => {
         void navigate({
-          to: "/app/block-packs/$blockPackId",
+          to: "/app/block-pack-editor/$blockPackId",
           params: { blockPackId: node.id },
         });
       }}
       onOpenMaterial={node => {
         void navigate({
-          to: "/app/materials/$materialId",
+          to: "/app/material-viewer/$materialId",
           params: { materialId: node.id },
         });
       }}
       onOpenSubShelf={async (root, node) => {
-        await navigate({
-          to: "/app/shelves/$rootShelfId",
-          params: { rootShelfId: root.id },
-          hash: node.id,
-        });
+        const currentRoot = shelfItem.shelvesRef.current.find(
+          shelf => shelf.id === root.id
+        );
+
+        if (currentRoot && !currentRoot.open)
+          shelfItem.toggleRootShelf(currentRoot.id);
+
+        shelfItem.toggleSubShelf(root.id, node.id);
       }}
     />
   );

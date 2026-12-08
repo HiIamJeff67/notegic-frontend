@@ -7,8 +7,8 @@ import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 import { pageTitle } from "@/seo/pageTitle";
 
-const RoutinesPage = () => {
-  const stationId = useParams({ from: "/app/stations/$stationId" })
+const StationRoutinesPage = () => {
+  const stationId = useParams({ from: "/app/routines/$stationId" })
     .stationId as UUID;
   const { initializeStationRoutineData, stations } = useStationRoutine();
   const stationName = stations.find(station => station.id === stationId)?.name;
@@ -27,4 +27,4 @@ const RoutinesPage = () => {
   return <RoutineViewer stationId={stationId} />;
 };
 
-export default RoutinesPage;
+export default StationRoutinesPage;

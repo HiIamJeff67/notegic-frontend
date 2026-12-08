@@ -21,62 +21,6 @@ import { APIURLPathDictionary, CurrentAPIBaseURL } from "@packages/lib/url/api";
 import { getAccessToken } from "@/api/tokens/accessToken";
 import { withoutPathParams } from "@/api/functions/helpers/body";
 
-export const VisualizeMyRoutineTaskPurposeCount = async (
-  request: VisualizeMyRoutineTaskPurposeCountRequest
-): Promise<VisualizeMyRoutineTaskPurposeCountResponse> => {
-  const path =
-    APIURLPathDictionary.routineTask.visualizeMyRoutineTaskPurposeCount;
-  const params = new URLSearchParams();
-
-  for (const [key, value] of Object.entries(request.param) as [
-    string,
-    unknown,
-  ][]) {
-    if (value === undefined || value === null) continue;
-
-    if (Array.isArray(value)) {
-      for (const entry of value) {
-        params.append(
-          key,
-          entry instanceof Date ? entry.toISOString() : String(entry)
-        );
-      }
-
-      continue;
-    }
-
-    params.set(
-      key,
-      value instanceof Date ? value.toISOString() : String(value)
-    );
-  }
-
-  const url =
-    APIURLPathDictionary.origin() +
-    "/" +
-    CurrentAPIBaseURL +
-    "/" +
-    path +
-    "?" +
-    params.toString();
-  const response = await requestRemote(url, {
-    method: "GET",
-    headers: {
-      ...(getAccessToken()
-        ? { Authorization: `Bearer ${getAccessToken()}` }
-        : {}),
-      "Content-Type": "application/json",
-      "User-Agent":
-        request.header?.userAgent ??
-        (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
-        "unknown",
-    },
-    credentials: "omit",
-  });
-
-  return (await response.json()) as VisualizeMyRoutineTaskPurposeCountResponse;
-};
-
 export const GetMyRoutineTaskById = async (
   request: GetMyRoutineTaskByIdRequest
 ): Promise<GetMyRoutineTaskByIdResponse> => {
@@ -190,6 +134,62 @@ export const GetAllMyRoutineTasks = async (
   });
 
   return (await response.json()) as GetAllMyRoutineTasksResponse;
+};
+
+export const VisualizeMyRoutineTaskPurposeCount = async (
+  request: VisualizeMyRoutineTaskPurposeCountRequest
+): Promise<VisualizeMyRoutineTaskPurposeCountResponse> => {
+  const path =
+    APIURLPathDictionary.routineTask.visualizeMyRoutineTaskPurposeCount;
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(request.param) as [
+    string,
+    unknown,
+  ][]) {
+    if (value === undefined || value === null) continue;
+
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        params.append(
+          key,
+          entry instanceof Date ? entry.toISOString() : String(entry)
+        );
+      }
+
+      continue;
+    }
+
+    params.set(
+      key,
+      value instanceof Date ? value.toISOString() : String(value)
+    );
+  }
+
+  const url =
+    APIURLPathDictionary.origin() +
+    "/" +
+    CurrentAPIBaseURL +
+    "/" +
+    path +
+    "?" +
+    params.toString();
+  const response = await requestRemote(url, {
+    method: "GET",
+    headers: {
+      ...(getAccessToken()
+        ? { Authorization: `Bearer ${getAccessToken()}` }
+        : {}),
+      "Content-Type": "application/json",
+      "User-Agent":
+        request.header?.userAgent ??
+        (typeof navigator !== "undefined" ? navigator.userAgent : "unknown") ??
+        "unknown",
+    },
+    credentials: "omit",
+  });
+
+  return (await response.json()) as VisualizeMyRoutineTaskPurposeCountResponse;
 };
 
 export const CreateRoutineTaskByRoutineId = async (

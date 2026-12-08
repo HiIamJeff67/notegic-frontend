@@ -2,30 +2,35 @@ import {
   SearchRoutineTaskSortBy,
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
+import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
+import {
+  useCreateRoutineTaskByRoutineId,
+  useUpdateMyRoutineTaskById,
+} from "@packages/api/hooks/routineTask.hook";
 import {
   RoutineTaskPurpose,
   RoutineTaskRecordStatus,
 } from "@packages/api/interfaces/enums";
 import type { UpdateMyRoutineTaskByIdRequest } from "@packages/api/interfaces/routineTask.interface";
 import { CreateRoutineTaskByRoutineIdRequestSchema } from "@packages/api/interfaces/routineTask.interface";
+import { defaultClient } from "@packages/api/local/client";
+import { RoutineTaskRepository } from "@packages/api/local/repositories/routineTask.repository";
 import { parse } from "@packages/api/validation";
 import type { RealtimeRoutineTaskLifecycleFrame } from "@packages/api/websocket";
+import toast from "@packages/components/toast/toast";
+import { useTransactionSynchronizer } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
+import { useTranslation } from "@packages/hooks/useTranslation";
+import { tError } from "@packages/i18n/error";
 import { LRUCache } from "@packages/lib/cache/LRUCache";
 import { compareEntityNames } from "@packages/lib/comparisons/compareEntityNames";
 import { MaxSearchLimit } from "@packages/lib/search/limits";
-import toast from "@packages/components/toast/toast";
+import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import { type RefObject, useCallback, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useSearchRoutineTasksLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTasks";
-import {
-  useCreateRoutineTaskByRoutineId,
-  useUpdateMyRoutineTaskById,
-} from "@/api/hooks/routineTask.hook";
 import { useGetMyRoutineTaskRecordsByRoutineTaskId } from "@/api/hooks/routineTaskRecord.hook";
-import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
-import type { StationNode } from "@packages/types/stationNode.type";
+import { useDesktopSession } from "@/hooks/useDesktopSession";
 
 interface UseRoutineTaskLogicProps {
   stationsRef: RefObject<LRUCache<UUID, StationNode>>;
@@ -37,8 +42,18 @@ export const useRoutineTaskLogic = ({
   forceUpdate,
 }: UseRoutineTaskLogicProps) => {
   const { t } = useTranslation();
-  const createRoutineTaskMutator = useCreateRoutineTaskByRoutineId();
-  const updateRoutineTaskMutator = useUpdateMyRoutineTaskById();
+  const desktopSession = useDesktopSession();
+  const { refreshRoutineTasksByRoutineId } = useTransactionSynchronizer();
+  const client = desktopSession.client ?? defaultClient;
+  const ownerPublicId = desktopSession.account?.publicId ?? "";
+  const createRoutineTaskMutator = useCreateRoutineTaskByRoutineId(
+    client,
+    ownerPublicId
+  );
+  const updateRoutineTaskMutator = useUpdateMyRoutineTaskById(
+    client,
+    ownerPublicId
+  );
   const routineTaskRecordsQuerier = useGetMyRoutineTaskRecordsByRoutineTaskId();
 
   const [selectedRoutineTaskId, selectRoutineTask] = useState<UUID | null>(
@@ -71,104 +86,86 @@ export const useRoutineTaskLogic = ({
 
       if (routines.length === 0) return [];
 
-      const routineTasks: {
-        id: UUID;
-        routineId: UUID;
-        kind: string;
-        title: string;
-        payload: RoutineTaskNode["payload"];
-        priority: number;
-        maxAttempts: number;
-        previousRoutineTaskIds: UUID[];
-        updatedAt: Date;
-        createdAt: Date;
-      }[] = [];
-      let after: string | null | undefined;
-      do {
-        const result = await executeSearch({
-          variables: {
-            input: {
-              query: "",
-              routineIds,
-              first: MaxSearchLimit,
-              after,
-              sortBy: SearchRoutineTaskSortBy.Title,
-              sortOrder: SearchSortOrder.Asc,
-            },
-          },
-        });
-        const connection = result.data?.searchRoutineTasks;
-        routineTasks.push(
-          ...((connection?.searchEdges.map(edge => edge.node) ??
-            []) as unknown as typeof routineTasks)
+      const upsertRoutineTaskNodes = (
+        tasks: Awaited<ReturnType<typeof RoutineTaskRepository.GetMany>>
+      ) => {
+        const routineById = new Map(
+          routines.map(routine => [routine.id, routine])
         );
-        after = connection?.searchPageInfo.hasNextPage
-          ? connection.searchPageInfo.endEncodedSearchCursor
-          : undefined;
-      } while (after);
+        const routineTaskNodes = tasks.flatMap(task => {
+          if (task.kind === "Start") return [];
 
-      const routineById = new Map(
-        routines.map(routine => [routine.id, routine])
-      );
+          const routineNode = routineById.get(task.routineId as UUID);
+          const stationNode = routineNode
+            ? stationsRef.current.get(routineNode.stationId)
+            : undefined;
+          if (!routineNode || !stationNode) return [];
 
-      const routineTaskNodes = routineTasks.flatMap(routineTask => {
-        if (routineTask.kind === "Start") return [];
-
-        const routineNode = routineById.get(routineTask.routineId as UUID);
-
-        if (!routineNode) return [];
-
-        const stationNode = stationsRef.current.get(routineNode.stationId);
-
-        if (!stationNode) return [];
-
-        const existingRoutineTask =
-          routineNode.routineTasks.find(
-            stationRoutineTask => stationRoutineTask.id === routineTask.id
-          ) ??
-          stationNode.routineTasks.find(
-            stationRoutineTask => stationRoutineTask.id === routineTask.id
+          const routineTaskNode: RoutineTaskNode = {
+            id: task.id as UUID,
+            routineId: task.routineId as UUID,
+            stationId: routineNode.stationId,
+            title: task.title,
+            payload: task.payload as RoutineTaskNode["payload"],
+            priority: task.priority,
+            maxAttempts: task.maxAttempts,
+            previousRoutineTaskIds: task.previousRoutineTaskIds as UUID[],
+            updatedAt: task.updatedAt,
+            createdAt: task.createdAt,
+          };
+          const existingRoutineTask = stationNode.routineTasks.find(
+            current => current.id === task.id
           );
-        const routineTaskNode: RoutineTaskNode = {
-          id: routineTask.id as UUID,
-          routineId: routineTask.routineId as UUID,
-          stationId: routineNode.stationId,
-          title: routineTask.title,
-          payload: routineTask.payload,
-          priority: routineTask.priority,
-          maxAttempts: routineTask.maxAttempts,
-          previousRoutineTaskIds: routineTask.previousRoutineTaskIds as UUID[],
-          updatedAt: routineTask.updatedAt,
-          createdAt: routineTask.createdAt,
-        };
+          if (existingRoutineTask)
+            Object.assign(existingRoutineTask, routineTaskNode);
+          else stationNode.routineTasks.push(routineTaskNode);
 
-        if (existingRoutineTask) {
-          Object.assign(existingRoutineTask, routineTaskNode);
-        } else {
-          stationNode.routineTasks.push(routineTaskNode);
-        }
+          const persistedRoutineTask = existingRoutineTask ?? routineTaskNode;
+          routineNode.routineTaskIds = Array.from(
+            new Set([...routineNode.routineTaskIds, persistedRoutineTask.id])
+          );
+          routineNode.routineTasks = [
+            ...routineNode.routineTasks.filter(
+              current => current.id !== task.id
+            ),
+            persistedRoutineTask,
+          ];
+          routineNode.routineTasks.sort(compareEntityNames);
+          stationNode.routineTasks.sort(compareEntityNames);
+          return [persistedRoutineTask];
+        });
 
-        const persistedRoutineTask = existingRoutineTask ?? routineTaskNode;
-        routineNode.routineTaskIds = Array.from(
-          new Set([...routineNode.routineTaskIds, persistedRoutineTask.id])
-        );
-        routineNode.routineTasks = [
-          ...routineNode.routineTasks.filter(
-            routineTask => routineTask.id !== persistedRoutineTask.id
-          ),
-          persistedRoutineTask,
-        ];
-        routineNode.routineTasks.sort(compareEntityNames);
-        stationNode.routineTasks.sort(compareEntityNames);
+        forceUpdate();
+        return routineTaskNodes;
+      };
 
-        return [persistedRoutineTask];
-      });
+      const readLocal = () =>
+        RoutineTaskRepository.GetMany(client, {
+          ownerPublicId,
+          routineIds: routines.map(routine => routine.id),
+        });
+      const routineTaskNodes = upsertRoutineTaskNodes(await readLocal());
 
-      forceUpdate();
+      if (desktopSession.account && !desktopSession.offline) {
+        void Promise.all(
+          routines.map(routine => refreshRoutineTasksByRoutineId(routine.id))
+        )
+          .then(async () => upsertRoutineTaskNodes(await readLocal()))
+          .catch(error => toast.error(tError(error, t)));
+      }
 
       return routineTaskNodes;
     },
-    [executeSearch, forceUpdate, stationsRef]
+    [
+      client,
+      desktopSession.account,
+      desktopSession.offline,
+      forceUpdate,
+      ownerPublicId,
+      refreshRoutineTasksByRoutineId,
+      stationsRef,
+      t,
+    ]
   );
 
   const handleRealtimeRoutineTaskLifecycle = useCallback(
@@ -505,7 +502,6 @@ export const useRoutineTaskLogic = ({
         },
       });
       const response = await createRoutineTaskMutator.mutateAsync({
-        header: getClientRequestHeaders(navigator.userAgent),
         body,
       });
 
@@ -655,7 +651,6 @@ export const useRoutineTaskLogic = ({
       }
 
       const response = await updateRoutineTaskMutator.mutateAsync({
-        header: getClientRequestHeaders(navigator.userAgent),
         body: {
           routineTaskId,
           values,
@@ -760,7 +755,6 @@ export const useRoutineTaskLogic = ({
       }
 
       const response = await updateRoutineTaskMutator.mutateAsync({
-        header: getClientRequestHeaders(navigator.userAgent),
         body: {
           routineTaskId,
           values: {

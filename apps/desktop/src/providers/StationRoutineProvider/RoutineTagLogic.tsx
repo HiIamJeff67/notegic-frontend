@@ -5,24 +5,25 @@ import {
   SearchRoutineTagSortBy,
   SearchSortOrder,
 } from "@packages/api/graphql/generated/graphql";
-import { SupportedIcon } from "@packages/api/interfaces/enums";
-import type { UpdateMyRoutineTagByIdRequest } from "@packages/api/interfaces/routineTag.interface";
-import { CreateRoutineTagRequestSchema } from "@packages/api/interfaces/routineTag.interface";
-import { LRUCache } from "@packages/lib/cache/LRUCache";
-import { MaxSearchLimit } from "@packages/lib/search/limits";
-import toast from "@packages/components/toast/toast";
-import type { UUID } from "crypto";
-import { type RefObject, useCallback, useEffect, useState } from "react";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useSearchRoutineTagsLazyQuery } from "@packages/api/hooks/graphql/useSearchRoutineTags";
 import {
   useCreateRoutineTag,
   useHardDeleteMyRoutineTagById,
   useUpdateMyRoutineTagById,
-} from "@/api/hooks/routineTag.hook";
+} from "@packages/api/hooks/routineTag.hook";
+import { SupportedIcon } from "@packages/api/interfaces/enums";
+import type { UpdateMyRoutineTagByIdRequest } from "@packages/api/interfaces/routineTag.interface";
+import { CreateRoutineTagRequestSchema } from "@packages/api/interfaces/routineTag.interface";
+import type { Client } from "@packages/api/local/client";
+import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
-import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
+import { LRUCache } from "@packages/lib/cache/LRUCache";
+import { MaxSearchLimit } from "@packages/lib/search/limits";
 import type { StationNode } from "@packages/types/stationNode.type";
+import type { UUID } from "crypto";
+import { type RefObject, useCallback, useEffect, useState } from "react";
+import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
+import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 
 interface UseRoutineTagLogicProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -30,6 +31,8 @@ interface UseRoutineTagLogicProps {
   routineTagsRef: RefObject<LRUCache<UUID, RoutineTagNode>>;
   forceUpdate: () => void;
   expandRoutinesByTagId: (routineTagId: UUID) => Promise<void>;
+  client: Client;
+  ownerPublicId: string;
 }
 
 export const useRoutineTagLogic = ({
@@ -38,11 +41,19 @@ export const useRoutineTagLogic = ({
   routineTagsRef,
   forceUpdate,
   expandRoutinesByTagId,
+  client,
+  ownerPublicId,
 }: UseRoutineTagLogicProps) => {
   const { t } = useTranslation();
-  const createRoutineTagMutator = useCreateRoutineTag();
-  const hardDeleteRoutineTagMutator = useHardDeleteMyRoutineTagById();
-  const updateRoutineTagMutator = useUpdateMyRoutineTagById();
+  const createRoutineTagMutator = useCreateRoutineTag(client, ownerPublicId);
+  const hardDeleteRoutineTagMutator = useHardDeleteMyRoutineTagById(
+    client,
+    ownerPublicId
+  );
+  const updateRoutineTagMutator = useUpdateMyRoutineTagById(
+    client,
+    ownerPublicId
+  );
 
   const [selectedRoutineTagId, selectRoutineTag] = useState<UUID | null>(null);
   const [editingRoutineTagNode, setEditingRoutineTagNode] =
@@ -113,8 +124,6 @@ export const useRoutineTagLogic = ({
         header: getClientRequestHeaders(navigator.userAgent),
         body,
       });
-
-      if (response.success === false) throw response.exception;
 
       const routineTagNode: RoutineTagNode = {
         id: response.data.id as UUID,
@@ -193,8 +202,6 @@ export const useRoutineTagLogic = ({
         },
       });
 
-      if (response.success === false) throw response.exception;
-
       Object.assign(routineTagNode, values);
 
       if (setNull?.icon) routineTagNode.icon = null;
@@ -228,8 +235,6 @@ export const useRoutineTagLogic = ({
           },
         },
       });
-
-      if (response.success === false) throw response.exception;
     },
     [routineTagsRef, updateRoutineTag, updateRoutineTagMutator]
   );
@@ -242,8 +247,6 @@ export const useRoutineTagLogic = ({
           routineTagId,
         },
       });
-
-      if (response.success === false) throw response.exception;
 
       for (const stationNode of stationsRef.current.values()) {
         for (const routineNode of stationNode.routines) {

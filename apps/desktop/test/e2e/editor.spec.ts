@@ -3,11 +3,12 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME } from "@api/websocket/blockPackYjsCoordinator";
 import {
   encodeRealtimeBinaryFrame,
   parseRealtimeBinaryFrame,
   RealtimeBinaryFrameType,
-} from "@packages/api/websocket/types";
+} from "@api/websocket/types";
 import type { WebSocketRoute } from "@playwright/test";
 import { expect as playwrightExpect, test } from "@playwright/test";
 import type { Editor } from "@tiptap/core";
@@ -29,32 +30,34 @@ const desktopRoot = path.resolve(
 const fixture = `
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { LocalPreferencesProvider } from '@packages/hooks/providers/LocalPreferencesProvider';
-import { ThemeProvider } from '@packages/hooks/providers/ThemeProvider';
-import { Sidebar, SidebarProvider, SidebarTrigger } from '@packages/components/shadcn/sidebar';
-import {WindowTitleBar} from '@/components/core/AppUtilitiesWrapper/WindowTitleBar';
-import AppSidebarInset from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
-import { Toaster } from '@packages/components/shadcn/toaster';
-import BlockPackEditor from '@/components/core/BlockPackEditor/BlockPackEditor';
-import Content from '@/components/core/BlockPackEditor/BlockPackEditorContent';
+import { LocalPreferencesProvider } from '@hooks/providers/LocalPreferencesProvider';
+import { ThemeProvider } from '@hooks/providers/ThemeProvider';
+import { Sidebar, SidebarProvider, SidebarTrigger } from '@ui/shadcn/sidebar';
+import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
+import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import { Toaster } from '@ui/shadcn/toaster';
+import BlockPackEditor from '/src/components/core/BlockPackEditor/BlockPackEditor';
+import Content from '/src/components/core/BlockPackEditor/BlockPackEditorContent';
 import {RealtimeTestConnectionProvider,RealtimeTestProviders,WebPeerYjsDocumentStore} from '@test/e2e/realtimeProviders';
-import {useBlockPackRealtimeChannel,useRealtime} from '@packages/hooks/useRealtime';
+import {useBlockPackRealtimeChannel,useRealtime} from '@hooks/useRealtime';
 import { blocksToYDoc } from '@blocknote/core/yjs';
 import blocks from '@test/e2e/editorFixture.json';
-import { NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME, NotegicBlockPackEditor, notegicBlockPackSchema } from '@packages/lib/blockpack';
+import { NotegicBlockPackEditor, notegicBlockPackSchema } from '@lib/blockpack';
 import * as Y from 'yjs';
-import { client as createClient } from '@packages/api/local/client';
-import { RootShelf, SubShelf, User, UsersToShelves, Item, BlockPackDocument } from '@packages/api/local/schemas';
-import { sidecarDriver } from '@/api/local/driver';
-import { sidecarSession } from '@/invocations/sidecar.invocation';
-import { readBlockPackDocument, writeBlockPackDocument } from '@/api/local/blockPackDocument';
-import { LoadingContext } from '@packages/components/hooks/providers/LoadingProvider';
+import { client as createClient } from '@api/local/client';
+import { RootShelf, SubShelf, User, UsersToShelves, Item, BlockPackDocument } from '@api/local/schemas';
+import { BlockPackRepository } from '@api/local/repositories/blockPack.repository';
+import { useGetMyBlockPackById } from '@api/hooks/blockPack.hook';
+import { sidecarDriver } from '/src/api/local/driver';
+import { sidecarSession } from '/src/invocations/sidecar.invocation';
+import { readBlockPackDocument, writeBlockPackDocument } from '/src/api/local/blockPackDocument';
+import { LoadingContext } from '@ui/hooks/providers/LoadingProvider';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
-import {GraphQLProvider} from '@/providers/GraphQLProvider';
-import {getDefaultBlockPackMeta} from '@packages/reducers/blockPackMeta.reducer';
-import {setAccessToken} from '@/api/tokens/accessToken';
-import '@/i18n';
-import '@/styles.css';
+import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {getDefaultBlockPackMeta} from '@lib/reducers/blockPackMeta.reducer';
+import {setAccessToken} from '/src/api/tokens/accessToken';
+import '/src/i18n';
+import '/src/styles.css';
 const blockPackId = new URLSearchParams(location.search).get('pack') || localStorage.getItem('fixture-pack') || crypto.randomUUID();
 localStorage.setItem('fixture-pack',blockPackId);
 const ownerPublicId = '33333333-3333-4333-8333-333333333333';
@@ -83,7 +86,11 @@ if (new URLSearchParams(location.search).get('fixture') && inserted.length) {
   ] : new URLSearchParams(location.search).get('fixture') === 'multiline'
     ? blocks.map(block => block.type === 'codeBlock' ? {...block,content:'first\\nsecond\\nthird'} : block)
     : blocks;
-  const document = blocksToYDoc(editor, content, NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME);
+  const document = blocksToYDoc(
+    editor,
+    content,
+    '${NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME}'
+  );
   const update = Y.encodeStateAsUpdate(document);
   if (webPeer) {
     await WebPeerYjsDocumentStore.save(
@@ -102,17 +109,27 @@ export {db, ownerPublicId, blockPackId, BlockPackDocument, readBlockPackDocument
 
 window.readOwnDocument=async()=>{
  const row=webPeer?await WebPeerYjsDocumentStore.load(ownerPublicId,blockPackId):await readBlockPackDocument(db,ownerPublicId,blockPackId);
- const doc=new Y.Doc();Y.applyUpdate(doc,webPeer?row.update:row.snapshot);const content=doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME).toString();doc.destroy();return content;
+ const doc=new Y.Doc();Y.applyUpdate(doc,webPeer?row.update:row.snapshot);const content=doc.getXmlFragment('${NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME}').toString();doc.destroy();return content;
 };
 function WebPeer(){
  const channel=useBlockPackRealtimeChannel(blockPackId,'write');const realtime=useRealtime();
  const [editor,setEditor]=React.useState();
- React.useEffect(()=>{if(editor||!channel.hasSubscribed)return;let active=true;void channel.provider.whenReady().then(()=>{if(active)setEditor(NotegicBlockPackEditor.create({schema:notegicBlockPackSchema,collaboration:{fragment:channel.doc.getXmlFragment(NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME),provider:channel.provider,user:{name:'IndexedDB peer',color:'#64748b',publicId:ownerPublicId}},trailingBlock:true}))});return()=>{active=false}},[editor,channel.doc,channel.provider,channel.hasSubscribed,realtime.version]);
+ React.useEffect(()=>{if(editor||!channel.hasSubscribed)return;let active=true;void channel.provider.whenReady().then(()=>{if(active)setEditor(NotegicBlockPackEditor.create({schema:notegicBlockPackSchema,collaboration:{fragment:channel.doc.getXmlFragment('${NOTEGIC_BLOCKNOTE_YJS_FRAGMENT_NAME}'),provider:channel.provider,user:{name:'IndexedDB peer',color:'#64748b',publicId:ownerPublicId}},trailingBlock:true}))});return()=>{active=false}},[editor,channel.doc,channel.provider,channel.hasSubscribed,realtime.version]);
  if(!editor)return null;
  return React.createElement(Content,{editor,blockPackMeta:{id:blockPackId,name:'IndexedDB peer',blockCount:1},state:channel.status==='error'?'syncError':'ready',maximumBlockCount:1000,rejectQuotaExceededEdit:()=>editor.undo(),resync:()=>realtime.resyncBlockPackChannel(blockPackId,'write')});
 }
 const surface=webPeer?React.createElement(RealtimeTestProviders,{userPublicId:ownerPublicId,store:WebPeerYjsDocumentStore},React.createElement(WebPeer)):React.createElement(RealtimeTestConnectionProvider,{userPublicId:ownerPublicId},React.createElement(BlockPackEditor,{client:db,ownerPublicId,blockPackId,name:'Editor fixture',authorName:'Desktop peer',meta:sharing?{...getDefaultBlockPackMeta(blockPackId,subShelfId,rootShelfId),permission:sharing}:undefined}));
-const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},surface))):surface;
+function BlockPackDetailProbe(){
+ const detail=useGetMyBlockPackById(db,ownerPublicId,{param:{blockPackId,isDeleted:false}});
+ window.refreshBlockPackFromRemote=async name=>{
+   await BlockPackRepository.UpsertMany(db,{blockPacks:[{id:blockPackId,name,rootShelfId,parentSubShelfId:subShelfId,icon:null,headerBackgroundURL:null,blockCount:0,deletedAt:null,at,createdAt:at}]});
+   await detail.refetch();
+ };
+ return React.createElement('output',{'data-testid':'block-pack-detail'},detail.data?.name??'');
+}
+const detailMode=new URLSearchParams(location.search).has('detail');
+const view=detailMode?React.createElement(BlockPackDetailProbe):surface;
+const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},view))):view;
 createRoot(document.getElementById('root')).render(
   React.createElement(StrictMode, null,
     React.createElement(ThemeProvider, null,
@@ -197,6 +214,7 @@ test.beforeAll(async () => {
         "ws://127.0.0.1:12345"
       ),
     },
+    resolve: { alias: { "@test": path.join(desktopRoot, "test") } },
     configFile: path.join(desktopRoot, "vite.config.ts"),
     server: { host: "127.0.0.1", port: 0, strictPort: false, hmr: false },
     logLevel: "error",
@@ -409,6 +427,20 @@ test("desktop header exposes pack details and exports the current document", asy
   await page.screenshot({ path: test.info().outputPath("header.png") });
 });
 
+test("BlockPack detail reads SQLite and refreshes remote metadata into SQLite", async ({
+  page,
+}) => {
+  await page.goto(`${origin}/__editor?detail=1&sharing=Owner`, {
+    waitUntil: "commit",
+  });
+  const detail = page.getByTestId("block-pack-detail");
+  await expect(detail).toHaveText("Editor fixture");
+
+  await page.evaluate(() => window.refreshBlockPackFromRemote("Remote pack"));
+
+  await expect(detail).toHaveText("Remote pack");
+});
+
 test("a new block pack starts empty and preserves only the user's content", async ({
   page,
 }) => {
@@ -451,9 +483,9 @@ test("desktop editor mounts, accepts text, and restores it after reload", async 
     await paragraph.click({ timeout: 10_000 });
     await page.keyboard.insertText("Desktop editor fixture");
     await expect(paragraph).toContainText("Desktop editor fixture");
-    await expect(
-      page.getByRole("status", { name: "Document storage" })
-    ).toHaveText("Saved locally");
+    await expect
+      .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+      .toContain("Desktop editor fixture");
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(page.locator(".bn-editor")).toContainText(
       "Desktop editor fixture"
@@ -521,9 +553,9 @@ test("code selection, indentation and language survive reload", async ({
   const indented = await code.innerText();
   await block.getByRole("combobox").selectOption("javascript");
   await expect(code).toHaveText(indented);
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("const value = 2;");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(code).toHaveText(indented);
   await expect(block.getByRole("combobox")).toHaveValue("javascript");
@@ -558,9 +590,9 @@ test("math, diagram and calendar edits survive reload", async ({ page }) => {
   await calendar
     .getByRole("button", { name: "Tuesday, February 10th, 2026", exact: true })
     .click();
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("Finish");
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(math.locator("math")).toContainText("c");
   await expect(diagram.locator("svg").first()).toContainText("Finish");
@@ -575,6 +607,9 @@ test("dragging a block changes the persisted order", async ({ page }) => {
   await page.goto(`${origin}/__editor?fixture=blocks`, { waitUntil: "commit" });
   const blocks = page.locator(".bn-editor > .bn-block-group > .bn-block-outer");
   await expect(blocks).toHaveCount(5);
+  const persistedBefore = await page.evaluate(() =>
+    (window as any).readOwnDocument()
+  );
   const before = await blocks.evaluateAll(elements =>
     elements.map(element => element.getAttribute("data-id"))
   );
@@ -608,9 +643,9 @@ test("dragging a block changes the persisted order", async ({ page }) => {
     elements.map(element => element.getAttribute("data-id"))
   );
   expect([...after].sort()).toEqual([...before].sort());
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .not.toBe(persistedBefore);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect
     .poll(() =>
@@ -648,9 +683,9 @@ test("browser clipboard round trip retains pasted text after reload", async ({
   await expect(
     page.locator('[data-content-type="paragraph"]').filter({ hasText: text })
   ).toHaveCount(2);
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain(text);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(
     page.locator('[data-content-type="paragraph"]').filter({ hasText: text })
@@ -817,6 +852,10 @@ test("block menu duplicates nested blocks with new ids and inserts blank sibling
   await page.goto(`${origin}/__editor?fixture=actions`, {
     waitUntil: "commit",
   });
+  await expect(page.locator(".bn-editor")).toBeVisible();
+  const persistedBefore = await page.evaluate(() =>
+    (window as any).readOwnDocument()
+  );
   const roots = page.locator(".bn-editor > .bn-block-group > .bn-block-outer");
   const first = page.locator('.bn-block-outer[data-id="first"]').first();
   await first.locator('[data-content-type="paragraph"]').first().hover();
@@ -847,9 +886,9 @@ test("block menu duplicates nested blocks with new ids and inserts blank sibling
   await expect(
     roots.nth(2).locator('[data-content-type="paragraph"]')
   ).toHaveText("");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .not.toBe(persistedBefore);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(roots).toHaveCount(6);
 });
@@ -1085,6 +1124,9 @@ test("math alignment submenu preserves left, center and right after reload", asy
     ["Center", "center"],
     ["Right", "flex-end"],
   ]) {
+    const persistedBefore = await page.evaluate(() =>
+      (window as any).readOwnDocument()
+    );
     await math.locator(".bn-preview-container").hover();
     await page.locator(".bn-side-menu button.bn-button").last().click();
     const alignment = page.getByRole("menuitem", {
@@ -1122,9 +1164,9 @@ test("math alignment submenu preserves left, center and right after reload", asy
         "flex-start"
       );
     }
-    await expect(
-      page.getByRole("status", { name: "Document storage" })
-    ).toHaveText("Saved locally");
+    await expect
+      .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+      .not.toBe(persistedBefore);
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(math.locator(".bn-preview-container")).toHaveCSS(
       "justify-content",
@@ -1170,6 +1212,9 @@ test("SQLite restores document bytes after both sidecar and browser sessions res
     process.platform === "darwin" ? "Meta+ArrowRight" : "End"
   );
   await page.keyboard.type(" // durable edit");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("// durable edit");
   const math = page.locator('[data-content-type="mathBlock"]');
   await math.locator(".bn-preview-container").hover();
   await page.locator(".bn-side-menu button.bn-button").last().click();
@@ -1179,9 +1224,9 @@ test("SQLite restores document bytes after both sidecar and browser sessions res
     .click();
   await page.keyboard.press("Escape");
   await page.keyboard.press("Escape");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("// durable edit");
   const id = await page.evaluate(() => localStorage.getItem("fixture-pack"));
   await page.close();
   await stopSidecar();
@@ -1224,9 +1269,6 @@ test("a failed SQLite save stays visible and retries without dropping edits", as
   await page.goto(`${origin}/__editor`, { waitUntil: "commit" });
   const paragraph = page.locator('[data-content-type="paragraph"]').first();
   await expect(paragraph).toBeVisible();
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
   let rejectSave = true;
   await page.route("http://127.0.0.1:*/sql", async route => {
     const body = route.request().postDataJSON();
@@ -1240,19 +1282,22 @@ test("a failed SQLite save stays visible and retries without dropping edits", as
   });
   await paragraph.click();
   await page.keyboard.insertText("Keep this unsaved edit");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Not saved");
   await expect(paragraph).toHaveText("Keep this unsaved edit");
   await expect(page.locator(".bn-editor")).toHaveAttribute(
     "contenteditable",
     "false"
   );
+  await expect(
+    page.getByRole("button", { name: "Retry", exact: true })
+  ).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .not.toContain("Keep this unsaved edit");
   rejectSave = false;
   await page.getByRole("button", { name: "Retry", exact: true }).click();
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("Keep this unsaved edit");
   await expect(page.locator(".bn-editor")).toHaveAttribute(
     "contenteditable",
     "true"
@@ -1328,27 +1373,28 @@ test("native close waits for pending SQLite writes before destroying the window"
   });
   await page.goto(`${origin}/__editor`, { waitUntil: "commit" });
   await expect(page.locator(".bn-editor")).toBeVisible();
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
   let release!: () => void;
+  let started!: () => void;
   const blocked = new Promise<void>(resolve => {
     release = resolve;
+  });
+  const writeStarted = new Promise<void>(resolve => {
+    started = resolve;
   });
   await page.route("http://127.0.0.1:*/sql", async route => {
     if (
       /^update ["`]?BlockPackDocumentTable/i.test(
         route.request().postDataJSON().sql
       )
-    )
+    ) {
+      started();
       await blocked;
+    }
     await route.continue();
   });
   await page.locator('[data-content-type="paragraph"]').click();
   await page.keyboard.insertText("Wait for this commit");
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saving…");
+  await writeStarted;
   const closing = page.evaluate(async () => {
     await (window as any).fixtureClose({
       preventDefault: () => {
@@ -1370,9 +1416,9 @@ test("native close waits for pending SQLite writes before destroying the window"
   expect(await page.evaluate(() => (window as any).fixtureDestroyed)).toBe(
     true
   );
-  await expect(
-    page.getByRole("status", { name: "Document storage" })
-  ).toHaveText("Saved locally");
+  await expect
+    .poll(() => page.evaluate(() => (window as any).readOwnDocument()))
+    .toContain("Wait for this commit");
 });
 
 test("desktop merges remote Yjs updates, persists them in SQLite, and sends local edits", async ({
@@ -1492,6 +1538,7 @@ test("desktop merges remote Yjs updates, persists them in SQLite, and sends loca
 declare global {
   interface Window {
     readOwnDocument: () => Promise<string>;
+    refreshBlockPackFromRemote: (name: string) => Promise<void>;
   }
 }
 

@@ -1,11 +1,13 @@
-import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
-import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
-import { refreshLoggedInMe } from "@packages/api/hooks/user.hook";
+import { LocalDatabaseClientExceptions } from "@packages/api/exceptions/client/localDatabase.exception";
+import { NotegicLocalDatabaseError } from "@packages/api/exceptions/errors/localDatabase.error";
+import { queryFnGetMe } from "@packages/api/invokers/user.invoker";
 import { type Client, connectDefaultClient } from "@packages/api/local/client";
-import { refreshShelfTree as synchronizeShelfTree } from "@packages/api/local/shelfTreeSynchronizer";
-import { synchronizeTransactions as synchronizeLocalTransactions } from "@packages/api/local/transactionSynchronizer";
+import { UserRepository } from "@packages/api/local/repositories/user.repository";
 import { getQueryClient } from "@packages/api/queryClient";
+import { queryKeys } from "@packages/api/queryKeys";
 import toast from "@packages/components/toast/toast";
+import type { TransactionFunctions } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizer";
+import { TransactionSynchronizerProvider } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { listen } from "@tauri-apps/api/event";
@@ -13,7 +15,6 @@ import {
   createContext,
   type ReactNode,
   useCallback,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -23,13 +24,18 @@ import {
   DeleteMyBlockPackById,
   GetMyBlockPackById,
   GetMyBlockPacksByRootShelfId,
+  MoveMyBlockPackById,
+  RestoreMyBlockPackById,
   UpdateMyBlockPackById,
 } from "@/api/functions/blockPack.function";
 import {
   CreateMyMaterial,
   DeleteMyMaterialById,
+  GetMyMaterialAndItsParentById,
   GetMyMaterialById,
   GetMyMaterialsByRootShelfId,
+  MoveMyMaterialById,
+  RestoreMyMaterialById,
   UpdateMyMaterialById,
 } from "@/api/functions/material.function";
 import {
@@ -39,12 +45,56 @@ import {
   RestoreMyRootShelfById,
   UpdateMyRootShelfById,
 } from "@/api/functions/rootShelf.function";
+import {
+  CreateRoutineByStationId,
+  CreateRoutinesByStationIds,
+  DeleteMyRoutineById,
+  DeleteMyRoutinesByIds,
+  GetMyRoutineById,
+  LinkRoutineItemById,
+  LinkRoutineTagById,
+  RestoreMyRoutineById,
+  RestoreMyRoutinesByIds,
+  UpdateMyRoutineById,
+  UpdateMyRoutinesByIds,
+} from "@/api/functions/routine.function";
+import {
+  CreateRoutineTag,
+  CreateRoutineTags,
+  GetMyRoutineTagById,
+  HardDeleteMyRoutineTagById,
+  HardDeleteMyRoutineTagsByIds,
+  UpdateMyRoutineTagById,
+  UpdateMyRoutineTagsByIds,
+} from "@/api/functions/routineTag.function";
+import {
+  CreateRoutineTaskByRoutineId,
+  GetMyRoutineTaskById,
+  GetMyRoutineTasksByRoutineId,
+  HardDeleteMyRoutineTaskById,
+  UpdateMyRoutineTaskById,
+} from "@/api/functions/routineTask.function";
+import {
+  GetRoutineTaskDependenciesByRoutineId,
+  UpdateRoutineTaskGraphByRoutineId,
+} from "@/api/functions/routineTaskDependency.function";
 import { SearchRootShelves } from "@/api/functions/search.function";
+import {
+  CreateStation,
+  DeleteMyStationById,
+  GetMyStationById,
+  RestoreMyStationById,
+  UpdateMyStationById,
+} from "@/api/functions/station.function";
 import {
   CreateSubShelfByRootShelfId,
   DeleteMySubShelfById,
   GetMySubShelfById,
   GetMySubShelvesByRootShelfId,
+  MoveMySubShelf,
+  MoveMySubShelvesByRootShelfId,
+  MoveMySubShelvesByRootShelfIds,
+  RestoreMySubShelfById,
   UpdateMySubShelfById,
 } from "@/api/functions/subShelf.function";
 import { GetMe } from "@/api/functions/user.function";
@@ -53,6 +103,69 @@ import { setAccessToken } from "@/api/tokens/accessToken";
 import { readNativeSession } from "@/invocations/nativeAuth.invocation";
 import { readNetworkOnline } from "@/invocations/network.invocation";
 import { sidecarSession } from "@/invocations/sidecar.invocation";
+
+const transactionFunctions: TransactionFunctions = {
+  create: CreateRootShelf,
+  get: GetMyRootShelfById,
+  update: UpdateMyRootShelfById,
+  delete: DeleteMyRootShelfById,
+  restore: RestoreMyRootShelfById,
+  createSubShelf: CreateSubShelfByRootShelfId,
+  getSubShelf: GetMySubShelfById,
+  updateSubShelf: UpdateMySubShelfById,
+  deleteSubShelf: DeleteMySubShelfById,
+  restoreSubShelf: RestoreMySubShelfById,
+  moveSubShelf: MoveMySubShelf,
+  moveSubShelvesByRootShelfId: MoveMySubShelvesByRootShelfId,
+  moveSubShelvesByRootShelfIds: MoveMySubShelvesByRootShelfIds,
+  createMaterial: CreateMyMaterial,
+  getMaterial: GetMyMaterialById,
+  getMaterialAndItsParent: GetMyMaterialAndItsParentById,
+  updateMaterial: UpdateMyMaterialById,
+  deleteMaterial: DeleteMyMaterialById,
+  restoreMaterial: RestoreMyMaterialById,
+  moveMaterial: MoveMyMaterialById,
+  createBlockPack: CreateBlockPack,
+  getBlockPack: GetMyBlockPackById,
+  updateBlockPack: UpdateMyBlockPackById,
+  deleteBlockPack: DeleteMyBlockPackById,
+  restoreBlockPack: RestoreMyBlockPackById,
+  moveBlockPack: MoveMyBlockPackById,
+  createStation: CreateStation,
+  getStation: GetMyStationById,
+  updateStation: UpdateMyStationById,
+  deleteStation: DeleteMyStationById,
+  restoreStation: RestoreMyStationById,
+  createRoutine: CreateRoutineByStationId,
+  createRoutines: CreateRoutinesByStationIds,
+  getRoutine: GetMyRoutineById,
+  linkRoutineTag: LinkRoutineTagById,
+  linkRoutineItem: LinkRoutineItemById,
+  updateRoutine: UpdateMyRoutineById,
+  updateRoutines: UpdateMyRoutinesByIds,
+  deleteRoutine: DeleteMyRoutineById,
+  deleteRoutines: DeleteMyRoutinesByIds,
+  restoreRoutine: RestoreMyRoutineById,
+  restoreRoutines: RestoreMyRoutinesByIds,
+  createRoutineTag: CreateRoutineTag,
+  createRoutineTags: CreateRoutineTags,
+  getRoutineTag: GetMyRoutineTagById,
+  updateRoutineTag: UpdateMyRoutineTagById,
+  updateRoutineTags: UpdateMyRoutineTagsByIds,
+  hardDeleteRoutineTag: HardDeleteMyRoutineTagById,
+  hardDeleteRoutineTags: HardDeleteMyRoutineTagsByIds,
+  createRoutineTask: CreateRoutineTaskByRoutineId,
+  getRoutineTask: GetMyRoutineTaskById,
+  getRoutineTasksByRoutineId: GetMyRoutineTasksByRoutineId,
+  getRoutineTaskDependencies: GetRoutineTaskDependenciesByRoutineId,
+  updateRoutineTask: UpdateMyRoutineTaskById,
+  updateRoutineTaskGraph: UpdateRoutineTaskGraphByRoutineId,
+  hardDeleteRoutineTask: HardDeleteMyRoutineTaskById,
+  searchRootShelves: SearchRootShelves,
+  getSubShelves: GetMySubShelvesByRootShelfId,
+  getMaterials: GetMyMaterialsByRootShelfId,
+  getBlockPacks: GetMyBlockPacksByRootShelfId,
+};
 
 export type DesktopAccount = {
   publicId: string;
@@ -67,19 +180,16 @@ type NativeSession = DesktopAccount & {
   accessToken: string;
 };
 
-type DesktopSessionValue = {
+export type DesktopSessionValue = {
   client: Client | undefined;
   account: DesktopAccount | null;
   offline: boolean;
   setAccount: (account: DesktopAccount | null) => void;
-  synchronizeTransactions: () => void;
-  shelfRevision: number;
-  refreshShelfTree: (signal?: AbortSignal) => Promise<boolean>;
 };
 
-const DesktopSessionContext = createContext<DesktopSessionValue | undefined>(
-  undefined
-);
+export const DesktopSessionContext = createContext<
+  DesktopSessionValue | undefined
+>(undefined);
 
 export const DesktopSessionProvider = ({
   children,
@@ -90,18 +200,12 @@ export const DesktopSessionProvider = ({
   const [client, setClient] = useState<Client | undefined>();
   const [account, setAccountState] = useState<DesktopAccount | null>(null);
   const [offline, setOffline] = useState(false);
-  const [shelfRevision, setShelfRevision] = useState(0);
   const accountId = useRef<string | null>(null);
-  const networkOnline = useRef<boolean | undefined>(undefined);
-  const shelfTreeSyncController = useRef<AbortController | undefined>(
-    undefined
-  );
 
   const setAccount = useCallback((next: DesktopAccount | null) => {
     const publicId = next?.publicId ?? null;
 
     if (accountId.current !== publicId) {
-      shelfTreeSyncController.current?.abort();
       getQueryClient().clear();
     }
 
@@ -115,66 +219,39 @@ export const DesktopSessionProvider = ({
     setAccountState(next);
   }, []);
 
-  const synchronizeTransactions = useCallback(() => {
-    if (!client || !account || offline) return;
+  const isCurrentAccount = useCallback(
+    () => !!account?.publicId && accountId.current === account.publicId,
+    [account?.publicId]
+  );
 
-    void (async () => {
-      const online = await readNetworkOnline();
-      networkOnline.current = online;
-      if (!online) return;
+  const reportSynchronizationError = useCallback(
+    (error: unknown) => toast.error(tError(error, t)),
+    [t]
+  );
 
-      await synchronizeLocalTransactions(
-        client,
-        account.publicId,
-        {
-          create: CreateRootShelf,
-          get: GetMyRootShelfById,
-          update: UpdateMyRootShelfById,
-          delete: DeleteMyRootShelfById,
-          restore: RestoreMyRootShelfById,
-          createSubShelf: CreateSubShelfByRootShelfId,
-          getSubShelf: GetMySubShelfById,
-          updateSubShelf: UpdateMySubShelfById,
-          deleteSubShelf: DeleteMySubShelfById,
-          createMaterial: CreateMyMaterial,
-          getMaterial: GetMyMaterialById,
-          updateMaterial: UpdateMyMaterialById,
-          deleteMaterial: DeleteMyMaterialById,
-          createBlockPack: CreateBlockPack,
-          getBlockPack: GetMyBlockPackById,
-          updateBlockPack: UpdateMyBlockPackById,
-          deleteBlockPack: DeleteMyBlockPackById,
-        },
-        () => accountId.current === account.publicId
+  const refreshLoggedInMe = useCallback(async () => {
+    if (!client || !account || offline) return false;
+
+    const response = await queryFnGetMe({}, GetMe);
+    if (accountId.current !== account.publicId) return false;
+
+    if (
+      response.data.publicId !== account.publicId ||
+      response.embedded?.publicId !== account.publicId
+    ) {
+      throw new NotegicLocalDatabaseError(
+        LocalDatabaseClientExceptions.NotPermitted()
       );
-    })().catch(error => toast.error(tError(error, t)));
-  }, [account, client, offline, t]);
+    }
 
-  const refreshShelfTree = useCallback(
-    async (signal?: AbortSignal) => {
-      if (!client || !account || offline) return false;
-
-      const online = await readNetworkOnline();
-      networkOnline.current = online;
-      if (!online) return false;
-
-      const changed = await synchronizeShelfTree({
-        client,
-        ownerPublicId: account.publicId,
-        isCurrentAccount: () => accountId.current === account.publicId,
-        signal: signal ?? shelfTreeSyncController.current?.signal,
-        searchRootShelves: SearchRootShelves,
-        getSubShelves: GetMySubShelvesByRootShelfId,
-        getMaterials: GetMyMaterialsByRootShelfId,
-        getBlockPacks: GetMyBlockPacksByRootShelfId,
+    const result = await UserRepository.UpsertLoggedIn(client, response.data);
+    if (result.changed)
+      await getQueryClient().invalidateQueries({
+        queryKey: queryKeys.user.all(),
       });
 
-      if (changed) setShelfRevision(revision => revision + 1);
-
-      return changed;
-    },
-    [account, client, offline]
-  );
+    return result.changed;
+  }, [account, client, offline]);
 
   useEffect(() => {
     const subscription = listen<string>("native-auth-error", event => {
@@ -259,70 +336,6 @@ export const DesktopSessionProvider = ({
     };
   }, [offline, setAccount]);
 
-  useEffect(() => {
-    if (!client || !account || offline) return;
-
-    const controller = new AbortController();
-    shelfTreeSyncController.current = controller;
-    let checkingNetwork = false;
-    const synchronize = async () => {
-      try {
-        const online = await readNetworkOnline();
-        networkOnline.current = online;
-        if (!online || accountId.current !== account.publicId) return;
-
-        synchronizeTransactions();
-        await refreshLoggedInMe(
-          client,
-          account.publicId,
-          GetMe,
-          {},
-          () => accountId.current === account.publicId
-        );
-        if (accountId.current !== account.publicId) return;
-
-        await refreshShelfTree(controller.signal);
-      } catch (error) {
-        console.error("Failed to synchronize the Desktop shelf tree.", error);
-      }
-    };
-    const checkNetwork = async () => {
-      if (checkingNetwork) return;
-      checkingNetwork = true;
-
-      try {
-        const wasOnline = networkOnline.current;
-        const online = await readNetworkOnline();
-        networkOnline.current = online;
-        if (online && wasOnline === false) await synchronize();
-      } catch {
-        networkOnline.current = false;
-      } finally {
-        checkingNetwork = false;
-      }
-    };
-    const markOffline = () => {
-      networkOnline.current = false;
-    };
-
-    void synchronize();
-    window.addEventListener("online", synchronize);
-    window.addEventListener("offline", markOffline);
-    const networkTimer = window.setInterval(() => {
-      void checkNetwork();
-    }, 5_000);
-
-    return () => {
-      controller.abort();
-      window.clearInterval(networkTimer);
-      if (shelfTreeSyncController.current === controller) {
-        shelfTreeSyncController.current = undefined;
-      }
-      window.removeEventListener("online", synchronize);
-      window.removeEventListener("offline", markOffline);
-    };
-  }, [account, client, offline, refreshShelfTree, synchronizeTransactions]);
-
   return (
     <DesktopSessionContext.Provider
       value={{
@@ -330,24 +343,25 @@ export const DesktopSessionProvider = ({
         account,
         offline,
         setAccount,
-        synchronizeTransactions,
-        shelfRevision,
-        refreshShelfTree,
       }}
     >
-      {children}
+      {client && account ? (
+        <TransactionSynchronizerProvider
+          key={account.publicId}
+          client={client}
+          ownerPublicId={account.publicId}
+          offline={offline}
+          functions={transactionFunctions}
+          isOnline={readNetworkOnline}
+          isCurrentAccount={isCurrentAccount}
+          refreshLoggedInUser={refreshLoggedInMe}
+          onSynchronizationError={reportSynchronizationError}
+        >
+          {children}
+        </TransactionSynchronizerProvider>
+      ) : (
+        children
+      )}
     </DesktopSessionContext.Provider>
   );
-};
-
-export const useDesktopSession = () => {
-  const session = useContext(DesktopSessionContext);
-
-  if (session === undefined) {
-    throw new NotegicValidationError(
-      ValidationClientException.ReceivedUndefinedRequest()
-    );
-  }
-
-  return session;
 };
