@@ -11,7 +11,7 @@ import {
   getClientCSRFToken,
   setClientCSRFToken,
 } from "@/api/functions/headers/csrfToken";
-import { searchQueryFieldPolicies } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const createApolloClient = () => {
   const apiDomainURL = APIURLPathDictionary.origin();
@@ -74,7 +74,7 @@ export const createApolloClient = () => {
       PrivateItem: { keyFields: ["id", "type"] },
       Query: {
         fields: {
-          ...searchQueryFieldPolicies,
+          ...SearchQueryFieldsPolicy.fields,
           user: {
             keyArgs: ["id"],
           },

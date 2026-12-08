@@ -54,35 +54,12 @@ import {
   UpdateMyRoutineTaskById,
   VisualizeMyRoutineTaskPurposeCount,
 } from "@/api/functions/routineTask.serverFn";
-import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import {
-  clearSearchRoutineTasks,
-  removeSearchRoutineTasks,
-} from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { SearchRoutinesPolicy } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutineTasksPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
 import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
 import { RoutineTaskLocalSimulator } from "@/api/local/simulators/routineTask.simulator";
 import { RoutineTaskLocalSynchronizer } from "@/api/local/synchronizers/routineTask.synchronizer";
 import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
-
-export const useVisualizeMyRoutineTaskPurposeCount = (
-  request?: VisualizeMyRoutineTaskPurposeCountRequest,
-  options?: Partial<
-    UseQueryOptions<VisualizeMyRoutineTaskPurposeCountResponse, Error>
-  >
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.routineTask.visualizeMyPurposeCount(
-        currentRequest?.param.permission
-      ),
-    request =>
-      queryFnVisualizeMyRoutineTaskPurposeCount(
-        request,
-        VisualizeMyRoutineTaskPurposeCount
-      ),
-    options
-  );
 
 export const useGetMyRoutineTaskById = (
   hookRequest?: GetMyRoutineTaskByIdRequest,
@@ -360,6 +337,26 @@ export const useGetAllMyRoutineTasks = (
   return { ...query, fetch };
 };
 
+export const useVisualizeMyRoutineTaskPurposeCount = (
+  request?: VisualizeMyRoutineTaskPurposeCountRequest,
+  options?: Partial<
+    UseQueryOptions<VisualizeMyRoutineTaskPurposeCountResponse, Error>
+  >
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.routineTask.visualizeMyPurposeCount(
+        currentRequest?.param.permission
+      ),
+    request =>
+      queryFnVisualizeMyRoutineTaskPurposeCount(
+        request,
+        VisualizeMyRoutineTaskPurposeCount
+      ),
+    options
+  );
+
 export const useCreateRoutineTaskByRoutineId = (allowOffline = true) => {
   const queryClient = getQueryClient();
   const apolloClient = useApolloClient();
@@ -408,8 +405,8 @@ export const useCreateRoutineTaskByRoutineId = (allowOffline = true) => {
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTasks(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
     },
     onError: error => {},
@@ -461,9 +458,9 @@ export const useUpdateMyRoutineTaskById = (allowOffline = true) => {
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       if ("routineId" in request.body.values) {
-        clearSearchRoutines(apolloClient.cache);
+        SearchRoutinesPolicy.clear(apolloClient.cache);
       }
       apolloClient.cache.gc();
     },
@@ -525,7 +522,7 @@ export const useHardDeleteMyRoutineTaskById = (allowOffline = true) => {
       apolloClient.cache.modify({
         fields: {
           searchRoutineTasks(existing, { readField }) {
-            return removeSearchRoutineTasks(existing, readField, [
+            return SearchRoutineTasksPolicy.remove(existing, readField, [
               request.body.routineTaskId,
             ]);
           },
@@ -584,7 +581,7 @@ export const useHardDeleteMyRoutineTasksByIds = () => {
       apolloClient.cache.modify({
         fields: {
           searchRoutineTasks(existing, { readField }) {
-            return removeSearchRoutineTasks(
+            return SearchRoutineTasksPolicy.remove(
               existing,
               readField,
               request.body.routineTaskIds

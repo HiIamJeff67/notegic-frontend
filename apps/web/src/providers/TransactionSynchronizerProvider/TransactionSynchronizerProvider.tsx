@@ -99,11 +99,11 @@ import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import {
   mergeBlockPackTransactions,
   prepareBlockPackSyncJobs,
-} from "@/providers/TransactionSynchronizerProvider/blockPackSyncLogic";
+} from "@/providers/TransactionSynchronizerProvider/BlockPackSyncLogic";
 import {
   mergeMaterialTransactions,
   prepareMaterialSyncJobs,
-} from "@/providers/TransactionSynchronizerProvider/materialSyncLogic";
+} from "@/providers/TransactionSynchronizerProvider/MaterialSyncLogic";
 import {
   mergeRoutineRelationTransactions,
   prepareRoutineRelationSyncJobs,
@@ -121,7 +121,7 @@ import {
   mergeRootShelfTransactions,
   prepareRootShelfPermissionSyncJobs,
   prepareRootShelfSyncJobs,
-} from "@/providers/TransactionSynchronizerProvider/rootShelfSyncLogic";
+} from "@/providers/TransactionSynchronizerProvider/RootShelfSyncLogic";
 import {
   mergeStationTransactions,
   prepareStationMembershipSyncJobs,
@@ -130,7 +130,7 @@ import {
 import {
   mergeSubShelfTransactions,
   prepareSubShelfSyncJobs,
-} from "@/providers/TransactionSynchronizerProvider/subShelfSyncLogic";
+} from "@/providers/TransactionSynchronizerProvider/SubShelfSyncLogic";
 
 /* ============================== General types ============================== */
 

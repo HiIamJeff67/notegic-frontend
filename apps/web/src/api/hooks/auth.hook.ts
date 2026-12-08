@@ -49,12 +49,12 @@ import {
   clearClientCSRFToken,
   setClientCSRFToken,
 } from "@/api/functions/headers/csrfToken";
-import { clearSearchItems } from "@packages/api/hooks/graphql/policies/searchItems.policy";
-import { clearSearchRootShelves } from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
-import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
-import { clearSearchRoutineTasks } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
-import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
+import { SearchItemsPolicy } from "@packages/api/hooks/graphql/policies/searchItems.policy";
+import { SearchRootShelvesPolicy } from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
+import { SearchRoutinesPolicy } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutineTagsPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { SearchRoutineTasksPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { SearchStationsPolicy } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import { AuthLocalSynchronizer } from "@/api/local/synchronizers/auth.synchronizer";
 
 export const useRegister = () => {
@@ -390,12 +390,12 @@ export const useResetMe = () => {
         targetKeys.map(queryKey => queryClient.cancelQueries({ queryKey }))
       );
       await AuthLocalSynchronizer.syncResetMe(response);
-      clearSearchItems(apolloClient.cache);
-      clearSearchRootShelves(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
-      clearSearchStations(apolloClient.cache);
+      SearchItemsPolicy.clear(apolloClient.cache);
+      SearchRootShelvesPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
       await Promise.all(
         targetKeys.map(queryKey => queryClient.resetQueries({ queryKey }))
       );

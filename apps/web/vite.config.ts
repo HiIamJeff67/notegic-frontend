@@ -41,7 +41,6 @@ export default defineConfig(({ command, mode }) => {
       `${basePath}@fs${sqliteWasmDistDir}/`,
     ])
   );
-
   return {
     root: webRoot,
     envDir: webRoot,

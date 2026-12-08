@@ -6,10 +6,7 @@ import { ValidationClientException } from "@packages/api/exceptions/client/valid
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
-import {
-  refreshSearchFields,
-  shelfSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import {
   type CreateMaterialObjectTicketRequest,
   type CreateMaterialObjectTicketResponse,
@@ -86,19 +83,6 @@ import { MaterialLocalSimulator } from "@/api/local/simulators/material.simulato
 import { MaterialLocalSynchronizer } from "@/api/local/synchronizers/material.synchronizer";
 
 const materialObjectTicketStaleTime = 60 * 1000;
-
-export const useCreateMaterialObjectTicket = () =>
-  useMutation<
-    CreateMaterialObjectTicketResponse,
-    Error,
-    CreateMaterialObjectTicketRequest
-  >({
-    mutationFn: (
-      request: Parameters<typeof mutationFnCreateMaterialObjectTicket>[0]
-    ) =>
-      mutationFnCreateMaterialObjectTicket(request, CreateMaterialObjectTicket),
-    retry: false,
-  });
 
 export const useResolveMaterialObjectTicket = (
   objectTicket?: string | null,
@@ -487,6 +471,19 @@ export const useGetMyMaterialsByRootShelfId = (
   return { ...query, fetch };
 };
 
+export const useCreateMaterialObjectTicket = () =>
+  useMutation<
+    CreateMaterialObjectTicketResponse,
+    Error,
+    CreateMaterialObjectTicketRequest
+  >({
+    mutationFn: (
+      request: Parameters<typeof mutationFnCreateMaterialObjectTicket>[0]
+    ) =>
+      mutationFnCreateMaterialObjectTicket(request, CreateMaterialObjectTicket),
+    retry: false,
+  });
+
 export const useCreateMyMaterial = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -703,6 +700,7 @@ export const useMoveMyMaterialById = (
 
   return mutation;
 };
+
 export const useRestoreMyMaterialById = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -760,7 +758,10 @@ export const useRestoreMyMaterialById = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
     onError: error => {},
   });
@@ -836,7 +837,10 @@ export const useRestoreMyMaterialsByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
     onError: error => {},
   });
@@ -907,7 +911,10 @@ export const useDeleteMyMaterialById = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
     onError: error => {},
   });
@@ -989,7 +996,10 @@ export const useDeleteMyMaterialsByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
     onError: error => {},
   });
@@ -1058,7 +1068,10 @@ export const useHardDeleteMyMaterialsByIds = (
           );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 };

@@ -122,7 +122,7 @@ describe("Trash actions in Chromium", () => {
 
   beforeAll(async () => {
     const mocks: Record<string, string> = {
-      "@/api/local/search": `export const simulateLocalSearch=async ()=>{throw new Error('Unexpected offline search');};`,
+      "@/api/local/search": `export const simulateLocalSearch=async ()=>{throw new Error('Unexpected offline search');};export const syncLocalSearch=async sync=>sync('test-user');`,
       "@tanstack/react-router": `export const createFileRoute=id=>options=>({...options,id,useSearch:()=>({query:window.query}),useLoaderData:()=>window.data,useNavigate:()=>window.navigate});export const useRouter=()=>window.router;export const useSearch=()=>({query:window.query});export const useLoaderData=()=>window.data;export const useNavigate=()=>window.navigate;export const useRouterState=()=>({status:'idle',isLoading:false});`,
       "@packages/components/shadcn/sidebar": `export const SidebarTrigger=()=>null;export const useSidebar=()=>({isMobile:false});`,
       "@/api/functions/material.clientFn": `export const SaveMyMaterialById=()=>{throw new Error('Unexpected save');};`,

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import RoutinesIndexPage from "@/pages/app/routines/RoutinesIndexPage";
+import RoutineOverviewerPage from "@/pages/app/routine-overviewer/RoutineOverviewerPage";
 import { pageTitle } from "@/seo/pageTitle";
 
 export const Route = createFileRoute("/app/routines/")({
@@ -7,5 +7,5 @@ export const Route = createFileRoute("/app/routines/")({
   head: () => ({
     meta: [{ title: pageTitle("Routines Overview") }],
   }),
-  component: RoutinesIndexPage,
+  component: RoutineOverviewerPage,
 });

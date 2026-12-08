@@ -4,7 +4,7 @@ import { notFound, useLoaderData } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import { isRemoteUnavailable } from "@/api/functions/helpers/availability";
 import { prefetchRoutineTaskDependencyGraph } from "@/api/prefetches/routineTaskDependencyGraph.prefetch";
-import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routines/RoutineTaskDependencyGraphEditorPage";
+import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routine-overviewer/RoutineTaskDependencyGraphEditorPage";
 
 export const loadRoutineTaskDependencyGraph = async (routineId: string) => {
   if (!isValidUUID(routineId)) throw notFound();

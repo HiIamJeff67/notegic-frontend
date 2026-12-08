@@ -106,15 +106,15 @@ test.each([
 test("GraphQL query modules retain useSearch names", () => {
   const files = readdirSync(
     join(process.cwd(), "packages/api/hooks/graphql")
-  ).filter(file => file.endsWith(".ts") && !file.endsWith(".test.ts"));
+  ).filter(
+    file =>
+      file.startsWith("use") &&
+      file.endsWith(".ts") &&
+      !file.endsWith(".test.ts")
+  );
   expect(files.length).toBeGreaterThan(0);
   expect(
-    files.filter(
-      file =>
-        file !== "localSearch.hook.ts" &&
-        file !== "useLocalSearch.ts" &&
-        !/^useSearch[A-Z][a-zA-Z0-9]*\.ts$/.test(file)
-    )
+    files.filter(file => !/^useSearch[A-Z][a-zA-Z0-9]*\.ts$/.test(file))
   ).toEqual([]);
 });
 

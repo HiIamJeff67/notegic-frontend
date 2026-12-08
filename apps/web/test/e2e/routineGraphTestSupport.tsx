@@ -1,13 +1,3 @@
-import { useModal } from "@/hooks/useModal";
-import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
-import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useGetMyRoutineById } from "@/api/hooks/routine.hook";
-import { useGetMyStationById } from "@/api/hooks/station.hook";
-import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
-import { useGetRoutineTaskDependenciesByRoutineId } from "@/api/hooks/routineTaskDependency.hook";
-import { UpdateRoutineTaskGraphByRoutineId } from "@/api/functions/routineTaskDependency.serverFn";
-import { useUpdateRoutineTaskGraphByRoutineId } from "@packages/api/hooks/routineTaskDependency.hook";
-import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
 import {
   ApolloClient,
   ApolloLink,
@@ -15,44 +5,58 @@ import {
   InMemoryCache,
 } from "@apollo/client";
 import { ApolloProvider } from "@apollo/client/react";
+import { SearchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
 import { getQueryClient } from "@packages/api/queryClient";
 import { queryKeys } from "@packages/api/queryKeys";
-import { SidebarProvider } from "@packages/components/shadcn/sidebar";
-import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
-import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
-import { QueryClientProvider } from "@tanstack/react-query";
-import type { ContextType } from "react";
-import { searchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
-import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
-import { useUpdateMyRoutineById } from "@/api/hooks/routine.hook";
-import { localDB } from "@/api/local/db";
-import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
-import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { LoadingContext } from "@packages/components/hooks/providers/LoadingProvider";
+import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
+import { SidebarProvider } from "@packages/components/shadcn/sidebar";
 import {
   defaultLocalPreferences,
   LocalPreferencesContext,
 } from "@packages/hooks/providers/LocalPreferencesProvider";
-import { RoutineTaskDependencyGraphDraftProvider } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
+import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
+import { ThemeContext } from "@packages/hooks/providers/ThemeProvider";
+import { DefaultStandardTheme } from "@packages/lib/theme/defaults";
 import { getDefaultRoutineNode } from "@packages/types/routineNode.type";
-import { getDefaultRoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import { getDefaultRoutineTaskNode } from "@packages/types/routineTaskNode.type";
+import { getDefaultStationNode } from "@packages/types/stationNode.type";
+import { QueryClientProvider } from "@tanstack/react-query";
+import type { ContextType } from "react";
+import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
+import { UpdateRoutineTaskGraphByRoutineId } from "@/api/functions/routineTaskDependency.serverFn";
+import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy";
+import {
+  useGetMyRoutineById,
+  useUpdateMyRoutineById,
+} from "@/api/hooks/routine.hook";
+import { useGetMyRoutineTasksByRoutineId } from "@/api/hooks/routineTask.hook";
+import {
+  useGetRoutineTaskDependenciesByRoutineId,
+  useUpdateRoutineTaskGraphByRoutineId,
+} from "@/api/hooks/routineTaskDependency.hook";
+import { useGetMyStationById } from "@/api/hooks/station.hook";
+import { localDB } from "@/api/local/db";
+import { RoutineTaskDependencyLocalSynchronizer } from "@/api/local/synchronizers/routineTaskDependency.synchronizer";
+import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
+import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
+import { useModal } from "@/hooks/useModal";
+import { useStationRoutine } from "@/hooks/useStationRoutine";
+import { getDefaultRoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 import {
   StationRoutineContext,
   StationRoutineProvider,
 } from "@/providers/StationRoutineProvider/StationRoutineProvider";
-import { getDefaultStationNode } from "@packages/types/stationNode.type";
-import { ThemeContext } from "@packages/hooks/providers/ThemeProvider";
 import { TransactionSynchronizerProvider } from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 import "@xyflow/react/dist/style.css";
 import { RoutineTaskPurpose } from "@packages/api/interfaces/enums";
+import type { RoutineTaskGraphNode as GraphNode } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import { applyNodeChanges, type NodeChange } from "@xyflow/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import RoutineTaskDependencyGraphCanvas from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphCanvas";
 import RoutineTaskDependencyGraphToolbar from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar";
 import { ModalProvider } from "@/providers/ModalProvider";
-import type { RoutineTaskGraphNode as GraphNode } from "@packages/components/hooks/providers/RoutineTaskDependencyGraphDraftProvider";
 import { UserContext } from "@/providers/UserProvider";
 
 const RoutineGraphFixture = () => {
@@ -537,10 +541,10 @@ export const mountRoutineEditor = async (
               typePolicies: {
                 Query: {
                   fields: {
-                    searchStations: searchPaginationPolicy,
-                    searchRoutines: searchPaginationPolicy,
-                    searchRoutineTags: searchPaginationPolicy,
-                    searchRoutineTasks: searchPaginationPolicy,
+                    searchStations: SearchPaginationPolicy.fieldPolicy,
+                    searchRoutines: SearchPaginationPolicy.fieldPolicy,
+                    searchRoutineTags: SearchPaginationPolicy.fieldPolicy,
+                    searchRoutineTasks: SearchPaginationPolicy.fieldPolicy,
                   },
                 },
               },

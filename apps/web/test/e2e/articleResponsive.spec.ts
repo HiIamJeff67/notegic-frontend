@@ -151,7 +151,9 @@ for (const width of [320, 768, 900, 1280, 2560]) {
           .evaluate(element => element.getBoundingClientRect().right)
       ).toBeLessThanOrEqual(width);
     }
-    const guidance = page.locator("#q-and-a li").last();
+    const guidance = page
+      .locator("#q-and-a")
+      .getByRole("button", { name: "Unclear action result" });
     await guidance.scrollIntoViewIfNeeded();
     await expect(guidance).toBeVisible();
     expect(

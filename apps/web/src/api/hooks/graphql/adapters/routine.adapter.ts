@@ -2,16 +2,16 @@ import {
   fromGraphQLRoutinePeriod,
   fromGraphQLRoutinePhase,
 } from "@packages/api/graphql/conversions";
-import { simulateSearchRoutines } from "@packages/api/hooks/graphql/adapters/routine.adapter";
-import { RoutineLocalSynchronizer } from "@/api/local/synchronizers/routine.synchronizer";
-import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RoutineAdapter } from "@packages/api/hooks/graphql/adapters/routine.adapter";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RoutineLocalSynchronizer } from "@/api/local/synchronizers/routine.synchronizer";
 
 export const searchRoutinesLocalAdapter = {
   fieldName: "searchRoutines",
   syncErrorMessage: "failed to synchronize searched routines to local db",
   simulateErrorMessage: "failed to simulate searched routines from local db",
-  simulate: input => simulateLocalSearch(simulateSearchRoutines, input),
+  simulate: input => simulateLocalSearch(RoutineAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchRoutines.totalCount ?? 0,

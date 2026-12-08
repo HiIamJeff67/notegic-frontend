@@ -25,70 +25,6 @@ import { withoutPathParams } from "@/api/functions/helpers/body";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";
 import { format } from "@/api/functions/helpers/format";
 
-const VisualizeMyRoutineTaskPurposeCountRpc = createServerFn({
-  method: "GET",
-})
-  .inputValidator((data: VisualizeMyRoutineTaskPurposeCountRequest) => data)
-  .handler(
-    async ({
-      data: request,
-    }): Promise<VisualizeMyRoutineTaskPurposeCountResponse> => {
-      const path =
-        APIURLPathDictionary.routineTask.visualizeMyRoutineTaskPurposeCount;
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(request.param) as [
-        string,
-        unknown,
-      ][]) {
-        if (value === undefined || value === null) continue;
-        if (Array.isArray(value)) {
-          for (const entry of value) {
-            params.append(
-              key,
-              entry instanceof Date ? entry.toISOString() : String(entry)
-            );
-          }
-          continue;
-        }
-        params.set(
-          key,
-          value instanceof Date ? value.toISOString() : String(value)
-        );
-      }
-      const url =
-        import.meta.env.VITE_API_DOMAIN_URL +
-        "/" +
-        CurrentAPIBaseURL +
-        "/" +
-        path +
-        "?" +
-        params.toString();
-      const inboundCookie = getRequestHeader("cookie");
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      });
-      forwardUpstreamSetCookies(response);
-      return (await format(
-        response
-      )) as VisualizeMyRoutineTaskPurposeCountResponse;
-    }
-  );
-
-export const VisualizeMyRoutineTaskPurposeCount = (
-  request: VisualizeMyRoutineTaskPurposeCountRequest
-) => VisualizeMyRoutineTaskPurposeCountRpc({ data: request });
-
 const GetMyRoutineTaskByIdRpc = createServerFn({ method: "GET" })
   .inputValidator((data: GetMyRoutineTaskByIdRequest) => data)
   .handler(async ({ data: request }): Promise<GetMyRoutineTaskByIdResponse> => {
@@ -234,6 +170,70 @@ const GetAllMyRoutineTasksRpc = createServerFn({
 
 export const GetAllMyRoutineTasks = (request: GetAllMyRoutineTasksRequest) =>
   GetAllMyRoutineTasksRpc({ data: request });
+
+const VisualizeMyRoutineTaskPurposeCountRpc = createServerFn({
+  method: "GET",
+})
+  .inputValidator((data: VisualizeMyRoutineTaskPurposeCountRequest) => data)
+  .handler(
+    async ({
+      data: request,
+    }): Promise<VisualizeMyRoutineTaskPurposeCountResponse> => {
+      const path =
+        APIURLPathDictionary.routineTask.visualizeMyRoutineTaskPurposeCount;
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(request.param) as [
+        string,
+        unknown,
+      ][]) {
+        if (value === undefined || value === null) continue;
+        if (Array.isArray(value)) {
+          for (const entry of value) {
+            params.append(
+              key,
+              entry instanceof Date ? entry.toISOString() : String(entry)
+            );
+          }
+          continue;
+        }
+        params.set(
+          key,
+          value instanceof Date ? value.toISOString() : String(value)
+        );
+      }
+      const url =
+        import.meta.env.VITE_API_DOMAIN_URL +
+        "/" +
+        CurrentAPIBaseURL +
+        "/" +
+        path +
+        "?" +
+        params.toString();
+      const inboundCookie = getRequestHeader("cookie");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      });
+      forwardUpstreamSetCookies(response);
+      return (await format(
+        response
+      )) as VisualizeMyRoutineTaskPurposeCountResponse;
+    }
+  );
+
+export const VisualizeMyRoutineTaskPurposeCount = (
+  request: VisualizeMyRoutineTaskPurposeCountRequest
+) => VisualizeMyRoutineTaskPurposeCountRpc({ data: request });
 
 const CreateRoutineTaskByRoutineIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: CreateRoutineTaskByRoutineIdRequest) => data)

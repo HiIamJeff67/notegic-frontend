@@ -6,16 +6,8 @@ import { ValidationClientException } from "@packages/api/exceptions/client/valid
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
-import {
-  refreshSearchFields,
-  shelfSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
-import {
-  clearSearchRootShelves,
-  prependMissingSearchRootShelves,
-  prependSearchRootShelves,
-  removeSearchRootShelves,
-} from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchRootShelvesPolicy } from "@packages/api/hooks/graphql/policies/searchRootShelves.policy";
 import type {
   CreateRootShelfRequest,
   CreateRootShelfResponse,
@@ -223,7 +215,7 @@ export const useCreateRootShelf = (
       apolloClient.cache.modify({
         fields: {
           searchRootShelves(existingSearchRootShelves) {
-            return prependSearchRootShelves(existingSearchRootShelves, [
+            return SearchRootShelvesPolicy.prepend(existingSearchRootShelves, [
               {
                 __typename: "SearchRootShelfEdge",
                 node: {
@@ -311,7 +303,7 @@ export const useCreateRootShelves = () => {
               newEdges.push(newEdge);
             }
 
-            return prependSearchRootShelves(
+            return SearchRootShelvesPolicy.prepend(
               existingSearchRootShelves,
               newEdges
             );
@@ -455,71 +447,6 @@ export const useUpsertRootShelfPermission = (
   return mutation;
 };
 
-export const useDeleteRootShelfPermissions = (
-  options: { offlineFallback?: boolean } = {}
-) => {
-  const queryClient = getQueryClient();
-  const apolloClient = useApolloClient();
-
-  const perform = async (
-    request: DeleteRootShelfPermissionsRequest
-  ): Promise<DeleteRootShelfPermissionsResponse> => {
-    try {
-      if (isRemoteUnavailable()) {
-        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-      }
-      return await mutationFnDeleteRootShelfPermissions(
-        request,
-        DeleteRootShelfPermissions
-      );
-    } catch (error) {
-      if (
-        options.offlineFallback === false ||
-        !NetworkExceptions.isMissingNetworkError(error)
-      )
-        throw error;
-      await RootShelfLocalSimulator.simulateDeleteRootShelfPermissions(request);
-      return {
-        success: true,
-        data: null,
-        exception: null,
-      } as DeleteRootShelfPermissionsResponse;
-    }
-  };
-
-  const mutation = useMutation({
-    mutationFn: perform,
-    onSuccess: async (response, request) => {
-      if (response.success === false) return;
-
-      queryClient.invalidateQueries({
-        queryKey: queryKeys.rootShelf.oneById(
-          request.param.rootShelfId as UUID
-        ),
-      });
-      apolloClient.cache.modify({
-        id: apolloClient.cache.identify({
-          __typename: "PrivateRootShelf",
-          id: request.param.rootShelfId,
-        }),
-        fields: {
-          sharerPublicIds(existingSharerPublicIds) {
-            if (!Array.isArray(existingSharerPublicIds)) {
-              return existingSharerPublicIds;
-            }
-
-            return existingSharerPublicIds.filter(
-              userPublicId => !request.body.userPublicIds.includes(userPublicId)
-            );
-          },
-        },
-      });
-    },
-  });
-
-  return mutation;
-};
-
 export const useUpdateMyRootShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -587,6 +514,55 @@ export const useUpdateMyRootShelvesByIds = (
   return mutation;
 };
 
+export const useTransferMyRootShelfOwnership = (
+  options: { offlineFallback?: boolean } = {}
+) => {
+  const queryClient = getQueryClient();
+  return useMutation({
+    mutationFn: async (
+      request: TransferMyRootShelfOwnershipRequest
+    ): Promise<TransferMyRootShelfOwnershipResponse> => {
+      try {
+        if (isRemoteUnavailable()) {
+          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+        }
+        return await mutationFnTransferMyRootShelfOwnership(
+          request,
+          TransferMyRootShelfOwnership
+        );
+      } catch (error) {
+        if (
+          options.offlineFallback === false ||
+          !NetworkExceptions.isMissingNetworkError(error)
+        )
+          throw error;
+        const transferred =
+          await RootShelfLocalSimulator.simulateTransferMyRootShelfOwnership(
+            request
+          );
+        if (!transferred) throw error;
+        return {
+          success: true,
+          data: transferred,
+          exception: null,
+        } as TransferMyRootShelfOwnershipResponse;
+      }
+    },
+    onSuccess: async (_response, request) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.rootShelf.permission(
+          request.param.rootShelfId as UUID
+        ),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.rootShelf.oneById(
+          request.param.rootShelfId as UUID
+        ),
+      });
+    },
+  });
+};
+
 export const useRestoreMyRootShelfById = () => {
   const queryClient = getQueryClient();
   const apolloClient = useApolloClient();
@@ -631,7 +607,7 @@ export const useRestoreMyRootShelfById = () => {
           queryClient.invalidateQueries({ queryKey: targetKey })
         )
       );
-      clearSearchRootShelves(apolloClient.cache);
+      SearchRootShelvesPolicy.clear(apolloClient.cache);
       if (response.embedded?.publicId === "") return;
       await RootShelfLocalSynchronizer.syncRestoreMyRootShelfById(
         request,
@@ -639,7 +615,10 @@ export const useRestoreMyRootShelfById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -706,7 +685,7 @@ export const useRestoreMyRootShelvesByIds = (
       apolloClient.cache.modify({
         fields: {
           searchRootShelves(existingSearchRootShelves, { readField }) {
-            return prependMissingSearchRootShelves(
+            return SearchRootShelvesPolicy.prependMissing(
               existingSearchRootShelves,
               readField,
               response.data.map(shelf => ({
@@ -735,7 +714,75 @@ export const useRestoreMyRootShelvesByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
+    },
+  });
+
+  return mutation;
+};
+
+export const useDeleteRootShelfPermissions = (
+  options: { offlineFallback?: boolean } = {}
+) => {
+  const queryClient = getQueryClient();
+  const apolloClient = useApolloClient();
+
+  const perform = async (
+    request: DeleteRootShelfPermissionsRequest
+  ): Promise<DeleteRootShelfPermissionsResponse> => {
+    try {
+      if (isRemoteUnavailable()) {
+        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+      }
+      return await mutationFnDeleteRootShelfPermissions(
+        request,
+        DeleteRootShelfPermissions
+      );
+    } catch (error) {
+      if (
+        options.offlineFallback === false ||
+        !NetworkExceptions.isMissingNetworkError(error)
+      )
+        throw error;
+      await RootShelfLocalSimulator.simulateDeleteRootShelfPermissions(request);
+      return {
+        success: true,
+        data: null,
+        exception: null,
+      } as DeleteRootShelfPermissionsResponse;
+    }
+  };
+
+  const mutation = useMutation({
+    mutationFn: perform,
+    onSuccess: async (response, request) => {
+      if (response.success === false) return;
+
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.rootShelf.oneById(
+          request.param.rootShelfId as UUID
+        ),
+      });
+      apolloClient.cache.modify({
+        id: apolloClient.cache.identify({
+          __typename: "PrivateRootShelf",
+          id: request.param.rootShelfId,
+        }),
+        fields: {
+          sharerPublicIds(existingSharerPublicIds) {
+            if (!Array.isArray(existingSharerPublicIds)) {
+              return existingSharerPublicIds;
+            }
+
+            return existingSharerPublicIds.filter(
+              userPublicId => !request.body.userPublicIds.includes(userPublicId)
+            );
+          },
+        },
+      });
     },
   });
 
@@ -788,7 +835,7 @@ export const useDeleteMyRootShelfById = () => {
       apolloClient.cache.modify({
         fields: {
           searchRootShelves(existingSearchRootShelves, { readField }) {
-            return removeSearchRootShelves(
+            return SearchRootShelvesPolicy.remove(
               existingSearchRootShelves,
               readField,
               [rootShelfId]
@@ -803,7 +850,10 @@ export const useDeleteMyRootShelfById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -870,60 +920,14 @@ export const useDeleteMyRootShelvesByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
   return mutation;
-};
-
-export const useTransferMyRootShelfOwnership = (
-  options: { offlineFallback?: boolean } = {}
-) => {
-  const queryClient = getQueryClient();
-  return useMutation({
-    mutationFn: async (
-      request: TransferMyRootShelfOwnershipRequest
-    ): Promise<TransferMyRootShelfOwnershipResponse> => {
-      try {
-        if (isRemoteUnavailable()) {
-          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-        }
-        return await mutationFnTransferMyRootShelfOwnership(
-          request,
-          TransferMyRootShelfOwnership
-        );
-      } catch (error) {
-        if (
-          options.offlineFallback === false ||
-          !NetworkExceptions.isMissingNetworkError(error)
-        )
-          throw error;
-        const transferred =
-          await RootShelfLocalSimulator.simulateTransferMyRootShelfOwnership(
-            request
-          );
-        if (!transferred) throw error;
-        return {
-          success: true,
-          data: transferred,
-          exception: null,
-        } as TransferMyRootShelfOwnershipResponse;
-      }
-    },
-    onSuccess: async (_response, request) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.rootShelf.permission(
-          request.param.rootShelfId as UUID
-        ),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.rootShelf.oneById(
-          request.param.rootShelfId as UUID
-        ),
-      });
-    },
-  });
 };
 
 export const useLeaveMyRootShelf = (
@@ -1024,7 +1028,10 @@ export const useHardDeleteMyRootShelvesByIds = (
           );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 };

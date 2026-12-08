@@ -6,10 +6,7 @@ import { ValidationClientException } from "@packages/api/exceptions/client/valid
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
-import {
-  refreshSearchFields,
-  shelfSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import type {
   CreateBlockPackRequest,
   CreateBlockPackResponse,
@@ -878,7 +875,10 @@ export const useRestoreMyBlockPackById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -959,7 +959,10 @@ export const useRestoreMyBlockPacksByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1022,7 +1025,10 @@ export const useDeleteMyBlockPackById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1107,7 +1113,10 @@ export const useDeleteMyBlockPacksByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1177,7 +1186,10 @@ export const useHardDeleteMyBlockPacksByIds = (
           );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 };

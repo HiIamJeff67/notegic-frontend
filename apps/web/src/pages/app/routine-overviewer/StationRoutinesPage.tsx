@@ -1,15 +1,15 @@
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import type { UUID } from "crypto";
 import { useEffect } from "react";
 import RoutineViewer from "@/components/core/RoutineOverviewer/RoutineViewer/RoutineViewer";
 import { useStationRoutine, useUser } from "@/hooks";
-import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 
-interface RoutinesPageProps {
+interface StationRoutinesPageProps {
   stationId: UUID;
 }
 
-const RoutinesPage = ({ stationId }: RoutinesPageProps) => {
+const StationRoutinesPage = ({ stationId }: StationRoutinesPageProps) => {
   const { initializeStationRoutineData, stations } = useStationRoutine();
   const stationName = stations.find(station => station.id === stationId)?.name;
 
@@ -28,4 +28,4 @@ const RoutinesPage = ({ stationId }: RoutinesPageProps) => {
   return <RoutineViewer stationId={stationId} />;
 };
 
-export default RoutinesPage;
+export default StationRoutinesPage;

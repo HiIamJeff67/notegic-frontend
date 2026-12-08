@@ -1,15 +1,15 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import RoutinesLayout from "@/pages/app/routines/RoutinesLayout";
+import RoutineOverviewerLayout from "@/pages/app/routine-overviewer/RoutineOverviewerLayout";
 
 export const Route = createFileRoute("/app/routines")({
   ssr: false,
-  component: RoutinesRouteLayout,
+  component: RoutineOverviewerRouteLayout,
 });
 
-function RoutinesRouteLayout() {
+function RoutineOverviewerRouteLayout() {
   return (
-    <RoutinesLayout>
+    <RoutineOverviewerLayout>
       <Outlet />
-    </RoutinesLayout>
+    </RoutineOverviewerLayout>
   );
 }

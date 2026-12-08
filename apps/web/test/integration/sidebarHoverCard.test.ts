@@ -60,7 +60,7 @@ describe("sidebar previews and native context menus", () => {
             builder.onResolve(
               {
                 filter:
-                  /^@\/(hooks\/useLocalPreferences|providers\/LocalPreferencesProvider)$/,
+                  /^@packages\/hooks\/(useLocalPreferences|providers\/LocalPreferencesProvider)$/,
               },
               args => ({ path: args.path, namespace: "fixture" })
             );

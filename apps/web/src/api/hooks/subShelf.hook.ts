@@ -6,10 +6,7 @@ import { ValidationClientException } from "@packages/api/exceptions/client/valid
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
-import {
-  refreshSearchFields,
-  shelfSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
 import type {
   CreateSubShelfByRootShelfIdRequest,
   CreateSubShelfByRootShelfIdResponse,
@@ -641,6 +638,7 @@ export const useUpdateMySubShelfById = () => {
 
   return mutation;
 };
+
 export const useUpdateMySubShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -969,12 +967,16 @@ export const useRestoreMySubShelfById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
   return mutation;
 };
+
 export const useRestoreMySubShelvesByIds = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -1050,7 +1052,10 @@ export const useRestoreMySubShelvesByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1110,7 +1115,10 @@ export const useDeleteMySubShelfById = () => {
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1188,7 +1196,10 @@ export const useDeleteMySubShelvesByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 
@@ -1251,7 +1262,10 @@ export const useHardDeleteMySubShelvesByIds = (
           );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, shelfSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.shelfFields
+        );
     },
   });
 };

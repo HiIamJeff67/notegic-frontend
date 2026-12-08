@@ -6,7 +6,7 @@ import type { UUID } from "crypto";
 import type { ContextType } from "react";
 import { createRoot } from "react-dom/client";
 import { getClientCSRFToken } from "@/api/functions/headers/csrfToken";
-import { searchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
+import { SearchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
 import RoutineRecordTable from "@/components/core/RoutineOverviewer/RoutineRecordTable/RoutineRecordTable";
 import RoutineTable from "@/components/core/RoutineOverviewer/RoutineTable/RoutineTable";
 import RoutineTaskRecordTable from "@/components/core/RoutineOverviewer/RoutineTaskRecordTable/RoutineTaskRecordTable";
@@ -82,10 +82,10 @@ export const mountRoutineRecords = (
       typePolicies: {
         Query: {
           fields: {
-            searchRoutines: searchPaginationPolicy,
-            searchRoutineTasks: searchPaginationPolicy,
-            searchRoutineRecords: searchPaginationPolicy,
-            searchRoutineTaskRecords: searchPaginationPolicy,
+            searchRoutines: SearchPaginationPolicy.fieldPolicy,
+            searchRoutineTasks: SearchPaginationPolicy.fieldPolicy,
+            searchRoutineRecords: SearchPaginationPolicy.fieldPolicy,
+            searchRoutineTaskRecords: SearchPaginationPolicy.fieldPolicy,
           },
         },
       },

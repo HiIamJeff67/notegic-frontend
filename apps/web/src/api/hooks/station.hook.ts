@@ -6,13 +6,10 @@ import { ValidationClientException } from "@packages/api/exceptions/client/valid
 import { NotegicFetchError } from "@packages/api/exceptions/errors/fetch.error";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
-import {
-  refreshSearchFields,
-  routineSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
-import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTasks } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
-import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchRoutinesPolicy } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutineTasksPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTasks.policy";
+import { SearchStationsPolicy } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import type {
   CreateStationRequest,
   CreateStationsRequest,
@@ -88,18 +85,6 @@ import {
 import { StationLocalSimulator } from "@/api/local/simulators/station.simulator";
 import { StationLocalSynchronizer } from "@/api/local/synchronizers/station.synchronizer";
 import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
-
-export const useVisualizeMyTotalCount = (
-  request?: VisualizeMyTotalCountRequest,
-  options?: Partial<UseQueryOptions<VisualizeMyTotalCountResponse, Error>>
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.station.visualizeMyTotalCount(currentRequest?.param.permission),
-    request => queryFnVisualizeMyTotalCount(request, VisualizeMyTotalCount),
-    options
-  );
 
 export const useGetMyStationById = (
   hookRequest?: GetMyStationByIdRequest,
@@ -254,6 +239,18 @@ export const useGetAllMyStations = (
   return { ...query, fetch };
 };
 
+export const useVisualizeMyTotalCount = (
+  request?: VisualizeMyTotalCountRequest,
+  options?: Partial<UseQueryOptions<VisualizeMyTotalCountResponse, Error>>
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.station.visualizeMyTotalCount(currentRequest?.param.permission),
+    request => queryFnVisualizeMyTotalCount(request, VisualizeMyTotalCount),
+    options
+  );
+
 export const useCreateStation = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -301,7 +298,7 @@ export const useCreateStation = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncCreateStation(request, response);
@@ -358,7 +355,7 @@ export const useCreateStations = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncCreateStations(request, response);
@@ -412,9 +409,9 @@ export const useUpdateMyStationById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncUpdateMyStationById(request, response);
@@ -473,9 +470,9 @@ export const useUpdateMyStationsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncUpdateMyStationsByIds(
@@ -486,6 +483,51 @@ export const useUpdateMyStationsByIds = (
   });
 
   return mutation;
+};
+
+export const useTransferMyStationOwnership = (
+  options: { offlineFallback?: boolean } = {}
+) => {
+  const queryClient = getQueryClient();
+  return useMutation({
+    mutationFn: async (
+      request: TransferMyStationOwnershipRequest
+    ): Promise<TransferMyStationOwnershipResponse> => {
+      try {
+        if (isRemoteUnavailable()) {
+          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+        }
+        return await mutationFnTransferMyStationOwnership(
+          request,
+          TransferMyStationOwnership
+        );
+      } catch (error) {
+        if (
+          options.offlineFallback === false ||
+          !NetworkExceptions.isMissingNetworkError(error)
+        )
+          throw error;
+        const transferred =
+          await StationLocalSimulator.simulateTransferMyStationOwnership(
+            request
+          );
+        if (!transferred) throw error;
+        return {
+          success: true,
+          data: transferred,
+          exception: null,
+        } as TransferMyStationOwnershipResponse;
+      }
+    },
+    onSuccess: async (_response, request) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.station.permission(request.param.stationId as UUID),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.station.oneById(request.param.stationId as UUID),
+      });
+    },
+  });
 };
 
 export const useRestoreMyStationById = (
@@ -531,9 +573,9 @@ export const useRestoreMyStationById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await StationLocalSynchronizer.syncRestoreMyStationById(
@@ -542,7 +584,10 @@ export const useRestoreMyStationById = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -595,9 +640,9 @@ export const useRestoreMyStationsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await StationLocalSynchronizer.syncRestoreMyStationsByIds(
@@ -608,7 +653,10 @@ export const useRestoreMyStationsByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -658,15 +706,18 @@ export const useDeleteMyStationById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncDeleteMyStationById(request, response);
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -721,9 +772,9 @@ export const useDeleteMyStationsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await StationLocalSynchronizer.syncDeleteMyStationsByIds(
@@ -732,11 +783,52 @@ export const useDeleteMyStationsByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
   return mutation;
+};
+
+export const useLeaveMyStation = (
+  options: { offlineFallback?: boolean } = {}
+) => {
+  const queryClient = getQueryClient();
+  return useMutation({
+    mutationFn: async (
+      request: LeaveMyStationRequest
+    ): Promise<LeaveMyStationResponse> => {
+      try {
+        if (isRemoteUnavailable()) {
+          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+        }
+        return await mutationFnLeaveMyStation(request, LeaveMyStation);
+      } catch (error) {
+        if (
+          options.offlineFallback === false ||
+          !NetworkExceptions.isMissingNetworkError(error)
+        )
+          throw error;
+        await StationLocalSimulator.simulateLeaveMyStation(request);
+        return {
+          success: true,
+          data: null,
+          exception: null,
+        } as LeaveMyStationResponse;
+      }
+    },
+    onSuccess: async (_response, request) => {
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.station.permission(request.param.stationId as UUID),
+      });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.station.oneById(request.param.stationId as UUID),
+      });
+    },
+  });
 };
 
 export const useHardDeleteMyStationById = (
@@ -787,9 +879,9 @@ export const useHardDeleteMyStationById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await StationLocalSynchronizer.syncHardDeleteMyStationById(
@@ -798,7 +890,10 @@ export const useHardDeleteMyStationById = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -850,9 +945,9 @@ export const useHardDeleteMyStationsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchRoutineTasks(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchRoutineTasksPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await StationLocalSynchronizer.syncHardDeleteMyStationsByIds(
@@ -863,92 +958,12 @@ export const useHardDeleteMyStationsByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
   return mutation;
-};
-
-export const useTransferMyStationOwnership = (
-  options: { offlineFallback?: boolean } = {}
-) => {
-  const queryClient = getQueryClient();
-  return useMutation({
-    mutationFn: async (
-      request: TransferMyStationOwnershipRequest
-    ): Promise<TransferMyStationOwnershipResponse> => {
-      try {
-        if (isRemoteUnavailable()) {
-          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-        }
-        return await mutationFnTransferMyStationOwnership(
-          request,
-          TransferMyStationOwnership
-        );
-      } catch (error) {
-        if (
-          options.offlineFallback === false ||
-          !NetworkExceptions.isMissingNetworkError(error)
-        )
-          throw error;
-        const transferred =
-          await StationLocalSimulator.simulateTransferMyStationOwnership(
-            request
-          );
-        if (!transferred) throw error;
-        return {
-          success: true,
-          data: transferred,
-          exception: null,
-        } as TransferMyStationOwnershipResponse;
-      }
-    },
-    onSuccess: async (_response, request) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.station.permission(request.param.stationId as UUID),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.station.oneById(request.param.stationId as UUID),
-      });
-    },
-  });
-};
-
-export const useLeaveMyStation = (
-  options: { offlineFallback?: boolean } = {}
-) => {
-  const queryClient = getQueryClient();
-  return useMutation({
-    mutationFn: async (
-      request: LeaveMyStationRequest
-    ): Promise<LeaveMyStationResponse> => {
-      try {
-        if (isRemoteUnavailable()) {
-          throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-        }
-        return await mutationFnLeaveMyStation(request, LeaveMyStation);
-      } catch (error) {
-        if (
-          options.offlineFallback === false ||
-          !NetworkExceptions.isMissingNetworkError(error)
-        )
-          throw error;
-        await StationLocalSimulator.simulateLeaveMyStation(request);
-        return {
-          success: true,
-          data: null,
-          exception: null,
-        } as LeaveMyStationResponse;
-      }
-    },
-    onSuccess: async (_response, request) => {
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.station.permission(request.param.stationId as UUID),
-      });
-      await queryClient.invalidateQueries({
-        queryKey: queryKeys.station.oneById(request.param.stationId as UUID),
-      });
-    },
-  });
 };

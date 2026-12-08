@@ -202,6 +202,36 @@ export const GetMyMaterialsByRootShelfId = (
   request: GetMyMaterialsByRootShelfIdRequest
 ) => GetMyMaterialsByRootShelfIdRpc({ data: request });
 
+const ResolveMaterialObjectTicketRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: ResolveMaterialObjectTicketRequest) => data)
+  .handler(async ({ data: request }) => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.resolveObjectTicket}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        body: JSON.stringify(request.body),
+        credentials: "include",
+      }
+    );
+    forwardUpstreamSetCookies(response);
+    return (await format(response)) as ResolveMaterialObjectTicketResponse;
+  });
+
+export const ResolveMaterialObjectTicket = (
+  request: ResolveMaterialObjectTicketRequest
+) => ResolveMaterialObjectTicketRpc({ data: request });
+
 const CreateMyMaterialRpc = createServerFn({ method: "POST" })
   .inputValidator((data: CreateMyMaterialRequest) => data)
   .handler(async ({ data: request }): Promise<CreateMyMaterialResponse> => {
@@ -236,6 +266,36 @@ const CreateMyMaterialRpc = createServerFn({ method: "POST" })
 
 export const CreateMyMaterial = (request: CreateMyMaterialRequest) =>
   CreateMyMaterialRpc({ data: request });
+
+const CreateMaterialObjectTicketRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: CreateMaterialObjectTicketRequest) => data)
+  .handler(async ({ data: request }) => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createObjectTicket}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        body: JSON.stringify(request.body),
+        credentials: "include",
+      }
+    );
+    forwardUpstreamSetCookies(response);
+    return (await format(response)) as CreateMaterialObjectTicketResponse;
+  });
+
+export const CreateMaterialObjectTicket = (
+  request: CreateMaterialObjectTicketRequest
+) => CreateMaterialObjectTicketRpc({ data: request });
 
 const UpdateMyMaterialByIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: UpdateMyMaterialByIdRequest) => data)
@@ -489,66 +549,6 @@ const DeleteMyMaterialsByIdsRpc = createServerFn({ method: "POST" })
 export const DeleteMyMaterialsByIds = (
   request: DeleteMyMaterialsByIdsRequest
 ) => DeleteMyMaterialsByIdsRpc({ data: request });
-
-const CreateMaterialObjectTicketRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: CreateMaterialObjectTicketRequest) => data)
-  .handler(async ({ data: request }) => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.createObjectTicket}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        body: JSON.stringify(request.body),
-        credentials: "include",
-      }
-    );
-    forwardUpstreamSetCookies(response);
-    return (await format(response)) as CreateMaterialObjectTicketResponse;
-  });
-
-export const CreateMaterialObjectTicket = (
-  request: CreateMaterialObjectTicketRequest
-) => CreateMaterialObjectTicketRpc({ data: request });
-
-const ResolveMaterialObjectTicketRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: ResolveMaterialObjectTicketRequest) => data)
-  .handler(async ({ data: request }) => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.material.resolveObjectTicket}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        body: JSON.stringify(request.body),
-        credentials: "include",
-      }
-    );
-    forwardUpstreamSetCookies(response);
-    return (await format(response)) as ResolveMaterialObjectTicketResponse;
-  });
-
-export const ResolveMaterialObjectTicket = (
-  request: ResolveMaterialObjectTicketRequest
-) => ResolveMaterialObjectTicketRpc({ data: request });
 
 const HardDeleteMyMaterialsByIdsRpc = createServerFn({ method: "POST" })
   .inputValidator((data: HardDeleteMyMaterialsByIdsRequest) => data)

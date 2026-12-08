@@ -1,11 +1,11 @@
+import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
+import { usePageTitle } from "@packages/hooks/usePageTitle";
 import React, { Suspense, useEffect } from "react";
 import RoutineOverviewer from "@/components/core/RoutineOverviewer/RoutineOverviewer";
-import LoadingCover from "@packages/components/covers/LoadingCover/LoadingCover";
 import { useStationRoutine, useUser } from "@/hooks";
-import { usePageTitle } from "@packages/hooks/usePageTitle";
 import { pageTitle } from "@/seo/pageTitle";
 
-const RoutinesIndexPage = () => {
+const RoutineOverviewerPage = () => {
   usePageTitle(pageTitle("Routines Overview"));
 
   const { initializeStationRoutineData } = useStationRoutine();
@@ -26,4 +26,4 @@ const RoutinesIndexPage = () => {
   );
 };
 
-export default RoutinesIndexPage;
+export default RoutineOverviewerPage;

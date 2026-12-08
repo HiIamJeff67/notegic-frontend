@@ -11,7 +11,7 @@ jest.mock("react-i18next", () => ({
   }),
 }));
 
-jest.mock("@packages/api/hooks/graphql/useSearchRoutineRecords", () => ({
+jest.mock("@/api/hooks/graphql/useSearchRoutineRecords", () => ({
   useSearchRoutineRecordsQuery: () => ({ fetchMore: jest.fn() }),
 }));
 

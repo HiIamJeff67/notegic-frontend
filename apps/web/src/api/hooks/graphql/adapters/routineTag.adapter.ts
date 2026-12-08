@@ -1,15 +1,16 @@
 import { fromGraphQLSupportedIcon } from "@packages/api/graphql/conversions";
-import { simulateSearchRoutineTags } from "@packages/api/hooks/graphql/adapters/routineTag.adapter";
-import { RoutineTagLocalSynchronizer } from "@/api/local/synchronizers/routineTag.synchronizer";
-import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RoutineTagAdapter } from "@packages/api/hooks/graphql/adapters/routineTag.adapter";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RoutineTagLocalSynchronizer } from "@/api/local/synchronizers/routineTag.synchronizer";
 
 export const searchRoutineTagsLocalAdapter = {
   fieldName: "searchRoutineTags",
   syncErrorMessage: "failed to synchronize searched routine tags to local db",
   simulateErrorMessage:
     "failed to simulate searched routine tags from local db",
-  simulate: input => simulateLocalSearch(simulateSearchRoutineTags, input),
+  simulate: input =>
+    simulateLocalSearch(RoutineTagAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchRoutineTags.totalCount ?? 0,

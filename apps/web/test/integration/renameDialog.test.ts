@@ -43,12 +43,16 @@ beforeAll(async () => {
             contents: "export default () => null;",
             loader: "tsx",
           }));
-          builder.onResolve({ filter: /^@\/hooks\/useTranslation$/ }, () => ({
-            path: "translation",
-            namespace: "rename-test",
-          }));
+          builder.onResolve(
+            { filter: /^@packages\/hooks\/useTranslation$/ },
+            () => ({
+              path: "translation",
+              namespace: "rename-test",
+            })
+          );
           builder.onLoad({ filter: /.*/, namespace: "rename-test" }, () => ({
-            contents: "export const useTranslation = () => ({t: key => key});",
+            contents:
+              "const t = key => key; const i18n = {resolvedLanguage: 'en', language: 'en', getFixedT: () => t}; export const useTranslation = () => ({t, i18n, ready: true});",
           }));
         },
       },

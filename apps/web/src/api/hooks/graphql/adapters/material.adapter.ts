@@ -1,12 +1,13 @@
-import { simulateSearchMaterials } from "@packages/api/hooks/graphql/adapters/material.adapter";
-import { simulateLocalSearch } from "@/api/local/search";
+import { MaterialAdapter } from "@packages/api/hooks/graphql/adapters/material.adapter";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch } from "@/api/local/search";
 
 export const searchMaterialsLocalAdapter = {
   fieldName: "searchMaterials",
   syncErrorMessage: "failed to synchronize searched materials to local db",
   simulateErrorMessage: "failed to simulate searched materials from local db",
-  simulate: input => simulateLocalSearch(simulateSearchMaterials, input),
+  simulate: input =>
+    simulateLocalSearch(MaterialAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchMaterials.totalCount ?? 0,

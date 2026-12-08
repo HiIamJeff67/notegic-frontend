@@ -12,6 +12,37 @@ import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";
 import { format } from "@/api/functions/helpers/format";
 
+const ListMyAPIKeysRpc = createServerFn({ method: "GET" })
+  .inputValidator((data: ListMyAPIKeysRequest) => data)
+  .handler(async ({ data: request }): Promise<ListMyAPIKeysResponse> => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.list}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      }
+    );
+
+    forwardUpstreamSetCookies(response);
+    const formattedResponse = (await format(response)) as ListMyAPIKeysResponse;
+
+    return formattedResponse;
+  });
+
+export const ListMyAPIKeys = (request: ListMyAPIKeysRequest) =>
+  ListMyAPIKeysRpc({ data: request });
+
 const CreateMyAPIKeyRpc = createServerFn({ method: "POST" })
   .inputValidator((data: CreateMyAPIKeyRequest) => data)
   .handler(async ({ data: request }): Promise<CreateMyAPIKeyResponse> => {
@@ -45,37 +76,6 @@ const CreateMyAPIKeyRpc = createServerFn({ method: "POST" })
 
 export const CreateMyAPIKey = (request: CreateMyAPIKeyRequest) =>
   CreateMyAPIKeyRpc({ data: request });
-
-const ListMyAPIKeysRpc = createServerFn({ method: "GET" })
-  .inputValidator((data: ListMyAPIKeysRequest) => data)
-  .handler(async ({ data: request }): Promise<ListMyAPIKeysResponse> => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.apiKey.list}`,
-      {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      }
-    );
-
-    forwardUpstreamSetCookies(response);
-    const formattedResponse = (await format(response)) as ListMyAPIKeysResponse;
-
-    return formattedResponse;
-  });
-
-export const ListMyAPIKeys = (request: ListMyAPIKeysRequest) =>
-  ListMyAPIKeysRpc({ data: request });
 
 const RevokeMyAPIKeyRpc = createServerFn({ method: "POST" })
   .inputValidator((data: RevokeMyAPIKeyRequest) => data)

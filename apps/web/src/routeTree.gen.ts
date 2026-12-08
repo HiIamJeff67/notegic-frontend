@@ -19,6 +19,7 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as playgroundPlaygroundRouteImport } from './routes/(playground)/playground'
 import { Route as AuthForgetPasswordRouteImport } from './routes/_auth.forgetPassword'
 import { Route as AuthLoginRouteImport } from './routes/_auth.login'
 import { Route as AuthRegisterRouteImport } from './routes/_auth.register'
@@ -101,6 +102,11 @@ const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const playgroundPlaygroundRoute = playgroundPlaygroundRouteImport.update({
+  id: '/(playground)/playground',
+  path: '/playground',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthForgetPasswordRoute = AuthForgetPasswordRouteImport.update({
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/playground': typeof playgroundPlaygroundRoute
   '/forgetPassword': typeof AuthForgetPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/playground': typeof playgroundPlaygroundRoute
   '/forgetPassword': typeof AuthForgetPasswordRoute
   '/login': typeof AuthLoginRoute
   '/register': typeof AuthRegisterRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/(playground)/playground': typeof playgroundPlaygroundRoute
   '/_auth/forgetPassword': typeof AuthForgetPasswordRoute
   '/_auth/login': typeof AuthLoginRoute
   '/_auth/register': typeof AuthRegisterRoute
@@ -350,6 +359,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/playground'
     | '/forgetPassword'
     | '/login'
     | '/register'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/playground'
     | '/forgetPassword'
     | '/login'
     | '/register'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/privacy-policy'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/(playground)/playground'
     | '/_auth/forgetPassword'
     | '/_auth/login'
     | '/_auth/register'
@@ -460,6 +472,7 @@ export interface RootRouteChildren {
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  playgroundPlaygroundRoute: typeof playgroundPlaygroundRoute
   NativeAuthorizeRoute: typeof NativeAuthorizeRoute
 }
 
@@ -547,6 +560,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(playground)/playground': {
+      id: '/(playground)/playground'
+      path: '/playground'
+      fullPath: '/playground'
+      preLoaderRoute: typeof playgroundPlaygroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_auth/forgetPassword': {
@@ -834,6 +854,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  playgroundPlaygroundRoute: playgroundPlaygroundRoute,
   NativeAuthorizeRoute: NativeAuthorizeRoute,
 }
 export const routeTree = rootRouteImport

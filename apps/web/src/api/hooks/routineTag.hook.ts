@@ -47,8 +47,8 @@ import {
   UpdateMyRoutineTagById,
   UpdateMyRoutineTagsByIds,
 } from "@/api/functions/routineTag.serverFn";
-import { clearSearchRoutines } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { SearchRoutinesPolicy } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutineTagsPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
 import { RoutineTagLocalSimulator } from "@/api/local/simulators/routineTag.simulator";
 import { RoutineTagLocalSynchronizer } from "@/api/local/synchronizers/routineTag.synchronizer";
 
@@ -264,8 +264,8 @@ export const useCreateRoutineTag = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncCreateRoutineTag(request, response);
@@ -319,8 +319,8 @@ export const useCreateRoutineTags = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncCreateRoutineTags(
@@ -375,8 +375,8 @@ export const useUpdateMyRoutineTagById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncUpdateMyRoutineTagById(
@@ -433,8 +433,8 @@ export const useUpdateMyRoutineTagsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncUpdateMyRoutineTagsByIds(
@@ -491,8 +491,8 @@ export const useHardDeleteMyRoutineTagById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncHardDeleteMyRoutineTagById(
@@ -554,8 +554,8 @@ export const useHardDeleteMyRoutineTagsByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutineTags(apolloClient.cache);
-      clearSearchRoutines(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineTagLocalSynchronizer.syncHardDeleteMyRoutineTagsByIds(

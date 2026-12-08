@@ -67,7 +67,7 @@ const mocks: Record<string, string> = {
     export const useStationRoutine = () => manager;
     export const useModal = () => ({open:()=>{}});
   `,
-  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from '@packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export const LocalStorageKey = { sidebarWidth: 'sidebar_width' }; export const LocalStorage = {
     getItemByKey:()=>String(window.savedWidth ?? 384), setItem:()=>true,
   };`,
 };
@@ -82,7 +82,7 @@ for (const operation of [
     operation === "SearchRoutineRecords"
       ? "RoutineRecordStatus_Failed"
       : "RoutineTaskRecordStatus_Failed";
-  mocks[`@packages/api/hooks/graphql/use${operation}`] = `
+  mocks[`@/api/hooks/graphql/use${operation}`] = `
     const data = {${field}:{totalCount:30,
       searchPageInfo:{hasNextPage:false, endEncodedSearchCursor:null},
       searchEdges:Array.from({length:30},(_,index)=>({node:{

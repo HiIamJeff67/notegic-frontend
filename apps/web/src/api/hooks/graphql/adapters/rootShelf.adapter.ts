@@ -1,14 +1,15 @@
-import { simulateSearchRootShelves } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
-import { RootShelfLocalSynchronizer } from "@/api/local/synchronizers/rootShelf.synchronizer";
-import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RootShelfAdapter } from "@packages/api/hooks/graphql/adapters/rootShelf.adapter";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { RootShelfLocalSynchronizer } from "@/api/local/synchronizers/rootShelf.synchronizer";
 
 export const searchRootShelvesLocalAdapter = {
   fieldName: "searchRootShelves",
   syncErrorMessage: "failed to synchronize searched root shelves to local db",
   simulateErrorMessage:
     "failed to simulate searched root shelves from local db",
-  simulate: input => simulateLocalSearch(simulateSearchRootShelves, input),
+  simulate: input =>
+    simulateLocalSearch(RootShelfAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchRootShelves.totalCount ?? 0,

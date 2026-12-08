@@ -61,7 +61,7 @@ const mocks: Record<string, string> = {
     export const useUser = () => ({ userData });
     export const useAppRouter = () => router;
     export const useShelfItem = () => shelves;`,
-  "@packages/lib/storage/localStorage": `export { LocalStorageKey } from '@packages/lib/storage/localStorage'; export const LocalStorage = {
+  "@packages/lib/storage/localStorage": `export const LocalStorageKey = { dashboardWidgets: 'dashboard_widgets' }; export const LocalStorage = {
     getItemByKey: () => { window.state.reads++; return '[]'; }, setItem: () => {},
   };`,
   "@/components/widgets/basic/basic": `export const DashboardPreviewWidgets = {};`,

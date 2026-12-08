@@ -29,7 +29,10 @@ export class RoutineTaskDependencyLocalSynchronizer {
     graph: UpdateRoutineTaskGraphByRoutineIdResponse["data"]
   ): Promise<void> => {
     if (!localDB.isReady) await localDB.ensureReady();
-    await RoutineTaskGraphRepository.ApplyConfirmed(localDB, request, graph);
+    await RoutineTaskGraphRepository.ApplyConfirmed(localDB, {
+      request,
+      graph,
+    });
   };
 
   private static syncDependency = async (

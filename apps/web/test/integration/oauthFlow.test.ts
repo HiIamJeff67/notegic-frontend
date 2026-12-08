@@ -107,7 +107,8 @@ const mocks: Record<string, string> = {
     if (key === 'settingsPage.account.security.enterCodeForEmail') return 'Send a verification code to ' + options.email;
     return key.includes('.') ? key : options?.defaultValue ?? key;
   };
-     export const useTranslation = () => ({ t });`,
+     const i18n = { resolvedLanguage: 'en', language: 'en', getFixedT: () => t };
+     export const useTranslation = () => ({ t, i18n, ready: true });`,
   "@packages/components/toast/toast":
     "export default { error: message => window.events.errors.push(message), success: () => {} };",
   "@/hooks": `export const useAppRouter = () => window.router;

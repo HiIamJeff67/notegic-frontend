@@ -1,15 +1,15 @@
 import { fromGraphQLSupportedIcon } from "@packages/api/graphql/conversions";
+import { StationAdapter } from "@packages/api/hooks/graphql/adapters/station.adapter";
 import { AccessControlPermission } from "@packages/api/interfaces/enums";
-import { simulateSearchStations } from "@packages/api/hooks/graphql/adapters/station.adapter";
-import { StationLocalSynchronizer } from "@/api/local/synchronizers/station.synchronizer";
-import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch, syncLocalSearch } from "@/api/local/search";
+import { StationLocalSynchronizer } from "@/api/local/synchronizers/station.synchronizer";
 
 export const searchStationsLocalAdapter = {
   fieldName: "searchStations",
   syncErrorMessage: "failed to synchronize searched stations to local db",
   simulateErrorMessage: "failed to simulate searched stations from local db",
-  simulate: input => simulateLocalSearch(simulateSearchStations, input),
+  simulate: input => simulateLocalSearch(StationAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchStations.totalCount ?? 0,

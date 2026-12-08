@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import type { SearchPageInfo } from "@packages/api/graphql/generated/graphql";
+import { expect, test } from "@playwright/test";
 
 type SearchResult = {
   searchEdges: Array<{ node: { id: string }; encodedSearchCursor: string }>;
@@ -21,16 +21,16 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     const { localDB } = await load("/src/api/local/db.ts");
     const schema = await load("/test/e2e/localDatabaseModules.ts");
     const { eq } = await load("/test/e2e/localDatabaseTestSupport.ts");
-    const { simulateSearchRootShelves } = await load(
+    const { RootShelfAdapter } = await load(
       `/@fs/${workspace}/packages/api/hooks/graphql/adapters/rootShelf.adapter.ts`
     );
-    const { simulateSearchStations } = await load(
+    const { StationAdapter } = await load(
       `/@fs/${workspace}/packages/api/hooks/graphql/adapters/station.adapter.ts`
     );
-    const { simulateSearchRoutines } = await load(
+    const { RoutineAdapter } = await load(
       `/@fs/${workspace}/packages/api/hooks/graphql/adapters/routine.adapter.ts`
     );
-    const { simulateSearchRoutineTags } = await load(
+    const { RoutineTagAdapter } = await load(
       `/@fs/${workspace}/packages/api/hooks/graphql/adapters/routineTag.adapter.ts`
     );
     await localDB.ensureReady();
@@ -47,52 +47,68 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     );
     const names = ["same", "same", "z", "a", "同名🌱"];
     const createdAt = new Date("2026-10-19T01:00:00Z");
-    for (let index = 0; index < ids.length; index++) {
-      const id = ids[index];
-      const updatedAt = new Date(createdAt.getTime() + (5 - index) * 1000);
-      await localDB
-        .insert(schema.RootShelf)
-        .values({ id, name: names[index], createdAt, updatedAt });
-      await localDB
-        .insert(schema.UsersToShelves)
-        .values({ userPublicId: owner, rootShelfId: id, permission: "Owner" });
-      await localDB.insert(schema.Station).values({
-        id,
-        name: names[index],
-        routineCount: 5 - index,
-        createdAt,
-        updatedAt,
-      });
-      await localDB
-        .insert(schema.UsersToStations)
-        .values({ userPublicId: owner, stationId: id, permission: "Owner" });
-      await localDB.insert(schema.Routine).values({
-        id,
+    const rootShelves = ids.map((id, index) => ({
+      id,
+      name: names[index],
+      createdAt,
+      updatedAt: new Date(createdAt.getTime() + (5 - index) * 1000),
+    }));
+    const stations = rootShelves.map((rootShelf, index) => ({
+      id: rootShelf.id,
+      name: rootShelf.name,
+      routineCount: 5 - index,
+      createdAt,
+      updatedAt: rootShelf.updatedAt,
+    }));
+
+    await localDB.insert(schema.RootShelf).values(rootShelves);
+    await localDB.insert(schema.UsersToShelves).values(
+      ids.map(rootShelfId => ({
+        userPublicId: owner,
+        rootShelfId,
+        permission: "Owner" as const,
+      }))
+    );
+    await localDB.insert(schema.Station).values(stations);
+    await localDB.insert(schema.UsersToStations).values(
+      ids.map(stationId => ({
+        userPublicId: owner,
+        stationId,
+        permission: "Owner" as const,
+      }))
+    );
+    await localDB.insert(schema.Routine).values(
+      rootShelves.map((rootShelf, index) => ({
+        id: rootShelf.id,
         stationId: owner,
-        title: names[index],
-        scheduledStartAt: updatedAt,
-        scheduledEndAt: updatedAt,
-        period: index === 0 ? null : "Daily",
+        title: rootShelf.name,
+        scheduledStartAt: rootShelf.updatedAt,
+        scheduledEndAt: rootShelf.updatedAt,
+        period: index === 0 ? null : ("Daily" as const),
         createdAt,
-        updatedAt,
-      });
-      await localDB.insert(schema.RoutineTag).values({
-        id,
+        updatedAt: rootShelf.updatedAt,
+      }))
+    );
+    await localDB.insert(schema.RoutineTag).values(
+      rootShelves.map(rootShelf => ({
+        id: rootShelf.id,
         ownerPublicId: owner,
-        name: names[index],
+        name: rootShelf.name,
         createdAt,
-        updatedAt,
-      });
-    }
+        updatedAt: rootShelf.updatedAt,
+      }))
+    );
     const searches = [
       {
         scope: "rootShelves",
-        run: (input: any) => simulateSearchRootShelves(localDB, owner, input),
+        run: (input: any) =>
+          RootShelfAdapter.readLocalSearch(localDB, owner, input),
         sorts: ["RELEVANCE", "NAME", "LAST_UPDATE", "CREATED_AT"],
       },
       {
         scope: "stations",
-        run: (input: any) => simulateSearchStations(localDB, owner, input),
+        run: (input: any) =>
+          StationAdapter.readLocalSearch(localDB, owner, input),
         sorts: [
           "RELEVANCE",
           "NAME",
@@ -103,7 +119,8 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
       },
       {
         scope: "routines",
-        run: (input: any) => simulateSearchRoutines(localDB, owner, input),
+        run: (input: any) =>
+          RoutineAdapter.readLocalSearch(localDB, owner, input),
         sorts: [
           "RELEVANCE",
           "TITLE",
@@ -116,7 +133,8 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
       },
       {
         scope: "routineTags",
-        run: (input: any) => simulateSearchRoutineTags(localDB, owner, input),
+        run: (input: any) =>
+          RoutineTagAdapter.readLocalSearch(localDB, owner, input),
         sorts: ["RELEVANCE", "NAME", "LAST_UPDATE", "CREATED_AT"],
       },
     ];
@@ -167,11 +185,15 @@ test("offline search traverses real SQLite rows with compatible cursors", async 
     }
     // The position remains usable after its anchor disappears from SQLite.
     const input = { query: "", sortBy: "NAME", sortOrder: "ASC", first: 1 };
-    const first = await simulateSearchRoutineTags(localDB, owner, input);
+    const first = await RoutineTagAdapter.readLocalSearch(
+      localDB,
+      owner,
+      input
+    );
     await localDB
       .delete(schema.RoutineTag)
       .where(eq(schema.RoutineTag.id, first.searchEdges[0].node.id));
-    const next = await simulateSearchRoutineTags(localDB, owner, {
+    const next = await RoutineTagAdapter.readLocalSearch(localDB, owner, {
       ...input,
       after: first.searchPageInfo.endEncodedSearchCursor,
     });

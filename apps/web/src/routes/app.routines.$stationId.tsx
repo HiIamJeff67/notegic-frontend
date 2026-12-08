@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
   loadStationRoutines,
-  StationRoutinesRoute,
-} from "@/pages/app/routines/StationRoutinesRoute";
+  StationRoutineOverviewerRoute,
+} from "@/pages/app/routine-overviewer/StationRoutineOverviewerRoute";
 
 export const Route = createFileRoute("/app/routines/$stationId")({
   ssr: false,
   loader: ({ params }) => loadStationRoutines(params.stationId),
-  component: StationRoutinesRoute,
+  component: StationRoutineOverviewerRoute,
 });

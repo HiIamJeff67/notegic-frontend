@@ -12,11 +12,14 @@ import type {
   GetRoutineTaskDependenciesByRoutineIdResponse,
   UpdateRoutineTaskDependencyByRoutineIdRequest,
   UpdateRoutineTaskDependencyByRoutineIdResponse,
+  UpdateRoutineTaskGraphByRoutineIdRequest,
+  UpdateRoutineTaskGraphByRoutineIdResponse,
 } from "@packages/api/interfaces/routineTaskDependency.interface";
 import {
   mutationFnCreateRoutineTaskDependencyByRoutineId,
   mutationFnDeleteRoutineTaskDependencyByRoutineId,
   mutationFnUpdateRoutineTaskDependencyByRoutineId,
+  mutationFnUpdateRoutineTaskGraphByRoutineId,
   queryFnGetRoutineTaskDependenciesByRoutineId,
 } from "@packages/api/invokers/routineTaskDependency.invoker";
 import { getQueryClient } from "@packages/api/queryClient";
@@ -208,6 +211,23 @@ export const useUpdateRoutineTaskDependencyByRoutineId = () => {
     },
   });
 };
+
+export const useUpdateRoutineTaskGraphByRoutineId = (
+  func: Parameters<typeof mutationFnUpdateRoutineTaskGraphByRoutineId>[1],
+  online: () => boolean
+) =>
+  useMutation({
+    retry: false,
+    networkMode: "always",
+    mutationFn: (
+      request: UpdateRoutineTaskGraphByRoutineIdRequest
+    ): Promise<UpdateRoutineTaskGraphByRoutineIdResponse> => {
+      if (!online())
+        throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+
+      return mutationFnUpdateRoutineTaskGraphByRoutineId(request, func);
+    },
+  });
 
 export const useDeleteRoutineTaskDependencyByRoutineId = () => {
   const queryClient = getQueryClient();

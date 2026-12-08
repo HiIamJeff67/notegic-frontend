@@ -256,8 +256,9 @@ test("Website deep links and API resource guide links remain usable", async ({
   await page
     .getByRole("link", { name: "Common situations", exact: true })
     .click();
-  await expect(page.locator("#q-and-a")).toBeInViewport();
-  await expect(page.locator("#q-and-a li")).toHaveCount(6);
+  const commonSituations = page.locator("#q-and-a");
+  await expect(commonSituations).toBeInViewport();
+  await expect(commonSituations.getByRole("button")).toHaveCount(6);
 
   await page.goto("/document#gateway-root-shelves");
   await page

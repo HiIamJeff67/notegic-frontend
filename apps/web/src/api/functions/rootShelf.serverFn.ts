@@ -177,49 +177,6 @@ export const UpsertRootShelfPermission = (
   request: UpsertRootShelfPermissionRequest
 ) => UpsertRootShelfPermissionRpc({ data: request });
 
-const DeleteRootShelfPermissionsRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: DeleteRootShelfPermissionsRequest) => data)
-  .handler(
-    async ({ data: request }): Promise<DeleteRootShelfPermissionsResponse> => {
-      const inboundCookie = getRequestHeader("cookie");
-      const userAgent =
-        request.header?.userAgent ??
-        getRequestHeader("User-Agent") ??
-        "unknown";
-      const response = await fetch(
-        `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteRootShelfPermissions(
-          request.param.rootShelfId as UUID
-        )}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-            "User-Agent": userAgent,
-            "X-CSRF-Token":
-              getRequestHeader("X-CSRF-Token") ??
-              request.header?.csrfToken ??
-              "",
-            ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-          },
-          body: JSON.stringify(request.body),
-          credentials: "include",
-        }
-      );
-
-      forwardUpstreamSetCookies(response);
-
-      const formattedResponse = (await format(
-        response
-      )) as DeleteRootShelfPermissionsResponse;
-
-      return formattedResponse;
-    }
-  );
-
-export const DeleteRootShelfPermissions = (
-  request: DeleteRootShelfPermissionsRequest
-) => DeleteRootShelfPermissionsRpc({ data: request });
-
 const TransferMyRootShelfOwnershipRpc = createServerFn({ method: "POST" })
   .inputValidator((data: TransferMyRootShelfOwnershipRequest) => data)
   .handler(async ({ data: request }) => {
@@ -249,37 +206,6 @@ const TransferMyRootShelfOwnershipRpc = createServerFn({ method: "POST" })
 export const TransferMyRootShelfOwnership = (
   request: TransferMyRootShelfOwnershipRequest
 ) => TransferMyRootShelfOwnershipRpc({ data: request });
-
-const LeaveMyRootShelfRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: LeaveMyRootShelfRequest) => data)
-  .handler(async ({ data: request }) => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.leave(request.param.rootShelfId as UUID)}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        ...(request.body !== undefined
-          ? { body: JSON.stringify(request.body) }
-          : {}),
-        credentials: "include",
-      }
-    );
-    forwardUpstreamSetCookies(response);
-    return (await format(response)) as LeaveMyRootShelfResponse;
-  });
-
-export const LeaveMyRootShelf = (request: LeaveMyRootShelfRequest) =>
-  LeaveMyRootShelfRpc({ data: request });
 
 const UpdateMyRootShelfByIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: UpdateMyRootShelfByIdRequest) => data)
@@ -443,6 +369,80 @@ const RestoreMyRootShelvesByIdsRpc = createServerFn({
 export const RestoreMyRootShelvesByIds = (
   request: RestoreMyRootShelvesByIdsRequest
 ) => RestoreMyRootShelvesByIdsRpc({ data: request });
+
+const DeleteRootShelfPermissionsRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: DeleteRootShelfPermissionsRequest) => data)
+  .handler(
+    async ({ data: request }): Promise<DeleteRootShelfPermissionsResponse> => {
+      const inboundCookie = getRequestHeader("cookie");
+      const userAgent =
+        request.header?.userAgent ??
+        getRequestHeader("User-Agent") ??
+        "unknown";
+      const response = await fetch(
+        `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.deleteRootShelfPermissions(
+          request.param.rootShelfId as UUID
+        )}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "User-Agent": userAgent,
+            "X-CSRF-Token":
+              getRequestHeader("X-CSRF-Token") ??
+              request.header?.csrfToken ??
+              "",
+            ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+          },
+          body: JSON.stringify(request.body),
+          credentials: "include",
+        }
+      );
+
+      forwardUpstreamSetCookies(response);
+
+      const formattedResponse = (await format(
+        response
+      )) as DeleteRootShelfPermissionsResponse;
+
+      return formattedResponse;
+    }
+  );
+
+export const DeleteRootShelfPermissions = (
+  request: DeleteRootShelfPermissionsRequest
+) => DeleteRootShelfPermissionsRpc({ data: request });
+
+const LeaveMyRootShelfRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: LeaveMyRootShelfRequest) => data)
+  .handler(async ({ data: request }) => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.rootShelf.leave(request.param.rootShelfId as UUID)}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        ...(request.body !== undefined
+          ? { body: JSON.stringify(request.body) }
+          : {}),
+        credentials: "include",
+      }
+    );
+    forwardUpstreamSetCookies(response);
+    return (await format(response)) as LeaveMyRootShelfResponse;
+  });
+
+export const LeaveMyRootShelf = (request: LeaveMyRootShelfRequest) =>
+  LeaveMyRootShelfRpc({ data: request });
 
 const DeleteMyRootShelfByIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: DeleteMyRootShelfByIdRequest) => data)

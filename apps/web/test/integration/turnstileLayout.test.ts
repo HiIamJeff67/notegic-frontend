@@ -57,7 +57,9 @@ window.root.render(<Fixture />);
 
 const mocks: Record<string, string> = {
   "@packages/hooks/useTheme": `export const useTheme = () => ({ currentTheme: { isDark: true } });`,
-  "react-i18next": `export const useTranslation = () => ({ t: key => key });`,
+  "react-i18next": `const t = key => key;
+    const i18n = { resolvedLanguage: 'en', language: 'en', getFixedT: () => t };
+    export const useTranslation = () => ({ t, i18n, ready: true });`,
 };
 
 describe("Turnstile container sizing in Chromium", () => {

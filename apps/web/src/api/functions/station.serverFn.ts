@@ -39,121 +39,6 @@ import { withoutPathParams } from "@/api/functions/helpers/body";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";
 import { format } from "@/api/functions/helpers/format";
 
-const VisualizeMyTotalCountRpc = createServerFn({ method: "GET" })
-  .inputValidator((data: VisualizeMyTotalCountRequest) => data)
-  .handler(
-    async ({ data: request }): Promise<VisualizeMyTotalCountResponse> => {
-      const path = APIURLPathDictionary.station.visualizeMyTotalCount;
-      const params = new URLSearchParams();
-      for (const [key, value] of Object.entries(request.param) as [
-        string,
-        unknown,
-      ][]) {
-        if (value === undefined || value === null) continue;
-        if (Array.isArray(value)) {
-          for (const entry of value) {
-            params.append(
-              key,
-              entry instanceof Date ? entry.toISOString() : String(entry)
-            );
-          }
-          continue;
-        }
-        params.set(
-          key,
-          value instanceof Date ? value.toISOString() : String(value)
-        );
-      }
-      const url =
-        import.meta.env.VITE_API_DOMAIN_URL +
-        "/" +
-        CurrentAPIBaseURL +
-        "/" +
-        path +
-        "?" +
-        params.toString();
-      const inboundCookie = getRequestHeader("cookie");
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      });
-      forwardUpstreamSetCookies(response);
-      return (await format(response)) as VisualizeMyTotalCountResponse;
-    }
-  );
-
-export const VisualizeMyTotalCount = (request: VisualizeMyTotalCountRequest) =>
-  VisualizeMyTotalCountRpc({ data: request });
-
-const TransferMyStationOwnershipRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: TransferMyStationOwnershipRequest) => data)
-  .handler(async ({ data: request }) => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.transferOwnership(request.param.stationId as import("node:crypto").UUID)}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        body: JSON.stringify(request.body ?? {}),
-        credentials: "include",
-      }
-    );
-    forwardUpstreamSetCookies(response);
-    return (await format(response)) as TransferMyStationOwnershipResponse;
-  });
-
-export const TransferMyStationOwnership = (
-  request: TransferMyStationOwnershipRequest
-) => TransferMyStationOwnershipRpc({ data: request });
-
-const LeaveMyStationRpc = createServerFn({ method: "POST" })
-  .inputValidator((data: LeaveMyStationRequest) => data)
-  .handler(async ({ data: request }) => {
-    const inboundCookie = getRequestHeader("cookie");
-    const response = await fetch(
-      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.leave(request.param.stationId as import("node:crypto").UUID)}`,
-      {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent":
-            request.header?.userAgent ??
-            getRequestHeader("User-Agent") ??
-            "unknown",
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        body: JSON.stringify(request.body ?? {}),
-        credentials: "include",
-      }
-    );
-    forwardUpstreamSetCookies(response);
-    return (await format(response)) as LeaveMyStationResponse;
-  });
-
-export const LeaveMyStation = (request: LeaveMyStationRequest) =>
-  LeaveMyStationRpc({ data: request });
-
 const GetMyStationByIdRpc = createServerFn({ method: "GET" })
   .inputValidator((data: GetMyStationByIdRequest) => data)
   .handler(async ({ data: request }): Promise<GetMyStationByIdResponse> => {
@@ -243,6 +128,62 @@ const GetAllMyStationsRpc = createServerFn({ method: "GET" })
 export const GetAllMyStations = (request: GetAllMyStationsRequest) =>
   GetAllMyStationsRpc({ data: request });
 
+const VisualizeMyTotalCountRpc = createServerFn({ method: "GET" })
+  .inputValidator((data: VisualizeMyTotalCountRequest) => data)
+  .handler(
+    async ({ data: request }): Promise<VisualizeMyTotalCountResponse> => {
+      const path = APIURLPathDictionary.station.visualizeMyTotalCount;
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(request.param) as [
+        string,
+        unknown,
+      ][]) {
+        if (value === undefined || value === null) continue;
+        if (Array.isArray(value)) {
+          for (const entry of value) {
+            params.append(
+              key,
+              entry instanceof Date ? entry.toISOString() : String(entry)
+            );
+          }
+          continue;
+        }
+        params.set(
+          key,
+          value instanceof Date ? value.toISOString() : String(value)
+        );
+      }
+      const url =
+        import.meta.env.VITE_API_DOMAIN_URL +
+        "/" +
+        CurrentAPIBaseURL +
+        "/" +
+        path +
+        "?" +
+        params.toString();
+      const inboundCookie = getRequestHeader("cookie");
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      });
+      forwardUpstreamSetCookies(response);
+      return (await format(response)) as VisualizeMyTotalCountResponse;
+    }
+  );
+
+export const VisualizeMyTotalCount = (request: VisualizeMyTotalCountRequest) =>
+  VisualizeMyTotalCountRpc({ data: request });
+
 const CreateStationRpc = createServerFn({ method: "POST" })
   .inputValidator((data: CreateStationRequest) => data)
   .handler(async ({ data: request }): Promise<CreateStationResponse> => {
@@ -312,6 +253,36 @@ const CreateStationsRpc = createServerFn({ method: "POST" })
 
 export const CreateStations = (request: CreateStationsRequest) =>
   CreateStationsRpc({ data: request });
+
+const TransferMyStationOwnershipRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: TransferMyStationOwnershipRequest) => data)
+  .handler(async ({ data: request }) => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.transferOwnership(request.param.stationId as import("node:crypto").UUID)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        body: JSON.stringify(request.body ?? {}),
+        credentials: "include",
+      }
+    );
+    forwardUpstreamSetCookies(response);
+    return (await format(response)) as TransferMyStationOwnershipResponse;
+  });
+
+export const TransferMyStationOwnership = (
+  request: TransferMyStationOwnershipRequest
+) => TransferMyStationOwnershipRpc({ data: request });
 
 const UpdateMyStationByIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: UpdateMyStationByIdRequest) => data)
@@ -465,6 +436,35 @@ const RestoreMyStationsByIdsRpc = createServerFn({ method: "POST" })
 export const RestoreMyStationsByIds = (
   request: RestoreMyStationsByIdsRequest
 ) => RestoreMyStationsByIdsRpc({ data: request });
+
+const LeaveMyStationRpc = createServerFn({ method: "POST" })
+  .inputValidator((data: LeaveMyStationRequest) => data)
+  .handler(async ({ data: request }) => {
+    const inboundCookie = getRequestHeader("cookie");
+    const response = await fetch(
+      `${import.meta.env.VITE_API_DOMAIN_URL}/${CurrentAPIBaseURL}/${APIURLPathDictionary.station.leave(request.param.stationId as import("node:crypto").UUID)}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent":
+            request.header?.userAgent ??
+            getRequestHeader("User-Agent") ??
+            "unknown",
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        body: JSON.stringify(request.body ?? {}),
+        credentials: "include",
+      }
+    );
+    forwardUpstreamSetCookies(response);
+    return (await format(response)) as LeaveMyStationResponse;
+  });
+
+export const LeaveMyStation = (request: LeaveMyStationRequest) =>
+  LeaveMyStationRpc({ data: request });
 
 const DeleteMyStationByIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: DeleteMyStationByIdRequest) => data)

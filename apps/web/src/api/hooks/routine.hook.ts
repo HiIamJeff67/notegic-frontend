@@ -8,20 +8,12 @@ import { NotegicValidationError } from "@packages/api/exceptions/errors/validati
 import { NetworkExceptions } from "@packages/api/exceptions/network.exception";
 import { toGraphQLRoutinePeriod } from "@packages/api/graphql/conversions";
 import { FragmentedBasicPrivateSearchableRoutineFragmentDoc } from "@packages/api/graphql/generated/graphql";
-import { clearSearchItems } from "@packages/api/hooks/graphql/policies/searchItems.policy";
-import { readSearchFieldInput } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
-import {
-  refreshSearchFields,
-  routineSearchFields,
-} from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
-import {
-  clearSearchRoutines,
-  placeSearchRoutine,
-  removeSearchRoutines,
-  routineSearchCursor,
-} from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
-import { clearSearchRoutineTags } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
-import { clearSearchStations } from "@packages/api/hooks/graphql/policies/searchStations.policy";
+import { SearchItemsPolicy } from "@packages/api/hooks/graphql/policies/searchItems.policy";
+import { SearchPaginationPolicy } from "@packages/api/hooks/graphql/policies/searchPagination.policy";
+import { SearchQueryFieldsPolicy } from "@packages/api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchRoutinesPolicy } from "@packages/api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutineTagsPolicy } from "@packages/api/hooks/graphql/policies/searchRoutineTags.policy";
+import { SearchStationsPolicy } from "@packages/api/hooks/graphql/policies/searchStations.policy";
 import type {
   CreateRoutineByStationIdRequest,
   CreateRoutinesByStationIdsRequest,
@@ -126,92 +118,6 @@ import { invalidateDeletedResources } from "@/api/hooks/policies/deleted.policy"
 import { RoutineLocalSimulator } from "@/api/local/simulators/routine.simulator";
 import { RoutineLocalSynchronizer } from "@/api/local/synchronizers/routine.synchronizer";
 import { useVisualizeQuery } from "@/api/hooks/visualize.hook";
-
-export const useVisualizeMyRoutineStatusCount = (
-  request?: VisualizeMyRoutineStatusCountRequest,
-  options?: Partial<
-    UseQueryOptions<VisualizeMyRoutineStatusCountResponse, Error>
-  >
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.routine.visualizeMyStatusCount(
-        currentRequest?.param.permission
-      ),
-    request =>
-      queryFnVisualizeMyRoutineStatusCount(
-        request,
-        VisualizeMyRoutineStatusCount
-      ),
-    options
-  );
-
-export const useVisualizeMyRoutinePeriodCount = (
-  request?: VisualizeMyRoutinePeriodCountRequest,
-  options?: Partial<
-    UseQueryOptions<VisualizeMyRoutinePeriodCountResponse, Error>
-  >
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.routine.visualizeMyPeriodCount(
-        currentRequest?.param.permission
-      ),
-    request =>
-      queryFnVisualizeMyRoutinePeriodCount(
-        request,
-        VisualizeMyRoutinePeriodCount
-      ),
-    options
-  );
-
-export const useVisualizeMyRoutineScheduledStartAtCount = (
-  request?: VisualizeMyRoutineScheduledStartAtCountRequest,
-  options?: Partial<
-    UseQueryOptions<VisualizeMyRoutineScheduledStartAtCountResponse, Error>
-  >
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.routine.visualizeMyScheduledStartAtCount(
-        currentRequest?.param.permission,
-        currentRequest?.param.timeHourUnit,
-        currentRequest?.param.queryRangeStartedAt,
-        currentRequest?.param.queryRangeEndedAt
-      ),
-    request =>
-      queryFnVisualizeMyRoutineScheduledStartAtCount(
-        request,
-        VisualizeMyRoutineScheduledStartAtCount
-      ),
-    options
-  );
-
-export const useVisualizeMyRoutineScheduledEndAtCount = (
-  request?: VisualizeMyRoutineScheduledEndAtCountRequest,
-  options?: Partial<
-    UseQueryOptions<VisualizeMyRoutineScheduledEndAtCountResponse, Error>
-  >
-) =>
-  useVisualizeQuery(
-    request,
-    currentRequest =>
-      queryKeys.routine.visualizeMyScheduledEndAtCount(
-        currentRequest?.param.permission,
-        currentRequest?.param.timeHourUnit,
-        currentRequest?.param.queryRangeStartedAt,
-        currentRequest?.param.queryRangeEndedAt
-      ),
-    request =>
-      queryFnVisualizeMyRoutineScheduledEndAtCount(
-        request,
-        VisualizeMyRoutineScheduledEndAtCount
-      ),
-    options
-  );
 
 export const useGetMyRoutineById = (
   hookRequest?: GetMyRoutineByIdRequest,
@@ -509,6 +415,92 @@ export const useGetMyRoutinesByTimeRange = (
   return { ...query, fetch };
 };
 
+export const useVisualizeMyRoutineStatusCount = (
+  request?: VisualizeMyRoutineStatusCountRequest,
+  options?: Partial<
+    UseQueryOptions<VisualizeMyRoutineStatusCountResponse, Error>
+  >
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.routine.visualizeMyStatusCount(
+        currentRequest?.param.permission
+      ),
+    request =>
+      queryFnVisualizeMyRoutineStatusCount(
+        request,
+        VisualizeMyRoutineStatusCount
+      ),
+    options
+  );
+
+export const useVisualizeMyRoutinePeriodCount = (
+  request?: VisualizeMyRoutinePeriodCountRequest,
+  options?: Partial<
+    UseQueryOptions<VisualizeMyRoutinePeriodCountResponse, Error>
+  >
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.routine.visualizeMyPeriodCount(
+        currentRequest?.param.permission
+      ),
+    request =>
+      queryFnVisualizeMyRoutinePeriodCount(
+        request,
+        VisualizeMyRoutinePeriodCount
+      ),
+    options
+  );
+
+export const useVisualizeMyRoutineScheduledStartAtCount = (
+  request?: VisualizeMyRoutineScheduledStartAtCountRequest,
+  options?: Partial<
+    UseQueryOptions<VisualizeMyRoutineScheduledStartAtCountResponse, Error>
+  >
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.routine.visualizeMyScheduledStartAtCount(
+        currentRequest?.param.permission,
+        currentRequest?.param.timeHourUnit,
+        currentRequest?.param.queryRangeStartedAt,
+        currentRequest?.param.queryRangeEndedAt
+      ),
+    request =>
+      queryFnVisualizeMyRoutineScheduledStartAtCount(
+        request,
+        VisualizeMyRoutineScheduledStartAtCount
+      ),
+    options
+  );
+
+export const useVisualizeMyRoutineScheduledEndAtCount = (
+  request?: VisualizeMyRoutineScheduledEndAtCountRequest,
+  options?: Partial<
+    UseQueryOptions<VisualizeMyRoutineScheduledEndAtCountResponse, Error>
+  >
+) =>
+  useVisualizeQuery(
+    request,
+    currentRequest =>
+      queryKeys.routine.visualizeMyScheduledEndAtCount(
+        currentRequest?.param.permission,
+        currentRequest?.param.timeHourUnit,
+        currentRequest?.param.queryRangeStartedAt,
+        currentRequest?.param.queryRangeEndedAt
+      ),
+    request =>
+      queryFnVisualizeMyRoutineScheduledEndAtCount(
+        request,
+        VisualizeMyRoutineScheduledEndAtCount
+      ),
+    options
+  );
+
 export const useCreateRoutineByStationId = (
   options: { offlineFallback?: boolean } = {}
 ) => {
@@ -592,12 +584,12 @@ export const useCreateRoutineByStationId = (
       apolloClient.cache.modify({
         fields: {
           searchRoutines(existing, details) {
-            return placeSearchRoutine(existing, details, routine);
+            return SearchRoutinesPolicy.place(existing, details, routine);
           },
         },
       });
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded.publicId === "") return;
       await RoutineLocalSynchronizer.syncCreateRoutineByStationId(
@@ -700,13 +692,13 @@ export const useCreateRoutinesByStationIds = (
         apolloClient.cache.modify({
           fields: {
             searchRoutines(existing, details) {
-              return placeSearchRoutine(existing, details, routineNode);
+              return SearchRoutinesPolicy.place(existing, details, routineNode);
             },
           },
         });
       }
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncCreateRoutinesByStationIds(
@@ -802,7 +794,7 @@ export const useUpdateMyRoutineById = (allowOffline = true) => {
         fields: {
           searchRoutines(existing, { readField, storeFieldName, DELETE }) {
             if (!existing?.searchEdges) return existing;
-            const input = readSearchFieldInput(storeFieldName);
+            const input = SearchPaginationPolicy.readFieldInput(storeFieldName);
             if (input.isDeletedAt === true) return DELETE;
             const query = input.query;
             const searchEdges = existing.searchEdges.flatMap((edge: any) => {
@@ -841,7 +833,7 @@ export const useUpdateMyRoutineById = (allowOffline = true) => {
           },
         },
       });
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncUpdateMyRoutineById(request, response);
@@ -931,7 +923,8 @@ export const useUpdateMyRoutinesByIds = (
           fields: {
             searchRoutines(existing, { readField, storeFieldName, DELETE }) {
               if (!existing?.searchEdges) return existing;
-              const input = readSearchFieldInput(storeFieldName);
+              const input =
+                SearchPaginationPolicy.readFieldInput(storeFieldName);
               if (input.isDeletedAt === true) return DELETE;
               const query = input.query;
               const searchEdges = existing.searchEdges.flatMap((edge: any) => {
@@ -971,7 +964,7 @@ export const useUpdateMyRoutinesByIds = (
           },
         });
       }
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncUpdateMyRoutinesByIds(
@@ -1066,7 +1059,7 @@ export const useLinkRoutineTagById = (
             { readField, storeFieldName, toReference, DELETE }
           ) {
             if (!existing?.searchEdges) return existing;
-            const input = readSearchFieldInput(storeFieldName);
+            const input = SearchPaginationPolicy.readFieldInput(storeFieldName);
             if (input.isDeletedAt === true) return DELETE;
             const query = input.query;
             let existed = false;
@@ -1115,7 +1108,10 @@ export const useLinkRoutineTagById = (
             ) {
               searchEdges.unshift({
                 __typename: "SearchRoutineEdge",
-                encodedSearchCursor: routineSearchCursor(input, patchedRoutine),
+                encodedSearchCursor: SearchRoutinesPolicy.cursor(
+                  input,
+                  patchedRoutine
+                ),
                 node: toReference(patchedRoutine, true) ?? patchedRoutine,
               });
             }
@@ -1130,7 +1126,7 @@ export const useLinkRoutineTagById = (
           },
         },
       });
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncLinkRoutineTagById(request, response);
@@ -1230,7 +1226,8 @@ export const useLinkRoutineTagsByIds = (
               { readField, storeFieldName, toReference, DELETE }
             ) {
               if (!existing?.searchEdges) return existing;
-              const input = readSearchFieldInput(storeFieldName);
+              const input =
+                SearchPaginationPolicy.readFieldInput(storeFieldName);
               if (input.isDeletedAt === true) return DELETE;
               const query = input.query;
               let existed = false;
@@ -1279,7 +1276,7 @@ export const useLinkRoutineTagsByIds = (
               ) {
                 searchEdges.unshift({
                   __typename: "SearchRoutineEdge",
-                  encodedSearchCursor: routineSearchCursor(
+                  encodedSearchCursor: SearchRoutinesPolicy.cursor(
                     input,
                     patchedRoutine
                   ),
@@ -1298,7 +1295,7 @@ export const useLinkRoutineTagsByIds = (
           },
         });
       }
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncLinkRoutineTagsByIds(
@@ -1394,7 +1391,7 @@ export const useLinkRoutineTaskById = (
             { readField, storeFieldName, toReference, DELETE }
           ) {
             if (!existing?.searchEdges) return existing;
-            const input = readSearchFieldInput(storeFieldName);
+            const input = SearchPaginationPolicy.readFieldInput(storeFieldName);
             if (input.isDeletedAt === true) return DELETE;
             const query = input.query;
             let existed = false;
@@ -1443,7 +1440,10 @@ export const useLinkRoutineTaskById = (
             ) {
               searchEdges.unshift({
                 __typename: "SearchRoutineEdge",
-                encodedSearchCursor: routineSearchCursor(input, patchedRoutine),
+                encodedSearchCursor: SearchRoutinesPolicy.cursor(
+                  input,
+                  patchedRoutine
+                ),
                 node: toReference(patchedRoutine, true) ?? patchedRoutine,
               });
             }
@@ -1578,7 +1578,8 @@ export const useLinkRoutineTasksByIds = (
               { readField, storeFieldName, toReference, DELETE }
             ) {
               if (!existing?.searchEdges) return existing;
-              const input = readSearchFieldInput(storeFieldName);
+              const input =
+                SearchPaginationPolicy.readFieldInput(storeFieldName);
               if (input.isDeletedAt === true) return DELETE;
               const query = input.query;
               let existed = false;
@@ -1627,7 +1628,7 @@ export const useLinkRoutineTasksByIds = (
               ) {
                 searchEdges.unshift({
                   __typename: "SearchRoutineEdge",
-                  encodedSearchCursor: routineSearchCursor(
+                  encodedSearchCursor: SearchRoutinesPolicy.cursor(
                     input,
                     patchedRoutine
                   ),
@@ -1757,7 +1758,7 @@ export const useLinkRoutineItemById = (
             { readField, storeFieldName, toReference, DELETE }
           ) {
             if (!existing?.searchEdges) return existing;
-            const input = readSearchFieldInput(storeFieldName);
+            const input = SearchPaginationPolicy.readFieldInput(storeFieldName);
             if (input.isDeletedAt === true) return DELETE;
             const query = input.query;
             let existed = false;
@@ -1806,7 +1807,10 @@ export const useLinkRoutineItemById = (
             ) {
               searchEdges.unshift({
                 __typename: "SearchRoutineEdge",
-                encodedSearchCursor: routineSearchCursor(input, patchedRoutine),
+                encodedSearchCursor: SearchRoutinesPolicy.cursor(
+                  input,
+                  patchedRoutine
+                ),
                 node: toReference(patchedRoutine, true) ?? patchedRoutine,
               });
             }
@@ -1821,7 +1825,7 @@ export const useLinkRoutineItemById = (
           },
         },
       });
-      clearSearchItems(apolloClient.cache);
+      SearchItemsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncLinkRoutineItemById(request, response);
@@ -1918,7 +1922,8 @@ export const useLinkRoutineItemsByIds = (
               { readField, storeFieldName, toReference, DELETE }
             ) {
               if (!existing?.searchEdges) return existing;
-              const input = readSearchFieldInput(storeFieldName);
+              const input =
+                SearchPaginationPolicy.readFieldInput(storeFieldName);
               if (input.isDeletedAt === true) return DELETE;
               const query = input.query;
               let existed = false;
@@ -1967,7 +1972,7 @@ export const useLinkRoutineItemsByIds = (
               ) {
                 searchEdges.unshift({
                   __typename: "SearchRoutineEdge",
-                  encodedSearchCursor: routineSearchCursor(
+                  encodedSearchCursor: SearchRoutinesPolicy.cursor(
                     input,
                     patchedRoutine
                   ),
@@ -1986,7 +1991,7 @@ export const useLinkRoutineItemsByIds = (
           },
         });
       }
-      clearSearchItems(apolloClient.cache);
+      SearchItemsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncLinkRoutineItemsByIds(
@@ -2042,9 +2047,9 @@ export const useRestoreMyRoutineById = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncRestoreMyRoutineById(
@@ -2053,7 +2058,10 @@ export const useRestoreMyRoutineById = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -2107,9 +2115,9 @@ export const useRestoreMyRoutinesByIds = (
       await Promise.all(
         targetKeys.map(queryKey => queryClient.invalidateQueries({ queryKey }))
       );
-      clearSearchRoutines(apolloClient.cache);
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchRoutinesPolicy.clear(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
       if (response.embedded?.publicId === "") return;
       await RoutineLocalSynchronizer.syncRestoreMyRoutinesByIds(
@@ -2120,7 +2128,10 @@ export const useRestoreMyRoutinesByIds = (
       );
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -2178,18 +2189,21 @@ export const useDeleteMyRoutineById = (
       apolloClient.cache.modify({
         fields: {
           searchRoutines(existing, { readField }) {
-            return removeSearchRoutines(existing, readField, [
+            return SearchRoutinesPolicy.remove(existing, readField, [
               request.body.routineId,
             ]);
           },
         },
       });
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -2253,7 +2267,7 @@ export const useDeleteMyRoutinesByIds = (
       apolloClient.cache.modify({
         fields: {
           searchRoutines(existing, { readField }) {
-            return removeSearchRoutines(
+            return SearchRoutinesPolicy.remove(
               existing,
               readField,
               request.body.routineIds
@@ -2261,12 +2275,15 @@ export const useDeleteMyRoutinesByIds = (
           },
         },
       });
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -2331,18 +2348,21 @@ export const useHardDeleteMyRoutineById = (
       apolloClient.cache.modify({
         fields: {
           searchRoutines(existing, { readField }) {
-            return removeSearchRoutines(existing, readField, [
+            return SearchRoutinesPolicy.remove(existing, readField, [
               request.body.routineId,
             ]);
           },
         },
       });
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 
@@ -2407,7 +2427,7 @@ export const useHardDeleteMyRoutinesByIds = (
       apolloClient.cache.modify({
         fields: {
           searchRoutines(existing, { readField }) {
-            return removeSearchRoutines(
+            return SearchRoutinesPolicy.remove(
               existing,
               readField,
               request.body.routineIds
@@ -2415,12 +2435,15 @@ export const useHardDeleteMyRoutinesByIds = (
           },
         },
       });
-      clearSearchStations(apolloClient.cache);
-      clearSearchRoutineTags(apolloClient.cache);
+      SearchStationsPolicy.clear(apolloClient.cache);
+      SearchRoutineTagsPolicy.clear(apolloClient.cache);
       apolloClient.cache.gc();
 
       if (!isRemoteUnavailable())
-        refreshSearchFields(apolloClient, routineSearchFields);
+        SearchQueryFieldsPolicy.refresh(
+          apolloClient,
+          SearchQueryFieldsPolicy.routineFields
+        );
     },
   });
 

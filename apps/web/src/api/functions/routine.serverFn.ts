@@ -55,6 +55,169 @@ import { withoutPathParams } from "@/api/functions/helpers/body";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";
 import { format } from "@/api/functions/helpers/format";
 
+const GetMyRoutineByIdRpc = createServerFn({ method: "GET" })
+  .inputValidator((data: GetMyRoutineByIdRequest) => data)
+  .handler(async ({ data: request }): Promise<GetMyRoutineByIdResponse> => {
+    const params = new URLSearchParams(
+      Object.entries(request.param || {}).reduce<Record<string, string>>(
+        (acc, [key, value]) => {
+          if (key !== "routineId" && value !== undefined && value !== null)
+            acc[key] = String(value);
+          return acc;
+        },
+        {}
+      )
+    );
+    if (request.param?.isDeleted === undefined) {
+      params.set("isDeleted", "false");
+    }
+    const query = params.toString();
+    const url =
+      import.meta.env.VITE_API_DOMAIN_URL +
+      "/" +
+      CurrentAPIBaseURL +
+      "/" +
+      APIURLPathDictionary.routine.getMyRoutineById(request.param.routineId) +
+      "?" +
+      query;
+    const inboundCookie = getRequestHeader("cookie");
+    const userAgent =
+      request.header?.userAgent ?? getRequestHeader("User-Agent") ?? "unknown";
+    const response = await fetch(url, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "User-Agent": userAgent,
+        "X-CSRF-Token":
+          getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+        ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+      },
+      credentials: "include",
+    });
+
+    forwardUpstreamSetCookies(response);
+    const formattedResponse = (await format(
+      response
+    )) as GetMyRoutineByIdResponse;
+
+    return formattedResponse;
+  });
+
+export const GetMyRoutineById = (request: GetMyRoutineByIdRequest) =>
+  GetMyRoutineByIdRpc({ data: request });
+
+const GetMyRoutinesByStationIdRpc = createServerFn({ method: "GET" })
+  .inputValidator((data: GetMyRoutinesByStationIdRequest) => data)
+  .handler(
+    async ({ data: request }): Promise<GetMyRoutinesByStationIdResponse> => {
+      const params = new URLSearchParams(
+        Object.entries(request.param || {}).reduce<Record<string, string>>(
+          (acc, [key, value]) => {
+            if (key !== "stationId" && value !== undefined && value !== null)
+              acc[key] = String(value);
+            return acc;
+          },
+          {}
+        )
+      );
+      if (request.param?.areDeleted === undefined) {
+        params.set("areDeleted", "false");
+      }
+      const url =
+        import.meta.env.VITE_API_DOMAIN_URL +
+        "/" +
+        CurrentAPIBaseURL +
+        "/" +
+        APIURLPathDictionary.routine.getMyRoutinesByStationId(
+          request.param.stationId
+        ) +
+        "?" +
+        params.toString();
+      const inboundCookie = getRequestHeader("cookie");
+      const userAgent =
+        request.header?.userAgent ??
+        getRequestHeader("User-Agent") ??
+        "unknown";
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": userAgent,
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      });
+
+      forwardUpstreamSetCookies(response);
+      const formattedResponse = (await format(
+        response
+      )) as GetMyRoutinesByStationIdResponse;
+
+      return formattedResponse;
+    }
+  );
+
+export const GetMyRoutinesByStationId = (
+  request: GetMyRoutinesByStationIdRequest
+) => GetMyRoutinesByStationIdRpc({ data: request });
+
+const GetMyRoutinesByTimeRangeRpc = createServerFn({ method: "GET" })
+  .inputValidator((data: GetMyRoutinesByTimeRangeRequest) => data)
+  .handler(
+    async ({ data: request }): Promise<GetMyRoutinesByTimeRangeResponse> => {
+      const params = new URLSearchParams();
+      params.set(
+        "from",
+        new Date(request.param.from as string | number | Date).toISOString()
+      );
+      params.set(
+        "to",
+        new Date(request.param.to as string | number | Date).toISOString()
+      );
+      params.set("areDeleted", String(request.param.areDeleted ?? false));
+      for (const stationId of request.param.stationIds) {
+        params.append("stationIds", stationId);
+      }
+      const url =
+        import.meta.env.VITE_API_DOMAIN_URL +
+        "/" +
+        CurrentAPIBaseURL +
+        "/" +
+        APIURLPathDictionary.routine.getMyRoutinesByTimeRange +
+        "?" +
+        params.toString();
+      const inboundCookie = getRequestHeader("cookie");
+      const userAgent =
+        request.header?.userAgent ??
+        getRequestHeader("User-Agent") ??
+        "unknown";
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": userAgent,
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      });
+
+      forwardUpstreamSetCookies(response);
+      const formattedResponse = (await format(
+        response
+      )) as GetMyRoutinesByTimeRangeResponse;
+
+      return formattedResponse;
+    }
+  );
+
+export const GetMyRoutinesByTimeRange = (
+  request: GetMyRoutinesByTimeRangeRequest
+) => GetMyRoutinesByTimeRangeRpc({ data: request });
+
 const VisualizeMyRoutineStatusCountRpc = createServerFn({ method: "GET" })
   .inputValidator((data: VisualizeMyRoutineStatusCountRequest) => data)
   .handler(
@@ -302,169 +465,6 @@ const VisualizeMyRoutineScheduledEndAtCountRpc = createServerFn({
 export const VisualizeMyRoutineScheduledEndAtCount = (
   request: VisualizeMyRoutineScheduledEndAtCountRequest
 ) => VisualizeMyRoutineScheduledEndAtCountRpc({ data: request });
-
-const GetMyRoutineByIdRpc = createServerFn({ method: "GET" })
-  .inputValidator((data: GetMyRoutineByIdRequest) => data)
-  .handler(async ({ data: request }): Promise<GetMyRoutineByIdResponse> => {
-    const params = new URLSearchParams(
-      Object.entries(request.param || {}).reduce<Record<string, string>>(
-        (acc, [key, value]) => {
-          if (key !== "routineId" && value !== undefined && value !== null)
-            acc[key] = String(value);
-          return acc;
-        },
-        {}
-      )
-    );
-    if (request.param?.isDeleted === undefined) {
-      params.set("isDeleted", "false");
-    }
-    const query = params.toString();
-    const url =
-      import.meta.env.VITE_API_DOMAIN_URL +
-      "/" +
-      CurrentAPIBaseURL +
-      "/" +
-      APIURLPathDictionary.routine.getMyRoutineById(request.param.routineId) +
-      "?" +
-      query;
-    const inboundCookie = getRequestHeader("cookie");
-    const userAgent =
-      request.header?.userAgent ?? getRequestHeader("User-Agent") ?? "unknown";
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "User-Agent": userAgent,
-        "X-CSRF-Token":
-          getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-        ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-      },
-      credentials: "include",
-    });
-
-    forwardUpstreamSetCookies(response);
-    const formattedResponse = (await format(
-      response
-    )) as GetMyRoutineByIdResponse;
-
-    return formattedResponse;
-  });
-
-export const GetMyRoutineById = (request: GetMyRoutineByIdRequest) =>
-  GetMyRoutineByIdRpc({ data: request });
-
-const GetMyRoutinesByStationIdRpc = createServerFn({ method: "GET" })
-  .inputValidator((data: GetMyRoutinesByStationIdRequest) => data)
-  .handler(
-    async ({ data: request }): Promise<GetMyRoutinesByStationIdResponse> => {
-      const params = new URLSearchParams(
-        Object.entries(request.param || {}).reduce<Record<string, string>>(
-          (acc, [key, value]) => {
-            if (key !== "stationId" && value !== undefined && value !== null)
-              acc[key] = String(value);
-            return acc;
-          },
-          {}
-        )
-      );
-      if (request.param?.areDeleted === undefined) {
-        params.set("areDeleted", "false");
-      }
-      const url =
-        import.meta.env.VITE_API_DOMAIN_URL +
-        "/" +
-        CurrentAPIBaseURL +
-        "/" +
-        APIURLPathDictionary.routine.getMyRoutinesByStationId(
-          request.param.stationId
-        ) +
-        "?" +
-        params.toString();
-      const inboundCookie = getRequestHeader("cookie");
-      const userAgent =
-        request.header?.userAgent ??
-        getRequestHeader("User-Agent") ??
-        "unknown";
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": userAgent,
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      });
-
-      forwardUpstreamSetCookies(response);
-      const formattedResponse = (await format(
-        response
-      )) as GetMyRoutinesByStationIdResponse;
-
-      return formattedResponse;
-    }
-  );
-
-export const GetMyRoutinesByStationId = (
-  request: GetMyRoutinesByStationIdRequest
-) => GetMyRoutinesByStationIdRpc({ data: request });
-
-const GetMyRoutinesByTimeRangeRpc = createServerFn({ method: "GET" })
-  .inputValidator((data: GetMyRoutinesByTimeRangeRequest) => data)
-  .handler(
-    async ({ data: request }): Promise<GetMyRoutinesByTimeRangeResponse> => {
-      const params = new URLSearchParams();
-      params.set(
-        "from",
-        new Date(request.param.from as string | number | Date).toISOString()
-      );
-      params.set(
-        "to",
-        new Date(request.param.to as string | number | Date).toISOString()
-      );
-      params.set("areDeleted", String(request.param.areDeleted ?? false));
-      for (const stationId of request.param.stationIds) {
-        params.append("stationIds", stationId);
-      }
-      const url =
-        import.meta.env.VITE_API_DOMAIN_URL +
-        "/" +
-        CurrentAPIBaseURL +
-        "/" +
-        APIURLPathDictionary.routine.getMyRoutinesByTimeRange +
-        "?" +
-        params.toString();
-      const inboundCookie = getRequestHeader("cookie");
-      const userAgent =
-        request.header?.userAgent ??
-        getRequestHeader("User-Agent") ??
-        "unknown";
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": userAgent,
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      });
-
-      forwardUpstreamSetCookies(response);
-      const formattedResponse = (await format(
-        response
-      )) as GetMyRoutinesByTimeRangeResponse;
-
-      return formattedResponse;
-    }
-  );
-
-export const GetMyRoutinesByTimeRange = (
-  request: GetMyRoutinesByTimeRangeRequest
-) => GetMyRoutinesByTimeRangeRpc({ data: request });
 
 const CreateRoutineByStationIdRpc = createServerFn({ method: "POST" })
   .inputValidator((data: CreateRoutineByStationIdRequest) => data)

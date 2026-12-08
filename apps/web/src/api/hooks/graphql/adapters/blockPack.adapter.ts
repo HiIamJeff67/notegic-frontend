@@ -1,12 +1,13 @@
-import { simulateSearchBlockPacks } from "@packages/api/hooks/graphql/adapters/blockPack.adapter";
-import { simulateLocalSearch } from "@/api/local/search";
+import { BlockPackAdapter } from "@packages/api/hooks/graphql/adapters/blockPack.adapter";
 import type { SearchLocalAdapter } from "@/api/hooks/graphql/adapters/adapter.type";
+import { simulateLocalSearch } from "@/api/local/search";
 
 export const searchBlockPacksLocalAdapter = {
   fieldName: "searchBlockPacks",
   syncErrorMessage: "failed to synchronize searched block packs to local db",
   simulateErrorMessage: "failed to simulate searched block packs from local db",
-  simulate: input => simulateLocalSearch(simulateSearchBlockPacks, input),
+  simulate: input =>
+    simulateLocalSearch(BlockPackAdapter.readLocalSearch, input),
   signature: (data?: any): string =>
     JSON.stringify({
       totalCount: data?.searchBlockPacks.totalCount ?? 0,

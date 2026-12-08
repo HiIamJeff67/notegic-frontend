@@ -18,6 +18,58 @@ import { getRequestHeader } from "@tanstack/start-server-core/request-response";
 import { forwardUpstreamSetCookies } from "@/api/functions/helpers/cookie";
 import { format } from "@/api/functions/helpers/format";
 
+const GetMyRoutineTaskRecordsByRoutineTaskIdRpc = createServerFn({
+  method: "GET",
+})
+  .inputValidator((data: GetMyRoutineTaskRecordsByRoutineTaskIdRequest) => data)
+  .handler(
+    async ({
+      data: request,
+    }): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
+      const params = new URLSearchParams();
+      if (request.param.limit !== undefined) {
+        params.set("limit", String(request.param.limit));
+      }
+      const url =
+        import.meta.env.VITE_API_DOMAIN_URL +
+        "/" +
+        CurrentAPIBaseURL +
+        "/" +
+        APIURLPathDictionary.routineTaskRecord.getMyRoutineTaskRecordsByRoutineTaskId(
+          request.param.routineTaskId
+        ) +
+        "?" +
+        params.toString();
+      const inboundCookie = getRequestHeader("cookie");
+      const userAgent =
+        request.header?.userAgent ??
+        getRequestHeader("User-Agent") ??
+        "unknown";
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          "User-Agent": userAgent,
+          "X-CSRF-Token":
+            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
+          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
+        },
+        credentials: "include",
+      });
+
+      forwardUpstreamSetCookies(response);
+      const formattedResponse = (await format(
+        response
+      )) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
+
+      return formattedResponse;
+    }
+  );
+
+export const GetMyRoutineTaskRecordsByRoutineTaskId = (
+  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
+) => GetMyRoutineTaskRecordsByRoutineTaskIdRpc({ data: request });
+
 const VisualizeMyRoutineTaskRecordStatusCountRpc = createServerFn({
   method: "GET",
 })
@@ -352,55 +404,3 @@ const VisualizeMyRoutineTaskRecordActualEndedAtCountRpc = createServerFn({
 export const VisualizeMyRoutineTaskRecordActualEndedAtCount = (
   request: VisualizeMyRoutineTaskRecordActualEndedAtCountRequest
 ) => VisualizeMyRoutineTaskRecordActualEndedAtCountRpc({ data: request });
-
-const GetMyRoutineTaskRecordsByRoutineTaskIdRpc = createServerFn({
-  method: "GET",
-})
-  .inputValidator((data: GetMyRoutineTaskRecordsByRoutineTaskIdRequest) => data)
-  .handler(
-    async ({
-      data: request,
-    }): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
-      const params = new URLSearchParams();
-      if (request.param.limit !== undefined) {
-        params.set("limit", String(request.param.limit));
-      }
-      const url =
-        import.meta.env.VITE_API_DOMAIN_URL +
-        "/" +
-        CurrentAPIBaseURL +
-        "/" +
-        APIURLPathDictionary.routineTaskRecord.getMyRoutineTaskRecordsByRoutineTaskId(
-          request.param.routineTaskId
-        ) +
-        "?" +
-        params.toString();
-      const inboundCookie = getRequestHeader("cookie");
-      const userAgent =
-        request.header?.userAgent ??
-        getRequestHeader("User-Agent") ??
-        "unknown";
-      const response = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": userAgent,
-          "X-CSRF-Token":
-            getRequestHeader("X-CSRF-Token") ?? request.header?.csrfToken ?? "",
-          ...(inboundCookie ? { Cookie: inboundCookie } : {}),
-        },
-        credentials: "include",
-      });
-
-      forwardUpstreamSetCookies(response);
-      const formattedResponse = (await format(
-        response
-      )) as GetMyRoutineTaskRecordsByRoutineTaskIdResponse;
-
-      return formattedResponse;
-    }
-  );
-
-export const GetMyRoutineTaskRecordsByRoutineTaskId = (
-  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
-) => GetMyRoutineTaskRecordsByRoutineTaskIdRpc({ data: request });
