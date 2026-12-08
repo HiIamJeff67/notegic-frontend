@@ -1,61 +1,16 @@
-import type { CreateBlockPackRequest } from "@api/interfaces/blockPack.interface";
 import { ItemType } from "@api/interfaces/enums/itemType.enum";
 
-export type CreateItemInput = {
-  id: string;
-  name: string;
-  rootShelfId: string;
-  parentSubShelfId: string;
-  ownerPublicId: string;
-  type: ItemType;
-  blockPack?: Pick<
-    CreateBlockPackRequest["body"],
-    "icon" | "headerBackgroundURL"
-  >;
-  at?: Date;
+export type UpsertManyInput = {
+  items: UpsertInput[];
 };
 
-export type UpdateItemInput = {
-  id: string;
-  name: string;
-  rootShelfId: string;
-  ownerPublicId: string;
-  at?: Date;
-};
-
-export type DeleteItemInput = {
-  id: string;
-  rootShelfId: string;
-  ownerPublicId: string;
-  at?: Date;
-};
-
-export type GetManyItemsInput = {
-  parentSubShelfIds: string[];
-};
-
-export type GetObservedItemInput = {
-  id: string;
-  isDeleted?: boolean;
-};
-
-export type GetObservedManyItemsInput = {
-  parentSubShelfId?: string;
-  rootShelfId?: string;
-  type?: ItemType;
-  areDeleted?: boolean;
-};
-
-export type UpsertObservedManyItemsInput = {
-  items: UpsertObservedItemInput[];
-};
-
-export type UpsertObservedItemInput = {
+export type UpsertInput = {
   id: string;
   name: string;
   rootShelfId: string;
   parentSubShelfId: string;
   type: ItemType;
+  deletedAt?: Date | null;
   at: Date;
 };
 
@@ -67,4 +22,96 @@ export type AcknowledgeItemsInput = {
     updatedAt?: Date;
     deletedAt?: Date | null;
   }[];
+};
+
+export type GetManyByParentSubShelfIdsInput = {
+  parentSubShelfIds: string[];
+};
+
+export type GetOneInput = {
+  id: string;
+  ownerPublicId?: string;
+  type?: ItemType;
+  isDeleted?: boolean;
+};
+
+export type GetManyInput = {
+  parentSubShelfId?: string;
+  rootShelfId?: string;
+  type?: ItemType;
+  areDeleted?: boolean;
+};
+
+export type CreateItemInput = {
+  id: string;
+  name: string;
+  rootShelfId: string;
+  parentSubShelfId: string;
+  ownerPublicId: string;
+  type: ItemType;
+  at?: Date;
+};
+
+export type CreateManyItemsInput = {
+  items: Omit<CreateItemInput, "rootShelfId">[];
+};
+
+export type UpdateItemInput = {
+  id: string;
+  type?: ItemType.Material | ItemType.BlockPack;
+  values: { name?: string };
+  rootShelfId: string;
+  ownerPublicId: string;
+  at?: Date;
+};
+
+export type UpdateManyItemsInput = {
+  items: Pick<UpdateItemInput, "id" | "values">[];
+  ownerPublicId: string;
+  type: ItemType.Material | ItemType.BlockPack;
+  at?: Date;
+};
+
+export type MoveItemInput = {
+  id: string;
+  ownerPublicId: string;
+  type: ItemType.Material | ItemType.BlockPack;
+  destinationParentSubShelfId: string;
+  at?: Date;
+};
+
+export type MoveManyItemsInput = {
+  items: Pick<MoveItemInput, "id" | "destinationParentSubShelfId">[];
+  ownerPublicId: string;
+  type: ItemType.Material | ItemType.BlockPack;
+  at?: Date;
+};
+
+export type RestoreItemsInput = {
+  ids: string[];
+  ownerPublicId: string;
+  type: ItemType;
+  at?: Date;
+};
+
+export type RestoredItem = {
+  id: string;
+  rootShelfId: string;
+  parentSubShelfId: string;
+  sequence: number;
+};
+
+export type DeleteItemInput = {
+  id: string;
+  type?: ItemType.Material | ItemType.BlockPack;
+  rootShelfId: string;
+  ownerPublicId: string;
+  at?: Date;
+};
+
+export type DeleteManyItemsInput = {
+  ids: string[];
+  ownerPublicId: string;
+  type: ItemType.Material | ItemType.BlockPack;
+  at?: Date;
 };

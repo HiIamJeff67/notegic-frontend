@@ -174,6 +174,40 @@ export const mutationFnUpdateMyRootShelfById = async (
   }
 };
 
+export const mutationFnUpdateMyRootShelvesByIds = async (
+  request: UpdateMyRootShelvesByIdsRequest,
+  func: (
+    request: UpdateMyRootShelvesByIdsRequest
+  ) => Promise<UpdateMyRootShelvesByIdsResponse>
+): Promise<UpdateMyRootShelvesByIdsResponse> => {
+  const validatedRequest = parse(
+    UpdateMyRootShelvesByIdsRequestSchema,
+    request
+  );
+  try {
+    const response = await func(validatedRequest);
+    return UpdateMyRootShelvesByIdsResponseSchema.parse(response);
+  } catch (error) {
+    console.error(
+      "error happening in mutationFnUpdateMyRootShelvesByIds",
+      error
+    );
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      ).setPresentation("validation.invalidResponse");
+    } else if (error instanceof NotegicAPIError) {
+      switch (error.unWrap.reason) {
+        default:
+          throw error;
+      }
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
 export const mutationFnUpsertRootShelfPermission = async (
   request: UpsertRootShelfPermissionRequest,
   func: (
@@ -208,38 +242,6 @@ export const mutationFnUpsertRootShelfPermission = async (
   }
 };
 
-export const mutationFnDeleteRootShelfPermissions = async (
-  request: DeleteRootShelfPermissionsRequest,
-  func: (
-    request: DeleteRootShelfPermissionsRequest
-  ) => Promise<DeleteRootShelfPermissionsResponse>
-): Promise<DeleteRootShelfPermissionsResponse> => {
-  try {
-    const validatedRequest =
-      DeleteRootShelfPermissionsRequestSchema.parse(request);
-    const response = await func(validatedRequest);
-    return DeleteRootShelfPermissionsResponseSchema.parse(response);
-  } catch (error) {
-    console.error(
-      "error happening in mutationFnDeleteRootShelfPermissions",
-      error
-    );
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    } else if (error instanceof NotegicAPIError) {
-      switch (error.unWrap.reason) {
-        default:
-          throw error;
-      }
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};
-
 export const mutationFnTransferMyRootShelfOwnership = async (
   request: TransferMyRootShelfOwnershipRequest,
   func: (
@@ -258,58 +260,6 @@ export const mutationFnTransferMyRootShelfOwnership = async (
       );
     if (error instanceof TypeError)
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    throw error;
-  }
-};
-
-export const mutationFnLeaveMyRootShelf = async (
-  request: LeaveMyRootShelfRequest,
-  func: (request: LeaveMyRootShelfRequest) => Promise<LeaveMyRootShelfResponse>
-): Promise<LeaveMyRootShelfResponse> => {
-  try {
-    const response = await func(LeaveMyRootShelfRequestSchema.parse(request));
-    return LeaveMyRootShelfResponseSchema.parse(response);
-  } catch (error) {
-    if (error instanceof ZodError)
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    if (error instanceof TypeError)
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    throw error;
-  }
-};
-
-export const mutationFnUpdateMyRootShelvesByIds = async (
-  request: UpdateMyRootShelvesByIdsRequest,
-  func: (
-    request: UpdateMyRootShelvesByIdsRequest
-  ) => Promise<UpdateMyRootShelvesByIdsResponse>
-): Promise<UpdateMyRootShelvesByIdsResponse> => {
-  const validatedRequest = parse(
-    UpdateMyRootShelvesByIdsRequestSchema,
-    request
-  );
-  try {
-    const response = await func(validatedRequest);
-    return UpdateMyRootShelvesByIdsResponseSchema.parse(response);
-  } catch (error) {
-    console.error(
-      "error happening in mutationFnUpdateMyRootShelvesByIds",
-      error
-    );
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      ).setPresentation("validation.invalidResponse");
-    } else if (error instanceof NotegicAPIError) {
-      switch (error.unWrap.reason) {
-        default:
-          throw error;
-      }
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
     throw error;
   }
 };
@@ -430,6 +380,56 @@ export const mutationFnDeleteMyRootShelvesByIds = async (
     } else if (error instanceof TypeError) {
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
+    throw error;
+  }
+};
+
+export const mutationFnDeleteRootShelfPermissions = async (
+  request: DeleteRootShelfPermissionsRequest,
+  func: (
+    request: DeleteRootShelfPermissionsRequest
+  ) => Promise<DeleteRootShelfPermissionsResponse>
+): Promise<DeleteRootShelfPermissionsResponse> => {
+  try {
+    const validatedRequest =
+      DeleteRootShelfPermissionsRequestSchema.parse(request);
+    const response = await func(validatedRequest);
+    return DeleteRootShelfPermissionsResponseSchema.parse(response);
+  } catch (error) {
+    console.error(
+      "error happening in mutationFnDeleteRootShelfPermissions",
+      error
+    );
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    } else if (error instanceof NotegicAPIError) {
+      switch (error.unWrap.reason) {
+        default:
+          throw error;
+      }
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
+export const mutationFnLeaveMyRootShelf = async (
+  request: LeaveMyRootShelfRequest,
+  func: (request: LeaveMyRootShelfRequest) => Promise<LeaveMyRootShelfResponse>
+): Promise<LeaveMyRootShelfResponse> => {
+  try {
+    const response = await func(LeaveMyRootShelfRequestSchema.parse(request));
+    return LeaveMyRootShelfResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof ZodError)
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    if (error instanceof TypeError)
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     throw error;
   }
 };

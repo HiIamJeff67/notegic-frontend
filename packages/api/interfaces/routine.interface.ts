@@ -16,58 +16,12 @@ import {
   DescriptionSchema,
   ItemNameSchema,
 } from "@api/interfaces/types/workspace.type";
-import { z } from "zod";
 import {
   VisualizePermissionRequestSchema,
   VisualizeResponseSchema,
   VisualizeTimeBucketRequestSchema,
 } from "@api/interfaces/visualize.interface";
-
-/* ============================== Visualize Routine Charts ============================== */
-
-export const VisualizeMyRoutineStatusCountRequestSchema =
-  VisualizePermissionRequestSchema;
-export type VisualizeMyRoutineStatusCountRequest = z.infer<
-  typeof VisualizeMyRoutineStatusCountRequestSchema
->;
-export const VisualizeMyRoutineStatusCountResponseSchema =
-  VisualizeResponseSchema;
-export type VisualizeMyRoutineStatusCountResponse = z.infer<
-  typeof VisualizeMyRoutineStatusCountResponseSchema
->;
-
-export const VisualizeMyRoutinePeriodCountRequestSchema =
-  VisualizePermissionRequestSchema;
-export type VisualizeMyRoutinePeriodCountRequest = z.infer<
-  typeof VisualizeMyRoutinePeriodCountRequestSchema
->;
-export const VisualizeMyRoutinePeriodCountResponseSchema =
-  VisualizeResponseSchema;
-export type VisualizeMyRoutinePeriodCountResponse = z.infer<
-  typeof VisualizeMyRoutinePeriodCountResponseSchema
->;
-
-export const VisualizeMyRoutineScheduledStartAtCountRequestSchema =
-  VisualizeTimeBucketRequestSchema;
-export type VisualizeMyRoutineScheduledStartAtCountRequest = z.infer<
-  typeof VisualizeMyRoutineScheduledStartAtCountRequestSchema
->;
-export const VisualizeMyRoutineScheduledStartAtCountResponseSchema =
-  VisualizeResponseSchema;
-export type VisualizeMyRoutineScheduledStartAtCountResponse = z.infer<
-  typeof VisualizeMyRoutineScheduledStartAtCountResponseSchema
->;
-
-export const VisualizeMyRoutineScheduledEndAtCountRequestSchema =
-  VisualizeTimeBucketRequestSchema;
-export type VisualizeMyRoutineScheduledEndAtCountRequest = z.infer<
-  typeof VisualizeMyRoutineScheduledEndAtCountRequestSchema
->;
-export const VisualizeMyRoutineScheduledEndAtCountResponseSchema =
-  VisualizeResponseSchema;
-export type VisualizeMyRoutineScheduledEndAtCountResponse = z.infer<
-  typeof VisualizeMyRoutineScheduledEndAtCountResponseSchema
->;
+import { z } from "zod";
 
 /* ============================== GetMyRoutineById ============================== */
 
@@ -219,6 +173,52 @@ export const GetMyRoutinesByTimeRangeResponseSchema =
 
 export type GetMyRoutinesByTimeRangeResponse = z.infer<
   typeof GetMyRoutinesByTimeRangeResponseSchema
+>;
+
+/* ============================== Visualize Routine Charts ============================== */
+
+export const VisualizeMyRoutineStatusCountRequestSchema =
+  VisualizePermissionRequestSchema;
+export type VisualizeMyRoutineStatusCountRequest = z.infer<
+  typeof VisualizeMyRoutineStatusCountRequestSchema
+>;
+export const VisualizeMyRoutineStatusCountResponseSchema =
+  VisualizeResponseSchema;
+export type VisualizeMyRoutineStatusCountResponse = z.infer<
+  typeof VisualizeMyRoutineStatusCountResponseSchema
+>;
+
+export const VisualizeMyRoutinePeriodCountRequestSchema =
+  VisualizePermissionRequestSchema;
+export type VisualizeMyRoutinePeriodCountRequest = z.infer<
+  typeof VisualizeMyRoutinePeriodCountRequestSchema
+>;
+export const VisualizeMyRoutinePeriodCountResponseSchema =
+  VisualizeResponseSchema;
+export type VisualizeMyRoutinePeriodCountResponse = z.infer<
+  typeof VisualizeMyRoutinePeriodCountResponseSchema
+>;
+
+export const VisualizeMyRoutineScheduledStartAtCountRequestSchema =
+  VisualizeTimeBucketRequestSchema;
+export type VisualizeMyRoutineScheduledStartAtCountRequest = z.infer<
+  typeof VisualizeMyRoutineScheduledStartAtCountRequestSchema
+>;
+export const VisualizeMyRoutineScheduledStartAtCountResponseSchema =
+  VisualizeResponseSchema;
+export type VisualizeMyRoutineScheduledStartAtCountResponse = z.infer<
+  typeof VisualizeMyRoutineScheduledStartAtCountResponseSchema
+>;
+
+export const VisualizeMyRoutineScheduledEndAtCountRequestSchema =
+  VisualizeTimeBucketRequestSchema;
+export type VisualizeMyRoutineScheduledEndAtCountRequest = z.infer<
+  typeof VisualizeMyRoutineScheduledEndAtCountRequestSchema
+>;
+export const VisualizeMyRoutineScheduledEndAtCountResponseSchema =
+  VisualizeResponseSchema;
+export type VisualizeMyRoutineScheduledEndAtCountResponse = z.infer<
+  typeof VisualizeMyRoutineScheduledEndAtCountResponseSchema
 >;
 
 /* ============================== CreateRoutineByStationId ============================== */
@@ -485,68 +485,6 @@ export type LinkRoutineTagsByIdsResponse = z.infer<
   typeof LinkRoutineTagsByIdsResponseSchema
 >;
 
-/* ============================== LinkRoutineTaskById ============================== */
-
-export const LinkRoutineTaskByIdRequestSchema = NotegicRequestSchema.extend({
-  header: RequestHeaderSchema.optional(),
-  body: z.object({
-    routineId: z.uuidv4(),
-    routineTaskId: z.uuidv4(),
-    isUnlink: z.boolean(),
-  }),
-});
-
-export type LinkRoutineTaskByIdRequest = z.infer<
-  typeof LinkRoutineTaskByIdRequestSchema
->;
-
-export const LinkRoutineTaskByIdResponseSchema = NotegicResponseSchema.extend({
-  data: z.object({
-    updatedAt: z.coerce.date(),
-  }),
-  embedded: z.object({
-    publicId: z.string(),
-  }),
-});
-
-export type LinkRoutineTaskByIdResponse = z.infer<
-  typeof LinkRoutineTaskByIdResponseSchema
->;
-
-/* ============================== LinkRoutineTasksByIds ============================== */
-
-export const LinkRoutineTasksByIdsRequestSchema = NotegicRequestSchema.extend({
-  header: RequestHeaderSchema.optional(),
-  body: z.object({
-    linkedRoutinesAndTasks: z.array(
-      z.object({
-        routineId: z.uuidv4(),
-        routineTaskId: z.uuidv4(),
-      })
-    ),
-    isUnlink: z.boolean(),
-  }),
-});
-
-export type LinkRoutineTasksByIdsRequest = z.infer<
-  typeof LinkRoutineTasksByIdsRequestSchema
->;
-
-export const LinkRoutineTasksByIdsResponseSchema = NotegicResponseSchema.extend(
-  {
-    data: z.object({
-      updatedAt: z.coerce.date(),
-    }),
-    embedded: z.object({
-      publicId: z.string(),
-    }),
-  }
-);
-
-export type LinkRoutineTasksByIdsResponse = z.infer<
-  typeof LinkRoutineTasksByIdsResponseSchema
->;
-
 /* ============================== LinkRoutineItemById ============================== */
 
 export const LinkRoutineItemByIdRequestSchema = NotegicRequestSchema.extend({
@@ -609,6 +547,68 @@ export const LinkRoutineItemsByIdsResponseSchema = NotegicResponseSchema.extend(
 
 export type LinkRoutineItemsByIdsResponse = z.infer<
   typeof LinkRoutineItemsByIdsResponseSchema
+>;
+
+/* ============================== LinkRoutineTaskById ============================== */
+
+export const LinkRoutineTaskByIdRequestSchema = NotegicRequestSchema.extend({
+  header: RequestHeaderSchema.optional(),
+  body: z.object({
+    routineId: z.uuidv4(),
+    routineTaskId: z.uuidv4(),
+    isUnlink: z.boolean(),
+  }),
+});
+
+export type LinkRoutineTaskByIdRequest = z.infer<
+  typeof LinkRoutineTaskByIdRequestSchema
+>;
+
+export const LinkRoutineTaskByIdResponseSchema = NotegicResponseSchema.extend({
+  data: z.object({
+    updatedAt: z.coerce.date(),
+  }),
+  embedded: z.object({
+    publicId: z.string(),
+  }),
+});
+
+export type LinkRoutineTaskByIdResponse = z.infer<
+  typeof LinkRoutineTaskByIdResponseSchema
+>;
+
+/* ============================== LinkRoutineTasksByIds ============================== */
+
+export const LinkRoutineTasksByIdsRequestSchema = NotegicRequestSchema.extend({
+  header: RequestHeaderSchema.optional(),
+  body: z.object({
+    linkedRoutinesAndTasks: z.array(
+      z.object({
+        routineId: z.uuidv4(),
+        routineTaskId: z.uuidv4(),
+      })
+    ),
+    isUnlink: z.boolean(),
+  }),
+});
+
+export type LinkRoutineTasksByIdsRequest = z.infer<
+  typeof LinkRoutineTasksByIdsRequestSchema
+>;
+
+export const LinkRoutineTasksByIdsResponseSchema = NotegicResponseSchema.extend(
+  {
+    data: z.object({
+      updatedAt: z.coerce.date(),
+    }),
+    embedded: z.object({
+      publicId: z.string(),
+    }),
+  }
+);
+
+export type LinkRoutineTasksByIdsResponse = z.infer<
+  typeof LinkRoutineTasksByIdsResponseSchema
 >;
 
 /* ============================== RestoreMyRoutineById ============================== */

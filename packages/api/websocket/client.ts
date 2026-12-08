@@ -1,9 +1,12 @@
-import { NotegicAPIError } from "@api/exceptions";
-import { isAuthenticationFailure } from "@api/exceptions/auth.exception";
+import {
+  isAuthenticationFailureReason,
+  NotegicAPIError,
+} from "@api/exceptions";
 import {
   RealtimePermission,
   RealtimePermissionSchema,
 } from "@api/interfaces/enums";
+import type { RealtimeSocket } from "@api/websocket/socket";
 import {
   encodeRealtimeBinaryFrame,
   encodeRealtimePingFrame,
@@ -25,11 +28,10 @@ import {
   type RealtimeRoutineTaskLifecycleFrame,
   type RealtimeSubscribedFrame,
 } from "@api/websocket/types";
-import { APIURLPathDictionary } from "@lib/url/api";
-import type { z } from "zod";
-import type { RealtimeSocket } from "@api/websocket/socket";
 import { RealtimeSocketState } from "@api/websocket/types/socketState.type";
 import type { RealtimeTransport } from "@api/websocket/types/transport.type";
+import { APIURLPathDictionary } from "@lib/url/api";
+import type { z } from "zod";
 
 export type RealtimeClientOptions = {
   getConnectionTicket: () => Promise<RealtimeConnectionTicket>;
@@ -329,7 +331,10 @@ export class RealtimeClient {
       if (!this.shouldReconnect || connectionVersion !== this.connectionVersion)
         return;
 
-      if (isAuthenticationFailure(error)) {
+      if (
+        error instanceof NotegicAPIError &&
+        isAuthenticationFailureReason(error.unWrap.reason)
+      ) {
         this.stop();
         this.notify(handlers => handlers.onAuthFailure?.());
         return;
@@ -548,7 +553,10 @@ export class RealtimeClient {
         channel.pendingRequestId = null;
       }
       this.channelByRequestId.delete(requestId);
-      if (isAuthenticationFailure(error)) {
+      if (
+        error instanceof NotegicAPIError &&
+        isAuthenticationFailureReason(error.unWrap.reason)
+      ) {
         this.stop();
         this.notify(handlers => handlers.onAuthFailure?.());
         return;

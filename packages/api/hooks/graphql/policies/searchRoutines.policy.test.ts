@@ -2,7 +2,7 @@ import {
   SearchRoutineSortBy,
   SearchSortOrder,
 } from "@api/graphql/generated/graphql";
-import { routineSearchCursor } from "@api/hooks/graphql/policies/searchRoutines.policy";
+import { SearchRoutinesPolicy } from "@api/hooks/graphql/policies/searchRoutines.policy";
 
 test.each([
   SearchRoutineSortBy.Title,
@@ -26,7 +26,7 @@ test.each([
     updatedAt: "2026-10-19T01:00:00.900Z",
     createdAt: "2026-10-19T01:00:00Z",
   };
-  const cursor = routineSearchCursor(input, routine);
+  const cursor = SearchRoutinesPolicy.cursor(input, routine);
   const position = JSON.parse(
     new TextDecoder().decode(
       Uint8Array.from(atob(cursor), character => character.charCodeAt(0))

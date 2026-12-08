@@ -1,4 +1,5 @@
 import { RealtimeBinaryFrameType } from "@api/websocket/types";
+import type { BlockPackDocumentStore } from "@lib/blockpack/interfaces/blockPackDocumentStore.interface";
 import type { UUID } from "crypto";
 import {
   Awareness,
@@ -7,7 +8,6 @@ import {
   removeAwarenessStates,
 } from "y-protocols/awareness";
 import * as Y from "yjs";
-import type { BlockPackDocumentStore } from "@lib/blockpack/interfaces/blockPackDocumentStore.interface";
 
 export const NOTEGIC_BLOCK_PACK_CHANNEL_TYPE = "BlockPack";
 export const NOTEGIC_BLOCKNOTE_DOCUMENT_SCHEMA_ID = "notegic.blocknote";
@@ -302,7 +302,7 @@ export class BlockPackYjsCoordinator {
       .catch(error => {
         console.error(
           "[RealtimeYjs] failed to persist local document cache",
-          error
+          error instanceof Error ? error.name : "Unknown error"
         );
       });
     return this.persistencePromise;

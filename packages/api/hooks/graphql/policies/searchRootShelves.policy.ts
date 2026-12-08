@@ -1,54 +1,54 @@
-import { searchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
+import { SearchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
 
-export const searchRootShelvesPolicy = searchPaginationPolicy;
+export class SearchRootShelvesPolicy {
+  static readonly fieldPolicy = SearchPaginationPolicy.fieldPolicy;
 
-export const prependSearchRootShelves = (existing: any, edges: any[]) => {
-  if (!existing) return existing;
+  static prepend(existing: any, edges: any[]) {
+    if (!existing) return existing;
 
-  return {
-    ...existing,
-    searchEdges: [...edges, ...(existing.searchEdges ?? [])],
-  };
-};
+    return {
+      ...existing,
+      searchEdges: [...edges, ...(existing.searchEdges ?? [])],
+    };
+  }
 
-export const prependMissingSearchRootShelves = (
-  existing: any,
-  readField: (fieldName: string, from?: any) => unknown,
-  edges: any[]
-) => {
-  if (!existing?.searchEdges) return existing;
+  static prependMissing(
+    existing: any,
+    readField: (fieldName: string, from?: any) => unknown,
+    edges: any[]
+  ) {
+    if (!existing?.searchEdges) return existing;
 
-  const additions = edges.filter(
-    edge =>
-      !existing.searchEdges.some(
-        (current: any) => readField("id", current.node) === edge.node.id
-      )
-  );
+    const additions = edges.filter(
+      edge =>
+        !existing.searchEdges.some(
+          (current: any) => readField("id", current.node) === edge.node.id
+        )
+    );
 
-  if (additions.length === 0) return existing;
+    if (additions.length === 0) return existing;
 
-  return prependSearchRootShelves(existing, additions);
-};
+    return SearchRootShelvesPolicy.prepend(existing, additions);
+  }
 
-export const removeSearchRootShelves = (
-  existing: any,
-  readField: (fieldName: string, from?: any) => unknown,
-  rootShelfIds: readonly string[]
-) => {
-  if (!existing?.searchEdges) return existing;
+  static remove(
+    existing: any,
+    readField: (fieldName: string, from?: any) => unknown,
+    rootShelfIds: readonly string[]
+  ) {
+    if (!existing?.searchEdges) return existing;
 
-  const removed = new Set(rootShelfIds);
+    const removed = new Set(rootShelfIds);
 
-  return {
-    ...existing,
-    searchEdges: existing.searchEdges.filter(
-      (edge: any) => !removed.has(readField("id", edge.node) as string)
-    ),
-  };
-};
+    return {
+      ...existing,
+      searchEdges: existing.searchEdges.filter(
+        (edge: any) => !removed.has(readField("id", edge.node) as string)
+      ),
+    };
+  }
 
-export const clearSearchRootShelves = (cache: {
-  evict: (options: { fieldName: string }) => void;
-}) => {
-  cache.evict({ fieldName: "searchRootShelves" });
-};
+  static clear(cache: { evict: (options: { fieldName: string }) => void }) {
+    cache.evict({ fieldName: "searchRootShelves" });
+  }
+}

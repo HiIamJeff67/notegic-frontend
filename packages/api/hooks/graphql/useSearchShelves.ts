@@ -1,39 +1,46 @@
-import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
   SearchRootShelvesDocument,
   type SearchRootShelvesQuery,
   type SearchRootShelvesQueryVariables,
 } from "@api/graphql/generated/graphql";
-import {
-  useLocalSearchLazyQuery,
-  useLocalSearchQuery,
-} from "@api/hooks/graphql/localSearch.hook";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 export const useSearchRootShelvesLazyQuery = (
-  options?: useLazyQuery.Options<
-    SearchRootShelvesQuery,
-    SearchRootShelvesQueryVariables
+  options?: Omit<
+    useLazyQuery.Options<
+      SearchRootShelvesQuery,
+      SearchRootShelvesQueryVariables
+    >,
+    "fetchPolicy" | "nextFetchPolicy"
   >
 ): useLazyQuery.ResultTuple<
   SearchRootShelvesQuery,
   SearchRootShelvesQueryVariables
 > =>
-  useLocalSearchLazyQuery(
+  useLazyQuery<SearchRootShelvesQuery, SearchRootShelvesQueryVariables>(
     SearchRootShelvesDocument,
-    options,
-    "searchRootShelves"
+    {
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
   );
 
 export const useSearchShelvesQuery = (
   variables: SearchRootShelvesQueryVariables,
   options?: Omit<
     useQuery.Options<SearchRootShelvesQuery, SearchRootShelvesQueryVariables>,
-    "variables"
+    "variables" | "fetchPolicy" | "nextFetchPolicy"
   >
 ) =>
-  useLocalSearchQuery(
+  useQuery<SearchRootShelvesQuery, SearchRootShelvesQueryVariables>(
     SearchRootShelvesDocument,
-    variables,
-    options,
-    "searchRootShelves"
+    {
+      variables,
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
   );

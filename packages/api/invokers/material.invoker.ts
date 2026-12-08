@@ -77,6 +77,22 @@ const parseMaterialObjectTicketError = (error: unknown): never => {
   throw error;
 };
 
+export const queryFnResolveMaterialObjectTicket = async (
+  request: ResolveMaterialObjectTicketRequest,
+  func: (
+    request: ResolveMaterialObjectTicketRequest
+  ) => Promise<ResolveMaterialObjectTicketResponse>
+): Promise<ResolveMaterialObjectTicketResponse> => {
+  try {
+    const response = await func(
+      ResolveMaterialObjectTicketRequestSchema.parse(request)
+    );
+    return ResolveMaterialObjectTicketResponseSchema.parse(response);
+  } catch (error) {
+    return parseMaterialObjectTicketError(error);
+  }
+};
+
 export const queryFnGetMyMaterialById = async (
   request: GetMyMaterialByIdRequest,
   func: (
@@ -198,6 +214,22 @@ export const queryFnGetMyMaterialsByRootShelfId = async (
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
     throw error;
+  }
+};
+
+export const mutationFnCreateMaterialObjectTicket = async (
+  request: CreateMaterialObjectTicketRequest,
+  func: (
+    request: CreateMaterialObjectTicketRequest
+  ) => Promise<CreateMaterialObjectTicketResponse>
+): Promise<CreateMaterialObjectTicketResponse> => {
+  try {
+    const response = await func(
+      CreateMaterialObjectTicketRequestSchema.parse(request)
+    );
+    return CreateMaterialObjectTicketResponseSchema.parse(response);
+  } catch (error) {
+    return parseMaterialObjectTicketError(error);
   }
 };
 
@@ -396,38 +428,6 @@ export const mutationFnDeleteMyMaterialsByIds = async (
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
     throw error;
-  }
-};
-
-export const mutationFnCreateMaterialObjectTicket = async (
-  request: CreateMaterialObjectTicketRequest,
-  func: (
-    request: CreateMaterialObjectTicketRequest
-  ) => Promise<CreateMaterialObjectTicketResponse>
-): Promise<CreateMaterialObjectTicketResponse> => {
-  try {
-    const response = await func(
-      CreateMaterialObjectTicketRequestSchema.parse(request)
-    );
-    return CreateMaterialObjectTicketResponseSchema.parse(response);
-  } catch (error) {
-    return parseMaterialObjectTicketError(error);
-  }
-};
-
-export const queryFnResolveMaterialObjectTicket = async (
-  request: ResolveMaterialObjectTicketRequest,
-  func: (
-    request: ResolveMaterialObjectTicketRequest
-  ) => Promise<ResolveMaterialObjectTicketResponse>
-): Promise<ResolveMaterialObjectTicketResponse> => {
-  try {
-    const response = await func(
-      ResolveMaterialObjectTicketRequestSchema.parse(request)
-    );
-    return ResolveMaterialObjectTicketResponseSchema.parse(response);
-  } catch (error) {
-    return parseMaterialObjectTicketError(error);
   }
 };
 

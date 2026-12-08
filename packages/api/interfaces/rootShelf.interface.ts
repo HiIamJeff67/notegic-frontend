@@ -109,114 +109,6 @@ export type CreateRootShelvesResponse = z.infer<
   typeof CreateRootShelvesResponseSchema
 >;
 
-/* ============================== UpsertRootShelfPermission ============================== */
-
-export const UpsertRootShelfPermissionRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    param: z.object({
-      rootShelfId: z.uuidv4(),
-      userPublicId: z.uuidv4({ error: "validation.userPublicId" }),
-    }),
-    body: z.object({
-      permission: z.enum([
-        AccessControlPermission.Admin,
-        AccessControlPermission.Write,
-        AccessControlPermission.Read,
-      ]),
-    }),
-  });
-
-export type UpsertRootShelfPermissionRequest = z.infer<
-  typeof UpsertRootShelfPermissionRequestSchema
->;
-
-export const UpsertRootShelfPermissionResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.object({
-      userPublicId: z.uuidv4(),
-      permission: z.enum([
-        AccessControlPermission.Admin,
-        AccessControlPermission.Write,
-        AccessControlPermission.Read,
-      ]),
-      updatedAt: z.coerce.date(),
-      createdAt: z.coerce.date(),
-    }),
-  });
-
-export type UpsertRootShelfPermissionResponse = z.infer<
-  typeof UpsertRootShelfPermissionResponseSchema
->;
-
-/* ============================== DeleteRootShelfPermissions ============================== */
-
-export const DeleteRootShelfPermissionsRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    param: z.object({
-      rootShelfId: z.uuidv4(),
-    }),
-    body: z.object({
-      userPublicIds: z.array(z.uuidv4()).min(1).max(1024),
-    }),
-  });
-
-export type DeleteRootShelfPermissionsRequest = z.infer<
-  typeof DeleteRootShelfPermissionsRequestSchema
->;
-
-export const DeleteRootShelfPermissionsResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.null(),
-  });
-
-export type DeleteRootShelfPermissionsResponse = z.infer<
-  typeof DeleteRootShelfPermissionsResponseSchema
->;
-
-/* ============================== Ownership and membership ============================== */
-
-export const TransferMyRootShelfOwnershipRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    param: z.object({ rootShelfId: z.uuidv4() }),
-    body: z.object({ targetUserPublicId: z.uuidv4() }),
-  });
-export type TransferMyRootShelfOwnershipRequest = z.infer<
-  typeof TransferMyRootShelfOwnershipRequestSchema
->;
-export const TransferMyRootShelfOwnershipResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.object({
-      rootShelfId: z.uuidv4(),
-      previousOwnerUserPublicId: z.uuidv4(),
-      newOwnerUserPublicId: z.uuidv4(),
-      updatedAt: z.coerce.date(),
-    }),
-  });
-export type TransferMyRootShelfOwnershipResponse = z.infer<
-  typeof TransferMyRootShelfOwnershipResponseSchema
->;
-
-export const LeaveMyRootShelfRequestSchema = NotegicRequestSchema.extend({
-  header: RequestHeaderSchema.optional(),
-  param: z.object({ rootShelfId: z.uuidv4() }),
-  body: z
-    .object({ targetUserPublicId: z.uuidv4().optional() })
-    .optional()
-    .default({}),
-});
-export type LeaveMyRootShelfRequest = z.infer<
-  typeof LeaveMyRootShelfRequestSchema
->;
-export const LeaveMyRootShelfResponseSchema = NotegicResponseSchema.extend({
-  data: z.null(),
-});
-export type LeaveMyRootShelfResponse = z.infer<
-  typeof LeaveMyRootShelfResponseSchema
->;
-
 /* ============================== UpdateMyRootShelfById ============================== */
 
 export const UpdateMyRootShelfByIdRequestSchema = NotegicRequestSchema.extend({
@@ -287,6 +179,70 @@ export const UpdateMyRootShelvesByIdsResponseSchema =
 
 export type UpdateMyRootShelvesByIdsResponse = z.infer<
   typeof UpdateMyRootShelvesByIdsResponseSchema
+>;
+
+/* ============================== UpsertRootShelfPermission ============================== */
+
+export const UpsertRootShelfPermissionRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    param: z.object({
+      rootShelfId: z.uuidv4(),
+      userPublicId: z.uuidv4({ error: "validation.userPublicId" }),
+    }),
+    body: z.object({
+      permission: z.enum([
+        AccessControlPermission.Admin,
+        AccessControlPermission.Write,
+        AccessControlPermission.Read,
+      ]),
+    }),
+  });
+
+export type UpsertRootShelfPermissionRequest = z.infer<
+  typeof UpsertRootShelfPermissionRequestSchema
+>;
+
+export const UpsertRootShelfPermissionResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.object({
+      userPublicId: z.uuidv4(),
+      permission: z.enum([
+        AccessControlPermission.Admin,
+        AccessControlPermission.Write,
+        AccessControlPermission.Read,
+      ]),
+      updatedAt: z.coerce.date(),
+      createdAt: z.coerce.date(),
+    }),
+  });
+
+export type UpsertRootShelfPermissionResponse = z.infer<
+  typeof UpsertRootShelfPermissionResponseSchema
+>;
+
+/* ============================== TransferMyRootShelfOwnership ============================== */
+
+export const TransferMyRootShelfOwnershipRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    param: z.object({ rootShelfId: z.uuidv4() }),
+    body: z.object({ targetUserPublicId: z.uuidv4() }),
+  });
+export type TransferMyRootShelfOwnershipRequest = z.infer<
+  typeof TransferMyRootShelfOwnershipRequestSchema
+>;
+export const TransferMyRootShelfOwnershipResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.object({
+      rootShelfId: z.uuidv4(),
+      previousOwnerUserPublicId: z.uuidv4(),
+      newOwnerUserPublicId: z.uuidv4(),
+      updatedAt: z.coerce.date(),
+    }),
+  });
+export type TransferMyRootShelfOwnershipResponse = z.infer<
+  typeof TransferMyRootShelfOwnershipResponseSchema
 >;
 
 /* ============================== RestoreMyRootShelfById ============================== */
@@ -422,6 +378,52 @@ export const DeleteMyRootShelvesByIdsResponseSchema =
 
 export type DeleteMyRootShelvesByIdsResponse = z.infer<
   typeof DeleteMyRootShelvesByIdsResponseSchema
+>;
+
+/* ============================== DeleteRootShelfPermissions ============================== */
+
+export const DeleteRootShelfPermissionsRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    param: z.object({
+      rootShelfId: z.uuidv4(),
+    }),
+    body: z.object({
+      userPublicIds: z.array(z.uuidv4()).min(1).max(1024),
+    }),
+  });
+
+export type DeleteRootShelfPermissionsRequest = z.infer<
+  typeof DeleteRootShelfPermissionsRequestSchema
+>;
+
+export const DeleteRootShelfPermissionsResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.null(),
+  });
+
+export type DeleteRootShelfPermissionsResponse = z.infer<
+  typeof DeleteRootShelfPermissionsResponseSchema
+>;
+
+/* ============================== LeaveMyRootShelf ============================== */
+
+export const LeaveMyRootShelfRequestSchema = NotegicRequestSchema.extend({
+  header: RequestHeaderSchema.optional(),
+  param: z.object({ rootShelfId: z.uuidv4() }),
+  body: z
+    .object({ targetUserPublicId: z.uuidv4().optional() })
+    .optional()
+    .default({}),
+});
+export type LeaveMyRootShelfRequest = z.infer<
+  typeof LeaveMyRootShelfRequestSchema
+>;
+export const LeaveMyRootShelfResponseSchema = NotegicResponseSchema.extend({
+  data: z.null(),
+});
+export type LeaveMyRootShelfResponse = z.infer<
+  typeof LeaveMyRootShelfResponseSchema
 >;
 
 /* ============================== HardDeleteMyRootShelvesByIds ============================== */

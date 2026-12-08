@@ -19,6 +19,33 @@ import {
 } from "@api/interfaces/realtime.interface";
 import { ZodError } from "zod";
 
+export const queryFnGetBlockPackParticipants = async (
+  request: GetBlockPackParticipantsRequest,
+  func: (
+    request: GetBlockPackParticipantsRequest
+  ) => Promise<GetBlockPackParticipantsResponse>
+): Promise<GetBlockPackParticipantsResponse> => {
+  try {
+    const validatedRequest =
+      GetBlockPackParticipantsRequestSchema.parse(request);
+    const response = await func(validatedRequest);
+    return GetBlockPackParticipantsResponseSchema.parse(response);
+  } catch (error) {
+    console.error("error happening in queryFnGetBlockPackParticipants", error);
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    } else if (error instanceof NotegicAPIError) {
+      throw error;
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+
+    throw error;
+  }
+};
+
 export const mutationFnCreateMyRealtimeConnectionTicket = async (
   request: CreateMyRealtimeConnectionTicketRequest,
   func: (
@@ -65,33 +92,6 @@ export const mutationFnCreateMyBlockPackChannelTicket = async (
       "error happening in mutationFnCreateMyBlockPackChannelTicket",
       error
     );
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    } else if (error instanceof NotegicAPIError) {
-      throw error;
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-
-    throw error;
-  }
-};
-
-export const queryFnGetBlockPackParticipants = async (
-  request: GetBlockPackParticipantsRequest,
-  func: (
-    request: GetBlockPackParticipantsRequest
-  ) => Promise<GetBlockPackParticipantsResponse>
-): Promise<GetBlockPackParticipantsResponse> => {
-  try {
-    const validatedRequest =
-      GetBlockPackParticipantsRequestSchema.parse(request);
-    const response = await func(validatedRequest);
-    return GetBlockPackParticipantsResponseSchema.parse(response);
-  } catch (error) {
-    console.error("error happening in queryFnGetBlockPackParticipants", error);
     if (error instanceof ZodError) {
       throw new NotegicValidationError(
         ValidationClientException.ZodParsingFailed(error)

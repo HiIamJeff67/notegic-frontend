@@ -1,3 +1,7 @@
+import { RootShelf } from "@api/local/schemas/rootShelf.schema";
+import { Transaction } from "@api/local/schemas/transaction.schema";
+import { UsersToShelves } from "@api/local/schemas/usersToShelves.schema";
+import { UsersToStations } from "@api/local/schemas/usersToStations.schema";
 import { relations, sql } from "drizzle-orm";
 import {
   integer,
@@ -5,8 +9,6 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { RootShelf, Transaction, UsersToShelves } from ".";
-import { UsersToStations } from "@api/local/schemas/usersToStations.schema";
 
 // the same schemas as the user in api interface and shard type
 export const User = sqliteTable(

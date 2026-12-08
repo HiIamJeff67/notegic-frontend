@@ -97,65 +97,9 @@ import {
   type VisualizeMyRoutineStatusCountResponse,
   VisualizeMyRoutineStatusCountResponseSchema,
 } from "@api/interfaces/routine.interface";
+import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
 import { parse } from "@api/validation";
 import { ZodError } from "zod";
-import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
-
-export const queryFnVisualizeMyRoutineStatusCount = (
-  request: VisualizeMyRoutineStatusCountRequest,
-  func: (
-    request: VisualizeMyRoutineStatusCountRequest
-  ) => Promise<VisualizeMyRoutineStatusCountResponse>
-): Promise<VisualizeMyRoutineStatusCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyRoutineStatusCountRequestSchema,
-    VisualizeMyRoutineStatusCountResponseSchema,
-    func,
-    "queryFnVisualizeMyRoutineStatusCount"
-  );
-
-export const queryFnVisualizeMyRoutinePeriodCount = (
-  request: VisualizeMyRoutinePeriodCountRequest,
-  func: (
-    request: VisualizeMyRoutinePeriodCountRequest
-  ) => Promise<VisualizeMyRoutinePeriodCountResponse>
-): Promise<VisualizeMyRoutinePeriodCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyRoutinePeriodCountRequestSchema,
-    VisualizeMyRoutinePeriodCountResponseSchema,
-    func,
-    "queryFnVisualizeMyRoutinePeriodCount"
-  );
-
-export const queryFnVisualizeMyRoutineScheduledStartAtCount = (
-  request: VisualizeMyRoutineScheduledStartAtCountRequest,
-  func: (
-    request: VisualizeMyRoutineScheduledStartAtCountRequest
-  ) => Promise<VisualizeMyRoutineScheduledStartAtCountResponse>
-): Promise<VisualizeMyRoutineScheduledStartAtCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyRoutineScheduledStartAtCountRequestSchema,
-    VisualizeMyRoutineScheduledStartAtCountResponseSchema,
-    func,
-    "queryFnVisualizeMyRoutineScheduledStartAtCount"
-  );
-
-export const queryFnVisualizeMyRoutineScheduledEndAtCount = (
-  request: VisualizeMyRoutineScheduledEndAtCountRequest,
-  func: (
-    request: VisualizeMyRoutineScheduledEndAtCountRequest
-  ) => Promise<VisualizeMyRoutineScheduledEndAtCountResponse>
-): Promise<VisualizeMyRoutineScheduledEndAtCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyRoutineScheduledEndAtCountRequestSchema,
-    VisualizeMyRoutineScheduledEndAtCountResponseSchema,
-    func,
-    "queryFnVisualizeMyRoutineScheduledEndAtCount"
-  );
 
 export const queryFnGetMyRoutineById = async (
   request: GetMyRoutineByIdRequest,
@@ -240,6 +184,62 @@ export const queryFnGetMyRoutinesByTimeRange = async (
     throw error;
   }
 };
+
+export const queryFnVisualizeMyRoutineStatusCount = (
+  request: VisualizeMyRoutineStatusCountRequest,
+  func: (
+    request: VisualizeMyRoutineStatusCountRequest
+  ) => Promise<VisualizeMyRoutineStatusCountResponse>
+): Promise<VisualizeMyRoutineStatusCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyRoutineStatusCountRequestSchema,
+    VisualizeMyRoutineStatusCountResponseSchema,
+    func,
+    "queryFnVisualizeMyRoutineStatusCount"
+  );
+
+export const queryFnVisualizeMyRoutinePeriodCount = (
+  request: VisualizeMyRoutinePeriodCountRequest,
+  func: (
+    request: VisualizeMyRoutinePeriodCountRequest
+  ) => Promise<VisualizeMyRoutinePeriodCountResponse>
+): Promise<VisualizeMyRoutinePeriodCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyRoutinePeriodCountRequestSchema,
+    VisualizeMyRoutinePeriodCountResponseSchema,
+    func,
+    "queryFnVisualizeMyRoutinePeriodCount"
+  );
+
+export const queryFnVisualizeMyRoutineScheduledStartAtCount = (
+  request: VisualizeMyRoutineScheduledStartAtCountRequest,
+  func: (
+    request: VisualizeMyRoutineScheduledStartAtCountRequest
+  ) => Promise<VisualizeMyRoutineScheduledStartAtCountResponse>
+): Promise<VisualizeMyRoutineScheduledStartAtCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyRoutineScheduledStartAtCountRequestSchema,
+    VisualizeMyRoutineScheduledStartAtCountResponseSchema,
+    func,
+    "queryFnVisualizeMyRoutineScheduledStartAtCount"
+  );
+
+export const queryFnVisualizeMyRoutineScheduledEndAtCount = (
+  request: VisualizeMyRoutineScheduledEndAtCountRequest,
+  func: (
+    request: VisualizeMyRoutineScheduledEndAtCountRequest
+  ) => Promise<VisualizeMyRoutineScheduledEndAtCountResponse>
+): Promise<VisualizeMyRoutineScheduledEndAtCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyRoutineScheduledEndAtCountRequestSchema,
+    VisualizeMyRoutineScheduledEndAtCountResponseSchema,
+    func,
+    "queryFnVisualizeMyRoutineScheduledEndAtCount"
+  );
 
 export const mutationFnCreateRoutineByStationId = async (
   request: CreateRoutineByStationIdRequest,
@@ -421,62 +421,6 @@ export const mutationFnLinkRoutineTagsByIds = async (
   }
 };
 
-export const mutationFnLinkRoutineTaskById = async (
-  request: LinkRoutineTaskByIdRequest,
-  func: (
-    request: LinkRoutineTaskByIdRequest
-  ) => Promise<LinkRoutineTaskByIdResponse>
-): Promise<LinkRoutineTaskByIdResponse> => {
-  try {
-    const validatedRequest = LinkRoutineTaskByIdRequestSchema.parse(request);
-    const response = await func(validatedRequest);
-    return LinkRoutineTaskByIdResponseSchema.parse(response);
-  } catch (error) {
-    console.error("error happening in mutationFnLinkRoutineTaskById", error);
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    } else if (error instanceof NotegicAPIError) {
-      switch (error.unWrap.reason) {
-        default:
-          throw error;
-      }
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};
-
-export const mutationFnLinkRoutineTasksByIds = async (
-  request: LinkRoutineTasksByIdsRequest,
-  func: (
-    request: LinkRoutineTasksByIdsRequest
-  ) => Promise<LinkRoutineTasksByIdsResponse>
-): Promise<LinkRoutineTasksByIdsResponse> => {
-  try {
-    const validatedRequest = LinkRoutineTasksByIdsRequestSchema.parse(request);
-    const response = await func(validatedRequest);
-    return LinkRoutineTasksByIdsResponseSchema.parse(response);
-  } catch (error) {
-    console.error("error happening in mutationFnLinkRoutineTasksByIds", error);
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    } else if (error instanceof NotegicAPIError) {
-      switch (error.unWrap.reason) {
-        default:
-          throw error;
-      }
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};
-
 export const mutationFnLinkRoutineItemById = async (
   request: LinkRoutineItemByIdRequest,
   func: (
@@ -517,6 +461,62 @@ export const mutationFnLinkRoutineItemsByIds = async (
     return LinkRoutineItemsByIdsResponseSchema.parse(response);
   } catch (error) {
     console.error("error happening in mutationFnLinkRoutineItemsByIds", error);
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    } else if (error instanceof NotegicAPIError) {
+      switch (error.unWrap.reason) {
+        default:
+          throw error;
+      }
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
+export const mutationFnLinkRoutineTaskById = async (
+  request: LinkRoutineTaskByIdRequest,
+  func: (
+    request: LinkRoutineTaskByIdRequest
+  ) => Promise<LinkRoutineTaskByIdResponse>
+): Promise<LinkRoutineTaskByIdResponse> => {
+  try {
+    const validatedRequest = LinkRoutineTaskByIdRequestSchema.parse(request);
+    const response = await func(validatedRequest);
+    return LinkRoutineTaskByIdResponseSchema.parse(response);
+  } catch (error) {
+    console.error("error happening in mutationFnLinkRoutineTaskById", error);
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    } else if (error instanceof NotegicAPIError) {
+      switch (error.unWrap.reason) {
+        default:
+          throw error;
+      }
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
+export const mutationFnLinkRoutineTasksByIds = async (
+  request: LinkRoutineTasksByIdsRequest,
+  func: (
+    request: LinkRoutineTasksByIdsRequest
+  ) => Promise<LinkRoutineTasksByIdsResponse>
+): Promise<LinkRoutineTasksByIdsResponse> => {
+  try {
+    const validatedRequest = LinkRoutineTasksByIdsRequestSchema.parse(request);
+    const response = await func(validatedRequest);
+    return LinkRoutineTasksByIdsResponseSchema.parse(response);
+  } catch (error) {
+    console.error("error happening in mutationFnLinkRoutineTasksByIds", error);
     if (error instanceof ZodError) {
       throw new NotegicValidationError(
         ValidationClientException.ZodParsingFailed(error)

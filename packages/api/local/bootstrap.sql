@@ -16,6 +16,7 @@ CREATE TABLE `BlockPackDocumentTable` (
 	`block_pack_id` text PRIMARY KEY NOT NULL,
 	`document_update` blob NOT NULL,
 	`state_vector` blob NOT NULL,
+	`rejected_update` blob,
 	`needs_flush` integer NOT NULL,
 	`updated_at` integer NOT NULL,
 	FOREIGN KEY (`block_pack_id`) REFERENCES `BlockPackTable`(`id`) ON UPDATE cascade ON DELETE cascade

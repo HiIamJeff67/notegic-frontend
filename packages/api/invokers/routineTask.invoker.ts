@@ -37,23 +37,9 @@ import {
   type VisualizeMyRoutineTaskPurposeCountResponse,
   VisualizeMyRoutineTaskPurposeCountResponseSchema,
 } from "@api/interfaces/routineTask.interface";
+import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
 import { parse } from "@api/validation";
 import { ZodError } from "zod";
-import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
-
-export const queryFnVisualizeMyRoutineTaskPurposeCount = (
-  request: VisualizeMyRoutineTaskPurposeCountRequest,
-  func: (
-    request: VisualizeMyRoutineTaskPurposeCountRequest
-  ) => Promise<VisualizeMyRoutineTaskPurposeCountResponse>
-): Promise<VisualizeMyRoutineTaskPurposeCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyRoutineTaskPurposeCountRequestSchema,
-    VisualizeMyRoutineTaskPurposeCountResponseSchema,
-    func,
-    "queryFnVisualizeMyRoutineTaskPurposeCount"
-  );
 
 export const queryFnGetMyRoutineTaskById = async (
   request: GetMyRoutineTaskByIdRequest,
@@ -142,6 +128,20 @@ export const queryFnGetAllMyRoutineTasks = async (
     throw error;
   }
 };
+
+export const queryFnVisualizeMyRoutineTaskPurposeCount = (
+  request: VisualizeMyRoutineTaskPurposeCountRequest,
+  func: (
+    request: VisualizeMyRoutineTaskPurposeCountRequest
+  ) => Promise<VisualizeMyRoutineTaskPurposeCountResponse>
+): Promise<VisualizeMyRoutineTaskPurposeCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyRoutineTaskPurposeCountRequestSchema,
+    VisualizeMyRoutineTaskPurposeCountResponseSchema,
+    func,
+    "queryFnVisualizeMyRoutineTaskPurposeCount"
+  );
 
 export const mutationFnCreateRoutineTaskByRoutineId = async (
   request: CreateRoutineTaskByRoutineIdRequest,

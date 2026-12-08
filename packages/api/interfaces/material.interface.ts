@@ -7,32 +7,6 @@ import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import { ItemNameSchema } from "@api/interfaces/types/workspace.type";
 import z from "zod";
 
-/* ============================== CreateMaterialObjectTicket ============================== */
-
-export const CreateMaterialObjectTicketRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    body: z.object({
-      objectKey: z.string().min(1).max(512),
-    }),
-  });
-
-export type CreateMaterialObjectTicketRequest = z.infer<
-  typeof CreateMaterialObjectTicketRequestSchema
->;
-
-export const CreateMaterialObjectTicketResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.object({
-      objectTicket: z.string().min(1),
-      expiresAt: z.coerce.date(),
-    }),
-  });
-
-export type CreateMaterialObjectTicketResponse = z.infer<
-  typeof CreateMaterialObjectTicketResponseSchema
->;
-
 /* ============================== ResolveMaterialObjectTicket ============================== */
 
 export const ResolveMaterialObjectTicketRequestSchema =
@@ -218,6 +192,32 @@ export const GetMyMaterialsByRootShelfIdResponseSchema =
 
 export type GetMyMaterialsByRootShelfIdResponse = z.infer<
   typeof GetMyMaterialsByRootShelfIdResponseSchema
+>;
+
+/* ============================== CreateMaterialObjectTicket ============================== */
+
+export const CreateMaterialObjectTicketRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    body: z.object({
+      objectKey: z.string().min(1).max(512),
+    }),
+  });
+
+export type CreateMaterialObjectTicketRequest = z.infer<
+  typeof CreateMaterialObjectTicketRequestSchema
+>;
+
+export const CreateMaterialObjectTicketResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.object({
+      objectTicket: z.string().min(1),
+      expiresAt: z.coerce.date(),
+    }),
+  });
+
+export type CreateMaterialObjectTicketResponse = z.infer<
+  typeof CreateMaterialObjectTicketResponseSchema
 >;
 
 /* ============================== CreateMyMaterial ============================== */

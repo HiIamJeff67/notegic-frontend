@@ -1,12 +1,12 @@
 import {
   ExceptionCode,
   ExceptionPrefix,
+  ExceptionReasonDictionary,
   ExceptionSubDomainCodeShiftAmount,
   NotegicException,
 } from "@api/exceptions";
 import { DatabaseException } from "@api/exceptions/database.exception";
 import { StatusCodes } from "http-status-codes";
-import { ExceptionReasonDictionary } from ".";
 
 const UserExceptionSubDomainCode: ExceptionCode = 31;
 const ExceptionBaseCode_User: ExceptionCode =

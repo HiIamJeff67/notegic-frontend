@@ -20,27 +20,6 @@ import {
 import { parse } from "@api/validation";
 import { ZodError } from "zod";
 
-export const mutationFnCreateMyAPIKey = async (
-  request: CreateMyAPIKeyRequest,
-  func: (request: CreateMyAPIKeyRequest) => Promise<CreateMyAPIKeyResponse>
-): Promise<CreateMyAPIKeyResponse> => {
-  const validatedRequest = parse(CreateMyAPIKeyRequestSchema, request);
-  try {
-    return CreateMyAPIKeyResponseSchema.parse(await func(validatedRequest));
-  } catch (error) {
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      ).setPresentation("validation.invalidResponse");
-    }
-    if (error instanceof NotegicAPIError) throw error;
-    if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};
-
 export const queryFnListMyAPIKeys = async (
   request: ListMyAPIKeysRequest,
   func: (request: ListMyAPIKeysRequest) => Promise<ListMyAPIKeysResponse>
@@ -54,6 +33,27 @@ export const queryFnListMyAPIKeys = async (
       throw new NotegicValidationError(
         ValidationClientException.ZodParsingFailed(error)
       );
+    }
+    if (error instanceof NotegicAPIError) throw error;
+    if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
+export const mutationFnCreateMyAPIKey = async (
+  request: CreateMyAPIKeyRequest,
+  func: (request: CreateMyAPIKeyRequest) => Promise<CreateMyAPIKeyResponse>
+): Promise<CreateMyAPIKeyResponse> => {
+  const validatedRequest = parse(CreateMyAPIKeyRequestSchema, request);
+  try {
+    return CreateMyAPIKeyResponseSchema.parse(await func(validatedRequest));
+  } catch (error) {
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      ).setPresentation("validation.invalidResponse");
     }
     if (error instanceof NotegicAPIError) throw error;
     if (error instanceof TypeError) {

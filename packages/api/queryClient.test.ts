@@ -43,6 +43,25 @@ describe("query retry policy", () => {
     expect(queryFn).toHaveBeenCalledTimes(1);
     client.clear();
   });
+  it("does not retry authentication failures without a client HTTP status", async () => {
+    const client = createQueryClient();
+    const error = new NotegicAPIError(
+      new NotegicException({
+        reason: "Unauthorized",
+        domain: "Auth",
+        operation: "Get",
+        message: "Session expired",
+        retryable: true,
+      })
+    );
+    const queryFn = jest.fn().mockRejectedValue(error);
+
+    await expect(
+      client.fetchQuery({ queryKey: ["authentication"], queryFn })
+    ).rejects.toBe(error);
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    client.clear();
+  });
   it("respects the backend public retryable flag even without HTTP status", async () => {
     const client = createQueryClient();
     const error = new NotegicAPIError(

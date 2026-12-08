@@ -16,24 +16,11 @@ import {
   RoutineTaskPayloadSizeSchema,
 } from "@api/interfaces/types/routineTaskPayload.type";
 import { ItemNameSchema } from "@api/interfaces/types/workspace.type";
-import { z } from "zod";
 import {
   VisualizePermissionRequestSchema,
   VisualizeResponseSchema,
 } from "@api/interfaces/visualize.interface";
-
-/* ============================== Visualize Routine Task Charts ============================== */
-
-export const VisualizeMyRoutineTaskPurposeCountRequestSchema =
-  VisualizePermissionRequestSchema;
-export type VisualizeMyRoutineTaskPurposeCountRequest = z.infer<
-  typeof VisualizeMyRoutineTaskPurposeCountRequestSchema
->;
-export const VisualizeMyRoutineTaskPurposeCountResponseSchema =
-  VisualizeResponseSchema;
-export type VisualizeMyRoutineTaskPurposeCountResponse = z.infer<
-  typeof VisualizeMyRoutineTaskPurposeCountResponseSchema
->;
+import { z } from "zod";
 
 /* ============================== GetMyRoutineTaskById ============================== */
 
@@ -139,6 +126,19 @@ export const GetAllMyRoutineTasksResponseSchema = NotegicResponseSchema.extend({
 
 export type GetAllMyRoutineTasksResponse = z.infer<
   typeof GetAllMyRoutineTasksResponseSchema
+>;
+
+/* ============================== Visualize Routine Task Charts ============================== */
+
+export const VisualizeMyRoutineTaskPurposeCountRequestSchema =
+  VisualizePermissionRequestSchema;
+export type VisualizeMyRoutineTaskPurposeCountRequest = z.infer<
+  typeof VisualizeMyRoutineTaskPurposeCountRequestSchema
+>;
+export const VisualizeMyRoutineTaskPurposeCountResponseSchema =
+  VisualizeResponseSchema;
+export type VisualizeMyRoutineTaskPurposeCountResponse = z.infer<
+  typeof VisualizeMyRoutineTaskPurposeCountResponseSchema
 >;
 
 /* ============================== CreateRoutineTaskByRoutineId ============================== */

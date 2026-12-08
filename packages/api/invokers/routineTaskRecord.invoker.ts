@@ -29,6 +29,38 @@ import {
 import { ZodError } from "zod";
 import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
 
+export const queryFnGetMyRoutineTaskRecordsByRoutineTaskId = async (
+  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
+  func: (
+    request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
+  ) => Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse>
+): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
+  try {
+    const validatedRequest =
+      GetMyRoutineTaskRecordsByRoutineTaskIdRequestSchema.parse(request);
+    const response = await func(validatedRequest);
+    return GetMyRoutineTaskRecordsByRoutineTaskIdResponseSchema.parse(response);
+  } catch (error) {
+    console.error(
+      "error happening in queryFnGetMyRoutineTaskRecordsByRoutineTaskId",
+      error
+    );
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    } else if (error instanceof NotegicAPIError) {
+      switch (error.unWrap.reason) {
+        default:
+          throw error;
+      }
+    } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
 export const queryFnVisualizeMyRoutineTaskRecordStatusCount = (
   request: VisualizeMyRoutineTaskRecordStatusCountRequest,
   func: (
@@ -98,35 +130,3 @@ export const queryFnVisualizeMyRoutineTaskRecordActualEndedAtCount = (
     func,
     "queryFnVisualizeMyRoutineTaskRecordActualEndedAtCount"
   );
-
-export const queryFnGetMyRoutineTaskRecordsByRoutineTaskId = async (
-  request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest,
-  func: (
-    request: GetMyRoutineTaskRecordsByRoutineTaskIdRequest
-  ) => Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse>
-): Promise<GetMyRoutineTaskRecordsByRoutineTaskIdResponse> => {
-  try {
-    const validatedRequest =
-      GetMyRoutineTaskRecordsByRoutineTaskIdRequestSchema.parse(request);
-    const response = await func(validatedRequest);
-    return GetMyRoutineTaskRecordsByRoutineTaskIdResponseSchema.parse(response);
-  } catch (error) {
-    console.error(
-      "error happening in queryFnGetMyRoutineTaskRecordsByRoutineTaskId",
-      error
-    );
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    } else if (error instanceof NotegicAPIError) {
-      switch (error.unWrap.reason) {
-        default:
-          throw error;
-      }
-    } else if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};

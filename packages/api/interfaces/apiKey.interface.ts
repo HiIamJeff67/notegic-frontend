@@ -14,6 +14,20 @@ import {
   NotegicResponseSchema,
 } from "@api/interfaces/context.interface";
 
+/* ============================== ListMyAPIKeys ============================== */
+
+export const ListMyAPIKeysRequestSchema = NotegicRequestSchema.extend({
+  header: RequestHeaderSchema,
+});
+
+export type ListMyAPIKeysRequest = z.infer<typeof ListMyAPIKeysRequestSchema>;
+
+export const ListMyAPIKeysResponseSchema = NotegicResponseSchema.extend({
+  data: z.object({ items: z.array(APIKeySummarySchema) }),
+});
+
+export type ListMyAPIKeysResponse = z.infer<typeof ListMyAPIKeysResponseSchema>;
+
 /* ============================== CreateMyAPIKey ============================== */
 
 export const CreateMyAPIKeyRequestSchema = NotegicRequestSchema.extend({
@@ -44,20 +58,6 @@ export const CreateMyAPIKeyResponseSchema = NotegicResponseSchema.extend({
 export type CreateMyAPIKeyResponse = z.infer<
   typeof CreateMyAPIKeyResponseSchema
 >;
-
-/* ============================== ListMyAPIKeys ============================== */
-
-export const ListMyAPIKeysRequestSchema = NotegicRequestSchema.extend({
-  header: RequestHeaderSchema,
-});
-
-export type ListMyAPIKeysRequest = z.infer<typeof ListMyAPIKeysRequestSchema>;
-
-export const ListMyAPIKeysResponseSchema = NotegicResponseSchema.extend({
-  data: z.object({ items: z.array(APIKeySummarySchema) }),
-});
-
-export type ListMyAPIKeysResponse = z.infer<typeof ListMyAPIKeysResponseSchema>;
 
 /* ============================== RevokeMyAPIKey ============================== */
 

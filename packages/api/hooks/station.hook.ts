@@ -1,4 +1,27 @@
-import { getApolloContext } from "@apollo/client/react";
+import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
+import type {
+  CreateStationRequest,
+  CreateStationResponse,
+  DeleteMyStationByIdRequest,
+  DeleteMyStationByIdResponse,
+  GetAllMyStationsRequest,
+  GetAllMyStationsResponse,
+  GetMyStationByIdRequest,
+  GetMyStationByIdResponse,
+  RestoreMyStationByIdRequest,
+  RestoreMyStationByIdResponse,
+  RestoreMyStationsByIdsRequest,
+  RestoreMyStationsByIdsResponse,
+  UpdateMyStationByIdRequest,
+  UpdateMyStationByIdResponse,
+} from "@api/interfaces/station.interface";
+import {
+  CreateStationRequestSchema,
+  DeleteMyStationByIdRequestSchema,
+  RestoreMyStationByIdRequestSchema,
+  RestoreMyStationsByIdsRequestSchema,
+  UpdateMyStationByIdRequestSchema,
+} from "@api/interfaces/station.interface";
 import {
   mutationFnCreateStation,
   mutationFnCreateStations,
@@ -16,16 +39,99 @@ import {
   queryFnGetMyStationById,
   queryFnVisualizeMyTotalCount,
 } from "@api/invokers/station.invoker";
+import type { Client } from "@api/local/client";
+import { StationRepository } from "@api/local/repositories/station.repository";
 import { getQueryClient } from "@api/queryClient";
 import { UseQueryDefaultOptions } from "@api/queryHookOptions";
 import { queryKeys } from "@api/queryKeys";
+import { parse } from "@api/validation";
+import { getApolloContext } from "@apollo/client/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { useContext } from "react";
-import {
-  refreshSearchFields,
-  routineSearchFields,
-} from "@api/hooks/graphql/policies/searchQueryFields.policy";
+
+export const useGetMyStationById = (
+  client: Client,
+  ownerPublicId: string,
+  request?: GetMyStationByIdRequest
+) => {
+  const stationId = request?.param.stationId;
+  const isDeleted = request?.param.isDeleted ?? false;
+  const readLocal = async (currentRequest?: GetMyStationByIdRequest) => {
+    const id = currentRequest?.param.stationId;
+    if (!id) return null;
+    const station = await StationRepository.GetOne(client, {
+      id,
+      ownerPublicId,
+      isDeleted: currentRequest.param.isDeleted ?? false,
+    });
+    if (!station) return null;
+
+    return {
+      success: true,
+      data: station,
+      exception: null,
+      embedded: { publicId: ownerPublicId },
+    } satisfies GetMyStationByIdResponse;
+  };
+
+  const query = useQuery({
+    queryKey: queryKeys.station.oneById(
+      stationId as UUID | undefined,
+      isDeleted,
+      ownerPublicId
+    ),
+    enabled: Boolean(stationId),
+    queryFn: () => readLocal(request),
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
+  });
+
+  const fetch = async (fetchRequest: GetMyStationByIdRequest) => {
+    const station = await getQueryClient().fetchQuery({
+      queryKey: queryKeys.station.oneById(
+        fetchRequest.param.stationId as UUID,
+        fetchRequest.param.isDeleted ?? false,
+        ownerPublicId
+      ),
+      queryFn: () => readLocal(fetchRequest),
+      staleTime: UseQueryDefaultOptions.staleTime,
+    });
+    if (!station)
+      throw new Error("Station is unavailable in the local database.");
+
+    return station;
+  };
+
+  return { ...query, fetch };
+};
+
+export const useGetAllMyStations = (
+  client: Client,
+  ownerPublicId: string,
+  request?: GetAllMyStationsRequest
+) => {
+  const areDeleted = request?.param?.areDeleted ?? false;
+
+  return useQuery({
+    queryKey: queryKeys.station.myAll(areDeleted, ownerPublicId),
+    enabled: request !== undefined,
+    queryFn: async () =>
+      ({
+        success: true,
+        data: await StationRepository.GetMany(client, {
+          ownerPublicId,
+          areDeleted,
+        }),
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      }) satisfies GetAllMyStationsResponse,
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
+  });
+};
 
 export const useVisualizeMyTotalCount = (
   func: Parameters<typeof queryFnVisualizeMyTotalCount>[1],
@@ -46,55 +152,37 @@ export const useVisualizeMyTotalCount = (
     refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
   });
 
-export const useGetMyStationById = (
-  func: Parameters<typeof queryFnGetMyStationById>[1],
-  request?: Parameters<typeof queryFnGetMyStationById>[0]
-) =>
-  useQuery({
-    queryKey: queryKeys.station.oneById(
-      request?.param.stationId as UUID | undefined,
-      request?.param.isDeleted ?? false
-    ),
-    enabled: Boolean(request?.param.stationId),
-    queryFn: () =>
-      queryFnGetMyStationById(
-        request as Parameters<typeof queryFnGetMyStationById>[0],
-        func
-      ),
-    staleTime: UseQueryDefaultOptions.staleTime,
-    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-  });
+export const useCreateStation = (client: Client, ownerPublicId: string) => {
+  const apollo = useContext(getApolloContext()).client;
 
-export const useGetAllMyStations = (
-  func: Parameters<typeof queryFnGetAllMyStations>[1],
-  request?: Parameters<typeof queryFnGetAllMyStations>[0]
-) =>
-  useQuery({
-    queryKey: queryKeys.station.myAll(request?.param?.areDeleted ?? false),
-    enabled: request !== undefined,
-    queryFn: () =>
-      queryFnGetAllMyStations(
-        request as Parameters<typeof queryFnGetAllMyStations>[0],
-        func
-      ),
-    staleTime: UseQueryDefaultOptions.staleTime,
-    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-  });
+  return useMutation({
+    mutationFn: async (input: CreateStationRequest) => {
+      const request = parse(CreateStationRequestSchema, input);
+      const id = request.body.id ?? crypto.randomUUID();
+      const local = await StationRepository.CreateOne(client, {
+        ...request.body,
+        id,
+        ownerPublicId,
+      });
 
-export const useCreateStation = (
-  func: Parameters<typeof mutationFnCreateStation>[1]
-) =>
-  useMutation({
-    mutationFn: (request: Parameters<typeof mutationFnCreateStation>[0]) =>
-      mutationFnCreateStation(request, func),
+      return {
+        success: true,
+        data: { id, createdAt: local.createdAt },
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      } satisfies CreateStationResponse;
+    },
     onSuccess: () => {
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
+};
 
 export const useCreateStations = (
   func: Parameters<typeof mutationFnCreateStations>[1]
@@ -110,18 +198,39 @@ export const useCreateStations = (
   });
 
 export const useUpdateMyStationById = (
-  func: Parameters<typeof mutationFnUpdateMyStationById>[1]
-) =>
-  useMutation({
-    mutationFn: (
-      request: Parameters<typeof mutationFnUpdateMyStationById>[0]
-    ) => mutationFnUpdateMyStationById(request, func),
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: UpdateMyStationByIdRequest) => {
+      const request = parse(UpdateMyStationByIdRequestSchema, input);
+      const local = await StationRepository.UpdateOne(client, {
+        id: request.body.stationId,
+        ownerPublicId,
+        values: request.body.values,
+        setNull: request.body.setNull,
+      });
+
+      return {
+        success: true,
+        data: { updatedAt: local.updatedAt },
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      } satisfies UpdateMyStationByIdResponse;
+    },
     onSuccess: () => {
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
+};
 
 export const useUpdateMyStationsByIds = (
   func: Parameters<typeof mutationFnUpdateMyStationsByIds>[1]
@@ -137,56 +246,125 @@ export const useUpdateMyStationsByIds = (
     },
   });
 
-export const useRestoreMyStationById = (
-  func: Parameters<typeof mutationFnRestoreMyStationById>[1]
-) => {
-  const apollo = useContext(getApolloContext()).client;
-
-  return useMutation({
+export const useTransferMyStationOwnership = (
+  func: Parameters<typeof mutationFnTransferMyStationOwnership>[1]
+) =>
+  useMutation({
     mutationFn: (
-      request: Parameters<typeof mutationFnRestoreMyStationById>[0]
-    ) => mutationFnRestoreMyStationById(request, func),
+      request: Parameters<typeof mutationFnTransferMyStationOwnership>[0]
+    ) => mutationFnTransferMyStationOwnership(request, func),
     onSuccess: () => {
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+    },
+  });
+
+export const useRestoreMyStationById = (
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: RestoreMyStationByIdRequest) => {
+      const request = parse(RestoreMyStationByIdRequestSchema, input);
+      const local = await StationRepository.RestoreOne(client, {
+        id: request.body.stationId,
+        ownerPublicId,
+      });
+      const station = await StationRepository.GetOne(client, {
+        id: local.id,
+        ownerPublicId,
+      });
+      if (!station) throw new Error("The restored station is missing locally.");
+
+      return {
+        success: true,
+        data: station,
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      } satisfies RestoreMyStationByIdResponse;
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
 
 export const useRestoreMyStationsByIds = (
-  func: Parameters<typeof mutationFnRestoreMyStationsByIds>[1]
+  client: Client,
+  ownerPublicId: string
 ) => {
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
-    mutationFn: (
-      request: Parameters<typeof mutationFnRestoreMyStationsByIds>[0]
-    ) => mutationFnRestoreMyStationsByIds(request, func),
+    mutationFn: async (input: RestoreMyStationsByIdsRequest) => {
+      const request = parse(RestoreMyStationsByIdsRequestSchema, input);
+      await StationRepository.RestoreMany(client, {
+        ids: request.body.stationIds,
+        ownerPublicId,
+      });
+      const stations = await Promise.all(
+        request.body.stationIds.map(id =>
+          StationRepository.GetOne(client, { id, ownerPublicId })
+        )
+      );
+
+      return {
+        success: true,
+        data: stations.filter(station => station !== undefined),
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      } satisfies RestoreMyStationsByIdsResponse;
+    },
     onSuccess: () => {
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
 
 export const useDeleteMyStationById = (
-  func: Parameters<typeof mutationFnDeleteMyStationById>[1]
+  client: Client,
+  ownerPublicId: string
 ) => {
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
-    mutationFn: (
-      request: Parameters<typeof mutationFnDeleteMyStationById>[0]
-    ) => mutationFnDeleteMyStationById(request, func),
+    mutationFn: async (input: DeleteMyStationByIdRequest) => {
+      const request = parse(DeleteMyStationByIdRequestSchema, input);
+      const local = await StationRepository.DeleteOne(client, {
+        id: request.body.stationId,
+        ownerPublicId,
+      });
+
+      return {
+        success: true,
+        data: { deletedAt: local.deletedAt },
+        exception: null,
+        embedded: { publicId: ownerPublicId },
+      } satisfies DeleteMyStationByIdResponse;
+    },
     onSuccess: () => {
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
@@ -204,10 +382,26 @@ export const useDeleteMyStationsByIds = (
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
+
+export const useLeaveMyStation = (
+  func: Parameters<typeof mutationFnLeaveMyStation>[1]
+) =>
+  useMutation({
+    mutationFn: (request: Parameters<typeof mutationFnLeaveMyStation>[0]) =>
+      mutationFnLeaveMyStation(request, func),
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.station.all(),
+      });
+    },
+  });
 
 export const useHardDeleteMyStationById = (
   func: Parameters<typeof mutationFnHardDeleteMyStationById>[1]
@@ -222,7 +416,10 @@ export const useHardDeleteMyStationById = (
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
@@ -240,34 +437,10 @@ export const useHardDeleteMyStationsByIds = (
       void getQueryClient().invalidateQueries({
         queryKey: queryKeys.station.all(),
       });
-      refreshSearchFields(apollo, routineSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.routineFields
+      );
     },
   });
 };
-
-export const useTransferMyStationOwnership = (
-  func: Parameters<typeof mutationFnTransferMyStationOwnership>[1]
-) =>
-  useMutation({
-    mutationFn: (
-      request: Parameters<typeof mutationFnTransferMyStationOwnership>[0]
-    ) => mutationFnTransferMyStationOwnership(request, func),
-    onSuccess: () => {
-      void getQueryClient().invalidateQueries({
-        queryKey: queryKeys.station.all(),
-      });
-    },
-  });
-
-export const useLeaveMyStation = (
-  func: Parameters<typeof mutationFnLeaveMyStation>[1]
-) =>
-  useMutation({
-    mutationFn: (request: Parameters<typeof mutationFnLeaveMyStation>[0]) =>
-      mutationFnLeaveMyStation(request, func),
-    onSuccess: () => {
-      void getQueryClient().invalidateQueries({
-        queryKey: queryKeys.station.all(),
-      });
-    },
-  });

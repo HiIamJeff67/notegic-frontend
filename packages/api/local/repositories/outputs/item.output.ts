@@ -10,14 +10,38 @@ export type ItemRecord = {
   createdAt: Date;
 };
 
+export type UpsertManyOutput = boolean;
+
+export type UpsertOutput = boolean;
+
+export type AcknowledgeManyItemsOutput = void;
+
+export type GetManyByParentSubShelfIdsOutput = {
+  items: ItemRecord[];
+};
+
+export type GetOneOutput = ItemRecord | undefined;
+
+export type GetManyOutput = ItemRecord[];
+
 export type CreateItemOutput = {
   id: string;
   sequence: number;
 };
 
+export type CreateManyItemsOutput = CreateItemOutput[];
+
 export type UpdateItemOutput = CreateItemOutput;
+
+export type UpdateManyItemsOutput = UpdateItemOutput[];
+
+export type MoveItemOutput = {
+  id: string;
+  sequence?: number;
+};
+
+export type MoveManyItemsOutput = MoveItemOutput[];
+
 export type DeleteItemOutput = CreateItemOutput;
 
-export type GetManyItemsOutput = {
-  items: ItemRecord[];
-};
+export type DeleteManyItemsOutput = DeleteItemOutput[];

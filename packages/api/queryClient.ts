@@ -1,5 +1,7 @@
-import { NotegicAPIError } from "@api/exceptions";
-import { isAuthenticationFailure } from "@api/exceptions/auth.exception";
+import {
+  isAuthenticationFailureReason,
+  NotegicAPIError,
+} from "@api/exceptions";
 import { NotegicValidationError } from "@api/exceptions/errors/validation.error";
 import { NetworkExceptions } from "@api/exceptions/network.exception";
 import { QueryClient } from "@tanstack/react-query";
@@ -23,14 +25,12 @@ export const createQueryClient = (): QueryClient => {
     if (error instanceof NotegicAPIError) {
       const exception = error.unWrap;
       if (
+        isAuthenticationFailureReason(exception.reason) ||
         exception.retryable === false ||
         (exception.status >= 400 && exception.status < 500) ||
         exception.reason === "PermissionDeniedDueToTooManyRequests"
       )
         return false;
-    }
-    if (isAuthenticationFailure(error)) {
-      return false;
     }
 
     if (

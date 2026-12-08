@@ -1,15 +1,12 @@
 import type { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
 
-export type CreateRootShelfOutput = {
-  id: string;
-  sequence: number;
-};
+export type AcknowledgeRootShelvesOutput = void;
 
-export type CreateManyRootShelvesOutput = {
-  shelves: CreateRootShelfOutput[];
-};
+export type UpsertOutput = boolean;
 
-export type GetRootShelfOutput =
+export type RequireRootShelfWritePermissionsOutput = void;
+
+export type GetOneOutput =
   | {
       id: string;
       name: string;
@@ -22,14 +19,23 @@ export type GetRootShelfOutput =
     }
   | undefined;
 
-export type GetObservedRootShelfOutput =
-  | (Exclude<GetRootShelfOutput, undefined> & {
+export type GetOneByOwnerOutput =
+  | (Exclude<GetOneOutput, undefined> & {
       permission: AccessControlPermission;
     })
   | undefined;
 
-export type GetManyRootShelvesOutput = {
-  shelves: Exclude<GetRootShelfOutput, undefined>[];
+export type GetManyOutput = {
+  shelves: Exclude<GetOneOutput, undefined>[];
+};
+
+export type CreateRootShelfOutput = {
+  id: string;
+  sequence: number;
+};
+
+export type CreateManyRootShelvesOutput = {
+  shelves: CreateRootShelfOutput[];
 };
 
 export type UpdateRootShelfOutput = {
@@ -41,15 +47,6 @@ export type UpdateManyRootShelvesOutput = {
   shelves: UpdateRootShelfOutput[];
 };
 
-export type DeleteRootShelfOutput = {
-  id: string;
-  sequence: number;
-};
-
-export type DeleteManyRootShelvesOutput = {
-  shelves: DeleteRootShelfOutput[];
-};
-
 export type RestoreRootShelfOutput = {
   id: string;
   sequence: number;
@@ -57,4 +54,13 @@ export type RestoreRootShelfOutput = {
 
 export type RestoreManyRootShelvesOutput = {
   shelves: RestoreRootShelfOutput[];
+};
+
+export type DeleteRootShelfOutput = {
+  id: string;
+  sequence: number;
+};
+
+export type DeleteManyRootShelvesOutput = {
+  shelves: DeleteRootShelfOutput[];
 };

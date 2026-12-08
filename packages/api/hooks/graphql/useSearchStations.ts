@@ -1,34 +1,43 @@
-import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
   SearchStationsDocument,
   type SearchStationsQuery,
   type SearchStationsQueryVariables,
 } from "@api/graphql/generated/graphql";
-import {
-  useLocalSearchLazyQuery,
-  useLocalSearchQuery,
-} from "@api/hooks/graphql/localSearch.hook";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 export const useSearchStationsLazyQuery = (
-  options?: useLazyQuery.Options<
-    SearchStationsQuery,
-    SearchStationsQueryVariables
+  options?: Omit<
+    useLazyQuery.Options<SearchStationsQuery, SearchStationsQueryVariables>,
+    "fetchPolicy" | "nextFetchPolicy"
   >
 ): useLazyQuery.ResultTuple<
   SearchStationsQuery,
   SearchStationsQueryVariables
-> => useLocalSearchLazyQuery(SearchStationsDocument, options, "searchStations");
+> =>
+  useLazyQuery<SearchStationsQuery, SearchStationsQueryVariables>(
+    SearchStationsDocument,
+    {
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
+  );
 
 export const useSearchStationsQuery = (
   variables: SearchStationsQueryVariables,
   options?: Omit<
     useQuery.Options<SearchStationsQuery, SearchStationsQueryVariables>,
-    "variables"
+    "variables" | "fetchPolicy" | "nextFetchPolicy"
   >
 ) =>
-  useLocalSearchQuery(
+  useQuery<SearchStationsQuery, SearchStationsQueryVariables>(
     SearchStationsDocument,
-    variables,
-    options,
-    "searchStations"
+    {
+      variables,
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
   );

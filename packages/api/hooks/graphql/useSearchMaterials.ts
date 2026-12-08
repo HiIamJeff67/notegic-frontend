@@ -1,35 +1,43 @@
-import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
   SearchMaterialsDocument,
   type SearchMaterialsQuery,
   type SearchMaterialsQueryVariables,
 } from "@api/graphql/generated/graphql";
-import {
-  useLocalSearchLazyQuery,
-  useLocalSearchQuery,
-} from "@api/hooks/graphql/localSearch.hook";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 export const useSearchMaterialsLazyQuery = (
-  options?: useLazyQuery.Options<
-    SearchMaterialsQuery,
-    SearchMaterialsQueryVariables
+  options?: Omit<
+    useLazyQuery.Options<SearchMaterialsQuery, SearchMaterialsQueryVariables>,
+    "fetchPolicy" | "nextFetchPolicy"
   >
 ): useLazyQuery.ResultTuple<
   SearchMaterialsQuery,
   SearchMaterialsQueryVariables
 > =>
-  useLocalSearchLazyQuery(SearchMaterialsDocument, options, "searchMaterials");
+  useLazyQuery<SearchMaterialsQuery, SearchMaterialsQueryVariables>(
+    SearchMaterialsDocument,
+    {
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
+  );
 
 export const useSearchMaterialsQuery = (
   variables: SearchMaterialsQueryVariables,
   options?: Omit<
     useQuery.Options<SearchMaterialsQuery, SearchMaterialsQueryVariables>,
-    "variables"
+    "variables" | "fetchPolicy" | "nextFetchPolicy"
   >
 ) =>
-  useLocalSearchQuery(
+  useQuery<SearchMaterialsQuery, SearchMaterialsQueryVariables>(
     SearchMaterialsDocument,
-    variables,
-    options,
-    "searchMaterials"
+    {
+      variables,
+      notifyOnNetworkStatusChange: true,
+      ...options,
+      fetchPolicy: "network-only",
+      nextFetchPolicy: "network-only",
+    }
   );

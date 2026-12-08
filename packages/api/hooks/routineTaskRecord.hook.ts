@@ -11,6 +11,28 @@ import { queryKeys } from "@api/queryKeys";
 import { useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 
+export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
+  func: Parameters<typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId>[1],
+  request?: Parameters<typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId>[0]
+) =>
+  useQuery({
+    queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
+      request?.param.routineTaskId as UUID | undefined,
+      request?.param.limit
+    ),
+    enabled: Boolean(request?.param.routineTaskId),
+    queryFn: () =>
+      queryFnGetMyRoutineTaskRecordsByRoutineTaskId(
+        request as Parameters<
+          typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId
+        >[0],
+        func
+      ),
+    staleTime: UseQueryDefaultOptions.staleTime,
+    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
+    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
+  });
+
 export const useVisualizeMyRoutineTaskRecordStatusCount = (
   func: Parameters<typeof queryFnVisualizeMyRoutineTaskRecordStatusCount>[1],
   request?: Parameters<typeof queryFnVisualizeMyRoutineTaskRecordStatusCount>[0]
@@ -131,28 +153,6 @@ export const useVisualizeMyRoutineTaskRecordActualEndedAtCount = (
       queryFnVisualizeMyRoutineTaskRecordActualEndedAtCount(
         request as Parameters<
           typeof queryFnVisualizeMyRoutineTaskRecordActualEndedAtCount
-        >[0],
-        func
-      ),
-    staleTime: UseQueryDefaultOptions.staleTime,
-    refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
-    refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
-  });
-
-export const useGetMyRoutineTaskRecordsByRoutineTaskId = (
-  func: Parameters<typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId>[1],
-  request?: Parameters<typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId>[0]
-) =>
-  useQuery({
-    queryKey: queryKeys.routineTaskRecord.recentByRoutineTaskId(
-      request?.param.routineTaskId as UUID | undefined,
-      request?.param.limit
-    ),
-    enabled: Boolean(request?.param.routineTaskId),
-    queryFn: () =>
-      queryFnGetMyRoutineTaskRecordsByRoutineTaskId(
-        request as Parameters<
-          typeof queryFnGetMyRoutineTaskRecordsByRoutineTaskId
         >[0],
         func
       ),

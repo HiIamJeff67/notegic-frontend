@@ -103,32 +103,6 @@ export type UpdateRoutineTaskDependencyByRoutineIdResponse = z.infer<
   typeof UpdateRoutineTaskDependencyByRoutineIdResponseSchema
 >;
 
-/* ============================== DeleteRoutineTaskDependencyByRoutineId ============================== */
-
-export const DeleteRoutineTaskDependencyByRoutineIdRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    body: DeletableRoutineTaskDependencySchema,
-    param: z.object({
-      routineId: z.uuidv4(),
-    }),
-  });
-
-export type DeleteRoutineTaskDependencyByRoutineIdRequest = z.input<
-  typeof DeleteRoutineTaskDependencyByRoutineIdRequestSchema
->;
-
-export const DeleteRoutineTaskDependencyByRoutineIdResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.object({
-      deletedCount: z.number().int().nonnegative(),
-    }),
-  });
-
-export type DeleteRoutineTaskDependencyByRoutineIdResponse = z.infer<
-  typeof DeleteRoutineTaskDependencyByRoutineIdResponseSchema
->;
-
 /* ============================== UpdateRoutineTaskGraphByRoutineId ============================== */
 
 export const UpdateRoutineTaskGraphByRoutineIdRequestSchema =
@@ -181,4 +155,30 @@ export const UpdateRoutineTaskGraphByRoutineIdResponseSchema =
   });
 export type UpdateRoutineTaskGraphByRoutineIdResponse = z.infer<
   typeof UpdateRoutineTaskGraphByRoutineIdResponseSchema
+>;
+
+/* ============================== DeleteRoutineTaskDependencyByRoutineId ============================== */
+
+export const DeleteRoutineTaskDependencyByRoutineIdRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    body: DeletableRoutineTaskDependencySchema,
+    param: z.object({
+      routineId: z.uuidv4(),
+    }),
+  });
+
+export type DeleteRoutineTaskDependencyByRoutineIdRequest = z.input<
+  typeof DeleteRoutineTaskDependencyByRoutineIdRequestSchema
+>;
+
+export const DeleteRoutineTaskDependencyByRoutineIdResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.object({
+      deletedCount: z.number().int().nonnegative(),
+    }),
+  });
+
+export type DeleteRoutineTaskDependencyByRoutineIdResponse = z.infer<
+  typeof DeleteRoutineTaskDependencyByRoutineIdResponseSchema
 >;

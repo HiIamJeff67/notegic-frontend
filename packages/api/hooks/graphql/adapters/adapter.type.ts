@@ -1,11 +1,9 @@
 import type { Client } from "@api/local/client";
 export type SearchLocalDatabase = Pick<Client, "select">;
 
-export type SearchLocalAdapter = {
-  fieldName: string;
-  sync: (data?: any) => Promise<void>;
-  simulate: (input: any) => Promise<any>;
-  signature: (data?: any) => string;
-  syncErrorMessage: string;
-  simulateErrorMessage: string;
+export type SearchObservationWriter = (rows: any[]) => Promise<void>;
+
+export type GraphQLSearchAdapter = {
+  applyRemote: (data?: any) => Promise<void>;
+  readLocal: (input: any) => Promise<any>;
 };

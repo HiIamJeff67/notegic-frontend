@@ -65,23 +65,9 @@ import {
   type VisualizeMyTotalCountResponse,
   VisualizeMyTotalCountResponseSchema,
 } from "@api/interfaces/station.interface";
+import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
 import { parse } from "@api/validation";
 import { ZodError } from "zod";
-import { invokeVisualizeQuery } from "@api/invokers/visualize.invoker";
-
-export const queryFnVisualizeMyTotalCount = (
-  request: VisualizeMyTotalCountRequest,
-  func: (
-    request: VisualizeMyTotalCountRequest
-  ) => Promise<VisualizeMyTotalCountResponse>
-): Promise<VisualizeMyTotalCountResponse> =>
-  invokeVisualizeQuery(
-    request,
-    VisualizeMyTotalCountRequestSchema,
-    VisualizeMyTotalCountResponseSchema,
-    func,
-    "queryFnVisualizeMyTotalCount"
-  );
 
 export const queryFnGetMyStationById = async (
   request: GetMyStationByIdRequest,
@@ -135,45 +121,19 @@ export const queryFnGetAllMyStations = async (
   }
 };
 
-export const mutationFnTransferMyStationOwnership = async (
-  request: TransferMyStationOwnershipRequest,
+export const queryFnVisualizeMyTotalCount = (
+  request: VisualizeMyTotalCountRequest,
   func: (
-    request: TransferMyStationOwnershipRequest
-  ) => Promise<TransferMyStationOwnershipResponse>
-): Promise<TransferMyStationOwnershipResponse> => {
-  try {
-    const response = await func(
-      TransferMyStationOwnershipRequestSchema.parse(request)
-    );
-    return TransferMyStationOwnershipResponseSchema.parse(response);
-  } catch (error) {
-    if (error instanceof ZodError)
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    if (error instanceof TypeError)
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    throw error;
-  }
-};
-
-export const mutationFnLeaveMyStation = async (
-  request: LeaveMyStationRequest,
-  func: (request: LeaveMyStationRequest) => Promise<LeaveMyStationResponse>
-): Promise<LeaveMyStationResponse> => {
-  try {
-    const response = await func(LeaveMyStationRequestSchema.parse(request));
-    return LeaveMyStationResponseSchema.parse(response);
-  } catch (error) {
-    if (error instanceof ZodError)
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      );
-    if (error instanceof TypeError)
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    throw error;
-  }
-};
+    request: VisualizeMyTotalCountRequest
+  ) => Promise<VisualizeMyTotalCountResponse>
+): Promise<VisualizeMyTotalCountResponse> =>
+  invokeVisualizeQuery(
+    request,
+    VisualizeMyTotalCountRequestSchema,
+    VisualizeMyTotalCountResponseSchema,
+    func,
+    "queryFnVisualizeMyTotalCount"
+  );
 
 export const mutationFnCreateStation = async (
   request: CreateStationRequest,
@@ -279,6 +239,28 @@ export const mutationFnUpdateMyStationsByIds = async (
     } else if (error instanceof TypeError) {
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
+    throw error;
+  }
+};
+
+export const mutationFnTransferMyStationOwnership = async (
+  request: TransferMyStationOwnershipRequest,
+  func: (
+    request: TransferMyStationOwnershipRequest
+  ) => Promise<TransferMyStationOwnershipResponse>
+): Promise<TransferMyStationOwnershipResponse> => {
+  try {
+    const response = await func(
+      TransferMyStationOwnershipRequestSchema.parse(request)
+    );
+    return TransferMyStationOwnershipResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof ZodError)
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    if (error instanceof TypeError)
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     throw error;
   }
 };
@@ -391,6 +373,24 @@ export const mutationFnDeleteMyStationsByIds = async (
     } else if (error instanceof TypeError) {
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
+    throw error;
+  }
+};
+
+export const mutationFnLeaveMyStation = async (
+  request: LeaveMyStationRequest,
+  func: (request: LeaveMyStationRequest) => Promise<LeaveMyStationResponse>
+): Promise<LeaveMyStationResponse> => {
+  try {
+    const response = await func(LeaveMyStationRequestSchema.parse(request));
+    return LeaveMyStationResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof ZodError)
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      );
+    if (error instanceof TypeError)
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     throw error;
   }
 };

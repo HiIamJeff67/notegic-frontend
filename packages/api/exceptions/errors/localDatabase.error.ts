@@ -1,5 +1,5 @@
 import { NotegicException } from "@api/exceptions";
-import { NotegicError } from ".";
+import { NotegicError } from "@api/exceptions/errors";
 
 export class NotegicLocalDatabaseError extends NotegicError {
   private readonly exception: NotegicException;

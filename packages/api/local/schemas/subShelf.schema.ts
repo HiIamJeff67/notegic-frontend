@@ -1,3 +1,5 @@
+import { BlockPack } from "@api/local/schemas/blockPack.schema";
+import { RootShelf } from "@api/local/schemas/rootShelf.schema";
 import { UUID } from "crypto";
 import { relations } from "drizzle-orm";
 import {
@@ -7,7 +9,6 @@ import {
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
-import { BlockPack, RootShelf } from ".";
 
 // the same schemas as the subShelf in api interface
 export const SubShelf = sqliteTable(

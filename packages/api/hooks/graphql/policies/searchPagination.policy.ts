@@ -1,31 +1,45 @@
 import type { FieldPolicy, Reference, StoreObject } from "@apollo/client";
 import { searchContext } from "@lib/search/searchPage";
 
-export const readSearchFieldInput = (storeFieldName: string) =>
-  JSON.parse(storeFieldName.slice(storeFieldName.indexOf(":") + 1)).input;
+export class SearchPaginationPolicy {
+  static readFieldInput(storeFieldName: string) {
+    return JSON.parse(storeFieldName.slice(storeFieldName.indexOf(":") + 1))
+      .input;
+  }
 
-export const searchFieldKey = (
-  fieldName: string,
-  args: Record<string, any> | null | undefined
-): Record<string, unknown> => {
-  const input = args?.input ?? {};
-  const context = searchContext(fieldName, {
-    ...input,
-    query: typeof input.query === "string" ? input.query : "",
-  });
+  static fieldKey(
+    fieldName: string,
+    args: Record<string, any> | null | undefined
+  ): Record<string, unknown> {
+    const input = args?.input ?? {};
+    const context = searchContext(fieldName, {
+      ...input,
+      query: typeof input.query === "string" ? input.query : "",
+    });
 
-  return {
-    ...context.filters,
-    sortBy: context.sortBy,
-    sortOrder: context.sortOrder,
+    return {
+      ...context.filters,
+      sortBy: context.sortBy,
+      sortOrder: context.sortOrder,
+    };
+  }
+
+  static readonly fieldPolicy: FieldPolicy = {
+    keyArgs(args, { fieldName }) {
+      return JSON.stringify({
+        input: SearchPaginationPolicy.fieldKey(fieldName, args),
+      });
+    },
+    merge(existing, incoming, details) {
+      return SearchPaginationPolicy.merge(existing, incoming, details);
+    },
   };
-};
 
-export const searchPaginationPolicy: FieldPolicy = {
-  keyArgs(args, { fieldName }) {
-    return JSON.stringify({ input: searchFieldKey(fieldName, args) });
-  },
-  merge(existing, incoming, { args, readField }) {
+  static readonly merge: Exclude<NonNullable<FieldPolicy["merge"]>, boolean> = (
+    existing,
+    incoming,
+    { args, readField }
+  ) => {
     if (!incoming) return existing;
 
     if (!Array.isArray(incoming.searchEdges)) return incoming;
@@ -78,5 +92,5 @@ export const searchPaginationPolicy: FieldPolicy = {
             : incoming.searchPageInfo?.hasPreviousPage,
       },
     };
-  },
-};
+  };
+}

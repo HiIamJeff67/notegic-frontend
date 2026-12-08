@@ -12,26 +12,11 @@ import {
   DescriptionSchema,
   ItemNameSchema,
 } from "@api/interfaces/types/workspace.type";
-import { z } from "zod";
 import {
   VisualizePermissionRequestSchema,
   VisualizeResponseSchema,
 } from "@api/interfaces/visualize.interface";
-
-/* ============================== VisualizeMyTotalCount ============================== */
-
-export const VisualizeMyTotalCountRequestSchema =
-  VisualizePermissionRequestSchema;
-
-export type VisualizeMyTotalCountRequest = z.infer<
-  typeof VisualizeMyTotalCountRequestSchema
->;
-
-export const VisualizeMyTotalCountResponseSchema = VisualizeResponseSchema;
-
-export type VisualizeMyTotalCountResponse = z.infer<
-  typeof VisualizeMyTotalCountResponseSchema
->;
+import { z } from "zod";
 
 /* ============================== GetMyStationById ============================== */
 
@@ -108,6 +93,21 @@ export type GetAllMyStationsResponse = z.infer<
   typeof GetAllMyStationsResponseSchema
 >;
 
+/* ============================== VisualizeMyTotalCount ============================== */
+
+export const VisualizeMyTotalCountRequestSchema =
+  VisualizePermissionRequestSchema;
+
+export type VisualizeMyTotalCountRequest = z.infer<
+  typeof VisualizeMyTotalCountRequestSchema
+>;
+
+export const VisualizeMyTotalCountResponseSchema = VisualizeResponseSchema;
+
+export type VisualizeMyTotalCountResponse = z.infer<
+  typeof VisualizeMyTotalCountResponseSchema
+>;
+
 /* ============================== CreateStation ============================== */
 
 export const CreateStationRequestSchema = NotegicRequestSchema.extend({
@@ -166,46 +166,6 @@ export const CreateStationsResponseSchema = NotegicResponseSchema.extend({
 
 export type CreateStationsResponse = z.infer<
   typeof CreateStationsResponseSchema
->;
-
-/* ============================== Ownership and membership ============================== */
-
-export const TransferMyStationOwnershipRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    param: z.object({ stationId: z.uuidv4() }),
-    body: z.object({ targetUserPublicId: z.uuidv4() }),
-  });
-export type TransferMyStationOwnershipRequest = z.infer<
-  typeof TransferMyStationOwnershipRequestSchema
->;
-export const TransferMyStationOwnershipResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.object({
-      stationId: z.uuidv4(),
-      previousOwnerUserPublicId: z.uuidv4(),
-      newOwnerUserPublicId: z.uuidv4(),
-      updatedAt: z.coerce.date(),
-    }),
-  });
-export type TransferMyStationOwnershipResponse = z.infer<
-  typeof TransferMyStationOwnershipResponseSchema
->;
-
-export const LeaveMyStationRequestSchema = NotegicRequestSchema.extend({
-  header: RequestHeaderSchema.optional(),
-  param: z.object({ stationId: z.uuidv4() }),
-  body: z
-    .object({ targetUserPublicId: z.uuidv4().optional() })
-    .optional()
-    .default({}),
-});
-export type LeaveMyStationRequest = z.infer<typeof LeaveMyStationRequestSchema>;
-export const LeaveMyStationResponseSchema = NotegicResponseSchema.extend({
-  data: z.null(),
-});
-export type LeaveMyStationResponse = z.infer<
-  typeof LeaveMyStationResponseSchema
 >;
 
 /* ============================== UpdateMyStationById ============================== */
@@ -282,6 +242,30 @@ export const UpdateMyStationsByIdsResponseSchema = NotegicResponseSchema.extend(
 
 export type UpdateMyStationsByIdsResponse = z.infer<
   typeof UpdateMyStationsByIdsResponseSchema
+>;
+
+/* ============================== TransferMyStationOwnership ============================== */
+
+export const TransferMyStationOwnershipRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    param: z.object({ stationId: z.uuidv4() }),
+    body: z.object({ targetUserPublicId: z.uuidv4() }),
+  });
+export type TransferMyStationOwnershipRequest = z.infer<
+  typeof TransferMyStationOwnershipRequestSchema
+>;
+export const TransferMyStationOwnershipResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.object({
+      stationId: z.uuidv4(),
+      previousOwnerUserPublicId: z.uuidv4(),
+      newOwnerUserPublicId: z.uuidv4(),
+      updatedAt: z.coerce.date(),
+    }),
+  });
+export type TransferMyStationOwnershipResponse = z.infer<
+  typeof TransferMyStationOwnershipResponseSchema
 >;
 
 /* ============================== RestoreMyStationById ============================== */
@@ -409,6 +393,24 @@ export const DeleteMyStationsByIdsResponseSchema = NotegicResponseSchema.extend(
 
 export type DeleteMyStationsByIdsResponse = z.infer<
   typeof DeleteMyStationsByIdsResponseSchema
+>;
+
+/* ============================== LeaveMyStation ============================== */
+
+export const LeaveMyStationRequestSchema = NotegicRequestSchema.extend({
+  header: RequestHeaderSchema.optional(),
+  param: z.object({ stationId: z.uuidv4() }),
+  body: z
+    .object({ targetUserPublicId: z.uuidv4().optional() })
+    .optional()
+    .default({}),
+});
+export type LeaveMyStationRequest = z.infer<typeof LeaveMyStationRequestSchema>;
+export const LeaveMyStationResponseSchema = NotegicResponseSchema.extend({
+  data: z.null(),
+});
+export type LeaveMyStationResponse = z.infer<
+  typeof LeaveMyStationResponseSchema
 >;
 
 /* ============================== HardDeleteMyStationById ============================== */

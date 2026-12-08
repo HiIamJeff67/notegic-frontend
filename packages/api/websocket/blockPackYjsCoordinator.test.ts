@@ -1,5 +1,5 @@
-import { RealtimeBinaryFrameType } from "@api/websocket/types";
 import { BlockPackYjsCoordinator } from "@api/websocket/blockPackYjsCoordinator";
+import { RealtimeBinaryFrameType } from "@api/websocket/types";
 import type { BlockPackDocumentStore } from "@lib/blockpack/interfaces/blockPackDocumentStore.interface";
 import {
   Awareness,
@@ -10,11 +10,11 @@ import {
 import * as Y from "yjs";
 
 const documentStore = {
-  load: jest.fn<BlockPackDocumentStore["load"]>(),
-  save: jest.fn<BlockPackDocumentStore["save"]>(),
-  remove: jest.fn<BlockPackDocumentStore["remove"]>(),
-  saveRejectedDraft: jest.fn<BlockPackDocumentStore["saveRejectedDraft"]>(),
-} satisfies BlockPackDocumentStore;
+  load: jest.fn(),
+  save: jest.fn(),
+  remove: jest.fn(),
+  saveRejectedDraft: jest.fn(),
+} as jest.Mocked<BlockPackDocumentStore>;
 const load = jest.mocked(documentStore.load);
 const remove = jest.mocked(documentStore.remove);
 
@@ -303,6 +303,38 @@ describe("BlockPackYjsCoordinator", () => {
 
     expect(remove).toHaveBeenCalledWith("user-id", "block-pack-id");
     await provider.destroy();
+  });
+
+  it("does not log document content when local persistence fails", async () => {
+    const log = jest.spyOn(console, "error").mockImplementation();
+    const document = new Y.Doc();
+    const provider = new BlockPackYjsCoordinator(
+      document,
+      "block-pack-id" as never,
+      "user-id",
+      documentStore
+    );
+
+    try {
+      await provider.whenReady();
+      jest
+        .mocked(documentStore.save)
+        .mockRejectedValueOnce(new Error("private document content"));
+      document.getText("content").insert(0, "private document content");
+      await provider.snapshotLocalDocument();
+
+      expect(log).toHaveBeenCalledWith(
+        "[RealtimeYjs] failed to persist local document cache",
+        "Error"
+      );
+      expect(JSON.stringify(log.mock.calls)).not.toContain(
+        "private document content"
+      );
+    } finally {
+      await provider.destroy();
+      document.destroy();
+      log.mockRestore();
+    }
   });
 });
 

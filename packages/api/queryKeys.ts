@@ -60,6 +60,16 @@ export const queryKeys = {
       areDeleted: boolean = false
     ) =>
       ["subShelf", "manyByPrevSubShelfId", prevSubShelfId, areDeleted] as const,
+    manyAndItemsByPrevSubShelfId: (
+      prevSubShelfId?: UUID | null,
+      areDeleted: boolean = false
+    ) =>
+      [
+        "subShelf",
+        "manyAndItemsByPrevSubShelfId",
+        prevSubShelfId,
+        areDeleted,
+      ] as const,
     manyByRootShelfId: (rootShelfId?: UUID, areDeleted: boolean = false) =>
       ["subShelf", "manyByRootShelfId", rootShelfId, areDeleted] as const,
   },
@@ -76,11 +86,23 @@ export const queryKeys = {
     oneById: (
       id?: UUID,
       withParent: boolean = false,
-      isDeleted: boolean = false
+      isDeleted: boolean = false,
+      ownerPublicId?: string
     ) =>
       withParent
-        ? (["material", "oneById", id, "withParent", isDeleted] as const)
-        : (["material", "oneById", id, isDeleted] as const),
+        ? ownerPublicId === undefined
+          ? (["material", "oneById", id, "withParent", isDeleted] as const)
+          : ([
+              "material",
+              "oneById",
+              id,
+              "withParent",
+              isDeleted,
+              ownerPublicId,
+            ] as const)
+        : ownerPublicId === undefined
+          ? (["material", "oneById", id, isDeleted] as const)
+          : (["material", "oneById", id, isDeleted, ownerPublicId] as const),
     manyByParentSubShelfId: (
       parentSubShelfId?: UUID,
       areDeleted: boolean = false
@@ -96,8 +118,10 @@ export const queryKeys = {
   },
   blockPack: {
     all: () => ["blockPack"] as const,
-    oneById: (id?: UUID, isDeleted: boolean = false) =>
-      ["blockPack", "oneById", id, isDeleted] as const,
+    oneById: (id?: UUID, isDeleted: boolean = false, ownerPublicId?: string) =>
+      ownerPublicId === undefined
+        ? (["blockPack", "oneById", id, isDeleted] as const)
+        : (["blockPack", "oneById", id, isDeleted, ownerPublicId] as const),
     manyByParentSubShelfId: (
       parentSubShelfId?: UUID,
       areDeleted: boolean = false
@@ -137,10 +161,13 @@ export const queryKeys = {
     all: () => ["station"] as const,
     visualizeMyTotalCount: (permission?: string) =>
       ["station", "visualizeMyTotalCount", permission] as const,
-    myAll: (areDeleted: boolean = false) =>
-      ["station", "myAll", areDeleted] as const,
-    oneById: (routineId?: UUID, isDeleted: boolean = false) =>
-      ["station", "oneById", routineId, isDeleted] as const,
+    myAll: (areDeleted: boolean = false, ownerPublicId?: string) =>
+      ["station", "myAll", areDeleted, ownerPublicId] as const,
+    oneById: (
+      routineId?: UUID,
+      isDeleted: boolean = false,
+      ownerPublicId?: string
+    ) => ["station", "oneById", routineId, isDeleted, ownerPublicId] as const,
     permission: (stationId?: UUID) =>
       ["station", "permission", stationId] as const,
   },
@@ -178,15 +205,29 @@ export const queryKeys = {
         startedAt?.getTime(),
         endedAt?.getTime(),
       ] as const,
-    oneById: (routineId?: UUID, isDeleted: boolean = false) =>
-      ["routine", "oneById", routineId, isDeleted] as const,
-    manyByStationId: (stationId?: UUID, areDeleted: boolean = false) =>
-      ["routine", "manyByStationId", stationId, areDeleted] as const,
+    oneById: (
+      routineId?: UUID,
+      isDeleted: boolean = false,
+      ownerPublicId?: string
+    ) => ["routine", "oneById", routineId, isDeleted, ownerPublicId] as const,
+    manyByStationId: (
+      stationId?: UUID,
+      areDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      [
+        "routine",
+        "manyByStationId",
+        stationId,
+        areDeleted,
+        ownerPublicId,
+      ] as const,
     manyByTimeRange: (
       from?: Date,
       to?: Date,
       routineIds?: UUID[],
-      areDeleted: boolean = false
+      areDeleted: boolean = false,
+      ownerPublicId?: string
     ) =>
       [
         "routine",
@@ -197,39 +238,102 @@ export const queryKeys = {
           ? routineIds.slice().sort().join(",")
           : undefined,
         areDeleted,
+        ownerPublicId,
       ] as const,
   },
   routineTag: {
     all: () => ["routineTag"] as const,
-    myAll: (areDeleted: boolean = false) =>
-      ["routineTag", "myAll", areDeleted] as const,
-    oneById: (routineTagId?: UUID, isDeleted: boolean = false) =>
-      ["routineTag", "oneById", routineTagId, isDeleted] as const,
+    myAll: (areDeleted: boolean = false, ownerPublicId?: string) =>
+      ["routineTag", "myAll", areDeleted, ownerPublicId] as const,
+    oneById: (
+      routineTagId?: UUID,
+      isDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      [
+        "routineTag",
+        "oneById",
+        routineTagId,
+        isDeleted,
+        ownerPublicId,
+      ] as const,
   },
   routineTask: {
     all: () => ["routineTask"] as const,
     visualizeMyPurposeCount: (permission?: string) =>
       ["routineTask", "visualizeMyPurposeCount", permission] as const,
-    myAll: (areDeleted: boolean = false) =>
-      ["routineTask", "myAll", areDeleted] as const,
-    oneById: (routineTaskId?: UUID, isDeleted: boolean = false) =>
-      ["routineTask", "oneById", routineTaskId, isDeleted] as const,
-    manyByRoutineId: (routineId?: UUID, areDeleted: boolean = false) =>
-      ["routineTask", "manyByRoutineId", routineId, areDeleted] as const,
-    manyByRoutineIds: (routineIds?: UUID[], areDeleted: boolean = false) =>
-      [
-        "routineTask",
-        "manyByRoutineIds",
-        routineIds && routineIds.length > 0
-          ? routineIds.slice().sort().join(",")
-          : undefined,
-        areDeleted,
-      ] as const,
+    myAll: (areDeleted: boolean = false, ownerPublicId?: string) =>
+      ownerPublicId === undefined
+        ? (["routineTask", "myAll", areDeleted] as const)
+        : (["routineTask", "myAll", areDeleted, ownerPublicId] as const),
+    oneById: (
+      routineTaskId?: UUID,
+      isDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      ownerPublicId === undefined
+        ? (["routineTask", "oneById", routineTaskId, isDeleted] as const)
+        : ([
+            "routineTask",
+            "oneById",
+            routineTaskId,
+            isDeleted,
+            ownerPublicId,
+          ] as const),
+    manyByRoutineId: (
+      routineId?: UUID,
+      areDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      ownerPublicId === undefined
+        ? (["routineTask", "manyByRoutineId", routineId, areDeleted] as const)
+        : ([
+            "routineTask",
+            "manyByRoutineId",
+            routineId,
+            areDeleted,
+            ownerPublicId,
+          ] as const),
+    manyByRoutineIds: (
+      routineIds?: UUID[],
+      areDeleted: boolean = false,
+      ownerPublicId?: string
+    ) =>
+      ownerPublicId === undefined
+        ? ([
+            "routineTask",
+            "manyByRoutineIds",
+            routineIds && routineIds.length > 0
+              ? routineIds.slice().sort().join(",")
+              : undefined,
+            areDeleted,
+          ] as const)
+        : ([
+            "routineTask",
+            "manyByRoutineIds",
+            routineIds && routineIds.length > 0
+              ? routineIds.slice().sort().join(",")
+              : undefined,
+            areDeleted,
+            ownerPublicId,
+          ] as const),
   },
   routineTaskDependency: {
     all: () => ["routineTaskDependency"] as const,
-    byRoutineId: (routineId?: UUID) =>
-      ["routineTaskDependency", "byRoutineId", routineId] as const,
+    byRoutineId: (routineId?: UUID, ownerPublicId?: string) =>
+      [
+        "routineTaskDependency",
+        "byRoutineId",
+        routineId,
+        ownerPublicId,
+      ] as const,
+    refreshByRoutineId: (routineId?: UUID, ownerPublicId?: string) =>
+      [
+        "routineTaskDependency",
+        "refreshByRoutineId",
+        routineId,
+        ownerPublicId,
+      ] as const,
   },
   routineTaskRecord: {
     all: () => ["routineTaskRecord"] as const,

@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { NotegicError } from "@api/exceptions/errors";
+import { z } from "zod";
 
 /* ============================== Exception Definition ============================== */
 

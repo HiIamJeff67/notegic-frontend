@@ -1,6 +1,6 @@
-import { ServerError } from "@apollo/client/errors";
 import { NotegicAPIError, NotegicException } from "@api/exceptions";
 import { NetworkExceptions } from "@api/exceptions/network.exception";
+import { ServerError } from "@apollo/client/errors";
 
 test.each([502, 503, 504])("gateway HTTP %s permits local fallback", status => {
   const error = new ServerError(

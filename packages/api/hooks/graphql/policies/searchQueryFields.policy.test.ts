@@ -5,11 +5,7 @@ import {
   InMemoryCache,
   Observable,
 } from "@apollo/client";
-import {
-  refreshSearchFields,
-  searchQueryFieldPolicies,
-  shelfSearchFields,
-} from "@api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 const query = gql`query Shelves($input: SearchRootShelfInput!) { searchRootShelves(input: $input) { totalCount searchEdges { node { id name } } } }`;
 const variables = (deleted: boolean) => ({
@@ -37,7 +33,7 @@ const data = (name: string) => ({
 test("a mutation refreshes watched searches and discards inactive filter variants", async () => {
   let requests = 0;
   const cache = new InMemoryCache({
-    typePolicies: { Query: { fields: searchQueryFieldPolicies } },
+    typePolicies: { Query: { fields: SearchQueryFieldsPolicy.fields } },
   });
   const client = new ApolloClient({
     cache,
@@ -70,7 +66,7 @@ test("a mutation refreshes watched searches and discards inactive filter variant
       const name = result.data?.searchRootShelves.searchEdges[0]?.node.name;
       if (name === "Confirmed") resolve(name);
     });
-  refreshSearchFields(client, shelfSearchFields);
+  SearchQueryFieldsPolicy.refresh(client, SearchQueryFieldsPolicy.shelfFields);
   await expect(refreshed).resolves.toBe("Confirmed");
   expect(requests).toBe(1);
   expect(cache.readQuery({ query, variables: variables(true) })).toBeNull();
@@ -96,10 +92,15 @@ test("queries that only read local cache do not cause remote requests", async ()
       fetchPolicy: "cache-only",
     })
     .subscribe(() => {});
-  refreshSearchFields(client, shelfSearchFields);
+  SearchQueryFieldsPolicy.refresh(client, SearchQueryFieldsPolicy.shelfFields);
   await Promise.resolve();
   expect(requests).toBe(0);
   subscription.unsubscribe();
   client.stop();
-  expect(() => refreshSearchFields(undefined, shelfSearchFields)).not.toThrow();
+  expect(() =>
+    SearchQueryFieldsPolicy.refresh(
+      undefined,
+      SearchQueryFieldsPolicy.shelfFields
+    )
+  ).not.toThrow();
 });

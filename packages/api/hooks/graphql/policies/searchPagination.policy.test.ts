@@ -1,12 +1,11 @@
 import { gql, InMemoryCache } from "@apollo/client";
-import { searchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
-import { searchQueryFieldPolicies } from "@api/hooks/graphql/policies/searchQueryFields.policy";
-import { searchRoutinesPolicy } from "@api/hooks/graphql/policies/searchRoutines.policy";
-
+import { SearchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
+import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
+import { SearchRoutinesPolicy } from "@api/hooks/graphql/policies/searchRoutines.policy";
 test("Routine mutation modifiers retain the existing input envelope and empty ID lists", () => {
   const cache = new InMemoryCache({
     typePolicies: {
-      Query: { fields: { searchRoutines: searchRoutinesPolicy } },
+      Query: { fields: { searchRoutines: SearchRoutinesPolicy.fieldPolicy } },
     },
   });
   const query = gql`query Search($input: SearchRoutineInput!) { searchRoutines(input: $input) { totalCount } }`;
@@ -35,7 +34,7 @@ test("Routine mutation modifiers retain the existing input envelope and empty ID
 test("partial queries do not invent counts or collapse cursor-only edges", () => {
   const cache = new InMemoryCache({
     typePolicies: {
-      Query: { fields: { searchThemes: searchPaginationPolicy } },
+      Query: { fields: { searchThemes: SearchPaginationPolicy.fieldPolicy } },
     },
   });
   const query = gql`query Search($input: SearchThemeInput!) { searchThemes(input: $input) { totalCount } }`;
@@ -88,8 +87,8 @@ test.each([
       Query: {
         fields: {
           [field]:
-            searchQueryFieldPolicies[
-              field as keyof typeof searchQueryFieldPolicies
+            SearchQueryFieldsPolicy.fields[
+              field as keyof typeof SearchQueryFieldsPolicy.fields
             ],
         },
       },
@@ -191,7 +190,7 @@ test("items with the same UUID but different types retain separate cache identit
   const cache = new InMemoryCache({
     typePolicies: {
       PrivateItem: { keyFields: ["id", "type"] },
-      Query: { fields: { searchItems: searchPaginationPolicy } },
+      Query: { fields: { searchItems: SearchPaginationPolicy.fieldPolicy } },
     },
   });
   const query = gql`query Search($input: SearchItemInput!) {

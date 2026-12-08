@@ -1,9 +1,9 @@
-import { searchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
+import { SearchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
 
-export const searchRoutineTagsPolicy = searchPaginationPolicy;
+export class SearchRoutineTagsPolicy {
+  static readonly fieldPolicy = SearchPaginationPolicy.fieldPolicy;
 
-export const clearSearchRoutineTags = (cache: {
-  evict: (options: { fieldName: string }) => void;
-}) => {
-  cache.evict({ fieldName: "searchRoutineTags" });
-};
+  static clear(cache: { evict: (options: { fieldName: string }) => void }) {
+    cache.evict({ fieldName: "searchRoutineTags" });
+  }
+}

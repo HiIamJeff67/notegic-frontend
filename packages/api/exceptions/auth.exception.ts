@@ -1,14 +1,12 @@
 import {
   ExceptionCode,
   ExceptionPrefix,
+  ExceptionReasonDictionary,
   ExceptionSubDomainCodeShiftAmount,
-  isAuthenticationFailureReason,
-  NotegicAPIError,
   NotegicException,
 } from "@api/exceptions";
-import { StatusCodes } from "http-status-codes";
-import { ExceptionReasonDictionary } from ".";
 import { DatabaseException } from "@api/exceptions/database.exception";
+import { StatusCodes } from "http-status-codes";
 
 const AuthExceptionSubDomainCode: ExceptionCode = 31;
 const ExceptionBaseCode_Auth: ExceptionCode =
@@ -114,7 +112,3 @@ export class AuthExceptions extends DatabaseException {
     });
   };
 }
-
-export const isAuthenticationFailure = (error: unknown): boolean =>
-  error instanceof NotegicAPIError &&
-  isAuthenticationFailureReason(error.unWrap.reason);

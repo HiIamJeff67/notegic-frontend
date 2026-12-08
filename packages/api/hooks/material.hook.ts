@@ -1,17 +1,29 @@
-import { getApolloContext } from "@apollo/client/react";
+import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
 import { ItemType } from "@api/interfaces/enums/itemType.enum";
-import type {
-  CreateMaterialObjectTicketRequest,
-  DeleteMyMaterialsByIdsRequest,
-  GetMyMaterialAndItsParentByIdRequest,
-  GetMyMaterialByIdRequest,
-  GetMyMaterialsByParentSubShelfIdRequest,
-  GetMyMaterialsByRootShelfIdRequest,
-  HardDeleteMyMaterialsByIdsRequest,
-  MoveMyMaterialByIdRequest,
-  ResolveMaterialObjectTicketRequest,
-  RestoreMyMaterialByIdRequest,
-  RestoreMyMaterialsByIdsRequest,
+import {
+  type CreateMaterialObjectTicketRequest,
+  type CreateMyMaterialRequest,
+  CreateMyMaterialRequestSchema,
+  type DeleteMyMaterialByIdRequest,
+  DeleteMyMaterialByIdRequestSchema,
+  type DeleteMyMaterialsByIdsRequest,
+  DeleteMyMaterialsByIdsRequestSchema,
+  type GetMyMaterialAndItsParentByIdRequest,
+  type GetMyMaterialAndItsParentByIdResponse,
+  type GetMyMaterialByIdRequest,
+  type GetMyMaterialsByParentSubShelfIdRequest,
+  type GetMyMaterialsByRootShelfIdRequest,
+  type HardDeleteMyMaterialsByIdsRequest,
+  type MoveMyMaterialByIdRequest,
+  MoveMyMaterialByIdRequestSchema,
+  type MoveMyMaterialsByIdsRequest,
+  MoveMyMaterialsByIdsRequestSchema,
+  type ResolveMaterialObjectTicketRequest,
+  type RestoreMyMaterialByIdRequest,
+  type RestoreMyMaterialsByIdsRequest,
+  RestoreMyMaterialsByIdsRequestSchema,
+  type UpdateMyMaterialByIdRequest,
+  UpdateMyMaterialByIdRequestSchema,
 } from "@api/interfaces/material.interface";
 import {
   mutationFnCreateMaterialObjectTicket,
@@ -28,17 +40,16 @@ import {
 } from "@api/invokers/material.invoker";
 import type { Client } from "@api/local/client";
 import { ItemRepository } from "@api/local/repositories/item.repository";
+import { MaterialRepository } from "@api/local/repositories/material.repository";
 import { SubShelfRepository } from "@api/local/repositories/subShelf.repository";
 import { getQueryClient } from "@api/queryClient";
 import { UseQueryDefaultOptions } from "@api/queryHookOptions";
 import { queryKeys } from "@api/queryKeys";
+import { parse } from "@api/validation";
+import { getApolloContext } from "@apollo/client/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { UUID } from "crypto";
 import { useContext } from "react";
-import {
-  refreshSearchFields,
-  shelfSearchFields,
-} from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 export const useGetMyMaterialById = (
   client: Client,
@@ -55,7 +66,7 @@ export const useGetMyMaterialById = (
     ),
     enabled: Boolean(materialId),
     queryFn: () =>
-      ItemRepository.GetObserved(client, {
+      ItemRepository.GetOne(client, {
         id: materialId ?? "",
         isDeleted,
       }),
@@ -67,32 +78,39 @@ export const useGetMyMaterialById = (
 
 export const useGetMyMaterialAndItsParentById = (
   client: Client,
-  request?: Parameters<typeof queryFnGetMyMaterialAndItsParentById>[0]
+  ownerPublicId: string,
+  request?: GetMyMaterialAndItsParentByIdRequest
 ) => {
-  const materialId = request?.param?.materialId;
-  const isDeleted = request?.param?.isDeleted ?? false;
+  const materialId = request?.param.materialId;
+  const isDeleted = request?.param.isDeleted ?? false;
 
   return useQuery({
     queryKey: queryKeys.material.oneById(
       materialId as UUID | undefined,
       true,
-      isDeleted
+      isDeleted,
+      ownerPublicId
     ),
     enabled: Boolean(materialId),
-    queryFn: async () => {
-      const item = await ItemRepository.GetObserved(client, {
-        id: materialId ?? "",
-        isDeleted,
-      });
-      const parent = item
-        ? await SubShelfRepository.GetObserved(client, {
-            id: item.parentSubShelfId,
-            isDeleted,
-          })
-        : undefined;
+    queryFn:
+      async (): Promise<GetMyMaterialAndItsParentByIdResponse | null> => {
+        const material = materialId
+          ? await MaterialRepository.GetMaterialAndItsParent(client, {
+              id: materialId,
+              ownerPublicId,
+              isDeleted,
+            })
+          : undefined;
 
-      return { item, parent };
-    },
+        return material
+          ? {
+              success: true,
+              data: material,
+              exception: null,
+              embedded: { publicId: ownerPublicId },
+            }
+          : null;
+      },
     staleTime: UseQueryDefaultOptions.staleTime,
     refetchOnWindowFocus: UseQueryDefaultOptions.refetchOnWindowFocus,
     refetchOnMount: UseQueryDefaultOptions.refetchOnMount,
@@ -113,7 +131,7 @@ export const useGetMyMaterialsByParentSubShelfId = (
     ),
     enabled: Boolean(parentSubShelfId),
     queryFn: () =>
-      ItemRepository.GetObservedMany(client, {
+      ItemRepository.GetMany(client, {
         parentSubShelfId: parentSubShelfId ?? "",
         type: ItemType.Material,
         areDeleted,
@@ -138,7 +156,7 @@ export const useGetMyMaterialsByRootShelfId = (
     ),
     enabled: Boolean(rootShelfId),
     queryFn: () =>
-      ItemRepository.GetObservedMany(client, {
+      ItemRepository.GetMany(client, {
         rootShelfId: rootShelfId ?? "",
         type: ItemType.Material,
         areDeleted,
@@ -174,18 +192,137 @@ export const useCreateMaterialObjectTicket = (
       mutationFnCreateMaterialObjectTicket(request, func),
   });
 
-export const useMoveMyMaterialById = (
-  func: Parameters<typeof mutationFnMoveMyMaterialById>[1]
-) => {
-  const queryClient = getQueryClient();
+export const useCreateMyMaterial = (client: Client, ownerPublicId: string) => {
+  const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
-    mutationFn: (request: MoveMyMaterialByIdRequest) =>
-      mutationFnMoveMyMaterialById(request, func),
+    mutationFn: async (input: CreateMyMaterialRequest) => {
+      const request = parse(CreateMyMaterialRequestSchema, input);
+      const id = request.body.id ?? crypto.randomUUID();
+      const local = await MaterialRepository.CreateOne(client, {
+        id,
+        name: request.body.name,
+        rootShelfId: request.affected.rootShelfId,
+        parentSubShelfId: request.body.parentSubShelfId,
+        ownerPublicId,
+      });
+      return { local };
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
+      void getQueryClient().invalidateQueries({
         queryKey: queryKeys.material.all(),
       });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
+    },
+  });
+};
+
+export const useUpdateMyMaterialById = (
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: UpdateMyMaterialByIdRequest) => {
+      const request = parse(UpdateMyMaterialByIdRequestSchema, input);
+      const name = request.body.values.name;
+      if (name === undefined || request.affected.rootShelfId === undefined) {
+        throw new Error("Material name and root shelf are required.");
+      }
+
+      const local = await MaterialRepository.UpdateOne(client, {
+        id: request.body.materialId,
+        values: { name },
+        rootShelfId: request.affected.rootShelfId,
+        ownerPublicId,
+      });
+
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
+    },
+  });
+};
+
+export const useMoveMyMaterialById = (
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: MoveMyMaterialByIdRequest) => {
+      const request = parse(MoveMyMaterialByIdRequestSchema, input);
+      const local = await MaterialRepository.MoveOne(client, {
+        id: request.body.materialId,
+        ownerPublicId,
+        destinationParentSubShelfId: request.body.destinationParentSubShelfId,
+      });
+
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.rootShelf.all(),
+      });
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.subShelf.all(),
+      });
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
+    },
+  });
+};
+
+export const useMoveMyMaterialsByIds = (
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: MoveMyMaterialsByIdsRequest) => {
+      const request = parse(MoveMyMaterialsByIdsRequestSchema, input);
+      const local = await MaterialRepository.MoveMany(client, {
+        items: request.body.materialIds.map(id => ({
+          id,
+          destinationParentSubShelfId: request.body.destinationParentSubShelfId,
+        })),
+        ownerPublicId,
+      });
+
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.rootShelf.all(),
+      });
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.subShelf.all(),
+      });
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
     },
   });
 };
@@ -203,43 +340,98 @@ export const useRestoreMyMaterialById = (
       void queryClient.invalidateQueries({
         queryKey: queryKeys.material.all(),
       });
-      refreshSearchFields(apollo, shelfSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
     },
   });
 };
 
 export const useRestoreMyMaterialsByIds = (
-  func: Parameters<typeof mutationFnRestoreMyMaterialsByIds>[1]
+  client: Client,
+  ownerPublicId: string
 ) => {
-  const queryClient = getQueryClient();
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
-    mutationFn: (request: RestoreMyMaterialsByIdsRequest) =>
-      mutationFnRestoreMyMaterialsByIds(request, func),
+    mutationFn: async (input: RestoreMyMaterialsByIdsRequest["body"]) => {
+      const body = parse(
+        RestoreMyMaterialsByIdsRequestSchema.shape.body,
+        input
+      );
+      const local = await MaterialRepository.RestoreMany(client, {
+        ids: body.materialIds,
+        ownerPublicId,
+      });
+
+      return { local };
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
+      void getQueryClient().invalidateQueries({
         queryKey: queryKeys.material.all(),
       });
-      refreshSearchFields(apollo, shelfSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
+    },
+  });
+};
+
+export const useDeleteMyMaterialById = (
+  client: Client,
+  ownerPublicId: string
+) => {
+  const apollo = useContext(getApolloContext()).client;
+
+  return useMutation({
+    mutationFn: async (input: DeleteMyMaterialByIdRequest) => {
+      const request = parse(DeleteMyMaterialByIdRequestSchema, input);
+      const local = await MaterialRepository.DeleteOne(client, {
+        id: request.body.materialId,
+        rootShelfId: request.affected.rootShelfId,
+        ownerPublicId,
+      });
+
+      return { local };
+    },
+    onSuccess: () => {
+      void getQueryClient().invalidateQueries({
+        queryKey: queryKeys.material.all(),
+      });
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
     },
   });
 };
 
 export const useDeleteMyMaterialsByIds = (
-  func: Parameters<typeof mutationFnDeleteMyMaterialsByIds>[1]
+  client: Client,
+  ownerPublicId: string
 ) => {
-  const queryClient = getQueryClient();
   const apollo = useContext(getApolloContext()).client;
 
   return useMutation({
-    mutationFn: (request: DeleteMyMaterialsByIdsRequest) =>
-      mutationFnDeleteMyMaterialsByIds(request, func),
+    mutationFn: async (input: DeleteMyMaterialsByIdsRequest) => {
+      const request = parse(DeleteMyMaterialsByIdsRequestSchema, input);
+      const local = await MaterialRepository.DeleteMany(client, {
+        ids: request.body.materialIds,
+        ownerPublicId,
+      });
+
+      return { local };
+    },
     onSuccess: () => {
-      void queryClient.invalidateQueries({
+      void getQueryClient().invalidateQueries({
         queryKey: queryKeys.material.all(),
       });
-      refreshSearchFields(apollo, shelfSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
     },
   });
 };
@@ -257,7 +449,10 @@ export const useHardDeleteMyMaterialsByIds = (
       void queryClient.invalidateQueries({
         queryKey: queryKeys.material.all(),
       });
-      refreshSearchFields(apollo, shelfSearchFields);
+      SearchQueryFieldsPolicy.refresh(
+        apollo,
+        SearchQueryFieldsPolicy.shelfFields
+      );
     },
   });
 };

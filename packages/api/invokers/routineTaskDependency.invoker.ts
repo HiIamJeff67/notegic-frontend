@@ -28,32 +28,6 @@ import {
 import { parse } from "@api/validation";
 import { ZodError } from "zod";
 
-export const mutationFnUpdateRoutineTaskGraphByRoutineId = async (
-  request: UpdateRoutineTaskGraphByRoutineIdRequest,
-  func: (
-    request: UpdateRoutineTaskGraphByRoutineIdRequest
-  ) => Promise<UpdateRoutineTaskGraphByRoutineIdResponse>
-): Promise<UpdateRoutineTaskGraphByRoutineIdResponse> => {
-  const validatedRequest = parse(
-    UpdateRoutineTaskGraphByRoutineIdRequestSchema,
-    request
-  );
-  try {
-    const response = await func(validatedRequest);
-    return UpdateRoutineTaskGraphByRoutineIdResponseSchema.parse(response);
-  } catch (error) {
-    if (error instanceof ZodError) {
-      throw new NotegicValidationError(
-        ValidationClientException.ZodParsingFailed(error)
-      ).setPresentation("validation.invalidResponse");
-    }
-    if (error instanceof TypeError) {
-      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
-    }
-    throw error;
-  }
-};
-
 export const queryFnGetRoutineTaskDependenciesByRoutineId = async (
   request: GetRoutineTaskDependenciesByRoutineIdRequest,
   func: (
@@ -106,6 +80,32 @@ export const mutationFnCreateRoutineTaskDependencyByRoutineId = async (
     } else if (error instanceof NotegicAPIError) {
       throw error;
     } else if (error instanceof TypeError) {
+      throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
+    }
+    throw error;
+  }
+};
+
+export const mutationFnUpdateRoutineTaskGraphByRoutineId = async (
+  request: UpdateRoutineTaskGraphByRoutineIdRequest,
+  func: (
+    request: UpdateRoutineTaskGraphByRoutineIdRequest
+  ) => Promise<UpdateRoutineTaskGraphByRoutineIdResponse>
+): Promise<UpdateRoutineTaskGraphByRoutineIdResponse> => {
+  const validatedRequest = parse(
+    UpdateRoutineTaskGraphByRoutineIdRequestSchema,
+    request
+  );
+  try {
+    const response = await func(validatedRequest);
+    return UpdateRoutineTaskGraphByRoutineIdResponseSchema.parse(response);
+  } catch (error) {
+    if (error instanceof ZodError) {
+      throw new NotegicValidationError(
+        ValidationClientException.ZodParsingFailed(error)
+      ).setPresentation("validation.invalidResponse");
+    }
+    if (error instanceof TypeError) {
       throw new NotegicFetchError(FetchClientExceptions.MissingNetwork());
     }
     throw error;

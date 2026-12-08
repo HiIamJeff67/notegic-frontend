@@ -117,7 +117,7 @@ const readRootShelf = (db: ReturnType<typeof drizzle>, id: string) =>
   db.select().from(RootShelf).where(eq(RootShelf.id, id)).get();
 
 describe("root shelf repository", () => {
-  it("keeps pending local names and applies an observed restore after settlement", async () => {
+  it("keeps pending local names and applies a remote restore after settlement", async () => {
     const { opened } = await openFixture();
     const created = await RootShelfRepository.CreateOne(opened.client, {
       id: shelfId,
@@ -125,7 +125,7 @@ describe("root shelf repository", () => {
       ownerPublicId,
       at: timestamp,
     });
-    const observed = {
+    const remoteShelf = {
       id: shelfId,
       name: "Server",
       ownerPublicId,
@@ -134,7 +134,7 @@ describe("root shelf repository", () => {
       itemCount: 0,
       at: timestamp,
     };
-    await RootShelfRepository.UpsertObserved(opened.client, observed);
+    await RootShelfRepository.Upsert(opened.client, remoteShelf);
     expect(readRootShelf(opened.db, shelfId)?.name).toBe("Local");
     await OutboxRepository.Settle(opened.client, {
       sequence: created.sequence,
@@ -149,8 +149,8 @@ describe("root shelf repository", () => {
       sequence: deleted.sequence,
       status: OutboxStatus.accepted,
     });
-    await RootShelfRepository.UpsertObserved(opened.client, {
-      ...observed,
+    await RootShelfRepository.Upsert(opened.client, {
+      ...remoteShelf,
       at: new Date("2026-01-04T00:00:00.000Z"),
     });
     expect(readRootShelf(opened.db, shelfId)).toMatchObject({
@@ -355,16 +355,18 @@ describe("root shelf repository", () => {
     });
 
     await expect(
-      OutboxRepository.SettleMany(opened.client, [
-        {
-          sequence: committed.shelves[0].sequence,
-          status: OutboxStatus.accepted,
-        },
-        {
-          sequence: committed.shelves[1].sequence + 1,
-          status: OutboxStatus.unplaced,
-        },
-      ])
+      OutboxRepository.SettleMany(opened.client, {
+        transactions: [
+          {
+            sequence: committed.shelves[0].sequence,
+            status: OutboxStatus.accepted,
+          },
+          {
+            sequence: committed.shelves[1].sequence + 1,
+            status: OutboxStatus.unplaced,
+          },
+        ],
+      })
     ).rejects.toThrow(NotegicLocalDatabaseError);
 
     expect(opened.db.select().from(Transaction).all()).toMatchObject([
@@ -399,6 +401,77 @@ describe("root shelf repository", () => {
     expect(opened.db.select().from(Transaction).all()).toMatchObject([
       { sequence: created.sequence, status: OutboxStatus.pending },
     ]);
+    opened.close();
+  });
+
+  it("settles a batch with one status update and one dependency update", async () => {
+    const { opened } = await openFixture();
+    const created = await RootShelfRepository.CreateMany(opened.client, {
+      shelves: [
+        { id: shelfId, name: "Desk", ownerPublicId, at: timestamp },
+        { id: secondShelfId, name: "Studio", ownerPublicId, at: timestamp },
+      ],
+    });
+    const statements: string[] = [];
+    const prepare = opened.sqlite.prepare.bind(opened.sqlite);
+    opened.sqlite.prepare = ((source: string) => {
+      statements.push(source);
+      return prepare(source);
+    }) as typeof opened.sqlite.prepare;
+
+    await OutboxRepository.SettleMany(opened.client, {
+      transactions: [
+        {
+          sequence: created.shelves[0].sequence,
+          status: OutboxStatus.accepted,
+        },
+        {
+          sequence: created.shelves[1].sequence,
+          status: OutboxStatus.unplaced,
+          lastError: "Network unavailable",
+        },
+      ],
+    });
+
+    expect(
+      statements.filter(source => source.startsWith("update"))
+    ).toHaveLength(2);
+    expect(opened.db.select().from(Transaction).all()).toMatchObject([
+      { status: OutboxStatus.accepted },
+      { status: OutboxStatus.unplaced, retryCount: 1 },
+    ]);
+    opened.close();
+  });
+
+  it("acknowledges a batch with one update per affected table", async () => {
+    const { opened } = await openFixture();
+    const created = await RootShelfRepository.CreateMany(opened.client, {
+      shelves: [
+        { id: shelfId, name: "Desk", ownerPublicId, at: timestamp },
+        { id: secondShelfId, name: "Studio", ownerPublicId, at: timestamp },
+      ],
+    });
+    const statements: string[] = [];
+    const prepare = opened.sqlite.prepare.bind(opened.sqlite);
+    opened.sqlite.prepare = ((source: string) => {
+      statements.push(source);
+      return prepare(source);
+    }) as typeof opened.sqlite.prepare;
+
+    await RootShelfRepository.AcknowledgeMany(opened.client, {
+      shelves: created.shelves.map(shelf => ({
+        id: shelf.id,
+        sequence: shelf.sequence,
+        updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+      })),
+    });
+
+    expect(
+      statements.filter(source => source.startsWith("update"))
+    ).toHaveLength(3);
+    expect(opened.db.select().from(Transaction).all()).toMatchObject(
+      Array(2).fill({ status: OutboxStatus.accepted })
+    );
     opened.close();
   });
 
@@ -584,9 +657,9 @@ describe("root shelf repository", () => {
     opened.close();
   });
 
-  it("reports a stored change only when the observed shelf or membership differs", async () => {
+  it("reports a stored change only when remote shelf or membership differs", async () => {
     const { opened } = await openFixture();
-    const observed = {
+    const remoteShelf = {
       id: shelfId,
       name: "Desk",
       ownerPublicId,
@@ -595,28 +668,25 @@ describe("root shelf repository", () => {
       itemCount: 2,
       at: timestamp,
     };
-    const inserted = await RootShelfRepository.UpsertObserved(
+    const inserted = await RootShelfRepository.Upsert(
       opened.client,
-      observed
+      remoteShelf
     );
-    const repeated = await RootShelfRepository.UpsertObserved(
+    const repeated = await RootShelfRepository.Upsert(
       opened.client,
-      observed
+      remoteShelf
     );
-    const renamed = await RootShelfRepository.UpsertObserved(opened.client, {
-      ...observed,
+    const renamed = await RootShelfRepository.Upsert(opened.client, {
+      ...remoteShelf,
       name: "Studio",
       at: new Date("2026-01-02T00:00:00.000Z"),
     });
-    const repermissioned = await RootShelfRepository.UpsertObserved(
-      opened.client,
-      {
-        ...observed,
-        name: "Studio",
-        permission: AccessControlPermission.Read,
-        at: new Date("2026-01-03T00:00:00.000Z"),
-      }
-    );
+    const repermissioned = await RootShelfRepository.Upsert(opened.client, {
+      ...remoteShelf,
+      name: "Studio",
+      permission: AccessControlPermission.Read,
+      at: new Date("2026-01-03T00:00:00.000Z"),
+    });
     const shelf = readRootShelf(opened.db, shelfId);
     const membership = opened.db
       .select()
@@ -652,7 +722,7 @@ describe("root shelf repository", () => {
     });
 
     expect(
-      await RootShelfRepository.GetObserved(opened.client, {
+      await RootShelfRepository.GetOneByOwner(opened.client, {
         id: shelfId,
         ownerPublicId,
       })
@@ -666,13 +736,13 @@ describe("root shelf repository", () => {
     });
 
     expect(
-      await RootShelfRepository.GetObserved(opened.client, {
+      await RootShelfRepository.GetOneByOwner(opened.client, {
         id: shelfId,
         ownerPublicId,
       })
     ).toBeUndefined();
     expect(
-      await RootShelfRepository.GetObserved(opened.client, {
+      await RootShelfRepository.GetOneByOwner(opened.client, {
         id: shelfId,
         ownerPublicId,
         isDeleted: true,

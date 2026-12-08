@@ -1,57 +1,54 @@
 import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
 import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
 import type { Client } from "@api/local/client";
-import { Transaction } from "@api/local/schemas";
-import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
-import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
-import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
 import {
+  type CleanupAcceptedOutboxInput,
+  type GetByEntityIdInput,
+  type GetReadyOutboxInput,
   OutboxStatus,
+  type SettleManyOutboxInput,
   type SettleOutboxInput,
 } from "@api/local/repositories/inputs/outbox.input";
-import type { SettleOutboxOutput } from "@api/local/repositories/outputs/outbox.output";
+import type {
+  CleanupAcceptedOutboxOutput,
+  GetByEntityIdOutput,
+  GetReadyOutboxOutput,
+  SettleManyOutboxOutput,
+  SettleOutboxOutput,
+} from "@api/local/repositories/outputs/outbox.output";
+import { Transaction } from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
+import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 
 export class OutboxRepository {
-  static async GetRootShelfChanges(
+  static async GetByEntityId(
     client: Client,
-    input: { ownerPublicId: string; rootShelfId: string }
-  ) {
+    input: GetByEntityIdInput
+  ): Promise<GetByEntityIdOutput> {
     return await client
       .select()
       .from(Transaction)
       .where(
         and(
           eq(Transaction.ownerPublicId, input.ownerPublicId),
-          eq(Transaction.entityType, TransactionEntityType.RootShelf),
+          eq(Transaction.entityType, input.entityType),
           inArray(Transaction.status, ["pending", "unplaced"]),
-          sql`coalesce(json_extract(${Transaction.body}, '$.rootShelfId'), json_extract(${Transaction.body}, '$.id')) = ${input.rootShelfId}`
+          or(
+            ...input.bodyIdFields.map(
+              field =>
+                sql`json_extract(${Transaction.body}, ${`$.${field}`}) = ${input.entityId}`
+            )
+          )
         )
       )
       .orderBy(asc(Transaction.sequence))
       .all();
   }
 
-  static async CleanupAccepted(client: Client, createdBefore: Date) {
-    await client
-      .delete(Transaction)
-      .where(
-        and(
-          eq(Transaction.status, OutboxStatus.accepted),
-          lt(Transaction.createdAt, createdBefore)
-        )
-      )
-      .run();
-  }
-
   static async GetReady(
     client: Client,
-    input: {
-      ownerPublicId: string;
-      entityType?: TransactionEntityType;
-      entityTypes?: TransactionEntityType[];
-      actionTypes?: TransactionActionType[];
-    }
-  ) {
+    input: GetReadyOutboxInput
+  ): Promise<GetReadyOutboxOutput> {
     return await client
       .select()
       .from(Transaction)
@@ -68,11 +65,38 @@ export class OutboxRepository {
             : [inArray(Transaction.entityType, input.entityTypes)]),
           ...(input.actionTypes === undefined
             ? []
-            : [inArray(Transaction.actionType, input.actionTypes)])
+            : [inArray(Transaction.actionType, input.actionTypes)]),
+          ...(input.operations === undefined
+            ? []
+            : [
+                or(
+                  ...input.operations.map(operation =>
+                    and(
+                      eq(Transaction.entityType, operation.entityType),
+                      inArray(Transaction.actionType, operation.actionTypes)
+                    )
+                  )
+                )!,
+              ])
         )
       )
       .orderBy(asc(Transaction.sequence))
       .all();
+  }
+
+  static async CleanupAccepted(
+    client: Client,
+    input: CleanupAcceptedOutboxInput
+  ): Promise<CleanupAcceptedOutboxOutput> {
+    await client
+      .delete(Transaction)
+      .where(
+        and(
+          eq(Transaction.status, OutboxStatus.accepted),
+          lt(Transaction.createdAt, input.createdBefore)
+        )
+      )
+      .run();
   }
 
   static async Settle(
@@ -116,44 +140,70 @@ export class OutboxRepository {
 
   static async SettleMany(
     client: Client,
-    inputs: SettleOutboxInput[]
-  ): Promise<SettleOutboxOutput[]> {
-    if (inputs.length === 0) return [];
+    input: SettleManyOutboxInput
+  ): Promise<SettleManyOutboxOutput> {
+    const { transactions } = input;
+    if (transactions.length === 0) return [];
 
     await client.transaction(async tx => {
-      for (const input of inputs) {
-        const settled = await tx
-          .update(Transaction)
-          .set({
-            status: input.status,
-            dependsOnSequence: input.dependsOnSequence ?? null,
-            retryCount:
-              input.status === "unplaced"
-                ? sql`${Transaction.retryCount} + 1`
-                : Transaction.retryCount,
-            lastError: input.lastError ?? null,
-          })
-          .where(eq(Transaction.sequence, input.sequence))
-          .returning({ sequence: Transaction.sequence })
-          .all();
+      const sequences = [...new Set(transactions.map(item => item.sequence))];
+      const retryable = transactions.filter(item => item.status === "unplaced");
+      const acceptedSequences = transactions
+        .filter(item => item.status === OutboxStatus.accepted)
+        .map(item => item.sequence);
+      const settled = await tx
+        .update(Transaction)
+        .set({
+          status: sql`case ${Transaction.sequence} ${sql.join(
+            transactions.map(
+              item => sql`when ${item.sequence} then ${item.status}`
+            ),
+            sql` `
+          )} else ${Transaction.status} end`,
+          dependsOnSequence: sql`case ${Transaction.sequence} ${sql.join(
+            transactions.map(
+              item =>
+                sql`when ${item.sequence} then ${item.dependsOnSequence ?? null}`
+            ),
+            sql` `
+          )} else ${Transaction.dependsOnSequence} end`,
+          ...(retryable.length === 0
+            ? {}
+            : {
+                retryCount: sql`case ${Transaction.sequence} ${sql.join(
+                  retryable.map(
+                    item =>
+                      sql`when ${item.sequence} then ${Transaction.retryCount} + 1`
+                  ),
+                  sql` `
+                )} else ${Transaction.retryCount} end`,
+              }),
+          lastError: sql`case ${Transaction.sequence} ${sql.join(
+            transactions.map(
+              item => sql`when ${item.sequence} then ${item.lastError ?? null}`
+            ),
+            sql` `
+          )} else ${Transaction.lastError} end`,
+        })
+        .where(inArray(Transaction.sequence, sequences))
+        .returning({ sequence: Transaction.sequence })
+        .all();
 
-        if (settled.length !== 1)
-          throw new NotegicLocalDatabaseError(
-            LocalDatabaseClientExceptions.NotPermitted()
-          );
+      if (settled.length !== sequences.length) {
+        throw new NotegicLocalDatabaseError(
+          LocalDatabaseClientExceptions.NotPermitted()
+        );
       }
 
-      for (const input of inputs) {
-        if (input.status === "accepted") {
-          await tx
-            .update(Transaction)
-            .set({ dependsOnSequence: null })
-            .where(eq(Transaction.dependsOnSequence, input.sequence))
-            .run();
-        }
+      if (acceptedSequences.length > 0) {
+        await tx
+          .update(Transaction)
+          .set({ dependsOnSequence: null })
+          .where(inArray(Transaction.dependsOnSequence, acceptedSequences))
+          .run();
       }
     });
 
-    return inputs.map(({ sequence, status }) => ({ sequence, status }));
+    return transactions.map(({ sequence, status }) => ({ sequence, status }));
   }
 }

@@ -163,6 +163,32 @@ export type BindGoogleAccountResponse = z.infer<
   typeof BindGoogleAccountResponseSchema
 >;
 
+export const BindGithubAccountRequestSchema = BindGoogleAccountRequestSchema;
+export const BindXAccountRequestSchema = BindGoogleAccountRequestSchema;
+export type BindGithubAccountRequest = z.infer<
+  typeof BindGithubAccountRequestSchema
+>;
+
+export type BindXAccountRequest = z.infer<typeof BindXAccountRequestSchema>;
+export const BindGithubAccountResponseSchema = BindGoogleAccountResponseSchema;
+
+export const BindXAccountResponseSchema = BindGoogleAccountResponseSchema;
+export type BindGithubAccountResponse = z.infer<
+  typeof BindGithubAccountResponseSchema
+>;
+
+export type BindXAccountResponse = z.infer<typeof BindXAccountResponseSchema>;
+
+export const BindDiscordAccountRequestSchema = BindGoogleAccountRequestSchema;
+export type BindDiscordAccountRequest = z.infer<
+  typeof BindDiscordAccountRequestSchema
+>;
+
+export const BindDiscordAccountResponseSchema = BindGoogleAccountResponseSchema;
+export type BindDiscordAccountResponse = z.infer<
+  typeof BindDiscordAccountResponseSchema
+>;
+
 /* ============================== UnbindGoogleAccount Context ============================== */
 
 export const UnbindGoogleAccountRequestSchema = NotegicRequestSchema.extend({
@@ -199,22 +225,6 @@ export const UnbindGoogleAccountResponseSchema = NotegicResponseSchema.extend({
 export type UnbindGoogleAccountResponse = z.infer<
   typeof UnbindGoogleAccountResponseSchema
 >;
-
-export const BindGithubAccountRequestSchema = BindGoogleAccountRequestSchema;
-export const BindXAccountRequestSchema = BindGoogleAccountRequestSchema;
-export type BindGithubAccountRequest = z.infer<
-  typeof BindGithubAccountRequestSchema
->;
-
-export type BindXAccountRequest = z.infer<typeof BindXAccountRequestSchema>;
-export const BindGithubAccountResponseSchema = BindGoogleAccountResponseSchema;
-
-export const BindXAccountResponseSchema = BindGoogleAccountResponseSchema;
-export type BindGithubAccountResponse = z.infer<
-  typeof BindGithubAccountResponseSchema
->;
-
-export type BindXAccountResponse = z.infer<typeof BindXAccountResponseSchema>;
 export const UnbindGithubAccountRequestSchema =
   UnbindGoogleAccountRequestSchema;
 
@@ -234,16 +244,6 @@ export type UnbindGithubAccountResponse = z.infer<
 
 export type UnbindXAccountResponse = z.infer<
   typeof UnbindXAccountResponseSchema
->;
-
-export const BindDiscordAccountRequestSchema = BindGoogleAccountRequestSchema;
-export type BindDiscordAccountRequest = z.infer<
-  typeof BindDiscordAccountRequestSchema
->;
-
-export const BindDiscordAccountResponseSchema = BindGoogleAccountResponseSchema;
-export type BindDiscordAccountResponse = z.infer<
-  typeof BindDiscordAccountResponseSchema
 >;
 
 export const UnbindDiscordAccountRequestSchema =

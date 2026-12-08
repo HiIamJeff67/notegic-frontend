@@ -7,6 +7,37 @@ import { RequestHeaderSchema } from "@api/interfaces/types/requestHeader.type";
 import { RealtimeProtocolVersion } from "@api/websocket/version";
 import { z } from "zod";
 
+/* ============================== GetBlockPackParticipants ============================== */
+
+export const GetBlockPackParticipantsRequestSchema =
+  NotegicRequestSchema.extend({
+    header: RequestHeaderSchema.optional(),
+    param: z.object({
+      blockPackId: z.uuidv4(),
+    }),
+  });
+
+export type GetBlockPackParticipantsRequest = z.input<
+  typeof GetBlockPackParticipantsRequestSchema
+>;
+
+export const GetBlockPackParticipantsResponseSchema =
+  NotegicResponseSchema.extend({
+    data: z.array(
+      z.object({
+        userPublicId: z.uuidv4(),
+        name: z.string(),
+        displayName: z.string(),
+        channelPermission: RealtimePermissionSchema,
+        connectionCount: z.number().int().nonnegative(),
+      })
+    ),
+  });
+
+export type GetBlockPackParticipantsResponse = z.infer<
+  typeof GetBlockPackParticipantsResponseSchema
+>;
+
 /* ============================== CreateMyRealtimeConnectionTicket ============================== */
 
 export const CreateMyRealtimeConnectionTicketRequestSchema =
@@ -70,35 +101,4 @@ export const CreateMyBlockPackChannelTicketResponseSchema =
 
 export type CreateMyBlockPackChannelTicketResponse = z.infer<
   typeof CreateMyBlockPackChannelTicketResponseSchema
->;
-
-/* ============================== GetBlockPackParticipants ============================== */
-
-export const GetBlockPackParticipantsRequestSchema =
-  NotegicRequestSchema.extend({
-    header: RequestHeaderSchema.optional(),
-    param: z.object({
-      blockPackId: z.uuidv4(),
-    }),
-  });
-
-export type GetBlockPackParticipantsRequest = z.input<
-  typeof GetBlockPackParticipantsRequestSchema
->;
-
-export const GetBlockPackParticipantsResponseSchema =
-  NotegicResponseSchema.extend({
-    data: z.array(
-      z.object({
-        userPublicId: z.uuidv4(),
-        name: z.string(),
-        displayName: z.string(),
-        channelPermission: RealtimePermissionSchema,
-        connectionCount: z.number().int().nonnegative(),
-      })
-    ),
-  });
-
-export type GetBlockPackParticipantsResponse = z.infer<
-  typeof GetBlockPackParticipantsResponseSchema
 >;
