@@ -44,8 +44,10 @@ events when the same behavior applies to both DOM applications.
 
 Desktop's local-first search hooks and read-only local query adapters live in
 `packages/api/hooks/graphql/`. Desktop supplies its account scope, native
-database and synchronization callbacks. The package layer does not import
-SQLocal or an app's request implementation. Transport failures may read
+database and the owning synchronization provider's platform transport. The
+provider consumes that transport at the app boundary; it does not forward
+callbacks through domain helpers. The package layer does not import SQLocal or
+an app's request implementation. Transport failures may read
 authorized local metadata; HTTP 401/403 and query errors do not fall back to
 cached data.
 

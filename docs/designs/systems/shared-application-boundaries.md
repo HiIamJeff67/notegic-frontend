@@ -76,8 +76,12 @@ boundaries. An import from one `apps/*` tree into another is not allowed.
 `packages/lib/` owns shared domain types and logic and does not import `api`,
 `hooks`, `ui`, or app code. `packages/api/` may import `lib`; it does not import
 `hooks` or `ui`. `packages/hooks/` may import `api`, `lib`, and `i18n`; `api`
-does not import `hooks`, and `hooks` does not import `ui`. `packages/ui/` may
-import `api`, `hooks`, `lib`, and `i18n`; none of those packages imports `ui`.
+does not import `hooks`, and `hooks` does not import `ui`. A provider may live
+in `packages/hooks/` when it owns a shared React lifecycle and receives
+platform-specific transport and online-state behavior from its app. Desktop's
+session and native platform providers stay in `apps/desktop/`. `packages/ui/`
+may import `api`, `hooks`, `lib`, and `i18n`;
+none of those packages imports `ui`.
 Applications may import any shared package and own platform transports,
 credentials, routes, and product-level composition.
 
@@ -145,7 +149,7 @@ shared schema.
 
 Shared local writes live in `packages/api/local/repositories/`. A repository
 method is one database operation: `CreateOne`, `CreateMany`, `GetOne`,
-`GetMany`, `UpdateOne`, `UpdateMany`, `DeleteOne`, `DeleteMany`,
+`GetMany`, `UpdateOne`, `UpdateMany`, `MoveOne`, `DeleteOne`, `DeleteMany`,
 `RestoreOne`, or `RestoreMany`. It receives the caller's `client` and one input,
 and returns one output. Inputs live in `repositories/inputs/`. Outputs live in
 `repositories/outputs/`. Files are `rootShelf.repository.ts`,
@@ -170,10 +174,10 @@ process exits, and holds a transaction for the client that opened it until
 implementation. Desktop supplies its native `client` and app-owned
 `api/functions/` calls. A local mutation and its outbox entry commit together;
 after a remote response, the hook applies canonical fields and settles the
-outbox. These hooks can be imported by Web, but their availability does not
-move Web to this implementation. Desktop is the adopter for this feature.
-Hooks in this package are mixed: some implement local-first behavior, while
-others remain remote-first. Classify each hook by its behavior, not its folder.
+outbox. Desktop imports these hooks; Web does not use their query or mutation
+lifecycle. Hooks in this package are mixed: some implement local-first
+behavior, while others remain remote-first. Classify each hook by its
+behavior, not its folder.
 
 Web keeps its own TanStack Query and GraphQL hooks under
 `apps/web/src/api/hooks/`, with its SQLocal lifecycle and existing
@@ -184,21 +188,34 @@ hooks. Account-binding and browser OAuth flows are Web-only and stay in
 decision; NOT-159 does not perform it.
 
 `apps/desktop/src/api/hooks/` is the Desktop app's API-hook area, not another
-name for `packages/api/hooks/`. It currently contains app-specific API hooks
-and legacy local simulator/synchronizer behavior for several domains. Move
-Desktop's local-first behavior into the tested shared hooks as each domain is
-covered; keep Desktop transport and platform lifecycle in the app and remove
-the duplicate local behavior. Do not add forwarding hooks just to connect the
-two directories.
+name for `packages/api/hooks/`. Active workspace CRUD now uses the tested
+shared local-first hooks for Shelf, Item, Station, Routine, RoutineTag and
+RoutineTask operations listed in `packages/api/README.md`. Bulk SubShelf
+create/rename/delete and bulk Material/BlockPack create/update/delete/move
+hooks also commit SQLite rows and outbox entries, but currently have no
+Desktop UI caller. Desktop's remaining app-owned API hooks serve remote-first
+or server-owned operations. `UserLocalSynchronizer` only stores the current
+account profile response for session UI; it does not simulate or replay
+workspace mutations. Domain workspace simulators and synchronizers were
+removed after their active callers moved to the shared hooks. Keep Desktop
+transport and platform lifecycle in the app and do not add forwarding hooks
+just to connect the two directories.
 
 The Desktop GraphQL local-search hooks under `packages/api/hooks/graphql/`
-share the local-first read path with Desktop's SQLite adapters. Web's Apollo
-hooks and their simulator/synchronizer lifecycle stay under
-`apps/web/src/api/hooks/`; platform-neutral GraphQL documents, cache policies,
-and database operations may remain in packages when they do not own a Web
-hook or lifecycle. Web's `useSearch*` hooks use its app-owned local search
-lifecycle and may call the package's pure search algorithms. Shared search
-does not implement outbox replay.
+read local SQLite data through an Apollo link and use Apollo for remote search.
+The link emits the local result first; after a remote response is applied to
+SQLite, it rereads the same local query before updating the UI. Desktop supplies
+the native client, account scope, offline state and SQLite result writers. Apollo
+cache remains temporary pagination state, and search result persistence does not settle
+outbox entries. Web's Apollo hooks and simulator/synchronizer lifecycle stay
+under `apps/web/src/api/hooks/`; Web does not mount the package local-first hook
+lifecycle.
+
+The Desktop Material viewer follows the same source-of-truth rule: its query
+reads Material metadata and the parent path from SQLite. Opening the route,
+retrying the preview, and saving content explicitly refresh remote metadata,
+persist it, then reread SQLite. Material object tickets and file bytes remain
+remote operations.
 
 `TransactionTable.status` is `pending`, `accepted`, `rejected`, or `unplaced`.
 `depends_on_sequence` ties a child operation to the local operation it needs.
@@ -234,16 +251,27 @@ the existing portable context contract, while Desktop writes its own
 `desktop_preferences` storage key and owns native zoom/device settings. Web keeps
 its existing preference persistence and account synchronizer.
 
-Desktop's current Station, Routine, RoutineTag, RoutineTask,
-RoutineTaskDependency and user hooks are still app-owned and retain
-simulator/synchronizer behavior, using the connected native `defaultClient` for
-SQLite. This is transitional: those local behaviors
-belong in `packages/api/hooks/` as each domain's shared Desktop local-first
-implementation is completed and tested. The app keeps Desktop request
-functions and platform lifecycle. These hooks do not import SQLocal, Web server
-functions or a second database wrapper. Shelf remote-membership reconciliation
-remains a separate, unresolved diagnosis; moving a routine hook does not
-authorize changing shelf reconciliation.
+Desktop Station, Routine, RoutineTag and RoutineTask workspace reads and
+mutations now use the shared SQLite-backed hooks and GraphQL local-search link
+where supported. The app-owned StationRoutineProvider still adapts these
+results to its UI tree and owns session lifecycle; user profile, analytics,
+execution records, membership changes and other server-owned actions remain
+app-owned or remote-first. Desktop's former per-domain workspace mutation
+simulators and synchronizers have been removed. The shared
+`TransactionSynchronizerProvider` owns the Desktop synchronization lifecycle
+and exposes explicit shelf-tree and resource refresh actions to the UI. The
+app supplies native transport and network-state access. Resource refresh
+commits remote responses to SQLite before the provider invalidates the local
+query; Desktop `useGet...` hooks never fetch remote data. The outbox
+coordinator, domain synchronization logic, and shelf-tree synchronization all
+live under
+`packages/hooks/providers/TransactionSynchronizerProvider/`. Shelf-tree remote
+fetching and account/network checks stay in the provider; `ShelfTreeSyncLogic`
+accepts fetched data and only applies it to SQLite. These paths do not import
+SQLocal, Web server functions or a second database wrapper. Shelf remote-membership
+reconciliation remains a separate,
+unresolved diagnosis; moving a routine hook does not authorize changing shelf
+reconciliation.
 
 The three folders use the same role and the same `api/functions/` path. They
 do not share an implementation. Server functions, cookie CSRF, and Start
@@ -300,7 +328,24 @@ schema is not a shared persistence implementation or a remote sync connection.
 - Package aliases target only that package and other shared packages; no package can resolve an app or either app's tests.
 - A production desktop bundle contains no `sqlocal` and no `@tanstack/react-start` server runtime.
 - The migrator for an app whose cap is N does not apply migration N+1.
-- The shared local-first hook migration is incomplete. Web still uses its app-owned REST simulators/synchronizers; generic outbox replay is not implemented.
+- Desktop local-first coverage is complete for its current imported,
+  locally represented workspace operation surface. TanStack workspace reads
+  use SQLite, mutations commit SQLite and outbox rows together, and remote
+  remote results persist before local queries refresh the UI. All 52 imported
+  TanStack workspace operations have direct hook-test coverage. The nine
+  SQLite-backed GraphQL workspace searches use the Desktop Apollo Link; the
+  two execution-history searches remain server-owned. SubShelf bulk
+  create/rename/delete and Material/BlockPack bulk create/update/delete/move
+  hooks have package tests but no Desktop UI callers; SubShelf moves now also
+  have local repository/outbox and replay tests, but no Desktop UI caller.
+  SearchBlocks/SearchUsers have no Desktop caller or local data source.
+  Permanent deletion, membership/ownership, and server-owned
+  account/analytics/execution data keep separate boundaries. The shared
+  transaction synchronizer replays the supported Desktop operations documented
+  in `packages/api/README.md`.
+  Web keeps its existing simulator/synchronizer lifecycle. Native macOS and
+  production-account propagation/restart/retry acceptance remain pending in
+  `docs/runbooks/local-first-hooks-manual-acceptance.md`.
 
 ## Current gap
 

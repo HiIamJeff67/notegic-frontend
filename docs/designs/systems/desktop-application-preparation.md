@@ -97,13 +97,12 @@ simulator/synchronizer path. Neither runtime borrows the other's connection,
 authentication, local-first hook lifecycle, or document store.
 
 `apps/desktop/src/api/hooks/` contains Desktop API hooks, including existing
-local simulator/synchronizer implementations. `packages/api/hooks/` is the
-shared location for Desktop's local-first behavior and can be imported by Web,
-but this Desktop feature does not switch Web to those hooks. The directory is
-mixed: not every hook there is local-first. Move each Desktop domain only with
-tests for local commit, remote response, failure, and account scope; keep
-Desktop request functions in the app. Do not add a forwarding hook when a
-direct shared-hook call is possible.
+local simulator/synchronizer implementations. `packages/api/hooks/` contains
+Desktop's shared local-first hooks; Web does not import their query or mutation
+lifecycle. The directory is mixed: not every hook there is local-first. Move
+each Desktop domain only with tests for local commit, remote response, failure,
+and account scope; keep Desktop request functions in the app. Do not add a
+forwarding hook when a direct shared-hook call is possible.
 
 Web keeps its existing TanStack and Apollo hooks, SQLocal simulators and
 synchronizers under `apps/web/src/api/`. Account-binding and browser OAuth

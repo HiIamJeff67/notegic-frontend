@@ -32,6 +32,7 @@ recurring patterns into explicit rules for new work.
 | [10-translations.md](10-translations.md) | Project translation hook, async notifications, errors, enum mappings, and language ownership |
 | [11-desktop-tauri.md](11-desktop-tauri.md) | Tauri layout, Rust names, commands, permissions, and sidecars for the desktop shell |
 | [12-exceptions-and-errors.md](12-exceptions-and-errors.md) | Where exception catalogs and NotegicError subclasses live, and how a request throws one |
+| [13-local-persistence.md](13-local-persistence.md) | SQLite repository query shape, batching, and relation preloading |
 
 ## Priority order
 

@@ -8,9 +8,9 @@ this supports a shared account, but names alone cannot identify individual rows.
 
 The Desktop ShelfItemProvider reads all live native SQLite roots scoped to the
 owner (`RootShelfRepository.GetMany`). Its remote hydration iterates SearchRootShelves
-results and calls UpsertObserved. It skips deleted results and never reconciles
+results and calls Upsert. It skips deleted results and never reconciles
 local rows absent from the search response. SearchRootShelves returns a single
-MaxSearchLimit page; it does not fetch subsequent pages. UpsertObserved deliberately
+MaxSearchLimit page; it does not fetch subsequent pages. Upsert deliberately
 protects pending/unplaced/rejected outbox rows. A stale live local row or an earlier
 rejected local creation can therefore remain visible independently of the current
 remote search list. Absence from one page is insufficient evidence to delete it.

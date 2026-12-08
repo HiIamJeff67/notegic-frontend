@@ -49,6 +49,11 @@ and [Loading feedback](01-ui.md#loading-feedback).
 
 ## Shared hook rule
 
+Local-first describes a hook's behavior, not its public name. Keep exports
+operation-based, such as `useCreateStation`; select the Desktop SQLite and
+outbox implementation through its module import. Do not append `LocalFirst` to
+hook or refresh function names.
+
 React translations must use `useTranslation` from
 `@packages/hooks/useTranslation`, not the vendor hook directly. See
 [Translation entry points](10-translations.md) for current-language async
@@ -106,3 +111,13 @@ without IDs. Deleting a Routine disables its graph, while deleting one persisted
 task disables only its inspector. New tasks absent from the draft baseline
 have no remote existence requirement. Keep graph drafts and unsaved form values;
 never clear storage, reset migrations or force a remount to handle deletion.
+
+## Desktop local-first reads and refresh
+
+Desktop `useGet...` hooks read SQLite only. Do not add a remote request to a
+local query function or start one from a domain hook's effect. When a product
+event needs authoritative remote data, call the corresponding method exposed by
+`TransactionSynchronizerProvider`; it validates the account scope, applies the
+response to SQLite, and invalidates the local query only after the write. The
+provider owns app-start and network-recovery refreshes. Web keeps its own query
+and synchronization lifecycle.

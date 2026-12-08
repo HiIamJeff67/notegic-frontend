@@ -97,8 +97,6 @@ The source column gives a representative existing consumer, not every call site.
 | `AlertCircleIcon`, `CircleAlertIcon` | Important notification / alert | [NotificationPopover], [NotificationDialog] |
 | `AlertTriangleIcon`, `TriangleAlert` | Warning notification / toast | [NotificationPopover], [Toaster] |
 | `ArrowDownUp` | Routine and record sorting field / direction | [RoutineSearchOrder] |
-| `ArrowLeftIcon` | Desktop webview history back control (multi-page design) | [DesktopMultiPageDesign] |
-| `ArrowRightIcon` | Desktop webview history forward control (multi-page design) | [DesktopMultiPageDesign] |
 | `AppWindowIcon` | Browser permission settings | [PreferencesPage], [AppCommandItem] |
 | `ArchiveRestoreIcon` | Restore deleted workspace data | [TrashPage] |
 | `BellIcon` | Notifications, including preference reminders | [NotificationPopover], [PreferencesPage], [AppCommandItem] |
@@ -177,7 +175,7 @@ The source column gives a representative existing consumer, not every call site.
 | `PanelRightOpenIcon` | Open settings in side panel | [AccountSettingsPage] |
 | `Pencil`, `PencilIcon` | Rename / PDF drawing tool | [RootShelfMenu], [RoutineMenu], [MaterialPDFViewer], [AppCommandItem] |
 | `PenLineIcon` | Editor preferences | [PreferencesPage], [AppCommandItem] |
-| `Plus`, `PlusIcon` | Add / create / PDF zoom in | [GraphToolbar], [MaterialPDFViewer] |
+| `Plus`, `PlusIcon` | Add / create / PDF zoom in | [GraphToolbar], [MaterialPDFViewer], [DesktopMultiPageDesign] |
 | `Power` | Active Routine toggle state | [GraphToolbar] |
 | `PowerOff` | Inactive Routine toggle state | [GraphToolbar] |
 | `RefreshCw`, `RefreshCwIcon` | Refresh / retry / browser permission check | [MaterialViewerFrame], [BrowserPermissionsTab], [LocalDBRecoveryCover] |
@@ -203,7 +201,7 @@ The source column gives a representative existing consumer, not every call site.
 | `UsersIcon` | Participants / collaboration | [ParticipantsDropdown] |
 | `Workflow` | Open / realign dependency graph | [RoutineMenu], [GraphToolbar], [AppCommandItem]; not Routine identity |
 | `WrenchIcon` | Dashboard configuration | [DashboardPage] |
-| `X`, `XIcon` | Close / dismiss / clear | [Closeable], [GraphCanvas], [Dialog], [Toast] |
+| `X`, `XIcon` | Close / dismiss / clear | [Closeable], [GraphCanvas], [Dialog], [Toast], [DesktopMultiPageDesign] |
 
 Inventory is not automatic approval to repurpose an icon or add a control.
 

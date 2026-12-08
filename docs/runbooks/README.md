@@ -21,8 +21,7 @@ typecheck tasks are delegated to Turborepo and filtered to `@notegic/web`.
 | `npm run test` | Local gate: format, lint, typecheck, codegen drift, Jest, development browser E2E |
 | `npm run test:unit -- <path>` | Run targeted Jest tests (serially) |
 | `npm run test:e2e` | Run all local browser E2E tests against the development server |
-| `npm run test:e2e:cross-platform` | Opt-in macOS Web/Desktop E2E against production with a dedicated test account; see [Cross-platform E2E](cross-platform-e2e.md) |
-| `npm run test:e2e:cross-platform:prepare` | Build and launch the isolated Desktop test app for its one-time native test-account sign-in |
+| `npm run test:e2e:cross-platform` | Local fake-account Web/Desktop E2E using isolated client databases and a loopback fake API; see [Cross-platform E2E](cross-platform-e2e.md) |
 | `npm run test:environment` | Run only environment-parity browser smoke tests |
 | `npm run test:security` | Audit production dependencies against the npm advisory database |
 | `npm run format:all` | Run Biome formatting/checking with write enabled |
@@ -155,7 +154,7 @@ local files.
 For desktop Trash restore, permanent deletion and full offline restart, use
 [Desktop Trash verification](desktop-trash-verification.md).
 
-For Web/Desktop propagation against an isolated production test account, use
+For Web/Desktop propagation with the isolated fake account, use
 [Cross-platform E2E](cross-platform-e2e.md).
 
 For shared local-first hooks, GraphQL local search, offline persistence and

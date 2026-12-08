@@ -42,6 +42,20 @@ Do not extract a function merely because a block has more than one line. The
 question is whether the extracted name communicates a reusable concept or
 whether it only replaces readable code with a jump to another file.
 
+## Function values across component boundaries
+
+Keep behavior on the component or provider that owns its state and lifecycle.
+Do not pass callbacks through several components or helper functions just to
+let a lower layer call back into its caller. Expose a named method on the
+existing owner when another layer needs an operation.
+
+At the app-to-package boundary, pass the platform transport once to the owning
+provider or module and have that owner consume it. Do not forward those
+functions through another chain of helpers. A callback used locally for a UI
+event or required immediately by a framework or platform API is still
+appropriate; this rule is about using function values as cross-layer
+dependencies, not callback syntax itself.
+
 ## Name the concept, not the mechanics
 
 When extraction is justified, name the helper after the domain or UI concept it
