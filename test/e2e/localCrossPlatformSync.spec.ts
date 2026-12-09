@@ -26,10 +26,15 @@ type LocalRootShelf = {
   deletedAt: number | null;
 };
 
-type FakeRootShelf = {
+type FakeRecord = {
   id: string;
-  name: string;
-  deletedAt: string | null;
+  name?: string;
+  title?: string;
+  stationId?: string;
+  routineId?: string;
+  parentSubShelfId?: string;
+  deletedAt?: string | null;
+  createRequests: number;
 };
 
 const fakeUserId = "00000000-0000-4000-8000-0000000000f1";
@@ -82,35 +87,67 @@ const localRootByName = async (
   };
 };
 
-const remoteRootByName = async (
+const remoteRecord = async (
+  collection: string,
   name: string
-): Promise<FakeRootShelf | null> => {
+): Promise<FakeRecord | null> => {
   const response = await fetch(
-    `${fakeApiOrigin}/__test/root-shelves?name=${encodeURIComponent(name)}`
+    `${fakeApiOrigin}/__test/records/${collection}?name=${encodeURIComponent(name)}`
   );
   assert.equal(response.status, 200, "Fake API state query must succeed");
-  return (await response.json()) as FakeRootShelf | null;
+  return (await response.json()) as FakeRecord | null;
 };
 
-const waitForRemoteRoot = async (name: string, id?: string) => {
-  if (id) {
-    await expect
-      .poll(async () => (await remoteRootByName(name))?.id, { timeout: 20_000 })
-      .toBe(id);
-    return;
-  }
-
+const waitForRemote = async (collection: string, name: string, id?: string) => {
   await expect
-    .poll(async () => (await remoteRootByName(name)) !== null, {
+    .poll(async () => (await remoteRecord(collection, name))?.id ?? null, {
       timeout: 20_000,
     })
+    .toEqual(id ?? expect.any(String));
+  return (await remoteRecord(collection, name)) as FakeRecord;
+};
+
+const waitForRemoteDeletion = async (collection: string, name: string) => {
+  await expect
+    .poll(
+      async () => {
+        const record = await remoteRecord(collection, name);
+        return record === null || Boolean(record.deletedAt);
+      },
+      { timeout: 20_000 }
+    )
     .toBe(true);
+};
+
+const setRemoteOutage = async (enabled: boolean) => {
+  const response = await fetch(
+    `${fakeApiOrigin}/__test/outage?enabled=${enabled}`,
+    { method: "POST" }
+  );
+  assert.equal(response.status, 200, "Fake API outage switch must succeed");
+};
+
+const waitForLocalValue = async (
+  sql: string,
+  params: unknown[],
+  expected: unknown
+) => {
+  await browser.waitUntil(
+    async () => (await localRows(sql, params))[0]?.[0] === expected,
+    { timeout: 20_000, interval: 250 }
+  );
 };
 
 const desktopText = async (value: string) => {
   await browser
     .$(`//*[normalize-space(.)="${value}"]`)
     .waitForDisplayed({ timeout: 20_000 });
+};
+
+const waitForDesktopAbsence = async (value: string) => {
+  await browser
+    .$(`//*[normalize-space(.)="${value}"]`)
+    .waitForDisplayed({ timeout: 20_000, reverse: true });
 };
 
 const webText = async (value: string) => {
@@ -145,17 +182,17 @@ const createDesktopShelf = async (name: string) => {
   return (await localRootByName(name)) as LocalRootShelf;
 };
 
-const openDesktopShelfContextMenu = async (name: string) => {
-  await browser.execute((shelfName: string) => {
-    const shelf = Array.from(document.querySelectorAll("span")).find(
+const openDesktopContextMenu = async (name: string) => {
+  await browser.execute((entryName: string) => {
+    const entry = Array.from(document.querySelectorAll("span")).find(
       element =>
-        element.textContent?.trim() === shelfName &&
+        element.textContent?.trim() === entryName &&
         element.getClientRects().length > 0
     );
-    if (!shelf) throw new Error(`Desktop shelf not found: ${shelfName}`);
+    if (!entry) throw new Error(`Desktop entry not found: ${entryName}`);
 
-    const bounds = shelf.getBoundingClientRect();
-    shelf.dispatchEvent(
+    const bounds = entry.getBoundingClientRect();
+    entry.dispatchEvent(
       new MouseEvent("contextmenu", {
         bubbles: true,
         cancelable: true,
@@ -169,28 +206,135 @@ const openDesktopShelfContextMenu = async (name: string) => {
   }, name);
 };
 
-const renameDesktopShelf = async (currentName: string, nextName: string) => {
-  const rootShelf = browser.$(`//span[normalize-space(.)="${currentName}"]`);
-  await rootShelf.waitForDisplayed({ timeout: 20_000 });
-  await openDesktopShelfContextMenu(currentName);
-  const renameMenuItem = browser.$(
-    '//*[@role="menuitem" and normalize-space(.)="Rename"]'
-  );
-  await renameMenuItem.waitForDisplayed({ timeout: 5_000 });
-  await renameMenuItem.click();
-  await browser.$('input[aria-label="Type a new name"]').setValue(nextName);
+const selectDesktopContextMenuItems = async (
+  name: string,
+  ...labels: string[]
+) => {
+  await browser.$(`//span[normalize-space(.)="${name}"]`).waitForDisplayed({
+    timeout: 20_000,
+  });
+  await openDesktopContextMenu(name);
+  for (const label of labels) {
+    const item = browser.$(
+      `//*[@role="menuitem" and normalize-space(.)="${label}"]`
+    );
+    await item.waitForDisplayed({ timeout: 5_000 });
+    await item.click();
+  }
+};
+
+const renameDesktopEntry = async (currentName: string, nextName: string) => {
+  await selectDesktopContextMenuItems(currentName, "Rename");
+  const input = browser.$('input[aria-label="Type a new name"]');
+  await input.waitForDisplayed({ timeout: 10_000 });
+  await input.setValue(nextName);
   await browser.keys("Enter");
 };
 
-const deleteDesktopShelf = async (name: string) => {
-  const rootShelf = browser.$(`//span[normalize-space(.)="${name}"]`);
-  await rootShelf.waitForDisplayed({ timeout: 20_000 });
-  await openDesktopShelfContextMenu(name);
-  const deleteMenuItem = browser.$(
-    '//*[@role="menuitem" and normalize-space(.)="Delete"]'
+const submitDesktopDialog = async (inputId: string, value: string) => {
+  const input = browser.$(`#${inputId}`);
+  await input.waitForDisplayed({ timeout: 10_000 });
+  await input.setValue(value);
+  await browser
+    .$('//*[@role="dialog"]//button[normalize-space(.)="Create"]')
+    .click();
+  await input.waitForDisplayed({ timeout: 10_000, reverse: true });
+};
+
+const clickDesktopButton = async (label: string) => {
+  await browser.execute((buttonLabel: string) => {
+    const button = document.querySelector<HTMLButtonElement>(
+      `button[aria-label="${buttonLabel}"]`
+    );
+    if (!button) throw new Error(`Desktop button not found: ${buttonLabel}`);
+    button.click();
+  }, label);
+};
+
+const expandDesktopEntry = async (name: string, childName: string) => {
+  const trigger = browser.$(
+    `//span[normalize-space(.)="${name}"]/ancestor::*[@aria-expanded][1]`
   );
-  await deleteMenuItem.waitForDisplayed({ timeout: 5_000 });
-  await deleteMenuItem.click();
+  await trigger.waitForDisplayed({ timeout: 20_000 });
+  if ((await trigger.getAttribute("aria-expanded")) !== "true")
+    await trigger.click();
+  await browser
+    .$(`//span[normalize-space(.)="${childName}"]`)
+    .waitForDisplayed({ timeout: 20_000 });
+};
+
+const selectWebContextMenuItems = async (name: string, ...labels: string[]) => {
+  await webPage
+    .getByText(name, { exact: true })
+    .filter({ visible: true })
+    .first()
+    .click({ button: "right" });
+  for (const label of labels)
+    await webPage.getByRole("menuitem", { name: label, exact: true }).click();
+};
+
+const renameWebEntry = async (currentName: string, nextName: string) => {
+  await selectWebContextMenuItems(currentName, "Rename");
+  const input = webPage.locator("input:visible").last();
+  await input.fill(nextName);
+  await input.press("Enter");
+};
+
+const confirmWebDeletion = async () => {
+  await webPage
+    .getByRole("dialog")
+    .filter({
+      has: webPage.getByRole("button", { name: "Delete", exact: true }),
+    })
+    .getByRole("button", { name: "Delete", exact: true })
+    .click();
+};
+
+const expandWebEntry = async (name: string, childName: string) => {
+  const trigger = webPage
+    .getByText(name, { exact: true })
+    .filter({ visible: true })
+    .first()
+    .locator("xpath=ancestor::*[@aria-expanded][1]");
+  if ((await trigger.getAttribute("aria-expanded")) !== "true")
+    await trigger.click();
+  await webText(childName);
+};
+
+const waitForWebAbsence = async (name: string) => {
+  await expect(
+    webPage.getByText(name, { exact: true }).filter({ visible: true })
+  ).toHaveCount(0, { timeout: 20_000 });
+};
+
+const createDesktopRoutineTask = async (
+  routineTitle: string,
+  title: string,
+  routineId: string
+) => {
+  await selectDesktopContextMenuItems(routineTitle, "Task");
+  const titleInput = browser.$("#routine-task-title");
+  await titleInput.waitForDisplayed({ timeout: 10_000 });
+  await titleInput.setValue(title);
+  await browser.$('//*[@role="dialog"]//*[@role="combobox"]').click();
+  await browser
+    .$('//*[@role="option" and normalize-space(.)="Get · Routine"]')
+    .click();
+  await browser.$('//button[normalize-space(.)="Edit payload"]').click();
+  const payloadDialog =
+    '//*[@role="dialog" and .//text()[contains(., "Raw JSON payload")]]';
+  await browser
+    .$(`${payloadDialog}//textarea`)
+    .setValue(JSON.stringify({ routineId }));
+  await browser
+    .$(`${payloadDialog}//button[normalize-space(.)="Save"]`)
+    .click();
+  await browser
+    .$(
+      '//*[@id="routine-task-title"]/ancestor::form//button[normalize-space(.)="Create"]'
+    )
+    .click();
+  await titleInput.waitForDisplayed({ timeout: 10_000, reverse: true });
 };
 
 const createWebShelf = async (name: string) => {
@@ -199,23 +343,6 @@ const createWebShelf = async (name: string) => {
   await dialog.getByPlaceholder("Type a new name").fill(name);
   await dialog.getByRole("button", { name: "Create", exact: true }).click();
   await webText(name);
-};
-
-const renameWebShelf = async (currentName: string, nextName: string) => {
-  await webPage
-    .getByText(currentName, { exact: true })
-    .click({ button: "right" });
-  await webPage.getByRole("menuitem", { name: "Rename", exact: true }).click();
-  const input = webPage.locator("input:visible").last();
-  await input.fill(nextName);
-  await input.press("Enter");
-};
-
-const deleteWebShelf = async (name: string) => {
-  await webPage.getByText(name, { exact: true }).click({ button: "right" });
-  await webPage.getByRole("menuitem", { name: "Delete", exact: true }).click();
-  const dialog = webPage.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Delete", exact: true }).click();
 };
 
 before(async () => {
@@ -350,6 +477,15 @@ after(async () => {
 });
 
 describe("local fake-account Web and Desktop sync", () => {
+  beforeEach(async () => {
+    await browser.keys("Escape");
+    await refreshDesktop();
+    await browser
+      .$('//*[@data-sidebar="menu-button" and normalize-space(.)="Dashboard"]')
+      .click();
+    await webPage.keyboard.press("Escape");
+  });
+
   it("shares root-shelf create, rename, and delete across both clients", async () => {
     const suffix = `${Date.now()}`;
     const desktopName = `Fake Desktop ${suffix}`;
@@ -358,10 +494,10 @@ describe("local fake-account Web and Desktop sync", () => {
     const webName = `Fake Web ${suffix}`;
 
     const createdDesktop = await createDesktopShelf(desktopName);
-    await waitForRemoteRoot(desktopName, createdDesktop.id);
+    await waitForRemote("root-shelves", desktopName, createdDesktop.id);
     await webPage.reload();
     await webText(desktopName);
-    await renameDesktopShelf(desktopName, desktopRenamed);
+    await renameDesktopEntry(desktopName, desktopRenamed);
     await browser.waitUntil(
       async () => (await localRootByName(desktopRenamed)) !== null,
       { timeout: 20_000, interval: 250 }
@@ -369,12 +505,12 @@ describe("local fake-account Web and Desktop sync", () => {
     await refreshDesktop();
     const updatedDesktop = await localRootByName(desktopRenamed);
     assert.equal(updatedDesktop?.id, createdDesktop.id);
-    await waitForRemoteRoot(desktopRenamed, createdDesktop.id);
+    await waitForRemote("root-shelves", desktopRenamed, createdDesktop.id);
     await webPage.reload();
     await webText(desktopRenamed);
 
-    await renameWebShelf(desktopRenamed, webRenamed);
-    await waitForRemoteRoot(webRenamed, createdDesktop.id);
+    await renameWebEntry(desktopRenamed, webRenamed);
+    await waitForRemote("root-shelves", webRenamed, createdDesktop.id);
     await webPage.reload();
     await webText(webRenamed);
     await refreshDesktop();
@@ -384,11 +520,14 @@ describe("local fake-account Web and Desktop sync", () => {
     );
     assert.equal((await localRootByName(webRenamed))?.id, createdDesktop.id);
 
-    await deleteDesktopShelf(webRenamed);
+    await selectDesktopContextMenuItems(webRenamed, "Delete");
     await expect
-      .poll(async () => (await remoteRootByName(webRenamed))?.deletedAt, {
-        timeout: 20_000,
-      })
+      .poll(
+        async () => (await remoteRecord("root-shelves", webRenamed))?.deletedAt,
+        {
+          timeout: 20_000,
+        }
+      )
       .not.toBeNull();
     await browser.waitUntil(
       async () => {
@@ -398,13 +537,13 @@ describe("local fake-account Web and Desktop sync", () => {
       { timeout: 20_000, interval: 250 }
     );
     await webPage.reload();
-    await webPage.getByRole("button", { name: "Trash", exact: true }).click();
-    await webText(webRenamed);
+    await webText("Fake Workspace");
+    await waitForWebAbsence(webRenamed);
 
     await openWebApp();
     await webText("Fake Workspace");
     await createWebShelf(webName);
-    await waitForRemoteRoot(webName);
+    await waitForRemote("root-shelves", webName);
     await refreshDesktop();
     await browser.waitUntil(
       async () => (await localRootByName(webName)) !== null,
@@ -413,8 +552,8 @@ describe("local fake-account Web and Desktop sync", () => {
     const createdWeb = await localRootByName(webName);
     assert(createdWeb, "Desktop must persist a Web-created root shelf locally");
     const webUpdatedName = `Web Updated ${suffix}`;
-    await renameWebShelf(webName, webUpdatedName);
-    await waitForRemoteRoot(webUpdatedName, createdWeb.id);
+    await renameWebEntry(webName, webUpdatedName);
+    await waitForRemote("root-shelves", webUpdatedName, createdWeb.id);
     await webPage.reload();
     await webText(webUpdatedName);
     await refreshDesktop();
@@ -424,15 +563,214 @@ describe("local fake-account Web and Desktop sync", () => {
     );
     assert.equal((await localRootByName(webUpdatedName))?.id, createdWeb.id);
 
-    await deleteWebShelf(webUpdatedName);
+    await selectWebContextMenuItems(webUpdatedName, "Delete");
+    await confirmWebDeletion();
     await expect
-      .poll(async () => (await remoteRootByName(webUpdatedName))?.deletedAt, {
-        timeout: 20_000,
-      })
+      .poll(
+        async () =>
+          (await remoteRecord("root-shelves", webUpdatedName))?.deletedAt,
+        {
+          timeout: 20_000,
+        }
+      )
       .not.toBeNull();
     await refreshDesktop();
-    await browser.$("button=Trash").click();
-    await desktopText(webUpdatedName);
+    await desktopText("Fake Workspace");
+    await waitForDesktopAbsence(webUpdatedName);
     await expect(webPage).toHaveURL(/\/app\/dashboard/);
+  });
+
+  it("shares sub-shelf, material, and block-pack changes across both clients", async () => {
+    const suffix = `${Date.now()}`;
+    const subShelfName = `Desktop Sub ${suffix}`;
+    const materialName = `Desktop Material ${suffix}`;
+    const blockPackName = `Web BlockPack ${suffix}`;
+
+    await refreshDesktop();
+    await selectDesktopContextMenuItems("Fake Workspace", "Sub shelf");
+    const createdSubShelf = await waitForRemote("sub-shelves", "New sub shelf");
+    assert.equal(createdSubShelf.createRequests, 1);
+    await expandDesktopEntry("Fake Workspace", "New sub shelf");
+    await renameDesktopEntry("New sub shelf", subShelfName);
+    await waitForRemote("sub-shelves", subShelfName, createdSubShelf.id);
+
+    await webPage.reload();
+    await expandWebEntry("Fake Workspace", subShelfName);
+    await selectWebContextMenuItems(subShelfName, "Items", "Material");
+    const material = await waitForRemote("materials", "New material");
+    assert.equal(material.parentSubShelfId, createdSubShelf.id);
+    await selectWebContextMenuItems(subShelfName, "Items", "Block pack");
+    const blockPack = await waitForRemote("block-packs", "New block pack");
+    assert.equal(blockPack.parentSubShelfId, createdSubShelf.id);
+
+    await refreshDesktop();
+    await expandDesktopEntry("Fake Workspace", subShelfName);
+    await expandDesktopEntry(subShelfName, "New material");
+    await desktopText("New block pack");
+    await waitForLocalValue(
+      "SELECT id FROM MaterialTable WHERE name = ?",
+      ["New material"],
+      material.id
+    );
+    await waitForLocalValue(
+      "SELECT id FROM BlockPackTable WHERE name = ?",
+      ["New block pack"],
+      blockPack.id
+    );
+
+    await renameDesktopEntry("New material", materialName);
+    await waitForRemote("materials", materialName, material.id);
+    await webPage.reload();
+    await expandWebEntry("Fake Workspace", subShelfName);
+    await expandWebEntry(subShelfName, materialName);
+
+    await renameWebEntry("New block pack", blockPackName);
+    await waitForRemote("block-packs", blockPackName, blockPack.id);
+    await refreshDesktop();
+    await expandDesktopEntry("Fake Workspace", subShelfName);
+    await expandDesktopEntry(subShelfName, blockPackName);
+    await waitForLocalValue(
+      "SELECT name FROM BlockPackTable WHERE id = ?",
+      [blockPack.id],
+      blockPackName
+    );
+
+    await selectDesktopContextMenuItems(blockPackName, "Delete");
+    await waitForRemoteDeletion("block-packs", blockPackName);
+    await webPage.reload();
+    await expandWebEntry("Fake Workspace", subShelfName);
+    await expandWebEntry(subShelfName, materialName);
+    await waitForWebAbsence(blockPackName);
+
+    await selectWebContextMenuItems(subShelfName, "Delete");
+    await confirmWebDeletion();
+    await waitForRemoteDeletion("sub-shelves", subShelfName);
+    await refreshDesktop();
+    await expandDesktopEntry("Fake Workspace", "Sample Shelf");
+    await waitForDesktopAbsence(subShelfName);
+  });
+
+  it("shares station, routine, routine-tag, and routine-task changes across both clients", async () => {
+    const suffix = `${Date.now()}`;
+    const stationName = `Desktop Station ${suffix}`;
+    const routineTitle = `Desktop Routine ${suffix}`;
+    const tagName = `Desktop Tag ${suffix}`;
+    const taskTitle = `Desktop Task ${suffix}`;
+    const webStationName = `Web Station ${suffix}`;
+    const webRoutineTitle = `Web Routine ${suffix}`;
+    const webTagName = `Web Tag ${suffix}`;
+
+    await clickDesktopButton("Create station");
+    await submitDesktopDialog("station-name", stationName);
+    const station = await waitForRemote("stations", stationName);
+    await selectDesktopContextMenuItems(stationName, "Routine");
+    await submitDesktopDialog("routine-title", routineTitle);
+    const routine = await waitForRemote("routines", routineTitle);
+    assert.equal(routine.stationId, station.id);
+    await clickDesktopButton("Create routine tag");
+    await submitDesktopDialog("routine-tag-name", tagName);
+    const tag = await waitForRemote("routine-tags", tagName);
+    await expandDesktopEntry(stationName, routineTitle);
+    await createDesktopRoutineTask(routineTitle, taskTitle, routine.id);
+    const task = await waitForRemote("routine-tasks", taskTitle);
+    assert.equal(task.routineId, routine.id);
+    for (const record of [station, routine, tag, task])
+      assert.equal(record.createRequests, 1);
+
+    await webPage.reload();
+    await webText(tagName);
+    await expandWebEntry(stationName, routineTitle);
+    await expandWebEntry(routineTitle, taskTitle);
+    await renameWebEntry(stationName, webStationName);
+    await waitForRemote("stations", webStationName, station.id);
+    await renameWebEntry(routineTitle, webRoutineTitle);
+    await waitForRemote("routines", webRoutineTitle, routine.id);
+    await renameWebEntry(tagName, webTagName);
+    await waitForRemote("routine-tags", webTagName, tag.id);
+    await selectWebContextMenuItems(taskTitle, "Delete");
+    await waitForRemoteDeletion("routine-tasks", taskTitle);
+
+    await refreshDesktop();
+    await expandDesktopEntry(webStationName, webRoutineTitle);
+    await desktopText(webTagName);
+    await waitForLocalValue(
+      "SELECT name FROM StationTable WHERE id = ?",
+      [station.id],
+      webStationName
+    );
+    await waitForLocalValue(
+      "SELECT title FROM RoutineTable WHERE id = ?",
+      [routine.id],
+      webRoutineTitle
+    );
+    await waitForLocalValue(
+      "SELECT name FROM RoutineTag WHERE id = ?",
+      [tag.id],
+      webTagName
+    );
+    await browser.waitUntil(
+      async () =>
+        (
+          await localRows("SELECT id FROM RoutineTaskTable WHERE id = ?", [
+            task.id,
+          ])
+        ).length === 0,
+      { timeout: 20_000, interval: 250 }
+    );
+
+    await selectDesktopContextMenuItems(webTagName, "Delete");
+    await waitForRemoteDeletion("routine-tags", webTagName);
+    await selectDesktopContextMenuItems(webRoutineTitle, "Delete");
+    const confirmDeletion = browser.$(
+      '//*[@role="dialog"]//button[normalize-space(.)="Delete"]'
+    );
+    await confirmDeletion.waitForDisplayed({ timeout: 10_000 });
+    await confirmDeletion.click();
+    await waitForRemoteDeletion("routines", webRoutineTitle);
+    await selectDesktopContextMenuItems(webStationName, "Delete");
+    await waitForRemoteDeletion("stations", webStationName);
+    await webPage.reload();
+    await webText("Fake Workspace");
+    await waitForWebAbsence(webStationName);
+    await waitForWebAbsence(webTagName);
+  });
+
+  it("replays a Desktop change queued during an API outage after the app reloads", async () => {
+    const name = `Outage Shelf ${Date.now()}`;
+
+    await setRemoteOutage(true);
+    try {
+      const created = await createDesktopShelf(name);
+      const outbox = () =>
+        localRows(
+          "SELECT status, retry_count FROM TransactionTable WHERE entity_type = 'RootShelf' AND action_type = 'CREATE' AND body LIKE ?",
+          [`%${created.id}%`]
+        );
+      await browser.waitUntil(
+        async () => {
+          const [row] = await outbox();
+          return row?.[0] === "unplaced" && Number(row[1]) >= 1;
+        },
+        { timeout: 20_000, interval: 250 }
+      );
+      assert.equal(await remoteRecord("root-shelves", name), null);
+
+      await refreshDesktop();
+      await desktopText(name);
+      assert.equal(await remoteRecord("root-shelves", name), null);
+
+      await setRemoteOutage(false);
+      const remote = await waitForRemote("root-shelves", name, created.id);
+      assert.equal(remote.createRequests, 1);
+      await browser.waitUntil(
+        async () => (await outbox())[0]?.[0] === "accepted",
+        { timeout: 20_000, interval: 250 }
+      );
+    } finally {
+      await setRemoteOutage(false);
+    }
+
+    await webPage.reload();
+    await webText(name);
   });
 });

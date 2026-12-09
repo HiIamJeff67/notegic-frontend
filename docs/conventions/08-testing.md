@@ -37,8 +37,9 @@ not add `unit`, `integration`, or another category suffix.
 
 Web browser E2E stays in `apps/web/test/e2e/` and runs with `npm run test:e2e`.
 Desktop API and browser E2E stays in `apps/desktop/test/e2e/` and runs with
-`npx playwright test --config apps/desktop/playwright.config.ts`. Desktop E2E
-does not start the Web app. Playwright writes that run's artifacts to
+`npm run test:e2e:desktop`. Desktop E2E does not start the Web app. Its
+`nativeAuth.spec.ts` and `publicApi.spec.ts` reach the production API without
+credentials, so they need network access. Playwright writes that run's artifacts to
 `apps/desktop/test/results/`. The directory is generated output, not a test
 category, and it is gitignored. Keep E2E independent of live user credentials.
 Browser-mounted Provider, context, and session flows stay in Web

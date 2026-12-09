@@ -29,6 +29,7 @@ import {Toaster} from '@ui/shadcn/toaster';
 import {setAccessToken} from '/src/api/tokens/accessToken';
 import MaterialViewerPage from '/src/pages/app/material-viewer/MaterialViewerPage';
 import {GraphQLProvider} from '/src/providers/GraphQLProvider';
+import {ShelfItemTreeProvider} from '/src/providers/ShelfItemProvider/ShelfItemTreeProvider';
 import {db} from '/src/providers/DesktopSessionProvider';
 import {TransactionSynchronizerProvider} from '@hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider';
 import {GetMyMaterialAndItsParentById} from '/src/api/functions/material.function';
@@ -74,7 +75,11 @@ createRoot(document.getElementById('root')).render(
         React.createElement(
          GraphQLProvider,
          { client: db, ownerPublicId: '${owner}' },
-         layout
+         React.createElement(
+          ShelfItemTreeProvider,
+          { client: db, ownerPublicId: '${owner}' },
+          layout
+         )
         )
        )
       )

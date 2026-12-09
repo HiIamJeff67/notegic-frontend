@@ -26,9 +26,27 @@ test harness and checked before the clients start.
 
 The fake API seeds a root shelf with nested sub shelves, a Material, and an
 empty BlockPack. The test verifies that Desktop hydrates the same IDs and
-parent relationships, then creates, renames, and soft-deletes root shelves
-from both clients. It checks the resulting IDs and values in the other
-client's local state and verifies Trash visibility.
+parent relationships, then covers:
+
+- Root shelves: create, rename, and soft-delete from both clients, with the
+  resulting IDs and values checked in the other client after a reload.
+- Sub shelves, Materials, and BlockPacks: Desktop creates and renames, Web
+  creates items in the Desktop-created sub shelf and renames them, each client
+  deletes one record, and the other client shows the result.
+- Stations, Routines, RoutineTags, and RoutineTasks: Desktop creates them
+  through the sidebar dialogs, Web renames or deletes them, Desktop stores the
+  Web changes in SQLite, and Desktop deletes them again.
+- Outage replay: while the fake API rejects writes, Desktop commits a root
+  shelf to SQLite and the outbox. The record survives a Desktop reload and is
+  sent exactly once after the API recovers.
+
+Every created record must keep its client-generated ID across both clients
+and reach the fake API with one create request.
+
+Like the backend, fake searches omit soft-deleted rows unless the request sets
+`isDeletedAt: true`. The fake API sends no realtime events, so a client sees
+the other client's deletion only by refreshing from the API. Desktop's
+shelf-tree sync removes shelf content that the API no longer lists.
 
 Keep this suite focused on cross-client behavior that exercises different
 client components. Domain-specific repository, hook, and UI behavior belongs

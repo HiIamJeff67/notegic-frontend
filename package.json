@@ -29,6 +29,7 @@
     "test:unit": "jest --runInBand",
     "test:watch": "jest --watch",
     "test:e2e": "playwright test --config apps/web/playwright.config.ts",
+    "test:e2e:desktop": "playwright test --config apps/desktop/playwright.config.ts",
     "test:e2e:cross-platform": "node scripts/localCrossPlatformE2E.mjs",
     "test:environment": "playwright test --config apps/web/playwright.config.ts --grep @environment",
     "test:security": "npm audit --omit=dev --audit-level=high",

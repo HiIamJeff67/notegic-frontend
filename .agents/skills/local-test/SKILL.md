@@ -32,6 +32,7 @@ Use local evidence before CI. Do not claim that local tests replace CI; choose t
 2. Start with the cheapest applicable checks: `npm run format:check`, `npm run lint`, `npm run typecheck`, and targeted `npm test`/Jest tests.
 3. For GraphQL sources, operations, or generated client types run `npm run codegen:check`; regenerate from source, never by hand.
 4. For browser, auth, routing, persistence, or cross-boundary behavior run targeted `npm run test:e2e` (use `CI=1 npm run test:e2e` when CI-like behavior matters). Keep tests independent of live credentials.
+   For `apps/desktop`, shared hooks, providers, or local persistence also run `npm run test:e2e:desktop`, and `npm run test:e2e:cross-platform` when Web and Desktop sync behavior changes.
 5. For deployment/runtime/configuration changes run `npm run build:web:cloudflare` and follow the Cloudflare build runbook.
 6. If a `make test-local` or other Makefile entry point exists, inspect it and use it as the repository-defined aggregate; never invent a target.
 

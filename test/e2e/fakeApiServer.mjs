@@ -104,6 +104,24 @@ const blockPacks = new Map([
   ],
 ]);
 
+const stations = new Map();
+const routines = new Map();
+const routineTags = new Map();
+const routineTasks = new Map();
+const records = new Map([
+  ["root-shelves", rootShelves],
+  ["sub-shelves", subShelves],
+  ["materials", materials],
+  ["block-packs", blockPacks],
+  ["stations", stations],
+  ["routines", routines],
+  ["routine-tags", routineTags],
+  ["routine-tasks", routineTasks],
+]);
+const hardDeletedRecords = new Set(["routine-tags", "routine-tasks"]);
+const createRequests = new Map();
+let outage = false;
+
 const respond = (response, status, body, origin) => {
   response.writeHead(status, {
     "Content-Type": "application/json",
@@ -152,6 +170,13 @@ const rootNode = root => ({
     .map(item => item.id),
 });
 
+const stationNode = station => ({
+  ...station,
+  routineCount: [...routines.values()].filter(
+    routine => routine.stationId === station.id && routine.deletedAt === null
+  ).length,
+});
+
 const connection = (rows, nodeType, map = value => value) => ({
   __typename: `Search${nodeType}Connection`,
   searchEdges: rows.map(node => ({
@@ -171,16 +196,14 @@ const connection = (rows, nodeType, map = value => value) => ({
 });
 
 const matchesInput = (row, input = {}) => {
-  if (
-    input.isDeletedAt !== undefined &&
-    Boolean(row.deletedAt) !== input.isDeletedAt
-  )
-    return false;
+  if (Boolean(row.deletedAt) !== Boolean(input.isDeletedAt)) return false;
   if (
     input.query &&
-    !row.name.toLowerCase().includes(input.query.toLowerCase())
+    !(row.name ?? row.title).toLowerCase().includes(input.query.toLowerCase())
   )
     return false;
+  if (input.stationId && row.stationId !== input.stationId) return false;
+  if (input.routineId && row.routineId !== input.routineId) return false;
   if (input.rootShelfId && row.rootShelfId !== input.rootShelfId) return false;
   if (
     input.prevSubShelfId !== undefined &&
@@ -243,11 +266,36 @@ const search = (field, input) => {
       routineIds: [],
     }));
   }
+  if (field === "searchStations") {
+    return connection(
+      [...stations.values()].filter(station => matchesInput(station, input)),
+      "Station",
+      station => ({
+        __typename: "PrivateSearchableStation",
+        ...stationNode(station),
+      })
+    );
+  }
+  if (field === "searchRoutines") {
+    return connection(
+      [...routines.values()].filter(routine => matchesInput(routine, input)),
+      "Routine",
+      routine => ({ __typename: "PrivateSearchableRoutine", ...routine })
+    );
+  }
+  if (field === "searchRoutineTags") {
+    return connection(
+      [...routineTags.values()].filter(tag => matchesInput(tag, input)),
+      "RoutineTag"
+    );
+  }
+  if (field === "searchRoutineTasks") {
+    return connection(
+      [...routineTasks.values()].filter(task => matchesInput(task, input)),
+      "RoutineTask"
+    );
+  }
   if (
-    field === "searchStations" ||
-    field === "searchRoutines" ||
-    field === "searchRoutineTags" ||
-    field === "searchRoutineTasks" ||
     field === "searchRoutineRecords" ||
     field === "searchRoutineTaskRecords" ||
     field === "searchBlocks" ||
@@ -285,11 +333,23 @@ const server = createServer(async (request, response) => {
     respond(response, 200, { userPublicId: user.publicId }, origin);
     return;
   }
-  if (request.method === "GET" && url.pathname === "/__test/root-shelves") {
-    const root = [...rootShelves.values()].find(
-      shelf => shelf.name === url.searchParams.get("name")
+  const testRecords = url.pathname.match(/^\/__test\/records\/([a-z-]+)$/);
+  if (request.method === "GET" && testRecords) {
+    const name = url.searchParams.get("name");
+    const row = [...(records.get(testRecords[1])?.values() ?? [])].find(
+      record => (record.name ?? record.title) === name
     );
-    respond(response, 200, root ?? null, origin);
+    respond(
+      response,
+      200,
+      row ? { ...row, createRequests: createRequests.get(row.id) ?? 0 } : null,
+      origin
+    );
+    return;
+  }
+  if (request.method === "POST" && url.pathname === "/__test/outage") {
+    outage = url.searchParams.get("enabled") === "true";
+    respond(response, 200, { outage }, origin);
     return;
   }
 
@@ -302,6 +362,25 @@ const server = createServer(async (request, response) => {
     );
   if (url.pathname.startsWith("/v1/") && !hasFakeBearer && !hasFakeCookie) {
     respond(response, 401, envelope(null), origin);
+    return;
+  }
+  if (outage && request.method !== "GET" && path !== "graphql/") {
+    respond(
+      response,
+      503,
+      {
+        success: false,
+        data: null,
+        exception: {
+          reason: "Unavailable",
+          domain: "FakeApi",
+          operation: path,
+          message: "Fake API outage",
+          retryable: true,
+        },
+      },
+      origin
+    );
     return;
   }
 
@@ -414,32 +493,181 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  if (path === "root-shelves/" && request.method === "POST") {
-    const body = await readBody(request);
-    const id = body.id ?? randomUUID();
-    const now = new Date().toISOString();
-    const root = {
-      id,
-      name: body.name,
-      deletedAt: null,
-      updatedAt: now,
-      createdAt: now,
-      lastAnalyzedAt: now,
-    };
-    rootShelves.set(id, root);
+  const created = (id, row, store) => {
+    store.set(id, row);
+    createRequests.set(id, (createRequests.get(id) ?? 0) + 1);
     respond(
       response,
       200,
-      envelope({ id, lastAnalyzedAt: now, createdAt: now }),
+      envelope({ id, createdAt: row.createdAt, lastAnalyzedAt: row.createdAt }),
       origin
+    );
+  };
+  const createPath = path.match(
+    /^(root-shelves|sub-shelves\/root-shelf|materials\/sub-shelf|block-packs\/sub-shelf|stations|routines\/station|routine-tags|routine-tasks\/routine)\/([^/]*)$/
+  );
+  if (request.method === "POST" && createPath) {
+    const [, collection, parentId] = createPath;
+    const body = await readBody(request);
+    const id = body.id ?? randomUUID();
+    const now = new Date().toISOString();
+    const parent = subShelves.get(parentId);
+    const lifecycle = { deletedAt: null, updatedAt: now, createdAt: now };
+    if (collection === "root-shelves") {
+      created(
+        id,
+        { id, name: body.name, ...lifecycle, lastAnalyzedAt: now },
+        rootShelves
+      );
+      return;
+    }
+    if (collection === "sub-shelves/root-shelf") {
+      const prev = subShelves.get(body.prevSubShelfId);
+      prev?.nextSubShelfIds.push(id);
+      created(
+        id,
+        {
+          id,
+          name: body.name,
+          rootShelfId: parentId,
+          prevSubShelfId: body.prevSubShelfId ?? null,
+          path: prev ? [...prev.path, prev.id] : [],
+          nextSubShelfIds: [],
+          itemIds: [],
+          ...lifecycle,
+        },
+        subShelves
+      );
+      return;
+    }
+    if (collection === "materials/sub-shelf") {
+      parent?.itemIds.push(id);
+      created(
+        id,
+        {
+          id,
+          parentSubShelfId: parentId,
+          rootShelfId: parent?.rootShelfId,
+          name: body.name,
+          size: 0,
+          contentType: "none",
+          parseMediaType: "none",
+          objectKey: "",
+          ...lifecycle,
+        },
+        materials
+      );
+      return;
+    }
+    if (collection === "block-packs/sub-shelf") {
+      parent?.itemIds.push(id);
+      created(
+        id,
+        {
+          id,
+          parentSubShelfId: parentId,
+          rootShelfId: parent?.rootShelfId,
+          name: body.name,
+          icon: body.icon ?? null,
+          headerBackgroundURL: body.headerBackgroundURL ?? null,
+          blockCount: 0,
+          ...lifecycle,
+        },
+        blockPacks
+      );
+      return;
+    }
+    if (collection === "stations") {
+      created(
+        id,
+        {
+          id,
+          name: body.name,
+          description: body.description ?? null,
+          icon: body.icon ?? null,
+          headerBackgroundURL: body.headerBackgroundURL ?? null,
+          permission: "Owner",
+          ...lifecycle,
+        },
+        stations
+      );
+      return;
+    }
+    if (collection === "routines/station") {
+      const scheduledEndAt = new Date(Date.now() + 3_600_000).toISOString();
+      created(
+        id,
+        {
+          id,
+          stationId: parentId,
+          title: body.title,
+          description: body.description ?? null,
+          phase: null,
+          timeoutSeconds: body.timeoutSeconds ?? 300,
+          isActive: body.isActive ?? true,
+          hasCustomSchedule: body.hasCustomSchedule ?? false,
+          admissionState: "Unknown",
+          definitionVersion: 1,
+          isPinned: body.isPinned ?? false,
+          scheduledStartAt: body.scheduledStartAt ?? now,
+          scheduledEndAt: body.scheduledEndAt ?? scheduledEndAt,
+          period: body.period ?? null,
+          timezone: body.timezone ?? "UTC",
+          tagIds: [],
+          taskIds: [],
+          itemIds: [],
+          ...lifecycle,
+        },
+        routines
+      );
+      return;
+    }
+    if (collection === "routine-tags") {
+      created(
+        id,
+        {
+          id,
+          name: body.name,
+          color: body.color,
+          icon: body.icon ?? null,
+          updatedAt: now,
+          createdAt: now,
+        },
+        routineTags
+      );
+      return;
+    }
+    routines.get(parentId)?.taskIds.push(id);
+    created(
+      id,
+      {
+        id,
+        routineId: parentId,
+        kind: body.kind ?? "Action",
+        x: body.x ?? 0,
+        y: body.y ?? 0,
+        title: body.title,
+        purpose: body.purpose ?? null,
+        payload: body.payload ?? null,
+        priority: body.priority ?? 0,
+        maxAttempts: body.maxAttempts ?? 1,
+        previousRoutineTaskIds: [],
+        updatedAt: now,
+        createdAt: now,
+      },
+      routineTasks
     );
     return;
   }
-  const rootPath = path.match(/^root-shelves\/([^/]+)(?:\/(restore))?$/);
-  if (rootPath) {
-    const [, id, action] = rootPath;
-    const root = rootShelves.get(id);
-    if (!root) {
+
+  const recordPath = path.match(
+    /^([a-z-]+)\/([0-9a-f-]{36})(?:\/(restore|permanently))?$/
+  );
+  const store = recordPath ? records.get(recordPath[1]) : undefined;
+  if (recordPath && store) {
+    const [, collection, id, action] = recordPath;
+    const row = store.get(id);
+    if (!row) {
       respond(
         response,
         404,
@@ -448,30 +676,95 @@ const server = createServer(async (request, response) => {
       );
       return;
     }
+    const now = new Date().toISOString();
     if (request.method === "GET") {
-      respond(response, 200, envelope(rootNode(root)), origin);
+      respond(
+        response,
+        200,
+        envelope(
+          collection === "root-shelves"
+            ? rootNode(row)
+            : collection === "stations"
+              ? stationNode(row)
+              : row
+        ),
+        origin
+      );
       return;
     }
     if (request.method === "PUT") {
       const body = await readBody(request);
-      root.name = body.values?.name ?? root.name;
-      root.updatedAt = new Date().toISOString();
-      respond(response, 200, envelope({ updatedAt: root.updatedAt }), origin);
+      Object.assign(row, body.values);
+      for (const [field, isNull] of Object.entries(body.setNull ?? {}))
+        if (isNull) row[field] = null;
+      row.updatedAt = now;
+      respond(response, 200, envelope({ updatedAt: now }), origin);
       return;
     }
     if (request.method === "DELETE") {
-      const now = new Date().toISOString();
-      root.deletedAt = now;
-      root.updatedAt = now;
+      if (action === "permanently" || hardDeletedRecords.has(collection)) {
+        store.delete(id);
+        const routine = routines.get(row.routineId);
+        if (routine)
+          routine.taskIds = routine.taskIds.filter(taskId => taskId !== id);
+      } else {
+        row.deletedAt = now;
+        row.updatedAt = now;
+      }
       respond(response, 200, envelope({ deletedAt: now }), origin);
       return;
     }
     if (request.method === "PATCH" && action === "restore") {
-      root.deletedAt = null;
-      root.updatedAt = new Date().toISOString();
-      respond(response, 200, envelope({ updatedAt: root.updatedAt }), origin);
+      row.deletedAt = null;
+      row.updatedAt = now;
+      respond(response, 200, envelope({ updatedAt: now }), origin);
       return;
     }
+  }
+
+  const areDeleted = url.searchParams.get("areDeleted") === "true";
+  const listed = rows =>
+    rows.filter(row => Boolean(row.deletedAt) === areDeleted);
+  if (request.method === "GET" && path === "stations/") {
+    respond(
+      response,
+      200,
+      envelope(listed([...stations.values()]).map(stationNode)),
+      origin
+    );
+    return;
+  }
+  const routineList = path.match(/^routines\/(?:station\/([^/]+))?$/);
+  if (request.method === "GET" && routineList) {
+    respond(
+      response,
+      200,
+      envelope(
+        listed([...routines.values()]).filter(
+          routine => !routineList[1] || routine.stationId === routineList[1]
+        )
+      ),
+      origin
+    );
+    return;
+  }
+  if (request.method === "GET" && path === "routine-tags/") {
+    respond(response, 200, envelope([...routineTags.values()]), origin);
+    return;
+  }
+  const taskList = path.match(/^routine-tasks\/(?:routine\/([^/]+))?$/);
+  if (request.method === "GET" && taskList) {
+    respond(
+      response,
+      200,
+      envelope(
+        [...routineTasks.values()].filter(
+          task => !taskList[1] || task.routineId === taskList[1]
+        )
+      ),
+      origin
+    );
+    return;
   }
 
   const shelfList = path.match(/^sub-shelves\/root-shelf\/([^/]+)$/);

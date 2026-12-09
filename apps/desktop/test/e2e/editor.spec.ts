@@ -129,13 +129,13 @@ function BlockPackDetailProbe(){
 }
 const detailMode=new URLSearchParams(location.search).has('detail');
 const view=detailMode?React.createElement(BlockPackDetailProbe):surface;
-const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,null,React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},view))):view;
+const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,{zoomFactor:1},React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},view))):view;
 createRoot(document.getElementById('root')).render(
   React.createElement(StrictMode, null,
     React.createElement(ThemeProvider, null,
       React.createElement(LocalPreferencesProvider, {persistAll:true},
         React.createElement(Toaster, null,
-          React.createElement(SidebarProvider, {mobile:false, className:'h-full'},
+          React.createElement(SidebarProvider, {mobile:false, className:'h-full', style:{'--desktop-titlebar-height':'44px'}},
             React.createElement(LoadingContext.Provider, {value:{isStrictLoading:false}}, React.createElement(QueryClientProvider,{client:new QueryClient()},React.createElement(GraphQLProvider,{client:db,ownerPublicId,offline:!sharing},layout)))
           )
         )

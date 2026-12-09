@@ -45,7 +45,7 @@ export const config = {
     },
   ],
   mochaOpts: {
-    timeout: 90_000,
+    timeout: 300_000,
   },
   onPrepare: async () => {
     if (

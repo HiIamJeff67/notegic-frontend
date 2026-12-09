@@ -1,14 +1,22 @@
 import { randomBytes } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { APIURLPathDictionary } from "@lib/url/api";
 import { WebURLPathDictionary } from "@lib/url/web";
 import { expect, test } from "@playwright/test";
+import { createServer } from "vite";
 
+const desktopRoot = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../.."
+);
 const desktopUserAgent = "NotegicDesktop/0.1";
+let apiBaseURL: string;
 
 const token = () => randomBytes(32).toString("base64url");
 
 const postNative = (path: string, body: unknown) =>
-  fetch(`${APIURLPathDictionary.base()}/${path}`, {
+  fetch(`${apiBaseURL}/${path}`, {
     method: "POST",
     credentials: "omit",
     headers: {
@@ -19,6 +27,27 @@ const postNative = (path: string, body: unknown) =>
     },
     body: JSON.stringify(body),
   });
+
+// The API origin comes from the Desktop production env, which only Vite loads.
+test.beforeAll(async () => {
+  const vite = await createServer({
+    root: desktopRoot,
+    configFile: path.join(desktopRoot, "vite.config.ts"),
+    mode: "production",
+    envDir: desktopRoot,
+    server: { middlewareMode: true, hmr: false },
+    appType: "custom",
+    logLevel: "error",
+  });
+  try {
+    const api = (await vite.ssrLoadModule(
+      "@lib/url/api"
+    )) as typeof import("@lib/url/api");
+    apiBaseURL = api.APIURLPathDictionary.base();
+  } finally {
+    await vite.close();
+  }
+});
 
 test("production authorize page is the desktop sign-in page", async () => {
   for (const url of [
