@@ -9,6 +9,7 @@ import type {
   CreateRootShelfInput,
   DeleteManyRootShelvesInput,
   DeleteRootShelfInput,
+  DeleteUnlistedRootShelvesInput,
   GetManyInput,
   GetOneByOwnerInput,
   GetOneInput,
@@ -25,6 +26,7 @@ import type {
   CreateRootShelfOutput,
   DeleteManyRootShelvesOutput,
   DeleteRootShelfOutput,
+  DeleteUnlistedRootShelvesOutput,
   GetManyOutput,
   GetOneByOwnerOutput,
   GetOneOutput,
@@ -38,7 +40,15 @@ import type {
 import { RootShelf, Transaction, UsersToShelves } from "@api/local/schemas";
 import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
 import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
-import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 
 export class RootShelfRepository {
   static async AcknowledgeMany(
@@ -623,6 +633,32 @@ export class RootShelfRepository {
         })),
       };
     });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedRootShelvesInput
+  ): Promise<DeleteUnlistedRootShelvesOutput> {
+    const deleted = await client
+      .update(RootShelf)
+      .set({ deletedAt: input.at ?? new Date() })
+      .where(
+        and(
+          isNull(RootShelf.deletedAt),
+          notInArray(RootShelf.id, input.exceptIds),
+          inArray(
+            RootShelf.id,
+            client
+              .select({ id: UsersToShelves.rootShelfId })
+              .from(UsersToShelves)
+              .where(eq(UsersToShelves.userPublicId, input.ownerPublicId))
+          )
+        )
+      )
+      .returning({ id: RootShelf.id })
+      .all();
+
+    return deleted.length > 0;
   }
 
   static async DeleteOne(

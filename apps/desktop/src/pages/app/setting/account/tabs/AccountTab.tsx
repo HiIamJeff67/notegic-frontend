@@ -74,6 +74,9 @@ const AccountTab = memo(({ layout = "panel" }: AccountTabProps) => {
     if (user) userForm.reset(user);
   }, [user, userForm]);
 
+  // Radix Select clears a value that arrives after mount, so render the form
+  // only after `reset` has loaded this user.
+  const formPublicId = userForm.watch("publicId");
   const {
     formState: { dirtyFields, isSubmitting },
   } = userForm;
@@ -127,6 +130,8 @@ const AccountTab = memo(({ layout = "panel" }: AccountTabProps) => {
       </p>
     );
   }
+
+  if (formPublicId !== user.publicId) return <LoadingCover />;
 
   return (
     <Form {...userForm}>

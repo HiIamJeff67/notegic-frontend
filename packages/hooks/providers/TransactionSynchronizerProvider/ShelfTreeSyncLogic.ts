@@ -4,6 +4,7 @@ import type { GetMySubShelvesByRootShelfIdResponse } from "@api/interfaces/subSh
 import type { Client } from "@api/local/client";
 import { BlockPackRepository } from "@api/local/repositories/blockPack.repository";
 import { MaterialRepository } from "@api/local/repositories/material.repository";
+import { OutboxRepository } from "@api/local/repositories/outbox.repository";
 import { RootShelfRepository } from "@api/local/repositories/rootShelf.repository";
 import { SubShelfRepository } from "@api/local/repositories/subShelf.repository";
 
@@ -19,15 +20,16 @@ export type RemoteRootShelf = {
 
 export type ShelfTreeSnapshot = {
   rootShelf: RemoteRootShelf;
-  subShelves: GetMySubShelvesByRootShelfIdResponse["data"];
-  materials: GetMyMaterialsByRootShelfIdResponse["data"];
-  blockPacks: GetMyBlockPacksByRootShelfIdResponse["data"];
+  subShelves: GetMySubShelvesByRootShelfIdResponse["data"] | undefined;
+  materials: GetMyMaterialsByRootShelfIdResponse["data"] | undefined;
+  blockPacks: GetMyBlockPacksByRootShelfIdResponse["data"] | undefined;
 }[];
 
 type ShelfTreeSyncInput = {
   client: Client;
   ownerPublicId: string;
   shelves: ShelfTreeSnapshot;
+  firstUnsyncedSequence: number;
   signal?: AbortSignal;
 };
 
@@ -35,6 +37,7 @@ export const synchronizeShelfTree = async ({
   client,
   ownerPublicId,
   shelves,
+  firstUnsyncedSequence,
   signal,
 }: ShelfTreeSyncInput): Promise<boolean> => {
   let changed = false;
@@ -54,7 +57,7 @@ export const synchronizeShelfTree = async ({
         at: rootShelf.updatedAt,
       });
       const subShelvesChanged = await SubShelfRepository.UpsertMany(tx, {
-        shelves: subShelves
+        shelves: (subShelves ?? [])
           .filter(subShelf => subShelf.deletedAt === null)
           .map(subShelf => ({
             id: subShelf.id,
@@ -66,7 +69,7 @@ export const synchronizeShelfTree = async ({
           })),
       });
       const materialsChanged = await MaterialRepository.UpsertMany(tx, {
-        materials: materials
+        materials: (materials ?? [])
           .filter(material => material.deletedAt === null)
           .map(material => ({
             id: material.id,
@@ -82,7 +85,7 @@ export const synchronizeShelfTree = async ({
           })),
       });
       const blockPacksChanged = await BlockPackRepository.UpsertMany(tx, {
-        blockPacks: blockPacks
+        blockPacks: (blockPacks ?? [])
           .filter(blockPack => blockPack.deletedAt === null)
           .map(blockPack => ({
             id: blockPack.id,
@@ -97,11 +100,52 @@ export const synchronizeShelfTree = async ({
           })),
       });
 
+      const unsyncedIds = await OutboxRepository.GetUnsyncedEntityIds(tx, {
+        ownerPublicId,
+        fromSequence: firstUnsyncedSequence,
+      });
+      const subShelvesDeleted =
+        subShelves !== undefined &&
+        (await SubShelfRepository.DeleteUnlisted(tx, {
+          rootShelfId: rootShelf.id,
+          exceptIds: [
+            ...unsyncedIds,
+            ...subShelves
+              .filter(subShelf => subShelf.deletedAt === null)
+              .map(subShelf => subShelf.id),
+          ],
+        }));
+      const materialsDeleted =
+        materials !== undefined &&
+        (await MaterialRepository.DeleteUnlisted(tx, {
+          rootShelfId: rootShelf.id,
+          exceptIds: [
+            ...unsyncedIds,
+            ...materials
+              .filter(material => material.deletedAt === null)
+              .map(material => material.id),
+          ],
+        }));
+      const blockPacksDeleted =
+        blockPacks !== undefined &&
+        (await BlockPackRepository.DeleteUnlisted(tx, {
+          rootShelfId: rootShelf.id,
+          exceptIds: [
+            ...unsyncedIds,
+            ...blockPacks
+              .filter(blockPack => blockPack.deletedAt === null)
+              .map(blockPack => blockPack.id),
+          ],
+        }));
+
       return (
         rootChanged ||
         subShelvesChanged ||
         materialsChanged ||
-        blockPacksChanged
+        blockPacksChanged ||
+        subShelvesDeleted ||
+        materialsDeleted ||
+        blockPacksDeleted
       );
     });
 

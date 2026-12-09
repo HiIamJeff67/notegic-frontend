@@ -85,3 +85,9 @@ export type DeleteRootShelfInput = {
 export type DeleteManyRootShelvesInput = {
   shelves: DeleteRootShelfInput[];
 };
+
+export type DeleteUnlistedRootShelvesInput = {
+  ownerPublicId: string;
+  exceptIds: string[];
+  at?: Date;
+};

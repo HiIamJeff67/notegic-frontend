@@ -54,3 +54,5 @@ export type RestoreMaterialsOutput = {
 export type DeleteMaterialOutput = DeleteItemOutput;
 
 export type DeleteManyMaterialsOutput = DeleteManyItemsOutput;
+
+export type DeleteUnlistedMaterialsOutput = boolean;

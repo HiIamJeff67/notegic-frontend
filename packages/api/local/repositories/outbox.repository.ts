@@ -4,6 +4,8 @@ import type { Client } from "@api/local/client";
 import {
   type CleanupAcceptedOutboxInput,
   type GetByEntityIdInput,
+  type GetFirstUnsyncedSequenceInput,
+  type GetUnsyncedEntityIdsInput,
   type GetReadyOutboxInput,
   OutboxStatus,
   type SettleManyOutboxInput,
@@ -12,13 +14,26 @@ import {
 import type {
   CleanupAcceptedOutboxOutput,
   GetByEntityIdOutput,
+  GetFirstUnsyncedSequenceOutput,
   GetReadyOutboxOutput,
+  GetUnsyncedEntityIdsOutput,
   SettleManyOutboxOutput,
   SettleOutboxOutput,
 } from "@api/local/repositories/outputs/outbox.output";
 import { Transaction } from "@api/local/schemas";
 import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
-import { and, asc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lt,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 
 export class OutboxRepository {
   static async GetByEntityId(
@@ -43,6 +58,54 @@ export class OutboxRepository {
       )
       .orderBy(asc(Transaction.sequence))
       .all();
+  }
+
+  static async GetFirstUnsyncedSequence(
+    client: Client,
+    input: GetFirstUnsyncedSequenceInput
+  ): Promise<GetFirstUnsyncedSequenceOutput> {
+    const [row] = await client
+      .select({
+        sequence: sql<number>`coalesce(
+          min(case when ${Transaction.status} <> ${OutboxStatus.accepted} then ${Transaction.sequence} end),
+          max(${Transaction.sequence}) + 1,
+          0
+        )`,
+      })
+      .from(Transaction)
+      .where(eq(Transaction.ownerPublicId, input.ownerPublicId))
+      .all();
+
+    return row?.sequence ?? 0;
+  }
+
+  static async GetUnsyncedEntityIds(
+    client: Client,
+    input: GetUnsyncedEntityIdsInput
+  ): Promise<GetUnsyncedEntityIdsOutput> {
+    const rows = await client
+      .select({ body: Transaction.body, affected: Transaction.affected })
+      .from(Transaction)
+      .where(
+        and(
+          eq(Transaction.ownerPublicId, input.ownerPublicId),
+          or(
+            ne(Transaction.status, OutboxStatus.accepted),
+            gte(Transaction.sequence, input.fromSequence)
+          )
+        )
+      )
+      .all();
+
+    return new Set(
+      rows.flatMap(row =>
+        (
+          JSON.stringify([row.body, row.affected]).match(
+            /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi
+          ) ?? []
+        ).map(id => id.toLowerCase())
+      )
+    );
   }
 
   static async GetReady(

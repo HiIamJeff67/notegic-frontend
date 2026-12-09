@@ -12,6 +12,7 @@ import type {
   CreateManyItemsInput,
   DeleteItemInput,
   DeleteManyItemsInput,
+  DeleteUnlistedItemsInput,
   GetManyByParentSubShelfIdsInput,
   GetOneInput,
   GetManyInput,
@@ -31,6 +32,7 @@ import type {
   CreateManyItemsOutput,
   DeleteItemOutput,
   DeleteManyItemsOutput,
+  DeleteUnlistedItemsOutput,
   GetManyByParentSubShelfIdsOutput,
   GetOneOutput,
   GetManyOutput,
@@ -61,6 +63,7 @@ import {
   isNull,
   max,
   ne,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -953,6 +956,27 @@ export class ItemRepository {
         sequence: outbox[index].sequence,
       }));
     });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedItemsInput
+  ): Promise<DeleteUnlistedItemsOutput> {
+    const deleted = await client
+      .update(Item)
+      .set({ deletedAt: input.at ?? new Date() })
+      .where(
+        and(
+          eq(Item.rootShelfId, input.rootShelfId),
+          eq(Item.type, input.type),
+          isNull(Item.deletedAt),
+          notInArray(Item.id, input.exceptIds)
+        )
+      )
+      .returning({ id: Item.id })
+      .all();
+
+    return deleted.map(item => item.id);
   }
 
   static async DeleteOne(

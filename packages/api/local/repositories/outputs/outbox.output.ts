@@ -3,6 +3,10 @@ import type { Transaction } from "@api/local/schemas";
 
 export type GetByEntityIdOutput = (typeof Transaction.$inferSelect)[];
 
+export type GetFirstUnsyncedSequenceOutput = number;
+
+export type GetUnsyncedEntityIdsOutput = Set<string>;
+
 export type GetReadyOutboxOutput = (typeof Transaction.$inferSelect)[];
 
 export type CleanupAcceptedOutboxOutput = void;

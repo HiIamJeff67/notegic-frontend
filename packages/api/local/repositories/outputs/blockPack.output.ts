@@ -34,3 +34,5 @@ export type RestoreBlockPacksOutput = {
 export type DeleteBlockPackOutput = DeleteItemOutput;
 
 export type DeleteManyBlockPacksOutput = DeleteManyItemsOutput;
+
+export type DeleteUnlistedBlockPacksOutput = boolean;

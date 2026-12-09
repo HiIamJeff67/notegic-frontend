@@ -47,3 +47,5 @@ export type RestoredSubShelf = {
   prevSubShelfId: string | null;
   sequence: number;
 };
+
+export type DeleteUnlistedSubShelvesOutput = boolean;

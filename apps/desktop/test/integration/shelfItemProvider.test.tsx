@@ -158,6 +158,7 @@ describe("shelf item provider", () => {
       syncShelfTree({
         client: local,
         ownerPublicId,
+        firstUnsyncedSequence: 0,
         shelves: [
           {
             rootShelf: remoteRoot(
@@ -284,6 +285,7 @@ describe("shelf item provider", () => {
         syncShelfTree({
           client: local,
           ownerPublicId,
+          firstUnsyncedSequence: 0,
           shelves: [
             {
               rootShelf: remoteRoot(rootShelfId, "Incomplete"),
@@ -338,6 +340,7 @@ describe("shelf item provider", () => {
         syncShelfTree({
           client: local,
           ownerPublicId,
+          firstUnsyncedSequence: 0,
           shelves: [
             {
               rootShelf: remoteRoot(

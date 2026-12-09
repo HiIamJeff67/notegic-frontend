@@ -8,6 +8,7 @@ import type {
   CreateMaterialInput,
   DeleteManyMaterialsInput,
   DeleteMaterialInput,
+  DeleteUnlistedMaterialsInput,
   GetMaterialAndItsParentInput,
   MoveManyMaterialsInput,
   MoveMaterialInput,
@@ -22,6 +23,7 @@ import type {
   CreateMaterialOutput,
   DeleteManyMaterialsOutput,
   DeleteMaterialOutput,
+  DeleteUnlistedMaterialsOutput,
   GetMaterialAndItsParentOutput,
   MoveManyMaterialsOutput,
   MoveMaterialOutput,
@@ -401,6 +403,28 @@ export class MaterialRepository {
           )
           .run();
       return restored;
+    });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedMaterialsInput
+  ): Promise<DeleteUnlistedMaterialsOutput> {
+    const at = input.at ?? new Date();
+
+    return await client.transaction(async tx => {
+      const ids = await ItemRepository.DeleteUnlisted(tx, {
+        ...input,
+        type: ItemType.Material,
+        at,
+      });
+      if (ids.length > 0)
+        await tx
+          .update(Material)
+          .set({ deletedAt: at })
+          .where(inArray(Material.id, ids))
+          .run();
+      return ids.length > 0;
     });
   }
 

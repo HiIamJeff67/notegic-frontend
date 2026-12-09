@@ -8,6 +8,8 @@ import { queryFnGetMyBlockPacksByRootShelfId } from "@api/invokers/blockPack.inv
 import { queryFnGetMyMaterialsByRootShelfId } from "@api/invokers/material.invoker";
 import { queryFnGetMySubShelvesByRootShelfId } from "@api/invokers/subShelf.invoker";
 import type { Client } from "@api/local/client";
+import { OutboxRepository } from "@api/local/repositories/outbox.repository";
+import { RootShelfRepository } from "@api/local/repositories/rootShelf.repository";
 import { refreshMyRoutineById } from "@hooks/providers/TransactionSynchronizerProvider/RoutineSyncLogic";
 import { refreshMyRoutineTagById } from "@hooks/providers/TransactionSynchronizerProvider/RoutineTagSyncLogic";
 import {
@@ -158,10 +160,25 @@ export const TransactionSynchronizerProvider = ({
         if (!functions.getSubShelves || !functions.getMaterials) return false;
         if (!functions.getBlockPacks || !isActiveAccount()) return false;
 
+        const firstUnsyncedSequence =
+          await OutboxRepository.GetFirstUnsyncedSequence(client, {
+            ownerPublicId,
+          });
         const remoteShelves = await functions.searchRootShelves();
         if (currentSignal?.aborted || !isActiveAccount()) return false;
 
-        let changed = false;
+        let changed = await RootShelfRepository.DeleteUnlisted(client, {
+          ownerPublicId,
+          exceptIds: [
+            ...(await OutboxRepository.GetUnsyncedEntityIds(client, {
+              ownerPublicId,
+              fromSequence: firstUnsyncedSequence,
+            })),
+            ...remoteShelves
+              .filter(rootShelf => rootShelf.deletedAt === null)
+              .map(rootShelf => rootShelf.id),
+          ],
+        });
         for (const rootShelf of remoteShelves) {
           if (currentSignal?.aborted || !isActiveAccount()) return changed;
           if (rootShelf.deletedAt) continue;
@@ -239,17 +256,18 @@ export const TransactionSynchronizerProvider = ({
                 subShelves:
                   subShelvesResult.status === "fulfilled"
                     ? subShelvesResult.value.data
-                    : [],
+                    : undefined,
                 materials:
                   materialsResult.status === "fulfilled"
                     ? materialsResult.value.data
-                    : [],
+                    : undefined,
                 blockPacks:
                   blockPacksResult.status === "fulfilled"
                     ? blockPacksResult.value.data
-                    : [],
+                    : undefined,
               },
             ],
+            firstUnsyncedSequence,
             signal: currentSignal,
           });
           changed = shelfChanged || changed;

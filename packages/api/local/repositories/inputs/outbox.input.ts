@@ -17,6 +17,15 @@ export type GetByEntityIdInput = {
   bodyIdFields: readonly [string, ...string[]];
 };
 
+export type GetFirstUnsyncedSequenceInput = {
+  ownerPublicId: string;
+};
+
+export type GetUnsyncedEntityIdsInput = {
+  ownerPublicId: string;
+  fromSequence: number;
+};
+
 export type GetReadyOutboxInput = {
   ownerPublicId: string;
   entityType?: TransactionEntityType;

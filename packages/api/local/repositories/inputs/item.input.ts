@@ -115,3 +115,10 @@ export type DeleteManyItemsInput = {
   type: ItemType.Material | ItemType.BlockPack;
   at?: Date;
 };
+
+export type DeleteUnlistedItemsInput = {
+  rootShelfId: string;
+  type: ItemType.Material | ItemType.BlockPack;
+  exceptIds: string[];
+  at?: Date;
+};

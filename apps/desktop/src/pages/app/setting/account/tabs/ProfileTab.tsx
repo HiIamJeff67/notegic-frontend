@@ -174,6 +174,9 @@ const ProfileTab = memo(({ layout = "panel" }: ProfileTabProps) => {
     if (userInfo) userInfoForm.reset(userInfo);
   }, [userInfo, userInfoForm]);
 
+  // Radix Select clears a value that arrives after mount, so render the form
+  // only after `reset` has loaded the profile.
+  const formUpdatedAt = userInfoForm.watch("updatedAt");
   const {
     formState: { isDirty, isSubmitting },
   } = userInfoForm;
@@ -313,6 +316,8 @@ const ProfileTab = memo(({ layout = "panel" }: ProfileTabProps) => {
 
     return <LoadingCover />;
   }
+
+  if (formUpdatedAt === undefined) return <LoadingCover />;
 
   return (
     <Form {...userInfoForm}>

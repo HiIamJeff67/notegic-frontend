@@ -94,3 +94,9 @@ export type DeleteManySubShelvesInput = {
   ownerPublicId: string;
   at?: Date;
 };
+
+export type DeleteUnlistedSubShelvesInput = {
+  rootShelfId: string;
+  exceptIds: string[];
+  at?: Date;
+};

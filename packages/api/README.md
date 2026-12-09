@@ -91,8 +91,9 @@ Desktop's transaction synchronizer lives in
 `packages/hooks/providers/TransactionSynchronizerProvider/`. The provider owns
 outbox lifecycle, network recovery, remote resource refresh, and UI query
 invalidation; domain synchronization logic applies remote responses through
-SQLite repositories. `ShelfTreeSyncLogic.ts` accepts a fetched snapshot and
-only persists it. The API package owns portable contracts, invokers, local
+SQLite repositories. `ShelfTreeSyncLogic.ts` accepts a fetched snapshot,
+persists it, and soft-deletes local shelf content the snapshot omits unless the
+outbox may still be sending it. The API package owns portable contracts, invokers, local
 tables, and repositories, and does not import the React synchronization layer.
 
 The coordinator owns outbox ordering, account-scope checks, failure settlement,

@@ -9,6 +9,7 @@ import type {
   CreateManyBlockPacksInput,
   DeleteBlockPackInput,
   DeleteManyBlockPacksInput,
+  DeleteUnlistedBlockPacksInput,
   MoveBlockPackInput,
   MoveManyBlockPacksInput,
   RestoreBlockPacksInput,
@@ -24,6 +25,7 @@ import type {
   CreateManyBlockPacksOutput,
   DeleteBlockPackOutput,
   DeleteManyBlockPacksOutput,
+  DeleteUnlistedBlockPacksOutput,
   MoveBlockPackOutput,
   MoveManyBlockPacksOutput,
   RestoreBlockPacksOutput,
@@ -553,6 +555,28 @@ export class BlockPackRepository {
           )
           .run();
       return restored;
+    });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedBlockPacksInput
+  ): Promise<DeleteUnlistedBlockPacksOutput> {
+    const at = input.at ?? new Date();
+
+    return await client.transaction(async tx => {
+      const ids = await ItemRepository.DeleteUnlisted(tx, {
+        ...input,
+        type: ItemType.BlockPack,
+        at,
+      });
+      if (ids.length > 0)
+        await tx
+          .update(BlockPack)
+          .set({ deletedAt: at })
+          .where(inArray(BlockPack.id, ids))
+          .run();
+      return ids.length > 0;
     });
   }
 

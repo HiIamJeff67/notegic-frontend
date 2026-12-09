@@ -268,10 +268,12 @@ live under
 `packages/hooks/providers/TransactionSynchronizerProvider/`. Shelf-tree remote
 fetching and account/network checks stay in the provider; `ShelfTreeSyncLogic`
 accepts fetched data and only applies it to SQLite. These paths do not import
-SQLocal, Web server functions or a second database wrapper. Shelf remote-membership
-reconciliation remains a separate,
-unresolved diagnosis; moving a routine hook does not authorize changing shelf
-reconciliation.
+SQLocal, Web server functions or a second database wrapper. Because the
+fetched root and child lists are complete, `ShelfTreeSyncLogic` also
+soft-deletes local shelf content that they omit. It keeps rows that any unsynced
+outbox transaction references, or any transaction from the first sequence that
+was unsynced when the fetch started, because the lists may not reflect those
+writes. A child list whose request failed is not reconciled.
 
 The three folders use the same role and the same `api/functions/` path. They
 do not share an implementation. Server functions, cookie CSRF, and Start

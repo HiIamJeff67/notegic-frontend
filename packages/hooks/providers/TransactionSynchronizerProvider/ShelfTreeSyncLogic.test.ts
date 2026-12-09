@@ -5,6 +5,7 @@ import { ItemType } from "@api/interfaces/enums/itemType.enum";
 import { MaterialContentType } from "@api/interfaces/enums/materialContentType.enum";
 import { client } from "@api/local/client";
 import { getSQLiteDriver } from "@api/local/driver";
+import { RootShelfRepository } from "@api/local/repositories/rootShelf.repository";
 import {
   BlockPack,
   BlockPackDocument,
@@ -12,8 +13,11 @@ import {
   Material,
   RootShelf,
   SubShelf,
+  Transaction,
   User,
 } from "@api/local/schemas";
+import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
+import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
 import { synchronizeShelfTree } from "@hooks/providers/TransactionSynchronizerProvider/ShelfTreeSyncLogic";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
@@ -112,6 +116,7 @@ test("persists a fetched shelf tree snapshot to SQLite", async () => {
       synchronizeShelfTree({
         client: local,
         ownerPublicId,
+        firstUnsyncedSequence: 0,
         shelves: snapshot,
       })
     ).resolves.toBe(true);
@@ -172,6 +177,7 @@ test("does not persist a snapshot after cancellation", async () => {
       synchronizeShelfTree({
         client: local,
         ownerPublicId,
+        firstUnsyncedSequence: 0,
         shelves: snapshot,
         signal: controller.signal,
       })
@@ -180,6 +186,101 @@ test("does not persist a snapshot after cancellation", async () => {
     expect(db.select().from(RootShelf).all()).toEqual([]);
     expect(db.select().from(SubShelf).all()).toEqual([]);
     expect(db.select().from(Item).all()).toEqual([]);
+  } finally {
+    sqlite.close();
+  }
+});
+
+const emptyListing = [
+  { ...snapshot[0], subShelves: [], materials: [], blockPacks: [] },
+];
+
+const deletedIds = (rows: { id: string; deletedAt: Date | null }[]) =>
+  rows.filter(row => row.deletedAt !== null).map(row => row.id);
+
+test("deletes local shelf content that the complete remote lists omit", async () => {
+  const { db, local, sqlite } = openFixture();
+
+  try {
+    await synchronizeShelfTree({
+      client: local,
+      ownerPublicId,
+      firstUnsyncedSequence: 0,
+      shelves: snapshot,
+    });
+
+    await expect(
+      synchronizeShelfTree({
+        client: local,
+        ownerPublicId,
+        firstUnsyncedSequence: 0,
+        shelves: emptyListing,
+      })
+    ).resolves.toBe(true);
+    await expect(
+      RootShelfRepository.DeleteUnlisted(local, {
+        ownerPublicId,
+        exceptIds: [],
+      })
+    ).resolves.toBe(true);
+
+    expect(deletedIds(db.select().from(RootShelf).all())).toEqual([
+      rootShelfId,
+    ]);
+    expect(deletedIds(db.select().from(SubShelf).all())).toEqual([subShelfId]);
+    expect(deletedIds(db.select().from(Item).all())).toEqual([
+      materialId,
+      blockPackId,
+    ]);
+    expect(deletedIds(db.select().from(Material).all())).toEqual([materialId]);
+    expect(deletedIds(db.select().from(BlockPack).all())).toEqual([
+      blockPackId,
+    ]);
+  } finally {
+    sqlite.close();
+  }
+});
+
+test("keeps local shelf content that the remote lists may not reflect yet", async () => {
+  const { db, local, sqlite } = openFixture();
+
+  try {
+    await synchronizeShelfTree({
+      client: local,
+      ownerPublicId,
+      firstUnsyncedSequence: 0,
+      shelves: snapshot,
+    });
+    const [accepted] = db
+      .insert(Transaction)
+      .values([
+        {
+          ownerPublicId,
+          entityType: TransactionEntityType.SubShelf,
+          actionType: TransactionActionType.CREATE,
+          body: { id: subShelfId },
+          status: "accepted",
+        },
+        {
+          ownerPublicId,
+          entityType: TransactionEntityType.Material,
+          actionType: TransactionActionType.UPDATE,
+          body: { materialIds: [materialId] },
+          status: "unplaced",
+        },
+      ])
+      .returning({ sequence: Transaction.sequence })
+      .all();
+
+    await synchronizeShelfTree({
+      client: local,
+      ownerPublicId,
+      firstUnsyncedSequence: accepted!.sequence,
+      shelves: [{ ...emptyListing[0], blockPacks: undefined }],
+    });
+
+    expect(deletedIds(db.select().from(SubShelf).all())).toEqual([]);
+    expect(deletedIds(db.select().from(Item).all())).toEqual([]);
   } finally {
     sqlite.close();
   }

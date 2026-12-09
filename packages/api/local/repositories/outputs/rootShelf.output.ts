@@ -64,3 +64,5 @@ export type DeleteRootShelfOutput = {
 export type DeleteManyRootShelvesOutput = {
   shelves: DeleteRootShelfOutput[];
 };
+
+export type DeleteUnlistedRootShelvesOutput = boolean;

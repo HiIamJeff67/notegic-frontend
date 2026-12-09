@@ -45,3 +45,5 @@ export type MoveManyItemsOutput = MoveItemOutput[];
 export type DeleteItemOutput = CreateItemOutput;
 
 export type DeleteManyItemsOutput = DeleteItemOutput[];
+
+export type DeleteUnlistedItemsOutput = string[];

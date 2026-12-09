@@ -4,6 +4,7 @@ import type {
   CreateItemInput,
   DeleteItemInput,
   DeleteManyItemsInput,
+  DeleteUnlistedItemsInput,
   MoveItemInput,
   MoveManyItemsInput,
   RestoreItemsInput,
@@ -52,3 +53,8 @@ export type RestoreMaterialsInput = Omit<RestoreItemsInput, "type">;
 export type DeleteMaterialInput = Omit<DeleteItemInput, "type">;
 
 export type DeleteManyMaterialsInput = Omit<DeleteManyItemsInput, "type">;
+
+export type DeleteUnlistedMaterialsInput = Omit<
+  DeleteUnlistedItemsInput,
+  "type"
+>;

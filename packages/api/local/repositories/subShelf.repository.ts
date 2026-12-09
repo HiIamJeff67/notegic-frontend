@@ -8,6 +8,7 @@ import type {
   CreateSubShelfInput,
   DeleteManySubShelvesInput,
   DeleteSubShelfInput,
+  DeleteUnlistedSubShelvesInput,
   GetManyByRootShelfIdsInput,
   GetManyInput,
   GetOneInput,
@@ -24,6 +25,7 @@ import type {
   CreateSubShelfOutput,
   DeleteManySubShelvesOutput,
   DeleteSubShelfOutput,
+  DeleteUnlistedSubShelvesOutput,
   GetManyByRootShelfIdsOutput,
   GetManyOutput,
   GetOneOutput,
@@ -49,6 +51,7 @@ import {
   isNull,
   max,
   ne,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -1005,6 +1008,26 @@ export class SubShelfRepository {
         sequence: outbox[index].sequence,
       }));
     });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedSubShelvesInput
+  ): Promise<DeleteUnlistedSubShelvesOutput> {
+    const deleted = await client
+      .update(SubShelf)
+      .set({ deletedAt: input.at ?? new Date() })
+      .where(
+        and(
+          eq(SubShelf.rootShelfId, input.rootShelfId),
+          isNull(SubShelf.deletedAt),
+          notInArray(SubShelf.id, input.exceptIds)
+        )
+      )
+      .returning({ id: SubShelf.id })
+      .all();
+
+    return deleted.length > 0;
   }
 
   static async DeleteOne(
