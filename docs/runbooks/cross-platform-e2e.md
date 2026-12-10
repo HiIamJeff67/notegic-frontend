@@ -38,7 +38,38 @@ parent relationships, then covers:
   Web changes in SQLite, and Desktop deletes them again.
 - Outage replay: while the fake API rejects writes, Desktop commits a root
   shelf to SQLite and the outbox. The record survives a Desktop reload and is
-  sent exactly once after the API recovers.
+  sent exactly once after the API recovers. A second outage queues a create
+  followed by a rename, a rename followed by a delete, and a RoutineTag hard
+  delete; they reach the API in order once it recovers.
+- Reconcile protection: a sub shelf whose create the API keeps failing
+  survives a shelf-tree refresh, and a Material deleted remotely stays local
+  while its list request fails.
+  A sub shelf and a Material created inside it during an outage are created
+  in that order once the API recovers.
+- Permanent rejection: a `400` with `retryable: false` settles the Desktop
+  rename as `rejected`, shows a notice, and is not sent again. After a reload,
+  Desktop shows the remote name again.
+- Trash: each Trash page lists the other client's deletions. A Station
+  deleted on Web, which Desktop already reconciled as deleted, is restored
+  from Desktop's Trash; a root shelf deleted on Desktop is restored from
+  Web's Trash. Permanent deletion on either client removes the row from both
+  Trash pages and from Desktop SQLite. Reloading Desktop on its Trash page
+  still loads the account and sidebar.
+- Moves: a Web drag moves a sub shelf under another sub shelf, and the API
+  moves a Material and a block pack; Desktop shows the same parents. Neither
+  client offers a Material, block pack or Routine move, and Desktop offers no
+  sub-shelf move.
+- Routine tasks: a title saved in Desktop's inspector appears on Web. A
+  dependency drawn and saved in Web's graph editor appears in Desktop's graph
+  editor and SQLite, and a payload saved in Desktop's inspector appears in
+  Web's inspector.
+- Routine records: records seeded in the fake API appear in both clients'
+  Routines overview, and each client's record dialog lists the task record.
+- Material files: a text file imported in Web's Material viewer is shown in
+  Desktop's viewer, and a file Desktop imports replaces it on Web.
+- Concurrent renames: Web renames a root shelf and Desktop, without
+  refreshing, renames it afterwards, then the reverse. Both clients show the
+  later write each time.
 
 Every created record must keep its client-generated ID across both clients
 and reach the fake API with one create request.
@@ -46,7 +77,22 @@ and reach the fake API with one create request.
 Like the backend, fake searches omit soft-deleted rows unless the request sets
 `isDeletedAt: true`. The fake API sends no realtime events, so a client sees
 the other client's deletion only by refreshing from the API. Desktop's
-shelf-tree sync removes shelf content that the API no longer lists.
+shelf-tree sync and its complete searches remove content that the API no
+longer lists.
+
+`POST /__test/outage?enabled=true` fails every write with a retryable `503`.
+`POST /__test/failure?method=GET&prefix=materials/root-shelf/&status=503`
+fails matching requests; `once=true` fails only the next one, and a request
+without `prefix` clears it. A `4xx` failure is not retryable.
+
+Like the backend, a RoutineTask or dependency change increments the routine's
+`definitionVersion`, and a write with an outdated `expectedDefinitionVersion`
+fails with `409 DefinitionConflict`. Routine and RoutineTask records come only
+from the backend's runs, so `POST /__test/records/routine-records` and
+`/__test/records/routine-task-records` seed them. A Material content upload
+stores the file in memory under the Material's `objectKey`. An object ticket
+names that key, and resolving it returns a `/__objects/` URL on the fake API
+in place of a presigned object-storage URL.
 
 Keep this suite focused on cross-client behavior that exercises different
 client components. Domain-specific repository, hook, and UI behavior belongs

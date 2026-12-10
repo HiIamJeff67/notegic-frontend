@@ -108,6 +108,11 @@ const stations = new Map();
 const routines = new Map();
 const routineTags = new Map();
 const routineTasks = new Map();
+// Keyed by `${routineTaskId}:${previousRoutineTaskId}`, as the backend identifies an edge.
+const routineTaskDependencies = new Map();
+// The backend produces records when it runs a routine; tests seed them through __test/records.
+const routineRecords = new Map();
+const routineTaskRecords = new Map();
 const records = new Map([
   ["root-shelves", rootShelves],
   ["sub-shelves", subShelves],
@@ -117,10 +122,13 @@ const records = new Map([
   ["routines", routines],
   ["routine-tags", routineTags],
   ["routine-tasks", routineTasks],
+  ["routine-records", routineRecords],
+  ["routine-task-records", routineTaskRecords],
 ]);
 const hardDeletedRecords = new Set(["routine-tags", "routine-tasks"]);
 const createRequests = new Map();
 let outage = false;
+let failure = null;
 
 const respond = (response, status, body, origin) => {
   response.writeHead(status, {
@@ -139,6 +147,24 @@ const respond = (response, status, body, origin) => {
   });
   response.end(JSON.stringify(body));
 };
+
+const rejectRequest = (response, status, reason, operation, message, origin) =>
+  respond(
+    response,
+    status,
+    {
+      success: false,
+      data: null,
+      exception: {
+        reason,
+        domain: "FakeApi",
+        operation,
+        message,
+        retryable: status >= 500,
+      },
+    },
+    origin
+  );
 
 const envelope = data => ({
   success: true,
@@ -176,6 +202,100 @@ const stationNode = station => ({
     routine => routine.stationId === station.id && routine.deletedAt === null
   ).length,
 });
+
+const taskNode = task => ({
+  ...task,
+  previousRoutineTaskIds: [...routineTaskDependencies.values()]
+    .filter(dependency => dependency.routineTaskId === task.id)
+    .map(dependency => dependency.previousRoutineTaskId),
+});
+
+const materialNode = material => {
+  const parent = subShelves.get(material.parentSubShelfId);
+  return {
+    ...material,
+    parentSubShelfName: parent?.name,
+    parentSubShelfPrevSubShelfId: parent?.prevSubShelfId,
+    parentSubShelfPath: parent?.path,
+    parentSubShelfDeletedAt: parent?.deletedAt,
+    parentSubShelfUpdatedAt: parent?.updatedAt,
+    parentSubShelfCreatedAt: parent?.createdAt,
+  };
+};
+
+const recordNode = (collection, row) =>
+  collection === "root-shelves"
+    ? rootNode(row)
+    : collection === "stations"
+      ? stationNode(row)
+      : collection === "routine-tasks"
+        ? taskNode(row)
+        : collection === "materials"
+          ? materialNode(row)
+          : row;
+
+const graphQLContentTypes = {
+  none: "None",
+  "application/json": "Application_JSON",
+  "application/pdf": "Application_PDF",
+  "text/markdown": "Text_Markdown",
+  "text/plain": "Text_Plain",
+  "text/html": "Text_HTML",
+  "image/png": "Image_PNG",
+  "image/jpg": "Image_JPG",
+  "image/jpeg": "Image_JPEG",
+  "image/gif": "Image_GIF",
+  "image/svg+xml": "Image_SVG",
+  "image/webp": "Image_WebP",
+  "video/mp4": "Video_MP4",
+  "video/webm": "Video_WebM",
+  "audio/mpeg": "Audio_Mpeg",
+};
+
+// Material files keyed by objectKey; a ticket names its objectKey, and resolving it
+// returns this server's URL in place of a presigned object-storage URL.
+const objects = new Map();
+
+// Like the backend, every task or dependency change is a new routine definition.
+const updateDefinition = (routineId, now) => {
+  const routine = routines.get(routineId);
+  if (!routine) return;
+  routine.definitionVersion += 1;
+  routine.updatedAt = now;
+};
+
+const taskRow = (id, routineId, body, now) => ({
+  id,
+  routineId,
+  kind: body.kind ?? "Action",
+  x: body.x ?? 0,
+  y: body.y ?? 0,
+  title: body.title,
+  purpose: body.purpose ?? null,
+  payload: body.payload ?? null,
+  priority: body.priority ?? 0,
+  maxAttempts: body.maxAttempts ?? 1,
+  updatedAt: now,
+  createdAt: now,
+});
+
+const hasDefinitionConflict = (routineId, expectedDefinitionVersion) =>
+  expectedDefinitionVersion !== undefined &&
+  routines.get(routineId)?.definitionVersion !== expectedDefinitionVersion;
+
+const removeTask = id => {
+  const task = routineTasks.get(id);
+  routineTasks.delete(id);
+  const routine = routines.get(task?.routineId);
+  if (routine)
+    routine.taskIds = routine.taskIds.filter(taskId => taskId !== id);
+  for (const [key, dependency] of routineTaskDependencies)
+    if (
+      dependency.routineTaskId === id ||
+      dependency.previousRoutineTaskId === id
+    )
+      routineTaskDependencies.delete(key);
+};
 
 const connection = (rows, nodeType, map = value => value) => ({
   __typename: `Search${nodeType}Connection`,
@@ -233,7 +353,10 @@ const search = (field, input) => {
     return connection(
       [...materials.values()].filter(material => matchesInput(material, input)),
       "Material",
-      material => ({ ...material, contentType: "None" })
+      material => ({
+        ...material,
+        contentType: graphQLContentTypes[material.contentType],
+      })
     );
   }
   if (field === "searchBlockPacks") {
@@ -292,15 +415,40 @@ const search = (field, input) => {
   if (field === "searchRoutineTasks") {
     return connection(
       [...routineTasks.values()].filter(task => matchesInput(task, input)),
-      "RoutineTask"
+      "RoutineTask",
+      taskNode
     );
   }
-  if (
-    field === "searchRoutineRecords" ||
-    field === "searchRoutineTaskRecords" ||
-    field === "searchBlocks" ||
-    field === "searchThemes"
-  )
+  if (field === "searchRoutineRecords") {
+    return connection(
+      [...routineRecords.values()].filter(
+        record =>
+          (!input.routineIds.length ||
+            input.routineIds.includes(record.routineId)) &&
+          (!input.status || record.status === input.status)
+      ),
+      "RoutineRecord"
+    );
+  }
+  // As in the backend, each filter applies only when the input sets it.
+  if (field === "searchRoutineTaskRecords") {
+    return connection(
+      [...routineTaskRecords.values()].filter(
+        record =>
+          (!input.routineTaskIds.length ||
+            input.routineTaskIds.includes(record.routineTaskId)) &&
+          (!input.routineIds?.length ||
+            input.routineIds.includes(
+              routineRecords.get(record.routineRecordId)?.routineId
+            )) &&
+          (!input.routineRecordId ||
+            record.routineRecordId === input.routineRecordId) &&
+          (!input.status || record.status === input.status)
+      ),
+      "RoutineTaskRecord"
+    );
+  }
+  if (field === "searchBlocks" || field === "searchThemes")
     return connection([], field.slice("search".length));
   if (field === "searchUsers") return connection([user], "User");
   return null;
@@ -329,6 +477,16 @@ const server = createServer(async (request, response) => {
     response.end();
     return;
   }
+  const objectPath = url.pathname.match(/^\/__objects\/(.+)$/);
+  if (request.method === "GET" && objectPath) {
+    const object = objects.get(decodeURIComponent(objectPath[1]));
+    response.writeHead(object ? 200 : 404, {
+      "Content-Type": object?.contentType ?? "text/plain",
+      "Access-Control-Allow-Origin": "*",
+    });
+    response.end(object?.content);
+    return;
+  }
   if (request.method === "GET" && url.pathname === "/__test/health") {
     respond(response, 200, { userPublicId: user.publicId }, origin);
     return;
@@ -336,8 +494,10 @@ const server = createServer(async (request, response) => {
   const testRecords = url.pathname.match(/^\/__test\/records\/([a-z-]+)$/);
   if (request.method === "GET" && testRecords) {
     const name = url.searchParams.get("name");
+    const id = url.searchParams.get("id");
     const row = [...(records.get(testRecords[1])?.values() ?? [])].find(
-      record => (record.name ?? record.title) === name
+      record =>
+        (record.name ?? record.title) === name && (!id || record.id === id)
     );
     respond(
       response,
@@ -345,6 +505,26 @@ const server = createServer(async (request, response) => {
       row ? { ...row, createRequests: createRequests.get(row.id) ?? 0 } : null,
       origin
     );
+    return;
+  }
+  if (request.method === "POST" && testRecords) {
+    const row = await readBody(request);
+    records.get(testRecords[1])?.set(row.id, row);
+    respond(response, 200, row, origin);
+    return;
+  }
+  if (request.method === "POST" && url.pathname === "/__test/failure") {
+    const prefix = url.searchParams.get("prefix");
+    failure =
+      prefix === null
+        ? null
+        : {
+            method: url.searchParams.get("method"),
+            prefix,
+            status: Number(url.searchParams.get("status")),
+            once: url.searchParams.get("once") === "true",
+          };
+    respond(response, 200, { failure }, origin);
     return;
   }
   if (request.method === "POST" && url.pathname === "/__test/outage") {
@@ -364,21 +544,20 @@ const server = createServer(async (request, response) => {
     respond(response, 401, envelope(null), origin);
     return;
   }
-  if (outage && request.method !== "GET" && path !== "graphql/") {
-    respond(
+  const failed =
+    outage && request.method !== "GET" && path !== "graphql/"
+      ? { status: 503 }
+      : failure?.method === request.method && path.startsWith(failure.prefix)
+        ? failure
+        : null;
+  if (failed) {
+    if (failed.once) failure = null;
+    rejectRequest(
       response,
-      503,
-      {
-        success: false,
-        data: null,
-        exception: {
-          reason: "Unavailable",
-          domain: "FakeApi",
-          operation: path,
-          message: "Fake API outage",
-          retryable: true,
-        },
-      },
+      failed.status,
+      failed.status >= 500 ? "Unavailable" : "InvalidRequest",
+      path,
+      `Fake API ${failed.status >= 500 ? "outage" : "rejection"}`,
       origin
     );
     return;
@@ -493,16 +672,30 @@ const server = createServer(async (request, response) => {
     return;
   }
 
-  const created = (id, row, store) => {
+  const created = (id, row, store, data = {}) => {
     store.set(id, row);
     createRequests.set(id, (createRequests.get(id) ?? 0) + 1);
     respond(
       response,
       200,
-      envelope({ id, createdAt: row.createdAt, lastAnalyzedAt: row.createdAt }),
+      envelope({
+        id,
+        createdAt: row.createdAt,
+        lastAnalyzedAt: row.createdAt,
+        ...data,
+      }),
       origin
     );
   };
+  const rejectDefinitionConflict = () =>
+    rejectRequest(
+      response,
+      409,
+      "DefinitionConflict",
+      path,
+      "The routine was changed; refresh before applying this edit",
+      origin
+    );
   const createPath = path.match(
     /^(root-shelves|sub-shelves\/root-shelf|materials\/sub-shelf|block-packs\/sub-shelf|stations|routines\/station|routine-tags|routine-tasks\/routine)\/([^/]*)$/
   );
@@ -583,7 +776,7 @@ const server = createServer(async (request, response) => {
         {
           id,
           name: body.name,
-          description: body.description ?? null,
+          description: body.description ?? "",
           icon: body.icon ?? null,
           headerBackgroundURL: body.headerBackgroundURL ?? null,
           permission: "Owner",
@@ -601,7 +794,7 @@ const server = createServer(async (request, response) => {
           id,
           stationId: parentId,
           title: body.title,
-          description: body.description ?? null,
+          description: body.description ?? "",
           phase: null,
           timeoutSeconds: body.timeoutSeconds ?? 300,
           isActive: body.isActive ?? true,
@@ -637,31 +830,101 @@ const server = createServer(async (request, response) => {
       );
       return;
     }
+    if (hasDefinitionConflict(parentId, body.expectedDefinitionVersion)) {
+      rejectDefinitionConflict();
+      return;
+    }
     routines.get(parentId)?.taskIds.push(id);
-    created(
-      id,
-      {
-        id,
-        routineId: parentId,
-        kind: body.kind ?? "Action",
-        x: body.x ?? 0,
-        y: body.y ?? 0,
-        title: body.title,
-        purpose: body.purpose ?? null,
-        payload: body.payload ?? null,
-        priority: body.priority ?? 0,
-        maxAttempts: body.maxAttempts ?? 1,
-        previousRoutineTaskIds: [],
-        updatedAt: now,
-        createdAt: now,
-      },
-      routineTasks
+    updateDefinition(parentId, now);
+    created(id, taskRow(id, parentId, body, now), routineTasks, {
+      definitionVersion: routines.get(parentId)?.definitionVersion,
+    });
+    return;
+  }
+
+  const batchPath = path.match(/^([a-z-]+)\/batch\/(restore|permanently)$/);
+  const batchStore = batchPath ? records.get(batchPath[1]) : undefined;
+  if (
+    batchStore &&
+    request.method === (batchPath[2] === "restore" ? "PATCH" : "DELETE")
+  ) {
+    const ids = Object.values(await readBody(request)).find(Array.isArray);
+    const rows = (ids ?? []).flatMap(id => batchStore.get(id) ?? []);
+    const now = new Date().toISOString();
+    for (const row of rows)
+      if (batchPath[1] === "routine-tasks") {
+        removeTask(row.id);
+        updateDefinition(row.routineId, now);
+      } else if (batchPath[2] === "permanently") batchStore.delete(row.id);
+      else Object.assign(row, { deletedAt: null, updatedAt: now });
+    respond(
+      response,
+      200,
+      envelope(
+        batchPath[2] === "permanently"
+          ? { deletedAt: now }
+          : rows.map(row => recordNode(batchPath[1], row))
+      ),
+      origin
     );
     return;
   }
 
+  if (request.method === "POST" && path === "materials/object-ticket") {
+    const { objectKey } = await readBody(request);
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    respond(
+      response,
+      200,
+      envelope({ objectTicket: objectKey, expiresAt }),
+      origin
+    );
+    return;
+  }
+  if (request.method === "POST" && path === "materials/object-ticket/resolve") {
+    const { objectTicket } = await readBody(request);
+    respond(
+      response,
+      200,
+      envelope({
+        objectURL: `http://${host}:${port}/__objects/${encodeURIComponent(objectTicket)}`,
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      }),
+      origin
+    );
+    return;
+  }
+  const contentPath = path.match(/^materials\/([0-9a-f-]{36})\/content$/);
+  if (request.method === "PUT" && contentPath) {
+    const material = materials.get(contentPath[1]);
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const contentFile = (
+      await new Request(url, {
+        method: "PUT",
+        headers: { "Content-Type": request.headers["content-type"] },
+        body: Buffer.concat(chunks),
+      }).formData()
+    ).get("contentFile");
+    const content = Buffer.from(await contentFile.arrayBuffer());
+    const now = new Date().toISOString();
+    Object.assign(material, {
+      size: content.length,
+      contentType: contentFile.type,
+      parseMediaType: contentFile.type,
+      objectKey: `materials/${material.id}`,
+      updatedAt: now,
+    });
+    objects.set(material.objectKey, {
+      content,
+      contentType: contentFile.type,
+    });
+    respond(response, 200, envelope({ updatedAt: now }), origin);
+    return;
+  }
+
   const recordPath = path.match(
-    /^([a-z-]+)\/([0-9a-f-]{36})(?:\/(restore|permanently))?$/
+    /^([a-z-]+)\/([0-9a-f-]{36})(?:\/(restore|permanently|position|parent))?$/
   );
   const store = recordPath ? records.get(recordPath[1]) : undefined;
   if (recordPath && store) {
@@ -678,48 +941,190 @@ const server = createServer(async (request, response) => {
     }
     const now = new Date().toISOString();
     if (request.method === "GET") {
-      respond(
-        response,
-        200,
-        envelope(
-          collection === "root-shelves"
-            ? rootNode(row)
-            : collection === "stations"
-              ? stationNode(row)
-              : row
-        ),
-        origin
-      );
+      respond(response, 200, envelope(recordNode(collection, row)), origin);
       return;
     }
-    if (request.method === "PUT") {
+    if (request.method === "PUT" && !action) {
       const body = await readBody(request);
+      if (
+        collection === "routine-tasks" &&
+        hasDefinitionConflict(row.routineId, body.expectedDefinitionVersion)
+      ) {
+        rejectDefinitionConflict();
+        return;
+      }
       Object.assign(row, body.values);
       for (const [field, isNull] of Object.entries(body.setNull ?? {}))
         if (isNull) row[field] = null;
       row.updatedAt = now;
-      respond(response, 200, envelope({ updatedAt: now }), origin);
+      if (collection === "routine-tasks") updateDefinition(row.routineId, now);
+      respond(
+        response,
+        200,
+        envelope({
+          updatedAt: now,
+          definitionVersion: routines.get(row.routineId)?.definitionVersion,
+        }),
+        origin
+      );
       return;
     }
     if (request.method === "DELETE") {
-      if (action === "permanently" || hardDeletedRecords.has(collection)) {
+      if (collection === "routine-tasks") {
+        removeTask(id);
+        updateDefinition(row.routineId, now);
+      } else if (action === "permanently" || hardDeletedRecords.has(collection))
         store.delete(id);
-        const routine = routines.get(row.routineId);
-        if (routine)
-          routine.taskIds = routine.taskIds.filter(taskId => taskId !== id);
-      } else {
+      else {
         row.deletedAt = now;
         row.updatedAt = now;
       }
-      respond(response, 200, envelope({ deletedAt: now }), origin);
+      respond(
+        response,
+        200,
+        envelope({
+          deletedAt: now,
+          definitionVersion: routines.get(row.routineId)?.definitionVersion,
+        }),
+        origin
+      );
+      return;
+    }
+    if (
+      request.method === "PUT" &&
+      (action === "position" || action === "parent")
+    ) {
+      const body = await readBody(request);
+      if (collection === "sub-shelves") {
+        const destination = subShelves.get(body.destinationSubShelfId);
+        const previous = subShelves.get(row.prevSubShelfId);
+        if (previous)
+          previous.nextSubShelfIds = previous.nextSubShelfIds.filter(
+            nextId => nextId !== id
+          );
+        destination?.nextSubShelfIds.push(id);
+        const path = destination ? [...destination.path, destination.id] : [];
+        for (const shelf of subShelves.values())
+          if (shelf.path.includes(id))
+            Object.assign(shelf, {
+              rootShelfId: body.destinationRootShelfId,
+              path: [...path, ...shelf.path.slice(shelf.path.indexOf(id))],
+            });
+        Object.assign(row, {
+          rootShelfId: body.destinationRootShelfId,
+          prevSubShelfId: destination?.id ?? null,
+          path,
+        });
+      } else {
+        const source = subShelves.get(row.parentSubShelfId);
+        const destination = subShelves.get(body.destinationParentSubShelfId);
+        if (source)
+          source.itemIds = source.itemIds.filter(itemId => itemId !== id);
+        destination?.itemIds.push(id);
+        Object.assign(row, {
+          parentSubShelfId: body.destinationParentSubShelfId,
+          rootShelfId: destination?.rootShelfId,
+        });
+      }
+      row.updatedAt = now;
+      respond(response, 200, envelope({ updatedAt: now }), origin);
       return;
     }
     if (request.method === "PATCH" && action === "restore") {
       row.deletedAt = null;
       row.updatedAt = now;
-      respond(response, 200, envelope({ updatedAt: now }), origin);
+      respond(response, 200, envelope(recordNode(collection, row)), origin);
       return;
     }
+  }
+
+  const dependencyPath = path.match(
+    /^routine-task-dependencies\/routine\/([0-9a-f-]{36})(\/graph)?$/
+  );
+  const dependencyRoutine = dependencyPath && routines.get(dependencyPath[1]);
+  if (dependencyRoutine) {
+    const routineId = dependencyRoutine.id;
+    const now = new Date().toISOString();
+    const routineDependencies = () =>
+      [...routineTaskDependencies.values()].filter(
+        dependency =>
+          routineTasks.get(dependency.routineTaskId)?.routineId === routineId
+      );
+    if (request.method === "GET" && !dependencyPath[2]) {
+      respond(response, 200, envelope(routineDependencies()), origin);
+      return;
+    }
+    const body = await readBody(request);
+    if (hasDefinitionConflict(routineId, body.expectedDefinitionVersion)) {
+      rejectDefinitionConflict();
+      return;
+    }
+    const dependencyKey = dependency =>
+      `${dependency.routineTaskId}:${dependency.previousRoutineTaskId}`;
+    const createDependency = dependency =>
+      routineTaskDependencies.set(dependencyKey(dependency), {
+        routineTaskId: dependency.routineTaskId,
+        previousRoutineTaskId: dependency.previousRoutineTaskId,
+        description: dependency.description ?? "",
+        progress: dependency.progress ?? 0,
+        updatedAt: now,
+        createdAt: now,
+      });
+    const updateDependency = dependency => {
+      const current = routineTaskDependencies.get(dependencyKey(dependency));
+      if (!current) return;
+      current.description = dependency.description ?? current.description;
+      current.progress = dependency.progress ?? current.progress;
+      current.updatedAt = now;
+    };
+    if (request.method === "PUT" && dependencyPath[2]) {
+      for (const task of body.tasks.creates) {
+        routineTasks.set(task.id, taskRow(task.id, routineId, task, now));
+        dependencyRoutine.taskIds.push(task.id);
+      }
+      for (const { routineTaskId, values } of body.tasks.updates)
+        Object.assign(routineTasks.get(routineTaskId) ?? {}, values, {
+          updatedAt: now,
+        });
+      for (const id of body.tasks.deletes) removeTask(id);
+      body.dependencies.creates.forEach(createDependency);
+      body.dependencies.updates.forEach(updateDependency);
+      for (const dependency of body.dependencies.deletes)
+        routineTaskDependencies.delete(dependencyKey(dependency));
+      updateDefinition(routineId, now);
+      respond(
+        response,
+        200,
+        envelope({
+          definitionVersion: dependencyRoutine.definitionVersion,
+          tasks: [...routineTasks.values()]
+            .filter(task => task.routineId === routineId)
+            .map(taskNode),
+          dependencies: routineDependencies(),
+          updatedAt: now,
+        }),
+        origin
+      );
+      return;
+    }
+    if (request.method === "DELETE") {
+      const deletedCount = Number(
+        routineTaskDependencies.delete(dependencyKey(body))
+      );
+      updateDefinition(routineId, now);
+      respond(response, 200, envelope({ deletedCount }), origin);
+      return;
+    }
+    if (request.method === "POST") createDependency(body);
+    else updateDependency(body);
+    updateDefinition(routineId, now);
+    respond(
+      response,
+      200,
+      envelope(routineTaskDependencies.get(dependencyKey(body)) ?? null),
+      origin
+    );
+    return;
   }
 
   const areDeleted = url.searchParams.get("areDeleted") === "true";
@@ -758,9 +1163,9 @@ const server = createServer(async (request, response) => {
       response,
       200,
       envelope(
-        [...routineTasks.values()].filter(
-          task => !taskList[1] || task.routineId === taskList[1]
-        )
+        [...routineTasks.values()]
+          .filter(task => !taskList[1] || task.routineId === taskList[1])
+          .map(taskNode)
       ),
       origin
     );
