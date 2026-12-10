@@ -15,6 +15,10 @@ roots. Create the directory only when a test belongs in it.
 | `test/` | Cross-module package tests, CI checks, and tests that cross one platform with a package |
 
 The repository root `test/` is included in `format:check` and `format:all`.
+Its own `test/tsconfig.json` extends the root base config and `npm run
+typecheck` checks it. App and package configs include the unit tests beside
+their sources. The root `tsconfig.json` compiles no files itself; its
+`references` list every app, package, and `test/` config.
 
 These are the only category directories. Adding another one needs agreement.
 

@@ -7,10 +7,5 @@
     }
   },
   "include": ["./**/*.ts", "./**/*.tsx"],
-  "exclude": [
-    "node_modules",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "blockpack/specs"
-  ]
+  "exclude": ["node_modules", "blockpack/specs"]
 }

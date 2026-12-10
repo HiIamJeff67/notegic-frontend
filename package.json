@@ -21,7 +21,7 @@
     "build:web:cloudflare": "NITRO_PRESET=cloudflare_module turbo run build --filter=@notegic/web",
     "deploy:web:cloudflare": "npm run build:web:cloudflare && npx wrangler@4.126.0 deploy --config apps/web/.output/server/wrangler.json",
     "start": "turbo run start --filter=@notegic/web",
-    "typecheck": "turbo run typecheck --filter=@notegic/web --filter=@notegic/desktop",
+    "typecheck": "turbo run typecheck --filter=@notegic/web --filter=@notegic/desktop && tsc --noEmit -p test/tsconfig.json",
     "format:all": "biome format apps packages test scripts package.json tsconfig.json biome.json turbo.json apps/web/tsconfig.json apps/web/vite.config.ts --write",
     "format:check": "biome format apps packages test scripts package.json tsconfig.json biome.json turbo.json apps/web/tsconfig.json apps/web/vite.config.ts",
     "lint": "biome lint .",

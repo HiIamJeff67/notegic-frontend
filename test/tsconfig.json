@@ -1,0 +1,24 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "typeRoots": ["../node_modules/@types", "../node_modules"],
+    "types": [
+      "node",
+      "jest",
+      "@wdio/globals/types",
+      "@wdio/mocha-framework",
+      "@wdio/tauri-service"
+    ],
+    "paths": {
+      "@api/*": ["../packages/api/*"],
+      "@hooks/*": ["../packages/hooks/*"],
+      "@lib/*": ["../packages/lib/*"],
+      "@packages/api/*": ["../packages/api/*"],
+      "@packages/hooks/*": ["../packages/hooks/*"],
+      "@packages/lib/*": ["../packages/lib/*"],
+      "@packages/types/*": ["../packages/lib/types/*"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

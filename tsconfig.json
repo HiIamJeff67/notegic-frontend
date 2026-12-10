@@ -16,6 +16,18 @@
     "incremental": true,
     "baseUrl": "."
   },
-  "include": [],
-  "exclude": ["node_modules"]
+  "files": [],
+  "exclude": ["node_modules"],
+  "references": [
+    { "path": "./apps/web" },
+    { "path": "./apps/desktop" },
+    { "path": "./apps/desktop/sidecars/driver" },
+    { "path": "./packages/api" },
+    { "path": "./packages/assets" },
+    { "path": "./packages/hooks" },
+    { "path": "./packages/i18n" },
+    { "path": "./packages/lib" },
+    { "path": "./packages/ui" },
+    { "path": "./test" }
+  ]
 }
