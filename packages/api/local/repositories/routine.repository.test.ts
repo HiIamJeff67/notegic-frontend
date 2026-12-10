@@ -372,7 +372,7 @@ describe("routine repository", () => {
     expect(stored?.period).toBeNull();
   });
 
-  it("keeps a rejected local routine when remote routine data arrives", async () => {
+  it("keeps a local routine whose change an authentication failure rejected", async () => {
     const fixture = await openFixture();
     const created = await RoutineRepository.CreateOne(fixture.client, {
       ownerPublicId,
@@ -380,7 +380,7 @@ describe("routine repository", () => {
     });
     fixture.db
       .update(Transaction)
-      .set({ status: OutboxStatus.rejected })
+      .set({ status: OutboxStatus.rejected, lastError: "Unauthorized" })
       .where(eq(Transaction.sequence, created.sequence))
       .run();
 

@@ -10,6 +10,7 @@ import {
 } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -35,7 +36,7 @@ export class RoutineAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: (data?: any): Promise<void> =>
+      applyRemote: (data?: any, listing?: SearchListing): Promise<void> =>
         applyRows(
           data?.searchRoutines.searchEdges.map((edge: any) => ({
             id: edge.node.id,
@@ -60,7 +61,8 @@ export class RoutineAdapter {
             tagIds: edge.node.tagIds ?? [],
             taskIds: edge.node.taskIds ?? [],
             itemIds: edge.node.itemIds ?? [],
-          })) ?? []
+          })) ?? [],
+          listing
         ),
     };
   }

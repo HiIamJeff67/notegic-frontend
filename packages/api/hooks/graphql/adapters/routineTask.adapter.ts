@@ -4,6 +4,7 @@ import type {
 } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -26,10 +27,11 @@ export class RoutineTaskAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: async (data?: any) => {
+      applyRemote: async (data?: any, listing?: SearchListing) => {
         await applyRows?.(
           data?.searchRoutineTasks?.searchEdges.map((edge: any) => edge.node) ??
-            []
+            [],
+          listing
         );
       },
     };

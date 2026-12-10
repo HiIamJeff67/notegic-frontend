@@ -59,6 +59,8 @@ export type RestoreManyRoutinesOutput = {
   routines: (typeof Routine.$inferSelect)[];
 };
 
+export type DeleteUnlistedRoutinesOutput = boolean;
+
 export type DeleteRoutineOutput = {
   sequence: number;
   deletedAt: Date;

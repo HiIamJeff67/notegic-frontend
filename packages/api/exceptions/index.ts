@@ -186,7 +186,7 @@ export class NotegicAPIError extends NotegicError {
   }
 }
 
-const authenticationFailureReasons = new Set([
+export const authenticationFailureReasons = new Set([
   "Unauthorized",
   "InvalidDelegation",
   "InvalidSession",

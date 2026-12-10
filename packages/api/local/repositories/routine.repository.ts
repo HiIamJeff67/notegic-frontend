@@ -11,6 +11,7 @@ import type {
   AcknowledgeManyRoutinesInput,
   CreateRoutineInput,
   DeleteRoutineInput,
+  DeleteUnlistedRoutinesInput,
   GetManyRoutinesInput,
   GetRoutineInput,
   LinkRoutineItemInput,
@@ -21,10 +22,12 @@ import type {
   UpdateRoutineInput,
   UpsertManyInput,
 } from "@api/local/repositories/inputs/routine.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeManyRoutinesOutput,
   CreateRoutineOutput,
   DeleteRoutineOutput,
+  DeleteUnlistedRoutinesOutput,
   GetManyRoutinesOutput,
   GetRoutineOutput,
   LinkRoutineItemOutput,
@@ -60,6 +63,7 @@ import {
   isNull,
   lt,
   max,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -79,11 +83,7 @@ export class RoutineRepository {
         .where(
           and(
             eq(Transaction.ownerPublicId, input.ownerPublicId),
-            inArray(Transaction.status, [
-              OutboxStatus.pending,
-              OutboxStatus.rejected,
-              OutboxStatus.unplaced,
-            ]),
+            unsyncedTransaction,
             inArray(Transaction.entityType, [
               TransactionEntityType.Routine,
               TransactionEntityType.RoutinesToTags,
@@ -1184,6 +1184,26 @@ export class RoutineRepository {
           .where(inArray(Routine.id, ids)),
       };
     });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedRoutinesInput
+  ): Promise<DeleteUnlistedRoutinesOutput> {
+    const deleted = await client
+      .update(Routine)
+      .set({ deletedAt: input.at ?? new Date() })
+      .where(
+        and(
+          isNull(Routine.deletedAt),
+          inArray(Routine.stationId, input.stationIds),
+          notInArray(Routine.id, input.exceptIds)
+        )
+      )
+      .returning({ id: Routine.id })
+      .all();
+
+    return deleted.length > 0;
   }
 
   static async DeleteOne(

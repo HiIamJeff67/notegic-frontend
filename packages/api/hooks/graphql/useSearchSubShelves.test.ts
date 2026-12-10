@@ -1,9 +1,9 @@
 import { SearchSubShelvesDocument } from "@api/graphql/generated/graphql";
-import {
-  useSearchSubShelvesQuery,
-  useSearchSubShelvesLazyQuery,
-} from "@api/hooks/graphql/useSearchSubShelves";
 import { expectSearchHookOptions } from "@api/hooks/graphql/searchHookTestSupport";
+import {
+  useSearchSubShelvesLazyQuery,
+  useSearchSubShelvesQuery,
+} from "@api/hooks/graphql/useSearchSubShelves";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 jest.mock("@apollo/client/react", () => ({

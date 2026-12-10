@@ -30,6 +30,8 @@ const enqueue = <T>(operation: () => T) => {
 };
 
 let transactionClientId: string | undefined;
+// An idle rollback ends a transaction its client still continues; its later statements must not autocommit.
+const expiredClientIds = new Set<string>();
 let idleTimer: ReturnType<typeof setTimeout> | undefined;
 const waiting: (() => void)[] = [];
 
@@ -52,6 +54,7 @@ const armIdleTimer = () => {
       if (transactionClientId === undefined || opened === undefined) return;
 
       opened.db.$client.exec("ROLLBACK");
+      expiredClientIds.add(transactionClientId);
       endTransaction();
     });
   }, transactionIdleMs);
@@ -146,6 +149,16 @@ const runSql = async (body: {
     }
 
     const text = body.sql.trim();
+
+    if (expiredClientIds.has(body.clientId)) {
+      if (!endsTransaction(text) || !/^rollback\b/i.test(text))
+        throw new Error("The transaction expired");
+
+      expiredClientIds.delete(body.clientId);
+
+      return { retry: false as const, rows: [] };
+    }
+
     const rows = rowsFor(body.sql, body.params, body.method);
 
     if (beginsTransaction(text)) {

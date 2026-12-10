@@ -133,7 +133,7 @@ describe("routine tag repository", () => {
     }
   });
 
-  it("keeps a rejected local tag when remote data is newer", async () => {
+  it("replaces a rejected local tag with newer remote data", async () => {
     const { sqlite, db, local } = openFixture();
     try {
       await local.insert(RoutineTag).values({
@@ -171,7 +171,7 @@ describe("routine tag repository", () => {
           .from(RoutineTag)
           .where(eq(RoutineTag.id, routineTagId))
           .get()
-      ).toMatchObject({ name: "Local name", color: "#112233" });
+      ).toMatchObject({ name: "Remote name", color: "#445566" });
     } finally {
       sqlite.close();
     }

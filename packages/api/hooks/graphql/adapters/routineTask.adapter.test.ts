@@ -13,9 +13,13 @@ test("searchRoutineTasks adapter reads locally and persists remote nodes", async
   await expect(adapter.readLocal(input)).resolves.toBe(input);
   expect(readLocal).toHaveBeenCalledWith(input);
 
-  await adapter.applyRemote({
-    searchRoutineTasks: { searchEdges: [{ node }] },
-  });
+  const listing = { input, firstUnsyncedSequence: 3 };
+  await adapter.applyRemote(
+    {
+      searchRoutineTasks: { searchEdges: [{ node }] },
+    },
+    listing
+  );
 
-  expect(applyRows).toHaveBeenCalledWith([node]);
+  expect(applyRows).toHaveBeenCalledWith([node], listing);
 });

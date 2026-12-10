@@ -53,6 +53,11 @@ export type UpdateManyRoutineTagsInput = {
   }[];
 };
 
+export type HardDeleteUnlistedRoutineTagsInput = {
+  ownerPublicId: string;
+  exceptIds: string[];
+};
+
 export type HardDeleteManyRoutineTagsInput = {
   ownerPublicId: string;
   ids: string[];

@@ -343,16 +343,17 @@ test("search observations keep tombstones, fill native metadata and preserve doc
 });
 
 test.each([
-  "pending",
-  "unplaced",
-  "rejected",
-])("%s outbox rows protect local names and tombstones, while server permission still applies", async status => {
+  ["pending", null],
+  ["unplaced", null],
+  ["rejected", "Unauthorized"],
+] as const)("%s outbox rows protect local names and tombstones, while server permission still applies", async (status, lastError) => {
   db.insert(schema.Transaction)
     .values({
       ownerPublicId: owner,
       entityType: TransactionEntityType.RootShelf,
       actionType: TransactionActionType.UPDATE,
       status,
+      lastError,
       body: { rootShelfIds: [root] },
     })
     .run();
@@ -390,6 +391,302 @@ test.each([
       .get()!.permission
   ).toBe("Read");
   expect(db.select().from(schema.Transaction).get()!.status).toBe(status);
+});
+
+test("a rejected outbox row yields its newer local name and tombstone to the remote value", async () => {
+  db.update(schema.RootShelf)
+    .set({ updatedAt: new Date("2027-01-01T00:00:00Z") })
+    .where(eq(schema.RootShelf.id, root))
+    .run();
+  db.insert(schema.Transaction)
+    .values({
+      ownerPublicId: owner,
+      entityType: TransactionEntityType.RootShelf,
+      actionType: TransactionActionType.UPDATE,
+      status: "rejected",
+      lastError: "InvalidRequest",
+      body: { rootShelfIds: [root] },
+    })
+    .run();
+  await adapters.searchRootShelves.applyRemote({
+    searchRootShelves: {
+      searchEdges: [
+        {
+          node: {
+            id: root,
+            name: "Remote root",
+            permission: "Owner",
+            subShelfCount: 0,
+            itemCount: 0,
+            lastAnalyzedAt: at,
+            deletedAt: at,
+            updatedAt: at,
+            createdAt: at,
+          },
+        },
+      ],
+    },
+  });
+  expect(
+    db
+      .select()
+      .from(schema.RootShelf)
+      .where(eq(schema.RootShelf.id, root))
+      .get()
+  ).toMatchObject({ name: "Remote root", deletedAt: at, updatedAt: at });
+});
+
+test("a complete listing deletes unlisted station and routine data without unsynced writes", async () => {
+  const [listedStation, unlistedStation, unsyncedStation] = [1, 2, 3].map(
+    n => `a000000${n}-0000-4000-8000-000000000000`
+  );
+  const [racedRoutine, unlistedRoutine, draftRoutine] = [1, 2, 3].map(
+    n => `b000000${n}-0000-4000-8000-000000000000`
+  );
+  const [unlistedTag, unsyncedTag] = [1, 2].map(
+    n => `c000000${n}-0000-4000-8000-000000000000`
+  );
+  const [unlistedTask, previousTask, draftTask] = [1, 2, 3].map(
+    n => `d000000${n}-0000-4000-8000-000000000000`
+  );
+  const timestamps = { updatedAt: at, createdAt: at };
+  db.insert(schema.Station)
+    .values(
+      [listedStation, unlistedStation, unsyncedStation].map(id => ({
+        id,
+        ...timestamps,
+      }))
+    )
+    .run();
+  db.insert(schema.UsersToStations)
+    .values(
+      [listedStation, unlistedStation, unsyncedStation].map(stationId => ({
+        stationId,
+        userPublicId: owner,
+        permission: AccessControlPermission.Owner,
+      }))
+    )
+    .run();
+  db.insert(schema.Routine)
+    .values(
+      [racedRoutine, unlistedRoutine, draftRoutine].map(id => ({
+        id,
+        stationId: id === draftRoutine ? unsyncedStation : listedStation,
+        ...timestamps,
+      }))
+    )
+    .run();
+  db.insert(schema.RoutineTag)
+    .values(
+      [unlistedTag, unsyncedTag].map(id => ({
+        id,
+        ownerPublicId: owner,
+        ...timestamps,
+      }))
+    )
+    .run();
+  db.insert(schema.RoutinesToTags)
+    .values({ routineId: racedRoutine, tagId: unlistedTag })
+    .run();
+  db.insert(schema.RoutineTask)
+    .values([
+      { id: unlistedTask, routineId: racedRoutine, payload: {}, ...timestamps },
+      { id: previousTask, routineId: racedRoutine, payload: {}, ...timestamps },
+      { id: draftTask, routineId: draftRoutine, payload: {}, ...timestamps },
+    ])
+    .run();
+  db.insert(schema.RoutineTaskDependency)
+    .values({
+      routineTaskId: unlistedTask,
+      previousRoutineTaskId: previousTask,
+      ...timestamps,
+    })
+    .run();
+  db.insert(schema.RoutinesToTasks)
+    .values({ routineId: racedRoutine, taskId: unlistedTask })
+    .run();
+  db.insert(schema.RoutineTaskDependencyGraphDraft)
+    .values({ routineId: draftRoutine })
+    .run();
+  db.insert(schema.Transaction)
+    .values([
+      {
+        ownerPublicId: owner,
+        entityType: TransactionEntityType.Station,
+        actionType: TransactionActionType.UPDATE,
+        status: "accepted",
+        body: {},
+      },
+      {
+        ownerPublicId: owner,
+        entityType: TransactionEntityType.Routine,
+        actionType: TransactionActionType.CREATE,
+        status: "accepted",
+        body: { routineId: racedRoutine },
+      },
+      {
+        ownerPublicId: owner,
+        entityType: TransactionEntityType.RoutineTag,
+        actionType: TransactionActionType.UPDATE,
+        status: "unplaced",
+        body: { stationId: unsyncedStation, routineTagIds: [unsyncedTag] },
+      },
+    ])
+    .run();
+  const firstUnsyncedSequence = 2;
+
+  await adapters.searchStations.applyRemote(
+    {
+      searchStations: {
+        searchEdges: [
+          {
+            node: {
+              id: listedStation,
+              name: "Listed station",
+              permission: "Owner",
+              routineCount: 0,
+              icon: null,
+              headerBackgroundURL: null,
+              deletedAt: null,
+              ...timestamps,
+            },
+          },
+        ],
+      },
+    },
+    { input: {}, firstUnsyncedSequence }
+  );
+  await adapters.searchRoutines.applyRemote(
+    { searchRoutines: { searchEdges: [] } },
+    { input: { stationIds: [listedStation] }, firstUnsyncedSequence }
+  );
+  await adapters.searchRoutineTags.applyRemote(
+    { searchRoutineTags: { searchEdges: [] } },
+    { input: {}, firstUnsyncedSequence }
+  );
+  await adapters.searchRoutineTasks.applyRemote(
+    { searchRoutineTasks: { searchEdges: [] } },
+    {
+      input: { routineIds: [racedRoutine, draftRoutine] },
+      firstUnsyncedSequence,
+    }
+  );
+
+  const deletedIds = (table: typeof schema.Station | typeof schema.Routine) =>
+    db
+      .select({ id: table.id, deletedAt: table.deletedAt })
+      .from(table)
+      .all()
+      .filter(row => row.deletedAt !== null)
+      .map(row => row.id);
+  expect(deletedIds(schema.Station)).toEqual([unlistedStation]);
+  expect(deletedIds(schema.Routine)).toEqual([unlistedRoutine]);
+  expect(
+    db.select({ id: schema.RoutineTag.id }).from(schema.RoutineTag).all()
+  ).toEqual([{ id: unsyncedTag }]);
+  expect(db.select().from(schema.RoutinesToTags).all()).toEqual([]);
+  expect(
+    db
+      .select({ id: schema.RoutineTask.id })
+      .from(schema.RoutineTask)
+      .orderBy(schema.RoutineTask.id)
+      .all()
+  ).toEqual([{ id: draftTask }]);
+  expect(db.select().from(schema.RoutineTaskDependency).all()).toEqual([]);
+  expect(db.select().from(schema.RoutinesToTasks).all()).toEqual([]);
+});
+
+test("a complete Trash listing removes local Trash rows the server permanently deleted", async () => {
+  const [listedRoot, removedRoot, unsyncedRoot] = [1, 2, 3].map(
+    n => `e000000${n}-0000-4000-8000-000000000000`
+  );
+  const [removedStation, activeStation] = [1, 2].map(
+    n => `f000000${n}-0000-4000-8000-000000000000`
+  );
+  const timestamps = { deletedAt: at, updatedAt: at, createdAt: at };
+  db.insert(schema.RootShelf)
+    .values(
+      [listedRoot, removedRoot, unsyncedRoot].map(id => ({
+        id,
+        lastAnalyzedAt: at,
+        ...timestamps,
+      }))
+    )
+    .run();
+  db.insert(schema.UsersToShelves)
+    .values(
+      [listedRoot, removedRoot, unsyncedRoot].map(rootShelfId => ({
+        rootShelfId,
+        userPublicId: owner,
+        permission: AccessControlPermission.Owner,
+      }))
+    )
+    .run();
+  db.insert(schema.Station)
+    .values([
+      { id: removedStation, ...timestamps },
+      { id: activeStation, ...timestamps, deletedAt: null },
+    ])
+    .run();
+  db.insert(schema.UsersToStations)
+    .values(
+      [removedStation, activeStation].map(stationId => ({
+        stationId,
+        userPublicId: owner,
+        permission: AccessControlPermission.Owner,
+      }))
+    )
+    .run();
+  db.insert(schema.Transaction)
+    .values({
+      ownerPublicId: owner,
+      entityType: TransactionEntityType.RootShelf,
+      actionType: TransactionActionType.DELETE,
+      status: "unplaced",
+      body: { rootShelfId: unsyncedRoot },
+    })
+    .run();
+  const listing = {
+    input: { isDeletedAt: true },
+    firstUnsyncedSequence: 1,
+  };
+
+  await adapters.searchRootShelves.applyRemote(
+    {
+      searchRootShelves: {
+        searchEdges: [
+          {
+            node: {
+              id: listedRoot,
+              name: "Listed root",
+              permission: "Owner",
+              subShelfCount: 0,
+              itemCount: 0,
+              lastAnalyzedAt: at,
+              ...timestamps,
+            },
+          },
+        ],
+      },
+    },
+    listing
+  );
+  await adapters.searchStations.applyRemote(
+    { searchStations: { searchEdges: [] } },
+    listing
+  );
+
+  expect(
+    db
+      .select({ id: schema.RootShelf.id })
+      .from(schema.RootShelf)
+      .orderBy(schema.RootShelf.id)
+      .all()
+      .map(row => row.id)
+  ).toEqual([other, root, listedRoot, unsyncedRoot].sort());
+  expect(
+    db.select({ id: schema.Station.id }).from(schema.Station).all()
+  ).toEqual([{ id: activeStation }]);
 });
 
 test("a later search cannot write through a session belonging to another account", async () => {

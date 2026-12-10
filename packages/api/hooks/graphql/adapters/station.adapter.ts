@@ -2,13 +2,14 @@ import {
   fromGraphQLSupportedIcon,
   toGraphQLSupportedIcon,
 } from "@api/graphql/conversions";
-import { UserPlan, UserRole, UserStatus } from "@api/graphql/generated/graphql";
 import type {
   SearchStationInput,
   SearchStationsQuery,
 } from "@api/graphql/generated/graphql";
+import { UserPlan, UserRole, UserStatus } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -27,7 +28,7 @@ export class StationAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: (data?: any): Promise<void> =>
+      applyRemote: (data?: any, listing?: SearchListing): Promise<void> =>
         applyRows(
           data?.searchStations.searchEdges.map((edge: any) => ({
             id: edge.node.id,
@@ -45,7 +46,8 @@ export class StationAdapter {
                 : new Date(edge.node.deletedAt ?? 0),
             updatedAt: new Date(edge.node.updatedAt ?? 0),
             createdAt: new Date(edge.node.createdAt ?? 0),
-          })) ?? []
+          })) ?? [],
+          listing
         ),
     };
   }

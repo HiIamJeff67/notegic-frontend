@@ -19,6 +19,7 @@ import type {
   SaveRoutineTaskGraphInput,
   UpsertDependenciesInput,
 } from "@api/local/repositories/inputs/routineTaskGraph.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeRoutineTaskGraphOutput,
   ApplyConfirmedRoutineTaskGraphOutput,
@@ -192,7 +193,7 @@ export class RoutineTaskGraphRepository {
           and(
             eq(Transaction.ownerPublicId, input.ownerPublicId),
             eq(Transaction.entityType, TransactionEntityType.RoutineTask),
-            ne(Transaction.status, OutboxStatus.accepted),
+            unsyncedTransaction,
             or(
               sql`json_extract(${Transaction.body}, '$.routineId') = ${input.routineId}`,
               sql`json_extract(${Transaction.affected}, '$.routineId') = ${input.routineId}`
@@ -249,7 +250,7 @@ export class RoutineTaskGraphRepository {
         .from(Transaction)
         .where(
           and(
-            ne(Transaction.status, OutboxStatus.accepted),
+            unsyncedTransaction,
             or(
               sql`json_extract(${Transaction.body}, '$.routineId') = ${input.request.param.routineId}`,
               sql`json_extract(${Transaction.affected}, '$.routineId') = ${input.request.param.routineId}`
@@ -303,11 +304,7 @@ export class RoutineTaskGraphRepository {
             eq(Transaction.ownerPublicId, input.ownerPublicId),
             eq(Transaction.entityType, TransactionEntityType.RoutineTask),
             gt(Transaction.sequence, input.sequence),
-            inArray(Transaction.status, [
-              OutboxStatus.pending,
-              OutboxStatus.unplaced,
-              OutboxStatus.rejected,
-            ]),
+            unsyncedTransaction,
             sql`json_extract(${Transaction.affected}, '$.routineId') = ${input.routineId}`
           )
         )
@@ -464,7 +461,7 @@ export class RoutineTaskGraphRepository {
         .where(
           and(
             eq(Transaction.ownerPublicId, input.ownerPublicId),
-            ne(Transaction.status, OutboxStatus.accepted),
+            unsyncedTransaction,
             or(
               sql`json_extract(${Transaction.body}, '$.routineId') = ${routine.id}`,
               sql`json_extract(${Transaction.body}, '$.graph.routineId') = ${routine.id}`,

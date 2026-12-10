@@ -18,15 +18,18 @@ import type {
   GetManyRoutineTasksInput,
   GetRoutineTaskInput,
   HardDeleteRoutineTaskInput,
+  HardDeleteUnlistedRoutineTasksInput,
   UpdateRoutineTaskInput,
   UpsertManyInput,
 } from "@api/local/repositories/inputs/routineTask.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeRoutineTaskOutput,
   CreateRoutineTaskOutput,
   GetManyRoutineTasksOutput,
   GetRoutineTaskOutput,
   HardDeleteRoutineTaskOutput,
+  HardDeleteUnlistedRoutineTasksOutput,
   UpdateRoutineTaskOutput,
   UpsertManyOutput,
 } from "@api/local/repositories/outputs/routineTask.output";
@@ -53,6 +56,8 @@ import {
   isNull,
   lt,
   ne,
+  notExists,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -87,7 +92,7 @@ export class RoutineTaskRepository {
           and(
             eq(Transaction.ownerPublicId, input.ownerPublicId),
             eq(Transaction.entityType, TransactionEntityType.RoutineTask),
-            ne(Transaction.status, OutboxStatus.accepted)
+            unsyncedTransaction
           )
         )
         .all();
@@ -628,6 +633,53 @@ export class RoutineTaskRepository {
         updatedAt,
         routineId: entry.task.routineId,
       };
+    });
+  }
+
+  static async HardDeleteUnlisted(
+    client: Client,
+    input: HardDeleteUnlistedRoutineTasksInput
+  ): Promise<HardDeleteUnlistedRoutineTasksOutput> {
+    return await client.transaction(async tx => {
+      const tasks = await tx
+        .select({ id: RoutineTask.id })
+        .from(RoutineTask)
+        .where(
+          and(
+            inArray(RoutineTask.routineId, input.routineIds),
+            notInArray(RoutineTask.id, input.exceptIds),
+            notExists(
+              tx
+                .select({
+                  routineId: RoutineTaskDependencyGraphDraft.routineId,
+                })
+                .from(RoutineTaskDependencyGraphDraft)
+                .where(
+                  eq(
+                    RoutineTaskDependencyGraphDraft.routineId,
+                    RoutineTask.routineId
+                  )
+                )
+            )
+          )
+        )
+        .all();
+      const ids = tasks.map(task => task.id);
+      if (ids.length === 0) return false;
+
+      await tx
+        .delete(RoutineTaskDependency)
+        .where(
+          or(
+            inArray(RoutineTaskDependency.routineTaskId, ids),
+            inArray(RoutineTaskDependency.previousRoutineTaskId, ids)
+          )
+        );
+      await tx
+        .delete(RoutinesToTasks)
+        .where(inArray(RoutinesToTasks.taskId, ids));
+      await tx.delete(RoutineTask).where(inArray(RoutineTask.id, ids));
+      return true;
     });
   }
 

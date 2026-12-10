@@ -168,7 +168,11 @@ own transaction, so one call stays atomic. When the caller passes an existing
 transaction, the inner transaction is a savepoint of that caller transaction.
 The desktop sidecar keeps the only SQLite connection, closes it when the
 process exits, and holds a transaction for the client that opened it until
-`COMMIT`, `ROLLBACK`, or five idle seconds.
+`COMMIT`, `ROLLBACK`, or five idle seconds. After an idle rollback, it refuses
+that client's later statements until its `ROLLBACK`, so they cannot autocommit.
+While a transaction is open, the sidecar holds the other clients' requests.
+The Desktop driver therefore keeps at most five such requests open, leaving one
+of WebKit's six connections per host for the transaction.
 
 `packages/api/hooks/` is the shared location for the Desktop local-first
 implementation. Desktop supplies its native `client` and app-owned
@@ -273,7 +277,27 @@ fetched root and child lists are complete, `ShelfTreeSyncLogic` also
 soft-deletes local shelf content that they omit. It keeps rows that any unsynced
 outbox transaction references, or any transaction from the first sequence that
 was unsynced when the fetch started, because the lists may not reflect those
-writes. A child list whose request failed is not reconciled.
+writes. A rejected transaction is settled: it neither protects the rows it
+references nor holds that starting sequence back, and the next remote value
+replaces its local change even though the local timestamp is newer. A
+rejection caused by an authentication failure stays unsynced, so the change can
+be recovered after the next sign-in. A child list
+whose request failed is not reconciled.
+
+Desktop GraphQL searches reconcile Stations, Routines, RoutineTags and
+RoutineTasks with the same rule. Only a complete response is reconciled: it
+has no query text, cursor or next page. Stations are
+scoped to the owner; Routines to the requested Station IDs when no tag filter
+is set; RoutineTasks to the requested Routine IDs, skipping a Routine with a
+local graph draft; RoutineTags to the owner. Stations and Routines are
+soft-deleted; RoutineTags and RoutineTasks are removed with their links, as
+the backend hard-deletes them.
+
+A complete `isDeletedAt` search of a Trash type (root shelves, sub shelves,
+Materials, block packs, Stations and Routines) confirms which deleted rows
+still exist on the server. Desktop permanently removes local Trash rows of
+that type that the response omits, through the same removal it uses after a
+confirmed permanent deletion.
 
 The three folders use the same role and the same `api/functions/` path. They
 do not share an implementation. Server functions, cookie CSRF, and Start

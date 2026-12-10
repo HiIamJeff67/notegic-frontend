@@ -1,9 +1,9 @@
 import { SearchMaterialsDocument } from "@api/graphql/generated/graphql";
-import {
-  useSearchMaterialsQuery,
-  useSearchMaterialsLazyQuery,
-} from "@api/hooks/graphql/useSearchMaterials";
 import { expectSearchHookOptions } from "@api/hooks/graphql/searchHookTestSupport";
+import {
+  useSearchMaterialsLazyQuery,
+  useSearchMaterialsQuery,
+} from "@api/hooks/graphql/useSearchMaterials";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 jest.mock("@apollo/client/react", () => ({

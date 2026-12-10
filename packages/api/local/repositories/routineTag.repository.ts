@@ -6,22 +6,25 @@ import type {
   GetManyInput,
   GetOneInput,
   HardDeleteManyRoutineTagsInput,
+  HardDeleteUnlistedRoutineTagsInput,
   UpdateManyRoutineTagsInput,
   UpsertManyInput,
 } from "@api/local/repositories/inputs/routineTag.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeManyRoutineTagsOutput,
   CreateManyRoutineTagsOutput,
   GetManyOutput,
   GetOneOutput,
   HardDeleteManyRoutineTagsOutput,
+  HardDeleteUnlistedRoutineTagsOutput,
   UpdateManyRoutineTagsOutput,
   UpsertManyOutput,
 } from "@api/local/repositories/outputs/routineTag.output";
 import { RoutinesToTags, RoutineTag, Transaction } from "@api/local/schemas";
 import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
 import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 
 export class RoutineTagRepository {
   static async UpsertMany(
@@ -38,11 +41,7 @@ export class RoutineTagRepository {
           and(
             eq(Transaction.ownerPublicId, input.ownerPublicId),
             eq(Transaction.entityType, TransactionEntityType.RoutineTag),
-            inArray(Transaction.status, [
-              OutboxStatus.pending,
-              OutboxStatus.rejected,
-              OutboxStatus.unplaced,
-            ])
+            unsyncedTransaction
           )
         )
         .all();
@@ -351,6 +350,33 @@ export class RoutineTagRepository {
     });
 
     return { updatedAt };
+  }
+
+  static async HardDeleteUnlisted(
+    client: Client,
+    input: HardDeleteUnlistedRoutineTagsInput
+  ): Promise<HardDeleteUnlistedRoutineTagsOutput> {
+    return await client.transaction(async tx => {
+      const tags = await tx
+        .select({ id: RoutineTag.id })
+        .from(RoutineTag)
+        .where(
+          and(
+            eq(RoutineTag.ownerPublicId, input.ownerPublicId),
+            notInArray(RoutineTag.id, input.exceptIds)
+          )
+        )
+        .all();
+      const ids = tags.map(tag => tag.id);
+      if (ids.length === 0) return false;
+
+      await tx
+        .delete(RoutinesToTags)
+        .where(inArray(RoutinesToTags.tagId, ids))
+        .run();
+      await tx.delete(RoutineTag).where(inArray(RoutineTag.id, ids)).run();
+      return true;
+    });
   }
 
   static async HardDeleteMany(

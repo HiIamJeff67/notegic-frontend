@@ -267,13 +267,14 @@ describe("desktop driver sql", () => {
     }
   }, 60_000);
 
-  it("rolls an idle transaction back", async () => {
+  it("rolls an idle transaction back without autocommitting its later statements", async () => {
     const directory = mkdtempSync(path.join(tmpdir(), "notegic-sql-idle-"));
     const filePath = path.join(directory, "notegic.sqlite");
     const opened = await initialize(filePath);
     opened.close();
     const started = await startSidecar(filePath);
     const aye = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const bee = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
     try {
       expect((await sql(started.port, "a", "begin")).status).toBe(200);
       expect(
@@ -287,11 +288,23 @@ describe("desktop driver sql", () => {
         ).status
       ).toBe(200);
       await new Promise(resolve => setTimeout(resolve, 5_500));
+      expect(
+        (
+          await sql(
+            started.port,
+            "a",
+            "insert into UserTable (public_id, name, display_name, email, is_logged_in) values (?, ?, ?, ?, 0)",
+            [bee, "dee", "Dee", "dee@example.invalid"]
+          )
+        ).status
+      ).toBe(400);
+      expect((await sql(started.port, "a", "commit")).status).toBe(400);
+      expect((await sql(started.port, "a", "rollback")).status).toBe(200);
       const selected = await sql(
         started.port,
-        "a",
-        "select public_id from UserTable where public_id = ?",
-        [aye],
+        "b",
+        "select public_id from UserTable where public_id in (?, ?)",
+        [aye, bee],
         "all"
       );
       await expect(selected.json()).resolves.toEqual({ rows: [] });

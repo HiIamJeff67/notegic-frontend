@@ -28,6 +28,77 @@ const user = "33333333-3333-4333-8333-333333333333";
 const startId = "22345678-1234-4234-8234-123456789abc";
 const actionId = "42345678-1234-4234-8234-123456789abc";
 const at = "2026-01-01T00:00:00.000Z";
+const fixtureTimestamps = { deletedAt: null, updatedAt: at, createdAt: at };
+const fixtureSearchNodes: Record<string, object[]> = {
+  searchStations: [
+    {
+      id: stationId,
+      name: "Fixture station",
+      icon: null,
+      headerBackgroundURL: null,
+      permission: "Owner",
+      routineCount: 1,
+      ...fixtureTimestamps,
+    },
+  ],
+  searchRoutines: [
+    {
+      id: routineId,
+      stationId,
+      title: "Native graph",
+      phase: null,
+      timeoutSeconds: 300,
+      isActive: false,
+      hasCustomSchedule: false,
+      definitionVersion: 7,
+      isPinned: false,
+      scheduledStartAt: at,
+      scheduledEndAt: at,
+      period: null,
+      timezone: "UTC",
+      tagIds: [],
+      taskIds: [startId, actionId],
+      itemIds: [],
+      ...fixtureTimestamps,
+    },
+  ],
+  searchRoutineTasks: [startId, actionId].map(id => ({
+    id,
+    routineId,
+    kind: id === startId ? "Start" : "Action",
+    title: id === startId ? "Daily entry" : "Read routine",
+    payload:
+      id === startId
+        ? { schemaVersion: 1, isActive: true }
+        : { schemaVersion: 1, purpose: "GetRoutine", routineId },
+    x: id === startId ? -200 : 300,
+    y: 0,
+    priority: 0,
+    maxAttempts: 1,
+    previousRoutineTaskIds: [],
+    updatedAt: at,
+    createdAt: at,
+  })),
+};
+// The fake server lists the SQLite fixture, so a complete search keeps it.
+const fixtureSearch = (field = "searchStations") => {
+  const nodes = fixtureSearchNodes[field] ?? [];
+  return {
+    data: {
+      [field]: {
+        searchEdges: nodes.map(node => ({ node })),
+        totalCount: nodes.length,
+        searchTime: 0,
+        searchPageInfo: {
+          hasNextPage: false,
+          hasPreviousPage: false,
+          startEncodedSearchCursor: null,
+          endEncodedSearchCursor: null,
+        },
+      },
+    },
+  };
+};
 let vite: ViteDevServer,
   sidecar: ChildProcess,
   origin: string,
@@ -303,23 +374,7 @@ test("native graph saves locally offline and replays one graph after restart", a
     if (url.pathname.endsWith("/graphql/")) {
       const query = route.request().postDataJSON().query as string;
       const field = query.match(/\b(search\w+)\s*\(/)?.[1];
-      return route.fulfill({
-        json: {
-          data: {
-            [field ?? "searchStations"]: {
-              searchEdges: [],
-              totalCount: 0,
-              searchTime: 0,
-              searchPageInfo: {
-                hasNextPage: false,
-                hasPreviousPage: false,
-                startEncodedSearchCursor: null,
-                endEncodedSearchCursor: null,
-              },
-            },
-          },
-        },
-      });
+      return route.fulfill({ json: fixtureSearch(field) });
     }
     if (url.pathname.endsWith("/graph")) {
       const body = route.request().postDataJSON();
@@ -496,23 +551,7 @@ test("native account forms use bearer transport and full overview retains Web co
     if (url.pathname.endsWith("/graphql/")) {
       const query = JSON.parse(body).query as string;
       const field = query.match(/\b(search\w+)\s*\(/)?.[1];
-      return route.fulfill({
-        json: {
-          data: {
-            [field ?? "searchStations"]: {
-              searchEdges: [],
-              totalCount: 0,
-              searchTime: 0,
-              searchPageInfo: {
-                hasNextPage: false,
-                hasPreviousPage: false,
-                startEncodedSearchCursor: null,
-                endEncodedSearchCursor: null,
-              },
-            },
-          },
-        },
-      });
+      return route.fulfill({ json: fixtureSearch(field) });
     }
     let data: unknown;
     if (url.pathname.endsWith("/users/me") && method === "PUT") {
@@ -640,23 +679,7 @@ test("native Routine overview renders SQLite rows when GraphQL search is empty",
       graphqlSearches += 1;
       const query = JSON.parse(body).query as string;
       const field = query.match(/\b(search\w+)\s*\(/)?.[1];
-      return route.fulfill({
-        json: {
-          data: {
-            [field ?? "searchStations"]: {
-              searchEdges: [],
-              totalCount: 0,
-              searchTime: 0,
-              searchPageInfo: {
-                hasNextPage: false,
-                hasPreviousPage: false,
-                startEncodedSearchCursor: null,
-                endEncodedSearchCursor: null,
-              },
-            },
-          },
-        },
-      });
+      return route.fulfill({ json: fixtureSearch(field) });
     }
     const data = url.pathname.includes("visualize") ? { data: [] } : [];
     return route.fulfill({
@@ -715,23 +738,7 @@ test("native workspace dialogs commit SQLite rows with outbox records", async ({
       const query = route.request().postDataJSON().query as string;
       const field = query.match(/\b(search\w+)\s*\(/)?.[1];
 
-      return route.fulfill({
-        json: {
-          data: {
-            [field ?? "searchStations"]: {
-              searchEdges: [],
-              totalCount: 0,
-              searchTime: 0,
-              searchPageInfo: {
-                hasNextPage: false,
-                hasPreviousPage: false,
-                startEncodedSearchCursor: null,
-                endEncodedSearchCursor: null,
-              },
-            },
-          },
-        },
-      });
+      return route.fulfill({ json: fixtureSearch(field) });
     }
 
     return route.fulfill({

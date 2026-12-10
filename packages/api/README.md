@@ -153,6 +153,9 @@ operations live in `hooks/material.hook.ts` and
 repositories.
 HTTP rejections settle as `rejected`; a transport failure stays `unplaced`.
 Remote server rows do not overwrite an outstanding local operation.
+`unsyncedTransaction` in `outbox.repository.ts` defines an outstanding operation:
+`pending`, `unplaced`, or `rejected` by an authentication failure. Any other
+rejected operation yields to the remote row.
 
 A driver can provide `fork()` to create a transaction owner on its existing
 connection. `client(driver)` uses that owner for an outer transaction, while
@@ -214,6 +217,12 @@ the link; Apollo's per-account in-memory cache supports pagination and mutation
 refreshes but is not the durable source of UI data. Network failures retain
 authorized local rows; authentication, permission and query errors remain
 errors. Search result persistence preserves pending outbox work and never settles it.
+Before the remote request, the link records the first unsynced outbox
+sequence. When a response is complete (no query text, cursor or next page),
+Desktop also deletes local rows in that scope that the response omits, using
+the same outbox protection as shelf-tree sync: a Station, Routine, RoutineTag
+or RoutineTask listing removes rows deleted elsewhere, and an `isDeletedAt`
+listing of a Trash type removes Trash rows permanently deleted elsewhere.
 
 Searches for Routine and RoutineTask execution records, Users, Themes and other
 server-owned data remain remote GraphQL operations. They are not among the nine
@@ -226,8 +235,8 @@ storage. Its Apollo `useSearch*` hooks and their local search lifecycle live in
 cache policies from this package. Web does not use the package's local-first
 hook lifecycle in this feature. Desktop supplies its native client and scoped
 metadata synchronizers. Apollo cache is per account and is not durable storage.
-Native search updates preserve pending, unplaced and rejected local
-operations, do not settle the outbox, and never overwrite BlockPack document
+Native search updates preserve outstanding local operations, replace a local
+change that the API rejected, do not settle the outbox, and never overwrite BlockPack document
 bytes. A partial search page does not delete unseen rows or fabricate missing
 parent relationships. Mobile must supply its own runtime rather than importing
 either app's database.

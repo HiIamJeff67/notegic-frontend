@@ -14,37 +14,44 @@ test("searchStations adapter reads locally and persists remote results", async (
   await expect(adapter.readLocal(input)).resolves.toBe(input);
   expect(readLocal).toHaveBeenCalledWith(input);
 
-  await adapter.applyRemote({
-    searchStations: {
-      searchEdges: [
-        {
-          node: {
-            id: "station",
-            name: "Station",
-            icon: null,
-            headerBackgroundURL: null,
-            permission: "Owner",
-            routineCount: 1,
-            deletedAt: null,
-            updatedAt: at,
-            createdAt: at,
-          },
-        },
-      ],
-    },
-  });
-
-  expect(applyRows).toHaveBeenCalledWith([
+  const listing = { input, firstUnsyncedSequence: 3 };
+  await adapter.applyRemote(
     {
-      id: "station",
-      name: "Station",
-      icon: null,
-      headerBackgroundURL: null,
-      permission: "Owner",
-      routineCount: 1,
-      deletedAt: null,
-      updatedAt: at,
-      createdAt: at,
+      searchStations: {
+        searchEdges: [
+          {
+            node: {
+              id: "station",
+              name: "Station",
+              icon: null,
+              headerBackgroundURL: null,
+              permission: "Owner",
+              routineCount: 1,
+              deletedAt: null,
+              updatedAt: at,
+              createdAt: at,
+            },
+          },
+        ],
+      },
     },
-  ]);
+    listing
+  );
+
+  expect(applyRows).toHaveBeenCalledWith(
+    [
+      {
+        id: "station",
+        name: "Station",
+        icon: null,
+        headerBackgroundURL: null,
+        permission: "Owner",
+        routineCount: 1,
+        deletedAt: null,
+        updatedAt: at,
+        createdAt: at,
+      },
+    ],
+    listing
+  );
 });

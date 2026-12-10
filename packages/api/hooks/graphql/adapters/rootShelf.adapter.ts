@@ -6,6 +6,7 @@ import type {
 import { UserPlan, UserRole } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -25,7 +26,7 @@ export class RootShelfAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: (data?: any): Promise<void> =>
+      applyRemote: (data?: any, listing?: SearchListing): Promise<void> =>
         applyRows(
           data?.searchRootShelves.searchEdges.map((edge: any) => ({
             id: edge.node.id,
@@ -40,7 +41,8 @@ export class RootShelfAdapter {
             updatedAt: new Date(edge.node.updatedAt ?? 0),
             createdAt: new Date(edge.node.createdAt ?? 0),
             permission: edge.node.permission,
-          })) ?? []
+          })) ?? [],
+          listing
         ),
     };
   }

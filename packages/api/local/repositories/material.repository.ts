@@ -17,6 +17,7 @@ import type {
   UpsertManyInput,
 } from "@api/local/repositories/inputs/material.input";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import { ItemRepository } from "@api/local/repositories/item.repository";
 import type {
   AcknowledgeManyMaterialsOutput,
@@ -150,6 +151,7 @@ export class MaterialRepository {
             updatedAt: sql`excluded.updated_at`,
             createdAt: sql`excluded.created_at`,
           },
+          // An unsynced change keeps the local row; a rejected one yields to the remote row.
           setWhere: sql`(${Material.deletedAt} is not excluded.deleted_at
               or ${Material.name} is not excluded.name
               or ${Material.rootShelfId} is not excluded.root_shelf_id
@@ -159,12 +161,14 @@ export class MaterialRepository {
               or ${Material.parseMediaType} is not excluded.parse_media_type
               or ${Material.objectKey} is not excluded.object_key
               or ${Material.updatedAt} is not excluded.updated_at)
-              and ${Material.updatedAt} <= excluded.updated_at
-              and not exists (select 1 from ${Transaction}
+              and case (select max(case when ${unsyncedTransaction} then 2 else 1 end)
+                from ${Transaction}
                 where ${Transaction.entityType} = ${ToTransactionEntityType(ItemType.Material)}
                 and ${Transaction.status} <> ${OutboxStatus.accepted}
                 and coalesce(json_extract(${Transaction.body}, '$.materialId'),
-                  json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
+                  json_extract(${Transaction.body}, '$.id')) = excluded.id)
+                when 2 then 0 when 1 then 1
+                else ${Material.updatedAt} <= excluded.updated_at end`,
         })
         .returning({ id: Material.id })
         .all();

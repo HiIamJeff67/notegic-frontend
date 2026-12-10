@@ -14,31 +14,38 @@ test("searchRoutineTags adapter reads locally and persists remote results", asyn
   await expect(adapter.readLocal(input)).resolves.toBe(input);
   expect(readLocal).toHaveBeenCalledWith(input);
 
-  await adapter.applyRemote({
-    searchRoutineTags: {
-      searchEdges: [
-        {
-          node: {
-            id: "tag",
-            name: "Tag",
-            color: "#123456",
-            icon: null,
-            updatedAt: at,
-            createdAt: at,
-          },
-        },
-      ],
-    },
-  });
-
-  expect(applyRows).toHaveBeenCalledWith([
+  const listing = { input, firstUnsyncedSequence: 3 };
+  await adapter.applyRemote(
     {
-      id: "tag",
-      name: "Tag",
-      color: "#123456",
-      icon: null,
-      updatedAt: at,
-      createdAt: at,
+      searchRoutineTags: {
+        searchEdges: [
+          {
+            node: {
+              id: "tag",
+              name: "Tag",
+              color: "#123456",
+              icon: null,
+              updatedAt: at,
+              createdAt: at,
+            },
+          },
+        ],
+      },
     },
-  ]);
+    listing
+  );
+
+  expect(applyRows).toHaveBeenCalledWith(
+    [
+      {
+        id: "tag",
+        name: "Tag",
+        color: "#123456",
+        icon: null,
+        updatedAt: at,
+        createdAt: at,
+      },
+    ],
+    listing
+  );
 });

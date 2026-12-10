@@ -2,6 +2,7 @@ import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatab
 import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
 import type { Client } from "@api/local/client";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeSubShelvesInput,
   CreateManySubShelvesInput,
@@ -208,7 +209,7 @@ export class SubShelfRepository {
               or path is not excluded.path
               or updated_at is not excluded.updated_at)
               and not exists (select 1 from ${Transaction} where ${Transaction.entityType} = ${TransactionEntityType.SubShelf}
-              and ${Transaction.status} <> ${OutboxStatus.accepted}
+              and ${unsyncedTransaction}
               and coalesce(json_extract(${Transaction.body},
               '$.subShelfId'),
               json_extract(${Transaction.body},

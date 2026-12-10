@@ -1,9 +1,9 @@
-import { useLazyQuery, useQuery } from "@apollo/client/react";
 import {
   SearchUsersDocument,
   type SearchUsersQuery,
   type SearchUsersQueryVariables,
 } from "@api/graphql/generated/graphql";
+import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 export const useSearchUsersLazyQuery = (
   options?: useLazyQuery.Options<SearchUsersQuery, SearchUsersQueryVariables>

@@ -4,9 +4,9 @@ import type {
   GetMeResponse,
   GetUserDataResponse,
 } from "@packages/api/interfaces/user.interface";
-import { eq } from "drizzle-orm";
 import { defaultClient as localDB } from "@packages/api/local/client";
 import { User } from "@packages/api/local/schemas/user.schema";
+import { eq } from "drizzle-orm";
 
 const toUserData = (row: typeof User.$inferSelect): UserData => ({
   publicId: row.publicId,

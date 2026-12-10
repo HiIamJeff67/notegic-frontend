@@ -18,6 +18,7 @@ import type {
   UpsertManyInput,
 } from "@api/local/repositories/inputs/blockPack.input";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import { ItemRepository } from "@api/local/repositories/item.repository";
 import type {
   AcknowledgeManyBlockPacksOutput,
@@ -146,18 +147,21 @@ export class BlockPackRepository {
             updatedAt: sql`excluded.updated_at`,
             createdAt: sql`excluded.created_at`,
           },
+          // An unsynced change keeps the local row; a rejected one yields to the remote row.
           setWhere: sql`(${BlockPack.deletedAt} is not excluded.deleted_at
               or ${BlockPack.name} is not excluded.name
               or ${BlockPack.icon} is not excluded.icon
               or ${BlockPack.headerBackgroundURL} is not excluded.header_background_url
               or ${BlockPack.blockCount} is not excluded.block_count
               or ${BlockPack.updatedAt} is not excluded.updated_at)
-              and ${BlockPack.updatedAt} <= excluded.updated_at
-              and not exists (select 1 from ${Transaction}
+              and case (select max(case when ${unsyncedTransaction} then 2 else 1 end)
+                from ${Transaction}
                 where ${Transaction.entityType} = ${ToTransactionEntityType(ItemType.BlockPack)}
                 and ${Transaction.status} <> ${OutboxStatus.accepted}
                 and coalesce(json_extract(${Transaction.body}, '$.blockPackId'),
-                  json_extract(${Transaction.body}, '$.id')) = excluded.id)`,
+                  json_extract(${Transaction.body}, '$.id')) = excluded.id)
+                when 2 then 0 when 1 then 1
+                else ${BlockPack.updatedAt} <= excluded.updated_at end`,
         })
         .returning({ id: BlockPack.id })
         .all();

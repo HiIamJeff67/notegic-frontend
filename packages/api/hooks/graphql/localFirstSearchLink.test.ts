@@ -26,6 +26,7 @@ const createOptions = (
   ({
     offline: () => offline,
     isScopeCurrent,
+    getFirstUnsyncedSequence: async () => 0,
     adapters: {
       searchStations: {
         readLocal,
@@ -34,7 +35,10 @@ const createOptions = (
     },
   }) as unknown as LocalFirstSearchOptions;
 
-const collect = (link: ApolloLink, request = operation) =>
+const collect = (
+  link: ApolloLink,
+  request: Parameters<typeof ApolloLink.execute>[1] = operation
+) =>
   new Promise<unknown[]>((resolve, reject) => {
     const results: unknown[] = [];
     ApolloLink.execute(link, request, { client: {} as never }).subscribe({
@@ -84,6 +88,7 @@ test.each(
   const options = {
     offline: () => false,
     isScopeCurrent: () => true,
+    getFirstUnsyncedSequence: async () => 0,
     adapters: {
       [field]: {
         readLocal,
@@ -101,10 +106,66 @@ test.each(
     { data: { [field]: { source: "sqlite-first" } } },
     { data: { [field]: { source: "sqlite-after-remote" } } },
   ]);
-  expect(applyRemote).toHaveBeenCalledWith({
-    [field]: { source: "server-response" },
-  });
+  expect(applyRemote).toHaveBeenCalledWith(
+    { [field]: { source: "server-response" } },
+    undefined
+  );
   expect(readLocal).toHaveBeenCalledTimes(2);
+});
+
+test("passes a complete listing with the outbox snapshot taken before the request", async () => {
+  const events: string[] = [];
+  const applyRemote = jest.fn(async (_data: unknown, _listing?: unknown) => {});
+  const remote = new ApolloLink(() => {
+    events.push("request");
+
+    return new Observable(observer => {
+      observer.next({
+        data: {
+          searchStations: { searchPageInfo: { hasNextPage: false } },
+        },
+      });
+      observer.complete();
+    });
+  });
+  const options = {
+    ...createOptions(
+      jest.fn(async () => ({})),
+      applyRemote
+    ),
+    getFirstUnsyncedSequence: async () => {
+      events.push("snapshot");
+      return 7;
+    },
+  };
+  const input = { query: " ", first: 10 };
+
+  await collect(createLocalFirstSearchLink(options).concat(remote), {
+    query,
+    variables: { input },
+  });
+  await collect(createLocalFirstSearchLink(options).concat(remote), {
+    query,
+    variables: { input: { ...input, after: "cursor" } },
+  });
+  await collect(createLocalFirstSearchLink(options).concat(remote), {
+    query,
+    variables: { input: { ...input, isDeletedAt: true } },
+  });
+
+  expect(events).toEqual([
+    "snapshot",
+    "request",
+    "snapshot",
+    "request",
+    "snapshot",
+    "request",
+  ]);
+  expect(applyRemote.mock.calls.map(call => call[1])).toEqual([
+    { input, firstUnsyncedSequence: 7 },
+    undefined,
+    { input: { ...input, isDeletedAt: true }, firstUnsyncedSequence: 7 },
+  ]);
 });
 
 test("emits SQLite data first and only exposes the persisted remote result", async () => {
@@ -145,6 +206,7 @@ test("emits SQLite data first and only exposes the persisted remote result", asy
       remote
     )
   );
+  await new Promise(resolve => setTimeout(resolve));
   expect(remoteStarted).toBe(true);
   expect(applyRemote).not.toHaveBeenCalled();
   finishLocalRead();
@@ -158,12 +220,15 @@ test("emits SQLite data first and only exposes the persisted remote result", asy
     totalCount: 1,
     searchEdges: [{ node: { id: "sqlite-canonical" } }],
   });
-  expect(applyRemote).toHaveBeenCalledWith({
-    searchStations: {
-      totalCount: 1,
-      searchEdges: [{ node: { id: "server-response" } }],
+  expect(applyRemote).toHaveBeenCalledWith(
+    {
+      searchStations: {
+        totalCount: 1,
+        searchEdges: [{ node: { id: "server-response" } }],
+      },
     },
-  });
+    undefined
+  );
   expect(readLocal).toHaveBeenCalledTimes(2);
 });
 

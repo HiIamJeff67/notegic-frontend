@@ -5,6 +5,7 @@ import type {
 } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -23,9 +24,11 @@ export class MaterialAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: async (data?: any) => {
+      applyRemote: async (data?: any, listing?: SearchListing) => {
         await applyRows?.(
-          data?.searchMaterials?.searchEdges.map((edge: any) => edge.node) ?? []
+          data?.searchMaterials?.searchEdges.map((edge: any) => edge.node) ??
+            [],
+          listing
         );
       },
     };

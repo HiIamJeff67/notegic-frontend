@@ -3,6 +3,7 @@ import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.
 import { AccessControlPermission } from "@api/interfaces/enums/accessControlPermission.enum";
 import type { Client } from "@api/local/client";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeRootShelvesInput,
   CreateManyRootShelvesInput,
@@ -210,14 +211,16 @@ export class RootShelfRepository {
             itemCount: input.itemCount,
             updatedAt: input.at,
           },
-          setWhere: sql`excluded.updated_at > updated_at
-            and not exists (select 1 from ${Transaction} where ${Transaction.ownerPublicId} = ${input.ownerPublicId}
+          // An unsynced change keeps the local row; a rejected one yields to the remote row.
+          setWhere: sql`case (select max(case when ${unsyncedTransaction} then 2 else 1 end)
+            from ${Transaction} where ${Transaction.ownerPublicId} = ${input.ownerPublicId}
             and ${Transaction.entityType} = ${TransactionEntityType.RootShelf}
             and ${Transaction.status} <> ${OutboxStatus.accepted}
             and coalesce(json_extract(${Transaction.body},
             '$.rootShelfId'),
             json_extract(${Transaction.body},
-            '$.id')) = excluded.id)`,
+            '$.id')) = excluded.id)
+            when 2 then 0 when 1 then 1 else excluded.updated_at > updated_at end`,
         })
         .returning({ id: RootShelf.id })
         .all();

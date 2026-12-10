@@ -80,6 +80,7 @@ export const useStationLogic = ({
     executeSearch,
     {
       data: searchStationsData,
+      variables: searchStationsVariables,
       loading: isSearchingStations,
       fetchMore: fetchMoreStations,
     },
@@ -500,10 +501,28 @@ export const useStationLogic = ({
   );
 
   useEffect(() => {
-    mergeSearchedStations(
-      searchStationsData?.searchStations?.searchEdges ?? []
-    );
-  }, [mergeSearchedStations, searchStationsData]);
+    const connection = searchStationsData?.searchStations;
+    if (
+      connection &&
+      !searchStationsVariables?.input?.query?.trim() &&
+      connection.searchPageInfo?.hasNextPage === false
+    ) {
+      const listedIds = new Set(
+        (connection.searchEdges ?? []).map(
+          edge => (edge?.node as { id?: string } | undefined)?.id
+        )
+      );
+      for (const id of [...stationsRef.current.keys()])
+        if (!listedIds.has(id) && stationsRef.current.delete(id)) forceUpdate();
+    }
+    mergeSearchedStations(connection?.searchEdges ?? []);
+  }, [
+    forceUpdate,
+    mergeSearchedStations,
+    searchStationsData,
+    searchStationsVariables,
+    stationsRef,
+  ]);
 
   const searchStations = useCallback(
     async (query: string = searchStationsInput.query): Promise<void> => {

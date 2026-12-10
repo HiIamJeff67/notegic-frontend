@@ -14,57 +14,64 @@ test("searchRoutines adapter reads locally and persists remote results", async (
   await expect(adapter.readLocal(input)).resolves.toBe(input);
   expect(readLocal).toHaveBeenCalledWith(input);
 
-  await adapter.applyRemote({
-    searchRoutines: {
-      searchEdges: [
-        {
-          node: {
-            id: "routine",
-            stationId: "station",
-            title: "Routine",
-            phase: null,
-            timeoutSeconds: 60,
-            isActive: true,
-            hasCustomSchedule: false,
-            definitionVersion: 2,
-            isPinned: false,
-            scheduledStartAt: at,
-            scheduledEndAt: at,
-            period: null,
-            timezone: "UTC",
-            deletedAt: null,
-            updatedAt: at,
-            createdAt: at,
-            tagIds: ["tag"],
-            taskIds: ["task"],
-            itemIds: ["item"],
-          },
-        },
-      ],
-    },
-  });
-
-  expect(applyRows).toHaveBeenCalledWith([
+  const listing = { input, firstUnsyncedSequence: 3 };
+  await adapter.applyRemote(
     {
-      id: "routine",
-      stationId: "station",
-      title: "Routine",
-      phase: null,
-      timeoutSeconds: 60,
-      isActive: true,
-      hasCustomSchedule: false,
-      definitionVersion: 2,
-      isPinned: false,
-      scheduledStartAt: at,
-      scheduledEndAt: at,
-      period: null,
-      timezone: "UTC",
-      deletedAt: null,
-      updatedAt: at,
-      createdAt: at,
-      tagIds: ["tag"],
-      taskIds: ["task"],
-      itemIds: ["item"],
+      searchRoutines: {
+        searchEdges: [
+          {
+            node: {
+              id: "routine",
+              stationId: "station",
+              title: "Routine",
+              phase: null,
+              timeoutSeconds: 60,
+              isActive: true,
+              hasCustomSchedule: false,
+              definitionVersion: 2,
+              isPinned: false,
+              scheduledStartAt: at,
+              scheduledEndAt: at,
+              period: null,
+              timezone: "UTC",
+              deletedAt: null,
+              updatedAt: at,
+              createdAt: at,
+              tagIds: ["tag"],
+              taskIds: ["task"],
+              itemIds: ["item"],
+            },
+          },
+        ],
+      },
     },
-  ]);
+    listing
+  );
+
+  expect(applyRows).toHaveBeenCalledWith(
+    [
+      {
+        id: "routine",
+        stationId: "station",
+        title: "Routine",
+        phase: null,
+        timeoutSeconds: 60,
+        isActive: true,
+        hasCustomSchedule: false,
+        definitionVersion: 2,
+        isPinned: false,
+        scheduledStartAt: at,
+        scheduledEndAt: at,
+        period: null,
+        timezone: "UTC",
+        deletedAt: null,
+        updatedAt: at,
+        createdAt: at,
+        tagIds: ["tag"],
+        taskIds: ["task"],
+        itemIds: ["item"],
+      },
+    ],
+    listing
+  );
 });

@@ -16,14 +16,14 @@ import {
   UsersToShelves,
   UsersToStations,
 } from "@packages/api/local/schemas";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
-import type { TrashEntry } from "@/hooks/useTrashActions";
+import { and, eq, inArray, isNotNull, notInArray, or, sql } from "drizzle-orm";
+import type { TrashItemType } from "@/hooks/useTrashActions";
 
 // Remove local rows only after the server confirms permanent deletion.
 export const removeTrashRecords = async (
   client: Client,
   ownerPublicId: string,
-  entries: TrashEntry[]
+  entries: { type: TrashItemType; id: string }[]
 ) => {
   if (!entries.length) return;
 
@@ -217,4 +217,32 @@ export const removeTrashRecords = async (
       }
     }
   });
+};
+
+// A complete Trash listing confirms that the local Trash rows it omits were permanently deleted.
+export const removeUnlistedTrashRecords = async (
+  client: Client,
+  ownerPublicId: string,
+  type: TrashItemType,
+  exceptIds: string[]
+) => {
+  const table = {
+    rootShelf: RootShelf,
+    subShelf: SubShelf,
+    material: Material,
+    blockPack: BlockPack,
+    station: Station,
+    routine: Routine,
+  }[type];
+  const rows = await client
+    .select({ id: table.id })
+    .from(table)
+    .where(and(isNotNull(table.deletedAt), notInArray(table.id, exceptIds)))
+    .all();
+
+  await removeTrashRecords(
+    client,
+    ownerPublicId,
+    rows.map(({ id }) => ({ type, id }))
+  );
 };

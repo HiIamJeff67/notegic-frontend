@@ -3,6 +3,7 @@ import type { GraphQLSearchAdapter } from "@api/hooks/graphql/adapters/adapter.t
 import { ApolloLink, Observable } from "@apollo/client";
 import { getMainDefinition } from "@apollo/client/utilities";
 import type { DocumentNode } from "graphql";
+import { from, mergeMap } from "rxjs";
 
 export type LocalFirstSearchField =
   | "searchRootShelves"
@@ -18,6 +19,7 @@ export type LocalFirstSearchField =
 export type LocalFirstSearchOptions = {
   offline: () => boolean;
   isScopeCurrent: () => boolean;
+  getFirstUnsyncedSequence: () => Promise<number>;
   adapters: Partial<Record<LocalFirstSearchField, GraphQLSearchAdapter>>;
 };
 
@@ -42,7 +44,11 @@ export const createLocalFirstSearchLink = (
   new ApolloLink((operation, forward) => {
     const field = getSearchField(operation.query);
     const adapter = field && options.adapters[field.name];
-    const input = (operation.variables as { input?: unknown }).input;
+    const input = (
+      operation.variables as {
+        input?: { query?: string; after?: unknown };
+      }
+    ).input;
 
     if (!field || !adapter || input === undefined) {
       return forward(operation);
@@ -53,6 +59,7 @@ export const createLocalFirstSearchLink = (
       let remoteSubscription: { unsubscribe: () => void } | undefined;
       let pendingRemoteWrite = Promise.resolve();
       let localResult: unknown;
+      let firstUnsyncedSequence = 0;
 
       const localRead = adapter.readLocal(input).then(
         localData => {
@@ -76,7 +83,13 @@ export const createLocalFirstSearchLink = (
           if (!cancelled) observer.complete();
         });
       } else {
-        remoteSubscription = forward(operation).subscribe({
+        const remote = from(options.getFirstUnsyncedSequence()).pipe(
+          mergeMap(sequence => {
+            firstUnsyncedSequence = sequence;
+            return forward(operation);
+          })
+        );
+        remoteSubscription = remote.subscribe({
           next(result) {
             pendingRemoteWrite = pendingRemoteWrite
               .then(async () => {
@@ -95,7 +108,14 @@ export const createLocalFirstSearchLink = (
                 const remoteData = result.data[field.resultKey];
                 if (remoteData === undefined) return;
 
-                await adapter.applyRemote({ [field.name]: remoteData });
+                await adapter.applyRemote(
+                  { [field.name]: remoteData },
+                  remoteData.searchPageInfo?.hasNextPage === false &&
+                    !input.query?.trim() &&
+                    !input.after
+                    ? { input, firstUnsyncedSequence }
+                    : undefined
+                );
                 if (cancelled || !options.isScopeCurrent()) return;
 
                 const refreshed = await adapter.readLocal(input);

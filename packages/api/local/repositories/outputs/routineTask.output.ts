@@ -22,6 +22,8 @@ export type UpdateRoutineTaskOutput = {
   routineId: string;
 };
 
+export type HardDeleteUnlistedRoutineTasksOutput = boolean;
+
 export type HardDeleteRoutineTaskOutput = {
   sequence: number;
   routineId: string;

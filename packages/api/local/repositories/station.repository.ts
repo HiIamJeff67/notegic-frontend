@@ -3,10 +3,12 @@ import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.
 import { AccessControlPermission } from "@api/interfaces/enums";
 import type { Client } from "@api/local/client";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeStationInput,
   CreateStationInput,
   DeleteStationInput,
+  DeleteUnlistedStationsInput,
   GetManyInput,
   GetOneInput,
   RestoreManyStationsInput,
@@ -18,6 +20,7 @@ import type {
   AcknowledgeStationOutput,
   CreateStationOutput,
   DeleteStationOutput,
+  DeleteUnlistedStationsOutput,
   GetManyOutput,
   GetOneOutput,
   RestoreManyStationsOutput,
@@ -28,7 +31,15 @@ import type {
 import { Station, Transaction, UsersToStations } from "@api/local/schemas";
 import { TransactionActionType } from "@api/local/schemas/enums/transaction_action_type.enum";
 import { TransactionEntityType } from "@api/local/schemas/enums/transaction_entity_type.enum";
-import { and, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  notInArray,
+  sql,
+} from "drizzle-orm";
 
 export class StationRepository {
   static async UpsertMany(
@@ -63,10 +74,10 @@ export class StationRepository {
             updatedAt: sql`excluded.updated_at`,
             createdAt: sql`excluded.created_at`,
           },
+          // An unsynced change keeps the local row; a rejected one yields to the remote row.
           setWhere: sql`
-            excluded.updated_at > updated_at
-            and not exists (
-              select 1
+            case (
+              select max(case when ${unsyncedTransaction} then 2 else 1 end)
               from ${Transaction}
               where ${Transaction.ownerPublicId} = ${input.ownerPublicId}
                 and ${Transaction.entityType} = ${TransactionEntityType.Station}
@@ -75,7 +86,8 @@ export class StationRepository {
                   json_extract(${Transaction.body}, '$.stationId'),
                   json_extract(${Transaction.body}, '$.id')
                 ) = excluded.id
-            )`,
+            )
+            when 2 then 0 when 1 then 1 else excluded.updated_at > updated_at end`,
         })
         .returning({ id: Station.id })
         .all();
@@ -447,6 +459,32 @@ export class StationRepository {
         updatedAt: at,
       }));
     });
+  }
+
+  static async DeleteUnlisted(
+    client: Client,
+    input: DeleteUnlistedStationsInput
+  ): Promise<DeleteUnlistedStationsOutput> {
+    const deleted = await client
+      .update(Station)
+      .set({ deletedAt: input.at ?? new Date() })
+      .where(
+        and(
+          isNull(Station.deletedAt),
+          notInArray(Station.id, input.exceptIds),
+          inArray(
+            Station.id,
+            client
+              .select({ id: UsersToStations.stationId })
+              .from(UsersToStations)
+              .where(eq(UsersToStations.userPublicId, input.ownerPublicId))
+          )
+        )
+      )
+      .returning({ id: Station.id })
+      .all();
+
+    return deleted.length > 0;
   }
 
   static async DeleteOne(

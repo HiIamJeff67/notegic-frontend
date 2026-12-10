@@ -104,7 +104,7 @@ describe("routine task repository", () => {
     }
   });
 
-  it("does not replace a rejected local task with remote task data", async () => {
+  it("replaces a rejected local task with remote task data", async () => {
     const fixture = openFixture();
     try {
       await RoutineTaskRepository.CreateOne(fixture.client, {
@@ -139,7 +139,7 @@ describe("routine task repository", () => {
           .from(RoutineTask)
           .where(eq(RoutineTask.id, taskId))
           .get()?.payload
-      ).toMatchObject({ isActive: true });
+      ).toMatchObject({ isActive: false });
     } finally {
       fixture.close();
     }

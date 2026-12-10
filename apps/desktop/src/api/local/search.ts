@@ -2,9 +2,21 @@ import {
   fromGraphQLMaterialContentType,
   fromGraphQLSupportedIcon,
 } from "@packages/api/graphql/conversions";
-import type { SearchObservationWriter } from "@packages/api/hooks/graphql/adapters/adapter.type";
+import type {
+  SearchListing,
+  SearchObservationWriter,
+} from "@packages/api/hooks/graphql/adapters/adapter.type";
 import { ItemType } from "@packages/api/interfaces/enums";
 import type { Client } from "@packages/api/local/client";
+import { OutboxStatus } from "@packages/api/local/repositories/inputs/outbox.input";
+import {
+  OutboxRepository,
+  unsyncedTransaction,
+} from "@packages/api/local/repositories/outbox.repository";
+import { RoutineRepository } from "@packages/api/local/repositories/routine.repository";
+import { RoutineTagRepository } from "@packages/api/local/repositories/routineTag.repository";
+import { RoutineTaskRepository } from "@packages/api/local/repositories/routineTask.repository";
+import { StationRepository } from "@packages/api/local/repositories/station.repository";
 import {
   BlockPack,
   BlockPackDocument,
@@ -22,7 +34,9 @@ import {
   UsersToStations,
 } from "@packages/api/local/schemas";
 import { TransactionEntityType } from "@packages/api/local/schemas/enums/transaction_entity_type.enum";
+import { toDate, toNullableDate } from "@packages/lib/time/date";
 import { and, eq, ne, sql } from "drizzle-orm";
+import { removeUnlistedTrashRecords } from "@/api/local/trash";
 
 export type SearchObservationWriters = {
   rootShelves: SearchObservationWriter;
@@ -36,27 +50,30 @@ export type SearchObservationWriters = {
   routineTasks?: SearchObservationWriter;
 };
 
-const toLocalTimestamps = (row: {
-  deletedAt?: string | Date | null;
-  updatedAt?: string | Date | null;
-  createdAt?: string | Date | null;
-}) => ({
-  deletedAt: row.deletedAt ? new Date(row.deletedAt) : null,
-  updatedAt: new Date(row.updatedAt ?? 0),
-  createdAt: new Date(row.createdAt ?? 0),
-});
-
 export const createSearchObservationWriters = (
   client: Client,
   ownerPublicId: string
 ): SearchObservationWriters => {
-  // Search pages are observations, not acknowledgements of pending local writes.
-  const applySearchObservations = async <TRow extends { id: string }>(
+  // Search pages are observations, not acknowledgements of pending local writes. A rejected local write yields to them regardless of its newer timestamp.
+  const applySearchObservations = async <
+    TRow extends { id: string; deletedAt?: unknown },
+  >(
     entity: TransactionEntityType,
     rows: TRow[],
-    apply: (tx: Client, row: TRow, hasPendingWrite: boolean) => Promise<void>
+    apply: (
+      tx: Client,
+      row: TRow,
+      hasPendingWrite: boolean,
+      hasRejectedWrite: boolean
+    ) => Promise<void>,
+    listing?: SearchListing,
+    deleteUnlisted?: (
+      tx: Client,
+      exceptIds: string[],
+      listing: SearchListing
+    ) => Promise<unknown>
   ) => {
-    if (!rows.length) return;
+    if (!rows.length && !listing) return;
 
     await client.transaction(async tx => {
       const [owner] = await tx
@@ -69,48 +86,75 @@ export const createSearchObservationWriters = (
       if (!owner)
         throw new DOMException("Search session changed", "AbortError");
 
-      const pending = await tx
-        .select({ body: Transaction.body, affected: Transaction.affected })
+      const operations = await tx
+        .select({
+          body: Transaction.body,
+          affected: Transaction.affected,
+          isUnsynced: sql<number>`${unsyncedTransaction}`,
+        })
         .from(Transaction)
         .where(
           and(
             eq(Transaction.ownerPublicId, ownerPublicId),
             eq(Transaction.entityType, entity),
-            ne(Transaction.status, "accepted")
+            ne(Transaction.status, OutboxStatus.accepted)
           )
         )
         .all();
       const pendingIds = new Set<string>();
+      const rejectedIds = new Set<string>();
 
-      for (const operation of pending) {
+      for (const operation of operations) {
         for (const value of [operation.body, operation.affected]) {
           if (!value || typeof value !== "object") continue;
 
           for (const [key, ids] of Object.entries(value)) {
             if (key === "id" || /Ids?$/.test(key))
               for (const id of Array.isArray(ids) ? ids : [ids])
-                if (typeof id === "string") pendingIds.add(id);
+                if (typeof id === "string")
+                  (operation.isUnsynced ? pendingIds : rejectedIds).add(id);
           }
         }
       }
 
-      for (const row of rows) await apply(tx, row, pendingIds.has(row.id));
+      for (const row of rows)
+        await apply(tx, row, pendingIds.has(row.id), rejectedIds.has(row.id));
+
+      if (listing && deleteUnlisted)
+        await deleteUnlisted(
+          tx,
+          [
+            ...(await OutboxRepository.GetUnsyncedEntityIds(tx, {
+              ownerPublicId,
+              fromSequence: listing.firstUnsyncedSequence,
+            })),
+            ...rows
+              .filter(
+                row =>
+                  Boolean(row.deletedAt) === Boolean(listing.input.isDeletedAt)
+              )
+              .map(row => row.id),
+          ],
+          listing
+        );
     });
   };
 
   return {
-    rootShelves: rows =>
+    rootShelves: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.RootShelf,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           const values = {
             id: row.id,
             name: row.name,
             subShelfCount: row.subShelfCount,
             itemCount: row.itemCount,
-            lastAnalyzedAt: new Date(row.lastAnalyzedAt ?? 0),
-            ...toLocalTimestamps(row),
+            lastAnalyzedAt: toDate(row.lastAnalyzedAt),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
 
           if (!hasPendingWrite)
@@ -120,7 +164,9 @@ export const createSearchObservationWriters = (
               .onConflictDoUpdate({
                 target: RootShelf.id,
                 set: values,
-                setWhere: sql`${RootShelf.updatedAt} <= excluded.updated_at`,
+                setWhere: hasRejectedWrite
+                  ? undefined
+                  : sql`${RootShelf.updatedAt} <= excluded.updated_at`,
               })
               .run();
 
@@ -147,13 +193,16 @@ export const createSearchObservationWriters = (
                 set: { permission: row.permission },
               })
               .run();
-        }
+        },
+        listing?.input.isDeletedAt ? listing : undefined,
+        (tx, exceptIds) =>
+          removeUnlistedTrashRecords(tx, ownerPublicId, "rootShelf", exceptIds)
       ),
-    subShelves: rows =>
+    subShelves: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.SubShelf,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           const [root] = await tx
@@ -194,7 +243,9 @@ export const createSearchObservationWriters = (
             rootShelfId: row.rootShelfId,
             prevSubShelfId: row.prevSubShelfId,
             path: row.path ?? [],
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(SubShelf)
@@ -202,16 +253,21 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: SubShelf.id,
               set: values,
-              setWhere: sql`${SubShelf.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${SubShelf.updatedAt} <= excluded.updated_at`,
             })
             .run();
-        }
+        },
+        listing?.input.isDeletedAt ? listing : undefined,
+        (tx, exceptIds) =>
+          removeUnlistedTrashRecords(tx, ownerPublicId, "subShelf", exceptIds)
       ),
-    materials: rows =>
+    materials: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.Material,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           const [parent] = await tx
@@ -236,7 +292,9 @@ export const createSearchObservationWriters = (
             parentSubShelfId: row.parentSubShelfId,
             rootShelfId: parent.rootId,
             type: ItemType.Material,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(Item)
@@ -244,7 +302,9 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: Item.id,
               set: item,
-              setWhere: sql`${Item.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${Item.updatedAt} <= excluded.updated_at`,
             })
             .run();
           const values = {
@@ -255,7 +315,9 @@ export const createSearchObservationWriters = (
             size: row.size,
             contentType: fromGraphQLMaterialContentType(row.contentType),
             parseMediaType: row.parseMediaType,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(Material)
@@ -263,16 +325,21 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: Material.id,
               set: values,
-              setWhere: sql`${Material.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${Material.updatedAt} <= excluded.updated_at`,
             })
             .run();
-        }
+        },
+        listing?.input.isDeletedAt ? listing : undefined,
+        (tx, exceptIds) =>
+          removeUnlistedTrashRecords(tx, ownerPublicId, "material", exceptIds)
       ),
-    blockPacks: rows =>
+    blockPacks: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.BlockPack,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           const [parent] = await tx
@@ -297,7 +364,9 @@ export const createSearchObservationWriters = (
             parentSubShelfId: row.parentSubShelfId,
             rootShelfId: parent.rootId,
             type: ItemType.BlockPack,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(Item)
@@ -305,7 +374,9 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: Item.id,
               set: item,
-              setWhere: sql`${Item.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${Item.updatedAt} <= excluded.updated_at`,
             })
             .run();
           const values = {
@@ -315,7 +386,9 @@ export const createSearchObservationWriters = (
             icon: row.icon ? fromGraphQLSupportedIcon(row.icon) : null,
             headerBackgroundURL: row.headerBackgroundURL,
             blockCount: row.blockCount,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(BlockPack)
@@ -323,7 +396,9 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: BlockPack.id,
               set: values,
-              setWhere: sql`${BlockPack.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${BlockPack.updatedAt} <= excluded.updated_at`,
             })
             .run();
           await tx
@@ -337,20 +412,25 @@ export const createSearchObservationWriters = (
             })
             .onConflictDoNothing()
             .run();
-        }
+        },
+        listing?.input.isDeletedAt ? listing : undefined,
+        (tx, exceptIds) =>
+          removeUnlistedTrashRecords(tx, ownerPublicId, "blockPack", exceptIds)
       ),
-    stations: rows =>
+    stations: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.Station,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           const values = {
             id: row.id,
             name: row.name,
             icon: row.icon,
             headerBackgroundURL: row.headerBackgroundURL,
             routineCount: row.routineCount,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
 
           if (!hasPendingWrite)
@@ -360,7 +440,9 @@ export const createSearchObservationWriters = (
               .onConflictDoUpdate({
                 target: Station.id,
                 set: values,
-                setWhere: sql`${Station.updatedAt} <= excluded.updated_at`,
+                setWhere: hasRejectedWrite
+                  ? undefined
+                  : sql`${Station.updatedAt} <= excluded.updated_at`,
               })
               .run();
 
@@ -387,13 +469,23 @@ export const createSearchObservationWriters = (
                 set: { permission: row.permission },
               })
               .run();
-        }
+        },
+        listing,
+        (tx, exceptIds, { input }) =>
+          input.isDeletedAt
+            ? removeUnlistedTrashRecords(
+                tx,
+                ownerPublicId,
+                "station",
+                exceptIds
+              )
+            : StationRepository.DeleteUnlisted(tx, { ownerPublicId, exceptIds })
       ),
-    routines: rows =>
+    routines: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.Routine,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           const [station] = await tx
@@ -426,7 +518,9 @@ export const createSearchObservationWriters = (
             scheduledEndAt: row.scheduledEndAt,
             period: row.period,
             timezone: row.timezone,
-            ...toLocalTimestamps(row),
+            deletedAt: toNullableDate(row.deletedAt),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(Routine)
@@ -434,16 +528,34 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: Routine.id,
               set: values,
-              setWhere: sql`${Routine.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? undefined
+                : sql`${Routine.updatedAt} <= excluded.updated_at`,
             })
             .run();
-        }
+        },
+        listing?.input.isDeletedAt ||
+          (listing?.input.stationIds?.length && !listing.input.tagIds?.length)
+          ? listing
+          : undefined,
+        (tx, exceptIds, { input }) =>
+          input.isDeletedAt
+            ? removeUnlistedTrashRecords(
+                tx,
+                ownerPublicId,
+                "routine",
+                exceptIds
+              )
+            : RoutineRepository.DeleteUnlisted(tx, {
+                stationIds: input.stationIds,
+                exceptIds,
+              })
       ),
-    routineTags: rows =>
+    routineTags: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.RoutineTag,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           const values = {
@@ -452,8 +564,8 @@ export const createSearchObservationWriters = (
             ownerPublicId,
             color: row.color,
             icon: row.icon,
-            updatedAt: new Date(row.updatedAt ?? 0),
-            createdAt: new Date(row.createdAt ?? 0),
+            updatedAt: toDate(row.updatedAt),
+            createdAt: toDate(row.createdAt),
           };
           await tx
             .insert(RoutineTag)
@@ -461,16 +573,24 @@ export const createSearchObservationWriters = (
             .onConflictDoUpdate({
               target: RoutineTag.id,
               set: values,
-              setWhere: sql`${RoutineTag.ownerPublicId} = ${ownerPublicId} and ${RoutineTag.updatedAt} <= excluded.updated_at`,
+              setWhere: hasRejectedWrite
+                ? sql`${RoutineTag.ownerPublicId} = ${ownerPublicId}`
+                : sql`${RoutineTag.ownerPublicId} = ${ownerPublicId} and ${RoutineTag.updatedAt} <= excluded.updated_at`,
             })
             .run();
-        }
+        },
+        listing,
+        (tx, exceptIds) =>
+          RoutineTagRepository.HardDeleteUnlisted(tx, {
+            ownerPublicId,
+            exceptIds,
+          })
       ),
-    routineTasks: rows =>
+    routineTasks: (rows, listing) =>
       applySearchObservations(
         TransactionEntityType.RoutineTask,
         rows,
-        async (tx, row, hasPendingWrite) => {
+        async (tx, row, hasPendingWrite, hasRejectedWrite) => {
           if (hasPendingWrite) return;
 
           // A graph read does not invent a missing parent or overwrite local graph drafts.
@@ -497,16 +617,24 @@ export const createSearchObservationWriters = (
               title: row.title,
               priority: row.priority,
               maxAttempts: row.maxAttempts,
-              updatedAt: new Date(row.updatedAt ?? 0),
+              updatedAt: toDate(row.updatedAt),
             })
             .where(
               and(
                 eq(RoutineTask.id, row.id),
-                sql`${RoutineTask.updatedAt} <= ${new Date(row.updatedAt ?? 0).getTime() / 1000}`
+                hasRejectedWrite
+                  ? undefined
+                  : sql`${RoutineTask.updatedAt} <= ${toDate(row.updatedAt).getTime() / 1000}`
               )
             )
             .run();
-        }
+        },
+        listing?.input.routineIds?.length ? listing : undefined,
+        (tx, exceptIds, { input }) =>
+          RoutineTaskRepository.HardDeleteUnlisted(tx, {
+            routineIds: input.routineIds,
+            exceptIds,
+          })
       ),
   };
 };

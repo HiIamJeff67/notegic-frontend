@@ -1,9 +1,9 @@
 import { SearchRoutineTaskRecordsDocument } from "@api/graphql/generated/graphql";
-import {
-  useSearchRoutineTaskRecordsQuery,
-  useSearchRoutineTaskRecordsLazyQuery,
-} from "@api/hooks/graphql/useSearchRoutineTaskRecords";
 import { expectSearchHookOptions } from "@api/hooks/graphql/searchHookTestSupport";
+import {
+  useSearchRoutineTaskRecordsLazyQuery,
+  useSearchRoutineTaskRecordsQuery,
+} from "@api/hooks/graphql/useSearchRoutineTaskRecords";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 jest.mock("@apollo/client/react", () => ({

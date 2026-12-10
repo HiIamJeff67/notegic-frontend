@@ -26,6 +26,7 @@ import type {
   UpsertManyInput,
 } from "@api/local/repositories/inputs/item.input";
 import { OutboxStatus } from "@api/local/repositories/inputs/outbox.input";
+import { unsyncedTransaction } from "@api/local/repositories/outbox.repository";
 import type {
   AcknowledgeManyItemsOutput,
   CreateItemOutput,
@@ -114,7 +115,7 @@ export class ItemRepository {
             or updated_at is not excluded.updated_at)
             and not exists (select 1 from ${Transaction}
               where ${Transaction.entityType} = ${entityTypeCase}
-                and ${Transaction.status} <> ${OutboxStatus.accepted}
+                and ${unsyncedTransaction}
                 and coalesce(
                   json_extract(${Transaction.body}, '$.materialId'),
                   json_extract(${Transaction.body}, '$.blockPackId'),

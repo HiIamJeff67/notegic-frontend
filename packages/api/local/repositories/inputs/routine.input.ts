@@ -101,6 +101,12 @@ export type RestoreManyRoutinesInput = {
   ownerPublicId: string;
 };
 
+export type DeleteUnlistedRoutinesInput = {
+  stationIds: string[];
+  exceptIds: string[];
+  at?: Date;
+};
+
 export type DeleteRoutineInput = {
   id: string;
   ownerPublicId: string;

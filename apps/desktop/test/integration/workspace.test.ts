@@ -265,6 +265,10 @@ describe("desktop workspace in Chromium", () => {
                 namespace: "fixture",
               })
             );
+            builder.onResolve(
+              { filter: /repositories\/outbox\.repository$/ },
+              () => ({ path: "outbox", namespace: "fixture" })
+            );
             builder.onResolve({ filter: /providers\/UserProvider$/ }, () => ({
               path: "userContext",
               namespace: "fixture",
@@ -283,17 +287,19 @@ describe("desktop workspace in Chromium", () => {
                     ? trashActionsFixture
                     : args.path === "searchAdapters"
                       ? searchAdapterFixture
-                      : args.path === "trashStorage"
-                        ? `export const synchronizeTrash=async()=>{};`
-                        : args.path === "nativeAuth"
-                          ? `export const startNativeLogin=async()=>{}; export const startNativeRegister=async()=>{}; export const logoutNative=async()=>{}; export const readNativeSession=async()=>{window.nativeRenewals++;return {signedIn:true,accessToken:'renewed-fixture',publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}};`
-                          : args.path === "nativeHttp"
-                            ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
-                            : args.path === "session"
-                              ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
-                              : args.path === "sidecar"
-                                ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
-                                : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
+                      : args.path === "outbox"
+                        ? `export const unsyncedTransaction=undefined; export class OutboxRepository{static async GetFirstUnsyncedSequence(){return 0;}}`
+                        : args.path === "trashStorage"
+                          ? `export const synchronizeTrash=async()=>{}; export const removeUnlistedTrashRecords=async()=>{};`
+                          : args.path === "nativeAuth"
+                            ? `export const startNativeLogin=async()=>{}; export const startNativeRegister=async()=>{}; export const logoutNative=async()=>{}; export const readNativeSession=async()=>{window.nativeRenewals++;return {signedIn:true,accessToken:'renewed-fixture',publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}};`
+                            : args.path === "nativeHttp"
+                              ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
+                              : args.path === "session"
+                                ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
+                                : args.path === "sidecar"
+                                  ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
+                                  : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,
             }));
           },
         },

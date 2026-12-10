@@ -73,6 +73,7 @@ export const useRoutineTagLogic = ({
     executeSearch,
     {
       data: searchRoutineTagsData,
+      variables: searchRoutineTagsVariables,
       loading: isSearchingRoutineTags,
       fetchMore: fetchMoreRoutineTags,
     },
@@ -427,10 +428,29 @@ export const useRoutineTagLogic = ({
   );
 
   useEffect(() => {
-    mergeSearchedRoutineTags(
-      searchRoutineTagsData?.searchRoutineTags?.searchEdges ?? []
-    );
-  }, [mergeSearchedRoutineTags, searchRoutineTagsData]);
+    const connection = searchRoutineTagsData?.searchRoutineTags;
+    if (
+      connection &&
+      !searchRoutineTagsVariables?.input?.query?.trim() &&
+      connection.searchPageInfo?.hasNextPage === false
+    ) {
+      const listedIds = new Set(
+        (connection.searchEdges ?? []).map(
+          edge => (edge?.node as { id?: string } | undefined)?.id
+        )
+      );
+      for (const id of [...routineTagsRef.current.keys()])
+        if (!listedIds.has(id) && routineTagsRef.current.delete(id))
+          forceUpdate();
+    }
+    mergeSearchedRoutineTags(connection?.searchEdges ?? []);
+  }, [
+    forceUpdate,
+    mergeSearchedRoutineTags,
+    routineTagsRef,
+    searchRoutineTagsData,
+    searchRoutineTagsVariables,
+  ]);
 
   const searchRoutineTags = useCallback(async (): Promise<void> => {
     const result = await executeSearch({

@@ -40,6 +40,8 @@ export type RestoreStationOutput = UpdateStationOutput;
 
 export type RestoreManyStationsOutput = UpdateStationOutput[];
 
+export type DeleteUnlistedStationsOutput = boolean;
+
 export type DeleteStationOutput = {
   id: string;
   sequence: number;

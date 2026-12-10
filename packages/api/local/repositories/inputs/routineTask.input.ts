@@ -43,6 +43,11 @@ export type UpdateRoutineTaskInput = {
   setNull?: UpdateMyRoutineTaskByIdRequest["body"]["setNull"];
 };
 
+export type HardDeleteUnlistedRoutineTasksInput = {
+  routineIds: string[];
+  exceptIds: string[];
+};
+
 export type HardDeleteRoutineTaskInput = {
   ownerPublicId: string;
   id: string;

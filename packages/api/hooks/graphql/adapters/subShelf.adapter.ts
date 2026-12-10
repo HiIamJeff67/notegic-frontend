@@ -4,6 +4,7 @@ import type {
 } from "@api/graphql/generated/graphql";
 import type {
   GraphQLSearchAdapter,
+  SearchListing,
   SearchLocalDatabase,
   SearchObservationWriter,
 } from "@api/hooks/graphql/adapters/adapter.type";
@@ -24,7 +25,7 @@ export class SubShelfAdapter {
   ): GraphQLSearchAdapter {
     return {
       readLocal,
-      applyRemote: (data?: any): Promise<void> =>
+      applyRemote: (data?: any, listing?: SearchListing): Promise<void> =>
         applyRows(
           data?.searchSubShelves.searchEdges.map((edge: any) => ({
             id: edge.node.id,
@@ -38,7 +39,8 @@ export class SubShelfAdapter {
                 : new Date(edge.node.deletedAt ?? 0),
             updatedAt: new Date(edge.node.updatedAt ?? 0),
             createdAt: new Date(edge.node.createdAt ?? 0),
-          })) ?? []
+          })) ?? [],
+          listing
         ),
     };
   }

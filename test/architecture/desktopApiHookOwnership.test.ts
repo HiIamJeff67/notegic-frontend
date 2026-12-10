@@ -186,11 +186,12 @@ test("Desktop classifies every imported TanStack API hook operation", () => {
         )
           return [];
 
+        const specifier = statement.moduleSpecifier.text;
         return statement.importClause.namedBindings.elements
           .filter(({ name }) =>
             /^(?:use[A-Z]|refreshMy[A-Z]|refreshLoggedIn[A-Z])/.test(name.text)
           )
-          .map(({ name }) => `${statement.moduleSpecifier.text}#${name.text}`);
+          .map(({ name }) => `${specifier}#${name.text}`);
       });
     })
   );

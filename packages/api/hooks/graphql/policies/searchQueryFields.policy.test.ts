@@ -1,3 +1,4 @@
+import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
 import {
   ApolloClient,
   ApolloLink,
@@ -5,7 +6,6 @@ import {
   InMemoryCache,
   Observable,
 } from "@apollo/client";
-import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
 
 const query = gql`query Shelves($input: SearchRootShelfInput!) { searchRootShelves(input: $input) { totalCount searchEdges { node { id name } } } }`;
 const variables = (deleted: boolean) => ({

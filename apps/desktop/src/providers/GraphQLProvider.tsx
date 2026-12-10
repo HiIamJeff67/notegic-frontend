@@ -10,6 +10,7 @@ import { StationAdapter } from "@packages/api/hooks/graphql/adapters/station.ada
 import { SubShelfAdapter } from "@packages/api/hooks/graphql/adapters/subShelf.adapter";
 import type { LocalFirstSearchOptions } from "@packages/api/hooks/graphql/localFirstSearchLink";
 import type { Client } from "@packages/api/local/client";
+import { OutboxRepository } from "@packages/api/local/repositories/outbox.repository";
 import { type ReactNode, useMemo, useRef } from "react";
 import { createApolloClient } from "@/api/apolloClient";
 import { createSearchObservationWriters } from "@/api/local/search";
@@ -34,6 +35,8 @@ export function GraphQLProvider({
     return {
       offline: () => session.current.offline,
       isScopeCurrent: () => session.current.ownerPublicId === ownerPublicId,
+      getFirstUnsyncedSequence: () =>
+        OutboxRepository.GetFirstUnsyncedSequence(client, { ownerPublicId }),
       adapters: {
         searchRootShelves: RootShelfAdapter.createGraphQLSearchAdapter(
           input =>

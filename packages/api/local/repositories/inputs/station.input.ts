@@ -72,6 +72,12 @@ export type RestoreManyStationsInput = {
   at?: Date;
 };
 
+export type DeleteUnlistedStationsInput = {
+  ownerPublicId: string;
+  exceptIds: string[];
+  at?: Date;
+};
+
 export type DeleteStationInput = {
   id: string;
   ownerPublicId: string;

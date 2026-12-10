@@ -1,3 +1,4 @@
+import { authenticationFailureReasons } from "@api/exceptions";
 import { LocalDatabaseClientExceptions } from "@api/exceptions/client/localDatabase.exception";
 import { NotegicLocalDatabaseError } from "@api/exceptions/errors/localDatabase.error";
 import type { Client } from "@api/local/client";
@@ -5,8 +6,8 @@ import {
   type CleanupAcceptedOutboxInput,
   type GetByEntityIdInput,
   type GetFirstUnsyncedSequenceInput,
-  type GetUnsyncedEntityIdsInput,
   type GetReadyOutboxInput,
+  type GetUnsyncedEntityIdsInput,
   OutboxStatus,
   type SettleManyOutboxInput,
   type SettleOutboxInput,
@@ -34,6 +35,15 @@ import {
   or,
   sql,
 } from "drizzle-orm";
+
+// A rejected change is settled and yields to the remote value, unless an authentication failure keeps it recoverable after the next sign-in.
+export const unsyncedTransaction = or(
+  inArray(Transaction.status, [OutboxStatus.pending, OutboxStatus.unplaced]),
+  and(
+    eq(Transaction.status, OutboxStatus.rejected),
+    inArray(Transaction.lastError, [...authenticationFailureReasons])
+  )
+);
 
 export class OutboxRepository {
   static async GetByEntityId(
@@ -67,7 +77,7 @@ export class OutboxRepository {
     const [row] = await client
       .select({
         sequence: sql<number>`coalesce(
-          min(case when ${Transaction.status} <> ${OutboxStatus.accepted} then ${Transaction.sequence} end),
+          min(case when ${unsyncedTransaction} then ${Transaction.sequence} end),
           max(${Transaction.sequence}) + 1,
           0
         )`,
@@ -90,8 +100,11 @@ export class OutboxRepository {
         and(
           eq(Transaction.ownerPublicId, input.ownerPublicId),
           or(
-            ne(Transaction.status, OutboxStatus.accepted),
-            gte(Transaction.sequence, input.fromSequence)
+            unsyncedTransaction,
+            and(
+              eq(Transaction.status, OutboxStatus.accepted),
+              gte(Transaction.sequence, input.fromSequence)
+            )
           )
         )
       )

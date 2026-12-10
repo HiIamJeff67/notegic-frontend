@@ -159,6 +159,45 @@ describe("root shelf repository", () => {
     });
     opened.close();
   });
+  it.each([
+    ["InvalidRequest", "Server"],
+    ["Unauthorized", "Rejected"],
+  ])("applies an older remote name over a rename rejected with %s unless it can be recovered", async (lastError, name) => {
+    const { opened } = await openFixture();
+    const created = await RootShelfRepository.CreateOne(opened.client, {
+      id: shelfId,
+      name: "Server",
+      ownerPublicId,
+      at: timestamp,
+    });
+    await OutboxRepository.Settle(opened.client, {
+      sequence: created.sequence,
+      status: OutboxStatus.accepted,
+    });
+    const renamed = await RootShelfRepository.UpdateOne(opened.client, {
+      id: shelfId,
+      name: "Rejected",
+      ownerPublicId,
+      at: new Date("2026-01-05T00:00:00.000Z"),
+    });
+    await OutboxRepository.Settle(opened.client, {
+      sequence: renamed.sequence,
+      status: OutboxStatus.rejected,
+      lastError,
+    });
+    await RootShelfRepository.Upsert(opened.client, {
+      id: shelfId,
+      name: "Server",
+      ownerPublicId,
+      permission: AccessControlPermission.Owner,
+      subShelfCount: 0,
+      itemCount: 0,
+      at: timestamp,
+    });
+    expect(readRootShelf(opened.db, shelfId)?.name).toBe(name);
+    opened.close();
+  });
+
   it("writes the shelf and one pending outbox row without passing the schema version", async () => {
     const { opened, version } = await openFixture();
     const committed = await RootShelfRepository.CreateOne(opened.client, {
@@ -342,6 +381,41 @@ describe("root shelf repository", () => {
       status: "unplaced",
       lastError: "parent was deleted",
     });
+    opened.close();
+  });
+
+  it("starts the unsynced outbox snapshot after a rejected change", async () => {
+    const { opened } = await openFixture();
+    const rejected = await RootShelfRepository.CreateOne(opened.client, {
+      id: shelfId,
+      name: "Rejected",
+      ownerPublicId,
+      at: timestamp,
+    });
+    await OutboxRepository.Settle(opened.client, {
+      sequence: rejected.sequence,
+      status: OutboxStatus.rejected,
+    });
+    const pending = await RootShelfRepository.CreateOne(opened.client, {
+      id: secondShelfId,
+      name: "Pending",
+      ownerPublicId,
+      at: timestamp,
+    });
+    expect(
+      await OutboxRepository.GetFirstUnsyncedSequence(opened.client, {
+        ownerPublicId,
+      })
+    ).toBe(pending.sequence);
+    await OutboxRepository.Settle(opened.client, {
+      sequence: pending.sequence,
+      status: OutboxStatus.accepted,
+    });
+    expect(
+      await OutboxRepository.GetFirstUnsyncedSequence(opened.client, {
+        ownerPublicId,
+      })
+    ).toBe(pending.sequence + 1);
     opened.close();
   });
 

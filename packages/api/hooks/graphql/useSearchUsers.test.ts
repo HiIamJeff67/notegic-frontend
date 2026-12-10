@@ -1,9 +1,9 @@
 import { SearchUsersDocument } from "@api/graphql/generated/graphql";
-import {
-  useSearchUsersQuery,
-  useSearchUsersLazyQuery,
-} from "@api/hooks/graphql/useSearchUsers";
 import { expectSearchHookOptions } from "@api/hooks/graphql/searchHookTestSupport";
+import {
+  useSearchUsersLazyQuery,
+  useSearchUsersQuery,
+} from "@api/hooks/graphql/useSearchUsers";
 import { useLazyQuery, useQuery } from "@apollo/client/react";
 
 jest.mock("@apollo/client/react", () => ({

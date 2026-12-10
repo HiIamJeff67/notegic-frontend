@@ -29,6 +29,8 @@ export type UpdateManyRoutineTagsOutput = {
   updatedAt: Date;
 };
 
+export type HardDeleteUnlistedRoutineTagsOutput = boolean;
+
 export type HardDeleteManyRoutineTagsOutput = {
   deletedAt: Date;
   ids: string[];

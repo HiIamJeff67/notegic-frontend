@@ -1,7 +1,8 @@
-import { gql, InMemoryCache } from "@apollo/client";
 import { SearchPaginationPolicy } from "@api/hooks/graphql/policies/searchPagination.policy";
 import { SearchQueryFieldsPolicy } from "@api/hooks/graphql/policies/searchQueryFields.policy";
 import { SearchRoutinesPolicy } from "@api/hooks/graphql/policies/searchRoutines.policy";
+import { gql, InMemoryCache } from "@apollo/client";
+
 test("Routine mutation modifiers retain the existing input envelope and empty ID lists", () => {
   const cache = new InMemoryCache({
     typePolicies: {
