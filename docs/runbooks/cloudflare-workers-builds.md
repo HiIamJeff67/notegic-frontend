@@ -70,6 +70,7 @@ VITE_REALTIME_WEBSOCKET_URL
 VITE_REALTIME_BASE_PATH
 VITE_APP_BASE_PATH
 VITE_CONTACT_EMAIL
+VITE_LOCAL_DATA_CLEANED_AT
 VITE_PUBLIC_SITE_ORIGIN
 VITE_OAUTH_DISCORD_CLIENT_ID
 VITE_OAUTH_DISCORD_REDIRECT_URL
@@ -106,6 +107,16 @@ integration uses `https://api.notegic.com/v1` and is not used by the Web app.
 `CLOUDFLARE_WORKER_NAME` is consumed while Nitro generates
 `apps/web/.output/server/wrangler.json`; it is not a runtime secret.
 
+`VITE_LOCAL_DATA_CLEANED_AT` is a public ISO 8601 UTC timestamp embedded in
+the browser bundle. Set it in the production Workers Builds trigger's **Build
+variables** when an intentional remote data reset makes old browser data
+stale. The initial production marker for this rollout is
+`2026-12-11T05:10:42.000Z`. Keep the value unchanged for ordinary releases.
+Leave it unset or empty in preview unless that environment is intentionally
+reset. A newer marker rebuilds local data only when recovery preflight finds no
+pending or failed transactions and no unsynced Yjs updates; otherwise the
+browser keeps its data and opens the recovery flow for review.
+
 ## Configuration workflow
 
 When adding or changing a frontend build-time variable, update each applicable
@@ -126,7 +137,8 @@ layer in this order:
    variables** section.
 5. Add the preview value to the non-production Workers Builds trigger when
    preview builds use different domains, OAuth redirect URLs, or service
-   endpoints.
+   endpoints. Leave `VITE_LOCAL_DATA_CLEANED_AT` unset or empty there unless a
+   preview reset is intentional.
 6. Re-run the build for the commit that contains the source and `turbo.json`
    change. A runtime variable under **Variables and Secrets** does not replace
    a build variable for `VITE_*` configuration.

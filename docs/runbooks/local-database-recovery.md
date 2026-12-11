@@ -92,6 +92,29 @@ does not produce a hydration mismatch.
 Unknown queues and unvalidated remote data must never be presented as proof
 that discarding data is safe.
 
+## Remote data cleanup marker
+
+The browser bundle may include `VITE_LOCAL_DATA_CLEANED_AT`, an ISO 8601 UTC
+timestamp controlled by the production Cloudflare Workers Builds trigger. It
+is an explicit signal that remote data was intentionally reset; keep it
+unchanged during ordinary releases. The value is stored locally after a
+successful reset so each browser applies a marker once. The marker must remain
+outside the backend database being cleared so it survives that reset.
+
+When the configured timestamp is newer than the browser's recorded marker, the
+app checks local rebuild eligibility before deleting anything. With no pending
+or terminal transactions, no unresolved Yjs updates, and at most one local
+account, the app rebuilds the local SQLite database and clears Notegic
+IndexedDB caches, then records the new marker. An unreadable local database,
+IndexedDB cache, or localStorage marker prevents automatic deletion. If local
+work needs review, it leaves the marker unapplied and opens the recovery flow;
+export and explicitly confirm a rebuild there after reviewing the data. A
+missing or invalid marker never triggers a reset. Development
+`.env` keeps this value empty; production `.env.production` and the Cloudflare
+production build variable must use the same timestamp. See the
+[Workers Builds runbook](cloudflare-workers-builds.md#environment-configuration-model)
+for the dashboard location and update procedure.
+
 ## Explicit destructive rebuild
 
 Rebuild is a user-requested discard operation, separate from migrations and

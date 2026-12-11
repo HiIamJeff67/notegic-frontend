@@ -222,6 +222,7 @@ export const LocalDBRecoveryCover = () => {
     try {
       await startAsyncTransactionLoading(() =>
         localDB.rebuild({
+          type: "user-confirmed",
           diagnosticsExported: hasExportedDiagnostics,
           localDataExported: hasExportedLocalData,
           discardLocalData: backupConfirmed,

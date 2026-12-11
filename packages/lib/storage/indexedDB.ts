@@ -15,6 +15,7 @@ import {
   entries,
   get,
   getMany,
+  keys,
   set,
   setMany,
   update,
@@ -116,6 +117,55 @@ export class IndexedDB {
       }
     });
     return result;
+  };
+
+  static getUnresolvedYjsUpdateCount = async (): Promise<number> => {
+    const documentSuffix = `_${IndexedDBKey.blockPackYjsDocuments}`;
+    const rejectedDraftSuffix = `_${IndexedDBKey.blockPackYjsRejectedDrafts}`;
+    const cacheKeys = (await keys()).filter(
+      (key): key is string =>
+        typeof key === "string" &&
+        key.startsWith(this.IndexedDBPrefix) &&
+        (key ===
+          `${this.IndexedDBPrefix}${IndexedDBKey.blockPackYjsDocuments}` ||
+          key ===
+            `${this.IndexedDBPrefix}${IndexedDBKey.blockPackYjsRejectedDrafts}` ||
+          key.endsWith(documentSuffix) ||
+          key.endsWith(rejectedDraftSuffix))
+    );
+    const caches = await getMany(cacheKeys);
+    let pendingCount = 0;
+
+    cacheKeys.forEach((key, index) => {
+      const cache = caches[index];
+      if (cache === undefined || cache === null) {
+        throw new Error(`Failed to read IndexedDB cache "${key}".`);
+      }
+      const isDocumentCache =
+        key ===
+          `${this.IndexedDBPrefix}${IndexedDBKey.blockPackYjsDocuments}` ||
+        key.endsWith(documentSuffix);
+      if (isDocumentCache) {
+        const documentCache = cache as BlockPackYjsDocumentCache;
+        if (!Array.isArray(documentCache.contents)) {
+          throw new Error(`Invalid Yjs document cache "${key}".`);
+        }
+        for (const content of documentCache.contents) {
+          if (typeof content.needsFlush !== "boolean") {
+            throw new Error(`Invalid Yjs document state in cache "${key}".`);
+          }
+          if (content.needsFlush) pendingCount += 1;
+        }
+      } else {
+        const rejectedDraftCache = cache as BlockPackYjsRejectedDraftCache;
+        if (!Array.isArray(rejectedDraftCache.contents)) {
+          throw new Error(`Invalid Yjs rejected-draft cache "${key}".`);
+        }
+        pendingCount += rejectedDraftCache.contents.length;
+      }
+    });
+
+    return pendingCount;
   };
 
   static hasItem = async <K extends IndexedDBKey>(

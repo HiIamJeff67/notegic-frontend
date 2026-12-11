@@ -16,8 +16,12 @@ import type { Result } from "@packages/api/local/result";
 import * as schema from "@packages/api/local/schemas";
 import { requiresCrossOriginIsolation } from "@packages/lib/browser/crossOriginIsolation";
 import { IndexedDB, IndexedDBKey } from "@packages/lib/storage/indexedDB";
+import {
+  LocalStorage,
+  LocalStorageKey,
+} from "@packages/lib/storage/localStorage";
 import { isLocalPreferenceEnabled } from "@packages/lib/storage/localPreference";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/sqlite-proxy";
 import { SQLocalDrizzle } from "sqlocal/drizzle";
 import { YjsDocumentStore } from "@/api/local/yjsDocumentStore";
@@ -548,11 +552,7 @@ type LocalDB = typeof drizzleDB & {
   getRebuildPreflight: (options?: {
     remoteDataValidated?: boolean;
   }) => Promise<LocalDBRebuildPreflight>;
-  rebuild: (options: {
-    diagnosticsExported: boolean;
-    localDataExported: boolean;
-    discardLocalData: boolean;
-  }) => Promise<void>;
+  rebuild: (options: LocalDBRebuildOptions) => Promise<boolean>;
 };
 
 export type LocalDBRebuildPreflight = {
@@ -564,6 +564,18 @@ export type LocalDBRebuildPreflight = {
   pendingYjsCount: number;
   reason: string | null;
 };
+
+export type LocalDBRebuildOptions =
+  | {
+      type: "user-confirmed";
+      diagnosticsExported: boolean;
+      localDataExported: boolean;
+      discardLocalData: boolean;
+    }
+  | {
+      type: "remote-cleanup";
+      cleanedAt: string;
+    };
 
 // Get the version from the raw SQLite PRAGMA user_version result. Drizzle's
 // sqlite-proxy `get` returns the first row as an array for raw SQL.
@@ -816,31 +828,22 @@ const getRebuildPreflight = async (options?: {
 
   try {
     await sqlocalConnectionReady;
-    const loggedInUser = (
-      await drizzleDB
-        .select({ publicId: schema.User.publicId })
-        .from(schema.User)
-        .where(eq(schema.User.isLoggedIn, true))
-        .limit(1)
-    )[0];
-    const transactions = loggedInUser
-      ? await drizzleDB
-          .select({ retryCount: schema.Transaction.retryCount })
-          .from(schema.Transaction)
-          .where(eq(schema.Transaction.ownerPublicId, loggedInUser.publicId))
-      : [];
+    const users = await drizzleDB
+      .select({ publicId: schema.User.publicId })
+      .from(schema.User);
+    const userPublicIds = users.map(user => user.publicId);
+    const transactions =
+      userPublicIds.length > 0
+        ? await drizzleDB
+            .select({ retryCount: schema.Transaction.retryCount })
+            .from(schema.Transaction)
+            .where(inArray(schema.Transaction.ownerPublicId, userPublicIds))
+        : [];
     const pendingCount = transactions.filter(
       transaction => transaction.retryCount < 5
     ).length;
     const terminalFailureCount = transactions.length - pendingCount;
-    const yjsCache = loggedInUser
-      ? await IndexedDB.getItemByKey(
-          IndexedDBKey.blockPackYjsDocuments,
-          loggedInUser.publicId
-        )
-      : null;
-    const pendingYjsCount =
-      yjsCache?.contents.filter(content => content.needsFlush).length ?? 0;
+    const pendingYjsCount = await IndexedDB.getUnresolvedYjsUpdateCount();
 
     localDBDiagnostics.transition(localDBDiagnostics.getState().phase, {
       pendingCount,
@@ -856,10 +859,12 @@ const getRebuildPreflight = async (options?: {
           : terminalFailureCount > 0
             ? "Failed local transactions must be reviewed before rebuild."
             : pendingYjsCount > 0
-              ? "Unsynced Yjs updates must be flushed before rebuild."
-              : options?.remoteDataValidated !== true
-                ? "The complete remote rebuild source has not been validated."
-                : null;
+              ? "Unsynced or rejected Yjs updates must be reviewed before rebuild."
+              : userPublicIds.length > 1
+                ? "Multiple local accounts must be reviewed before rebuild."
+                : options?.remoteDataValidated !== true
+                  ? "The complete remote rebuild source has not been validated."
+                  : null;
     const result: LocalDBRebuildPreflight = {
       result: reason
         ? activeOperationCount > 0
@@ -891,19 +896,54 @@ const getRebuildPreflight = async (options?: {
   }
 };
 
-const rebuild = async (options: {
-  diagnosticsExported: boolean;
-  localDataExported: boolean;
-  discardLocalData: boolean;
-}): Promise<void> => {
+const rebuild = async (options: LocalDBRebuildOptions): Promise<boolean> => {
   if (
-    !options.diagnosticsExported ||
-    !options.localDataExported ||
-    !options.discardLocalData
+    options.type === "user-confirmed" &&
+    (!options.diagnosticsExported ||
+      !options.localDataExported ||
+      !options.discardLocalData)
   ) {
     throw new Error(
       "Export diagnostics and local data, then confirm discarding local data before rebuild."
     );
+  }
+
+  const configuredCleanedAt =
+    import.meta.env.VITE_LOCAL_DATA_CLEANED_AT?.trim();
+  const cleanupTimestamp =
+    options.type === "remote-cleanup"
+      ? Date.parse(options.cleanedAt)
+      : Date.parse(configuredCleanedAt ?? "");
+  if (
+    options.type === "remote-cleanup" &&
+    (!Number.isFinite(cleanupTimestamp) ||
+      cleanupTimestamp !== Date.parse(configuredCleanedAt ?? ""))
+  ) {
+    const errorMessage =
+      "The configured local data cleanup timestamp is invalid.";
+    localDBDiagnostics.transition("needs-action", {
+      result: "needs-action",
+      recoverability: "needs-action",
+      errorCode: "LOCAL_DATA_CLEANUP_TIMESTAMP_INVALID",
+      errorMessage,
+      error: errorMessage,
+    });
+    return false;
+  }
+  if (
+    Number.isFinite(cleanupTimestamp) &&
+    !LocalStorage.isLocalStorageAvailable()
+  ) {
+    const errorMessage =
+      "The browser cannot persist the cleanup marker, so local data was not rebuilt.";
+    localDBDiagnostics.transition("needs-action", {
+      result: "needs-action",
+      recoverability: "needs-action",
+      errorCode: "LOCAL_DATA_CLEANUP_MARKER_UNAVAILABLE",
+      errorMessage,
+      error: errorMessage,
+    });
+    return false;
   }
 
   if (!isLocalRuntime || !navigator.locks) {
@@ -919,7 +959,7 @@ const rebuild = async (options: {
     throw new Error(errorMessage);
   }
 
-  await navigator.locks.request(
+  return await navigator.locks.request(
     "notegic-local-database-rebuild",
     { mode: "exclusive", ifAvailable: true },
     async lock => {
@@ -952,6 +992,34 @@ const rebuild = async (options: {
 
         if (!sqlocalDrizzle) throw new Error("local database is unavailable");
 
+        if (options.type === "remote-cleanup") {
+          const preflight = await getRebuildPreflight({
+            remoteDataValidated: true,
+          });
+          if (!preflight.canRebuild) {
+            const recoveryPhase =
+              preflight.result === "manual-recovery"
+                ? "manual-recovery"
+                : "needs-action";
+            setLocalDBReadOnly(wasReadOnly);
+            localDBDiagnostics.transition(recoveryPhase, {
+              result: recoveryPhase,
+              recoverability: recoveryPhase,
+              pendingCount: preflight.pendingCount,
+              terminalFailureCount: preflight.terminalFailureCount,
+              activeOperationCount: preflight.activeOperationCount,
+              errorCode: "LOCAL_DATA_CLEANUP_PENDING_LOCAL_CHANGES",
+              errorMessage:
+                preflight.reason ??
+                "Local changes must be resolved before remote cleanup.",
+              error:
+                preflight.reason ??
+                "Local changes must be resolved before remote cleanup.",
+            });
+            return false;
+          }
+        }
+
         localDBDiagnostics.transition("clearing-local-storage", {
           result: "safe-to-rebuild",
           recoverability: "safe-to-rebuild",
@@ -970,6 +1038,16 @@ const rebuild = async (options: {
             "Failed to clear local document and attachment caches."
           );
         }
+        if (Number.isFinite(cleanupTimestamp)) {
+          const cleanedAt = new Date(cleanupTimestamp).toISOString();
+          if (
+            !LocalStorage.setItem(LocalStorageKey.localDataCleanedAt, cleanedAt)
+          ) {
+            throw new Error(
+              "Failed to record the local data cleanup timestamp."
+            );
+          }
+        }
         await sqlocalDrizzle.destroy();
         sqlocalLifecycle = "closed";
         localDBDiagnostics.transition("bootstrapping", {
@@ -983,6 +1061,7 @@ const rebuild = async (options: {
           errorMessage: null,
         });
         window.location.reload();
+        return true;
       } catch (error) {
         if (!deletionStarted) setLocalDBReadOnly(wasReadOnly);
         localDBDiagnostics.transition("manual-recovery", {

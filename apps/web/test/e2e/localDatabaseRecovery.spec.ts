@@ -152,7 +152,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
     .getByRole("button", { name: "Check Eligibility", exact: true })
     .click();
   await expect(cover.getByRole("status")).toContainText(
-    "remote rebuild source has not been validated"
+    "Pending local transactions must be synchronized or reviewed before rebuild."
   );
   await expect(cover.getByText(/no such column: phase/)).toBeVisible();
 
@@ -180,6 +180,7 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
     const before = localDB.getDiagnostics();
     try {
       await localDB.rebuild({
+        type: "user-confirmed",
         diagnosticsExported: false,
         localDataExported: false,
         discardLocalData: false,

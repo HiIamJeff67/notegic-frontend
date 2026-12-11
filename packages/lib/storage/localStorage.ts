@@ -11,6 +11,7 @@ export enum LocalStorageKey {
   routineOverviewCharts = "routine_overview_charts",
   desktopPreferences = "desktop_preferences",
   localPreferences = "local_preferences",
+  localDataCleanedAt = "local_data_cleaned_at",
   settingsDisplayMode = "settings_display_mode",
   dashboardBackgroundImage = "dashboard_background_image",
 }
@@ -28,6 +29,7 @@ export interface LocalStorageItem {
   [LocalStorageKey.routineOverviewCharts]: string[] | null;
   [LocalStorageKey.desktopPreferences]: unknown | null;
   [LocalStorageKey.localPreferences]: unknown | null;
+  [LocalStorageKey.localDataCleanedAt]: string | null;
   [LocalStorageKey.settingsDisplayMode]: SettingsDisplayMode | null;
   [LocalStorageKey.dashboardBackgroundImage]: string | null;
 }
