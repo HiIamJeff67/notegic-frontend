@@ -8,7 +8,7 @@ import {
   MaterialLocalSynchronizer,
   replaceMaterialId,
 } from "@/api/local/synchronizers/material.synchronizer";
-import { prepareMaterialSyncJobs } from "@/providers/TransactionSynchronizerProvider/MaterialSyncLogic";
+import { prepareMaterialSyncJobs } from "@/providers/TransactionSynchronizerProvider/materialSyncLogic";
 import { prepareRoutineRelationSyncJobs } from "@/providers/TransactionSynchronizerProvider/RoutineRelationSyncLogic";
 import type { MergedTransaction } from "@/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
 
