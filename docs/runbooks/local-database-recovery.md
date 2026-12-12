@@ -94,26 +94,44 @@ that discarding data is safe.
 
 ## Remote data cleanup marker
 
-The browser bundle may include `VITE_LOCAL_DATA_CLEANED_AT`, an ISO 8601 UTC
-timestamp controlled by the production Cloudflare Workers Builds trigger. It
-is an explicit signal that remote data was intentionally reset; keep it
-unchanged during ordinary releases. The value is stored locally after a
-successful reset so each browser applies a marker once. The marker must remain
-outside the backend database being cleared so it survives that reset.
+The Web and Desktop bundles may include `VITE_LOCAL_DATA_CLEANED_AT`, an ISO
+8601 UTC timestamp that marks an intentional reset of remote data, such as the
+reset between beta and the official release. Keep it unchanged during ordinary
+releases. The marker must remain outside the backend database being cleared so
+it survives that reset.
 
-When the configured timestamp is newer than the browser's recorded marker, the
-app checks local rebuild eligibility before deleting anything. With no pending
-or terminal transactions, no unresolved Yjs updates, and at most one local
-account, the app rebuilds the local SQLite database and clears Notegic
-IndexedDB caches, then records the new marker. An unreadable local database,
-IndexedDB cache, or localStorage marker prevents automatic deletion. If local
-work needs review, it leaves the marker unapplied and opens the recovery flow;
-export and explicitly confirm a rebuild there after reviewing the data. A
-missing or invalid marker never triggers a reset. Development
-`.env` keeps this value empty; production `.env.production` and the Cloudflare
-production build variable must use the same timestamp. See the
+Each app passes the configured marker to `LocalDataCleanupProvider` in
+`packages/hooks/providers/`. Its `openCleanupRecovery`, read through
+`useLocalDataCleanup`, compares the marker with the `local_data_cleaned_at`
+value in localStorage, which records the last marker this device applied. A
+missing or invalid configured marker changes nothing. When the configured
+marker is newer, `RecoveryManager.openRemoteCleanupRecovery` checks the local
+database:
+
+- A local database with no user row records the marker and continues.
+- Otherwise local data predates the reset and may be the only remaining copy.
+  The app never rebuilds it automatically. It opens `LocalDBRecoveryCover` in
+  `needs-action` with the `LOCAL_DATA_REMOTE_CLEANUP` error code. The cover
+  explains the reset, hides Retry and the eligibility check, and requires both
+  exports and the discard confirmation before Rebuild.
+
+A confirmed rebuild calls the provider's `recordCleanup` before it discards
+local data and stops when the marker cannot be stored, so each device applies a
+marker once. Until then the cover opens on every start.
+
+Web reads the marker from its Cloudflare Workers Builds variable; production
+`.env.production` and that build variable must use the same timestamp, and
+development `.env` keeps it empty. See the
 [Workers Builds runbook](cloudflare-workers-builds.md#environment-configuration-model)
-for the dashboard location and update procedure.
+for the dashboard location and update procedure. Desktop reads it from
+`apps/desktop/.env.production` at build time. Desktop development `.env` also
+sets it because that build uses the production API.
+
+Desktop has no browser download, so its exports are written to the Downloads
+folder by the `save_download` command, and the local data export copies the
+database through the sidecar's `GET /database` route. Desktop rebuild deletes
+every row in one transaction, clears Notegic IndexedDB caches and reloads the
+window; the schema version is kept.
 
 ## Explicit destructive rebuild
 

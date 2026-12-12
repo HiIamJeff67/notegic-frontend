@@ -22,3 +22,8 @@ commands.allow = ["logout_native"]
 identifier = "allow-network-status"
 description = "Enables the network_status command."
 commands.allow = ["network_status"]
+
+[[permission]]
+identifier = "allow-save-download"
+description = "Enables the save_download command."
+commands.allow = ["save_download"]

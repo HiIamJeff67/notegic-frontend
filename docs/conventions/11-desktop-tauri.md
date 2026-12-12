@@ -62,6 +62,7 @@ apps/desktop/
     src/sidecar.rs
     src/native_auth.rs
     src/network.rs
+    src/download.rs
     capabilities/
     permissions/
     icons/

@@ -8,6 +8,7 @@ import { queryKeys } from "@packages/api/queryKeys";
 import toast from "@packages/components/toast/toast";
 import type { TransactionFunctions } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizer";
 import { TransactionSynchronizerProvider } from "@packages/hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider";
+import { useLocalDataCleanup } from "@packages/hooks/useLocalDataCleanup";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { listen } from "@tauri-apps/api/event";
@@ -99,6 +100,7 @@ import {
 } from "@/api/functions/subShelf.function";
 import { GetMe } from "@/api/functions/user.function";
 import { sidecarDriver } from "@/api/local/driver";
+import { localDBRecovery } from "@/api/local/recovery";
 import { setAccessToken } from "@/api/tokens/accessToken";
 import { readNativeSession } from "@/invocations/nativeAuth.invocation";
 import { readNetworkOnline } from "@/invocations/network.invocation";
@@ -197,6 +199,7 @@ export const DesktopSessionProvider = ({
   children: ReactNode;
 }) => {
   const { t } = useTranslation();
+  const { openCleanupRecovery } = useLocalDataCleanup();
   const [client, setClient] = useState<Client | undefined>();
   const [account, setAccountState] = useState<DesktopAccount | null>(null);
   const [offline, setOffline] = useState(false);
@@ -267,14 +270,22 @@ export const DesktopSessionProvider = ({
     let cancelled = false;
     void sidecarSession()
       .then(session => {
-        if (!cancelled) setClient(connectDefaultClient(sidecarDriver(session)));
+        if (cancelled) return;
+        const connected = connectDefaultClient(sidecarDriver(session));
+        setClient(connected);
+        openCleanupRecovery(connected, localDBRecovery).catch(error => {
+          console.error(
+            "Failed to check the remote data cleanup marker.",
+            error
+          );
+        });
       })
       .catch(() => undefined);
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [openCleanupRecovery]);
 
   useEffect(() => {
     let cancelled = false;

@@ -232,6 +232,18 @@ export const SimpleChineseCommonTranslation: CommonTranslation = {
     rebuildAttemptedDescription:
       "已尝试手动重建，部分本地数据可能已被移除。请保留导出文件。",
     technicalDetails: "技术详细信息",
+    exportSaved: "已保存至 {{path}}",
+    remoteCleanup: {
+      title: "Notegic 云端数据已重置",
+      description:
+        "Notegic 在从 beta 过渡到正式版时重置了云端数据。这台设备上的数据创建于重置之前，可能是仅存的一份。请先导出再继续。",
+      rebuildWarning:
+        "重建会以重置后的云端数据替换这台设备上的 Notegic 本地数据。重置前创建的数据不会从云端恢复，请保留本地数据的导出文件。",
+      rebuildHelp:
+        "请先导出诊断数据与本地数据，再进行重建，并保留这两个文件。如需其中的数据，请报告问题并附上你选择的文件。",
+      confirmRebuild:
+        "我已保存两份导出文件，并同意以重置后的云端数据替换这台设备上的本地数据。",
+    },
     phases: {
       workerConnectionPending: "正在等待本地数据库 Worker",
       workerConnected: "已连接本地数据库 Worker",

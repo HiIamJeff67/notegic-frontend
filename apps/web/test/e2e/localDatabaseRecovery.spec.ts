@@ -226,10 +226,13 @@ test("manual recovery keeps failed data until an exported, confirmed rebuild", a
   expect(diagnostics.errorMessage).toContain("no such column: phase");
 
   await cover.getByRole("button", { name: "Export", exact: true }).click();
-  page.once("dialog", dialog => dialog.accept());
-  const localDownload = page.waitForEvent("download");
   await page
     .getByRole("menuitem", { name: "Export local data", exact: true })
+    .click();
+  const localDownload = page.waitForEvent("download");
+  await page
+    .getByRole("dialog", { name: "Export local data", exact: true })
+    .getByRole("button", { name: "Export", exact: true })
     .click();
   const localFile = await localDownload;
   const backup = JSON.parse(await readFile((await localFile.path())!, "utf8"));

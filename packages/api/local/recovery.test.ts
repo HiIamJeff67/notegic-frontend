@@ -1,4 +1,38 @@
-import { RecoveryManager } from "@api/local/recovery";
+import type { Client } from "@api/local/client";
+import { RecoveryManager, remoteCleanupErrorCode } from "@api/local/recovery";
+
+const localDatabase = (users: { publicId: string }[]) =>
+  ({
+    select: () => ({ from: () => ({ limit: async () => users }) }),
+  }) as unknown as Pick<Client, "select">;
+
+describe("remote data cleanup recovery", () => {
+  it("leaves an empty local database alone", async () => {
+    const transitionDiagnostics = jest.fn();
+
+    await expect(
+      RecoveryManager.openRemoteCleanupRecovery(localDatabase([]), {
+        transitionDiagnostics,
+      })
+    ).resolves.toBe(false);
+    expect(transitionDiagnostics).not.toHaveBeenCalled();
+  });
+
+  it("opens recovery instead of discarding data created before the reset", async () => {
+    const transitionDiagnostics = jest.fn();
+
+    await expect(
+      RecoveryManager.openRemoteCleanupRecovery(
+        localDatabase([{ publicId: "local-user" }]),
+        { transitionDiagnostics }
+      )
+    ).resolves.toBe(true);
+    expect(transitionDiagnostics).toHaveBeenCalledWith(
+      "needs-action",
+      expect.objectContaining({ errorCode: remoteCleanupErrorCode })
+    );
+  });
+});
 
 describe("local database recovery policy", () => {
   it("recognizes missing OPFS database files through wrapped errors", () => {

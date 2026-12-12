@@ -12,6 +12,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { getQueryClient } from '@packages/api/queryClient';
 import { useDesktopSession } from '@/hooks/useDesktopSession';
+import { LocalDataCleanupProvider } from '@packages/hooks/providers/LocalDataCleanupProvider';
 import { DesktopSessionProvider } from '@/providers/DesktopSessionProvider';
 import { getAccessToken } from '@/api/tokens/accessToken';
 const query = getQueryClient();
@@ -22,7 +23,7 @@ window.finishOffline = id => window.finishInitial({...session(id,false),offline:
 window.putCache = () => query.setQueryData(['private'], 'cached-owner-data');
 window.snapshot = () => ({cache:query.getQueryData(['private'])??null,hasToken:getAccessToken().length>0});
 function Probe(){const current=useDesktopSession();window.isOffline=()=>current.offline;return <output id="account">{current.account?.publicId??'signed-out'}</output>}
-createRoot(document.getElementById('root')).render(<DesktopSessionProvider><Probe/></DesktopSessionProvider>);
+createRoot(document.getElementById('root')).render(<LocalDataCleanupProvider cleanedAt={undefined}><DesktopSessionProvider><Probe/></DesktopSessionProvider></LocalDataCleanupProvider>);
 `;
 
 describe("desktop session lifecycle in Chromium", () => {
@@ -50,6 +51,10 @@ describe("desktop session lifecycle in Chromium", () => {
               path: "sidecar",
               namespace: "native",
             }));
+            builder.onResolve({ filter: /^@\/api\/local\/recovery$/ }, () => ({
+              path: "recovery",
+              namespace: "native",
+            }));
             builder.onResolve({ filter: /^@tauri-apps\/api\/event$/ }, () => ({
               path: "events",
               namespace: "native",
@@ -73,7 +78,9 @@ describe("desktop session lifecycle in Chromium", () => {
                       ? "export const readNativeSession=()=>new Promise(resolve=>window.finishInitial=resolve);"
                       : args.path === "sidecar"
                         ? "export const sidecarSession=async()=>({port:12345,token:'fixture'});"
-                        : "export const listen=async(name,listener)=>{window.listeners??={};window.listeners[name]=listener;return ()=>delete window.listeners[name]};",
+                        : args.path === "recovery"
+                          ? "export const localDBRecovery={};"
+                          : "export const listen=async(name,listener)=>{window.listeners??={};window.listeners[name]=listener;return ()=>delete window.listeners[name]};",
             }));
           },
         },

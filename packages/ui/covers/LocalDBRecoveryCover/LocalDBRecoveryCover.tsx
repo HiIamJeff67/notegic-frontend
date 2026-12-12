@@ -1,7 +1,15 @@
-import type { Diagnostics } from "@packages/api/local/diagnostics";
-import type { Result } from "@packages/api/local/result";
-import { Button } from "@packages/components/shadcn/button";
-import { Checkbox } from "@packages/components/shadcn/checkbox";
+import type { Diagnostics } from "@api/local/diagnostics";
+import {
+  type LocalDBRebuildPreflight,
+  type RecoverableLocalDB,
+  remoteCleanupErrorCode,
+} from "@api/local/recovery";
+import type { Result } from "@api/local/result";
+import { useLocalDataCleanup } from "@hooks/useLocalDataCleanup";
+import { useTranslation } from "@hooks/useTranslation";
+import { useLoading } from "@ui/hooks/useLoading";
+import { Button } from "@ui/shadcn/button";
+import { Checkbox } from "@ui/shadcn/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -9,15 +17,15 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@packages/components/shadcn/dialog";
+} from "@ui/shadcn/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@packages/components/shadcn/dropdown-menu";
-import { Progress } from "@packages/components/shadcn/progress";
-import { useTranslation } from "@packages/hooks/useTranslation";
+} from "@ui/shadcn/dropdown-menu";
+import { Progress } from "@ui/shadcn/progress";
+import toast from "@ui/toast/toast";
 import type { TFunction } from "i18next";
 import {
   ChevronDownIcon,
@@ -28,8 +36,8 @@ import {
   ShieldCheckIcon,
 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { type LocalDBRebuildPreflight, localDB } from "@/api/local/db";
-import { useLoading } from "@packages/components/hooks/useLoading";
+
+const RECOVERY_NOTICE_TIMEOUT_MS = 30_000;
 
 const recoveryPhases = new Set([
   "failed",
@@ -37,7 +45,6 @@ const recoveryPhases = new Set([
   "manual-recovery",
   "checking-rebuildability",
 ]);
-const RECOVERY_NOTICE_TIMEOUT_MS = 30_000;
 
 const getPhaseLabel = (phase: Diagnostics["phase"], t: TFunction): string => {
   switch (phase) {
@@ -103,8 +110,13 @@ const getResultLabel = (result: Result, t: TFunction): string => {
   }
 };
 
-export const LocalDBRecoveryCover = () => {
+export const LocalDBRecoveryCover = ({
+  localDB,
+}: {
+  localDB: RecoverableLocalDB;
+}) => {
   const { t } = useTranslation();
+  const { recordCleanup } = useLocalDataCleanup();
   const { startAsyncTransactionLoading } = useLoading();
   const diagnostics = useSyncExternalStore(
     localDB.subscribeToDiagnostics,
@@ -117,6 +129,7 @@ export const LocalDBRecoveryCover = () => {
     null
   );
   const [hasExportedDiagnostics, setHasExportedDiagnostics] = useState(false);
+  const [exportLocalDataOpen, setExportLocalDataOpen] = useState(false);
   const [rebuildOpen, setRebuildOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [backupConfirmed, setBackupConfirmed] = useState(false);
@@ -159,7 +172,7 @@ export const LocalDBRecoveryCover = () => {
       animation.cancel();
       countdownAnimationRef.current = null;
     };
-  }, [showNotice, rebuildAttemptedAt]);
+  }, [localDB, showNotice, rebuildAttemptedAt]);
 
   useEffect(() => {
     const animation = countdownAnimationRef.current;
@@ -176,7 +189,18 @@ export const LocalDBRecoveryCover = () => {
 
   if (!diagnostics) return null;
 
+  const isRemoteCleanup = diagnostics.errorCode === remoteCleanupErrorCode;
+  const ensureReady = isRemoteCleanup ? undefined : localDB.ensureReady;
+  const getRebuildPreflight = isRemoteCleanup
+    ? undefined
+    : localDB.getRebuildPreflight;
+
+  const notifySavedPath = (path: string | null) => {
+    if (path) toast.success(t("localDBRecovery.exportSaved", { path }));
+  };
+
   const retry = async () => {
+    if (!ensureReady) return;
     setIsBusy(true);
     setActionError(null);
     if (
@@ -189,7 +213,7 @@ export const LocalDBRecoveryCover = () => {
       return;
     }
     try {
-      await startAsyncTransactionLoading(() => localDB.ensureReady());
+      await startAsyncTransactionLoading(() => ensureReady());
     } catch {
       setActionError(t("localDBRecovery.errors.retryFailed"));
     } finally {
@@ -198,18 +222,28 @@ export const LocalDBRecoveryCover = () => {
   };
 
   const exportLocalData = async () => {
+    setExportLocalDataOpen(false);
     setIsBusy(true);
     setActionError(null);
     try {
-      if (!window.confirm(t("localDBRecovery.confirmExport"))) {
-        return;
-      }
-      await startAsyncTransactionLoading(() => localDB.downloadLocalData());
+      notifySavedPath(
+        await startAsyncTransactionLoading(() => localDB.downloadLocalData())
+      );
       setHasExportedLocalData(true);
     } catch {
       setActionError(t("localDBRecovery.errors.exportFailed"));
     } finally {
       setIsBusy(false);
+    }
+  };
+
+  const exportDiagnostics = async () => {
+    setActionError(null);
+    try {
+      notifySavedPath(await localDB.downloadDiagnostics());
+      setHasExportedDiagnostics(true);
+    } catch {
+      setActionError(t("localDBRecovery.errors.exportFailed"));
     }
   };
 
@@ -222,10 +256,10 @@ export const LocalDBRecoveryCover = () => {
     try {
       await startAsyncTransactionLoading(() =>
         localDB.rebuild({
-          type: "user-confirmed",
           diagnosticsExported: hasExportedDiagnostics,
           localDataExported: hasExportedLocalData,
           discardLocalData: backupConfirmed,
+          recordCleanup,
         })
       );
     } catch {
@@ -236,10 +270,11 @@ export const LocalDBRecoveryCover = () => {
   };
 
   const checkRebuildEligibility = async () => {
+    if (!getRebuildPreflight) return;
     setIsBusy(true);
     setActionError(null);
     try {
-      const preflight = await localDB.getRebuildPreflight();
+      const preflight = await getRebuildPreflight();
       setPreflight(preflight);
     } catch {
       setActionError(t("localDBRecovery.errors.preflightFailed"));
@@ -266,7 +301,9 @@ export const LocalDBRecoveryCover = () => {
                 id="local-db-recovery-title"
                 className="text-xl font-semibold"
               >
-                {t("localDBRecovery.title")}
+                {isRemoteCleanup
+                  ? t("localDBRecovery.remoteCleanup.title")
+                  : t("localDBRecovery.title")}
               </h1>
               <p className="mt-2 text-sm text-muted-foreground">
                 {getPhaseLabel(diagnostics.phase, t)}
@@ -274,7 +311,9 @@ export const LocalDBRecoveryCover = () => {
               <p className="mt-2 text-sm text-muted-foreground">
                 {hasAttemptedRebuild
                   ? t("localDBRecovery.rebuildAttemptedDescription")
-                  : t("localDBRecovery.description")}
+                  : isRemoteCleanup
+                    ? t("localDBRecovery.remoteCleanup.description")
+                    : t("localDBRecovery.description")}
               </p>
 
               <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
@@ -350,15 +389,17 @@ export const LocalDBRecoveryCover = () => {
 
               <div className="mt-6 flex flex-wrap items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => void checkRebuildEligibility()}
-                    disabled={isBusy}
-                  >
-                    <ShieldCheckIcon aria-hidden="true" />
-                    {t("localDBRecovery.actions.checkRebuildEligibility")}
-                  </Button>
+                  {getRebuildPreflight && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => void checkRebuildEligibility()}
+                      disabled={isBusy}
+                    >
+                      <ShieldCheckIcon aria-hidden="true" />
+                      {t("localDBRecovery.actions.checkRebuildEligibility")}
+                    </Button>
+                  )}
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button
@@ -377,26 +418,27 @@ export const LocalDBRecoveryCover = () => {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent className="z-10000" align="start">
                       <DropdownMenuItem
-                        onSelect={() => {
-                          localDB.downloadDiagnostics();
-                          setHasExportedDiagnostics(true);
-                        }}
+                        onSelect={() => void exportDiagnostics()}
                       >
                         {t("localDBRecovery.actions.exportDiagnostics")}
                       </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => void exportLocalData()}>
+                      <DropdownMenuItem
+                        onSelect={() => setExportLocalDataOpen(true)}
+                      >
                         {t("localDBRecovery.actions.exportLocalData")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                  <Button
-                    type="button"
-                    onClick={() => void retry()}
-                    disabled={isBusy}
-                  >
-                    <RefreshCwIcon aria-hidden="true" />
-                    {t("localDBRecovery.actions.retry")}
-                  </Button>
+                  {ensureReady && (
+                    <Button
+                      type="button"
+                      onClick={() => void retry()}
+                      disabled={isBusy}
+                    >
+                      <RefreshCwIcon aria-hidden="true" />
+                      {t("localDBRecovery.actions.retry")}
+                    </Button>
+                  )}
                 </div>
                 <Button
                   type="button"
@@ -413,7 +455,9 @@ export const LocalDBRecoveryCover = () => {
                 </Button>
               </div>
               <p className="mt-4 text-sm text-muted-foreground">
-                {t("localDBRecovery.rebuildHelp")}{" "}
+                {isRemoteCleanup
+                  ? t("localDBRecovery.remoteCleanup.rebuildHelp")
+                  : t("localDBRecovery.rebuildHelp")}{" "}
                 <Button
                   type="button"
                   variant="link"
@@ -469,6 +513,34 @@ export const LocalDBRecoveryCover = () => {
           />
         </section>
       )}
+      <Dialog open={exportLocalDataOpen} onOpenChange={setExportLocalDataOpen}>
+        <DialogContent
+          className="z-10000 max-h-[calc(100dvh-2rem)] overflow-y-auto"
+          overlayClassName="z-10000"
+        >
+          <DialogHeader>
+            <DialogTitle>
+              {t("localDBRecovery.actions.exportLocalData")}
+            </DialogTitle>
+            <DialogDescription>
+              {t("localDBRecovery.confirmExport")}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setExportLocalDataOpen(false)}
+            >
+              {t("common.cancel")}
+            </Button>
+            <Button type="button" onClick={() => void exportLocalData()}>
+              <DownloadIcon aria-hidden="true" />
+              {t("localDBRecovery.actions.export")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={rebuildOpen} onOpenChange={setRebuildOpen}>
         <DialogContent
           className="z-10000 max-h-[calc(100dvh-2rem)] overflow-y-auto"
@@ -479,7 +551,9 @@ export const LocalDBRecoveryCover = () => {
               {t("localDBRecovery.actions.rebuildLocalData")}
             </DialogTitle>
             <DialogDescription>
-              {t("localDBRecovery.rebuildWarning")}
+              {isRemoteCleanup
+                ? t("localDBRecovery.remoteCleanup.rebuildWarning")
+                : t("localDBRecovery.rebuildWarning")}
             </DialogDescription>
           </DialogHeader>
           <p className="text-sm">{t("localDBRecovery.backupHelp")}</p>
@@ -489,7 +563,9 @@ export const LocalDBRecoveryCover = () => {
               onCheckedChange={value => setBackupConfirmed(value === true)}
               disabled={!hasExportedDiagnostics || !hasExportedLocalData}
             />
-            {t("localDBRecovery.confirmRebuild")}
+            {isRemoteCleanup
+              ? t("localDBRecovery.remoteCleanup.confirmRebuild")
+              : t("localDBRecovery.confirmRebuild")}
           </label>
           <DialogFooter>
             <Button

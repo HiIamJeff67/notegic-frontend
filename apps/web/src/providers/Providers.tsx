@@ -1,11 +1,13 @@
 import { getQueryClient } from "@packages/api/queryClient";
+import { LocalDBRecoveryCover } from "@packages/components/covers/LocalDBRecoveryCover/LocalDBRecoveryCover";
 import { LoadingProvider } from "@packages/components/hooks/providers/LoadingProvider";
+import { LocalDataCleanupProvider } from "@packages/hooks/providers/LocalDataCleanupProvider";
 import { LocalPreferencesProvider } from "@packages/hooks/providers/LocalPreferencesProvider";
 import { ScreenProvider } from "@packages/hooks/providers/ScreenProvider";
 import { ThemeProvider } from "@packages/hooks/providers/ThemeProvider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import React from "react";
-import { LocalDBRecoveryCover } from "@/components/covers/LocalDBRecoveryCover/LocalDBRecoveryCover";
+import { localDB } from "@/api/local/db";
 import { AppRouterProvider } from "@/providers/AppRouterProvider";
 import { AuthCodeProvider } from "@/providers/AuthCodeProvider";
 import { ClipboardGuardProvider } from "@/providers/ClipboardGuardProvider";
@@ -24,11 +26,15 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               <AppRouterProvider>
                 <ThemeProvider>
                   <LocalPreferencesProvider>
-                    <LocalDataMaintenanceProvider />
-                    <ClipboardGuardProvider>
-                      <LocalDBRecoveryCover />
-                      {children}
-                    </ClipboardGuardProvider>
+                    <LocalDataCleanupProvider
+                      cleanedAt={import.meta.env.VITE_LOCAL_DATA_CLEANED_AT}
+                    >
+                      <LocalDataMaintenanceProvider />
+                      <ClipboardGuardProvider>
+                        <LocalDBRecoveryCover localDB={localDB} />
+                        {children}
+                      </ClipboardGuardProvider>
+                    </LocalDataCleanupProvider>
                   </LocalPreferencesProvider>
                 </ThemeProvider>
               </AppRouterProvider>

@@ -113,9 +113,9 @@ variables** when an intentional remote data reset makes old browser data
 stale. The initial production marker for this rollout is
 `2026-12-11T05:10:42.000Z`. Keep the value unchanged for ordinary releases.
 Leave it unset or empty in preview unless that environment is intentionally
-reset. A newer marker rebuilds local data only when recovery preflight finds no
-pending or failed transactions and no unsynced Yjs updates; otherwise the
-browser keeps its data and opens the recovery flow for review.
+reset. A newer marker never deletes local data on its own: a browser with local
+data opens the recovery flow to export it before an explicit rebuild. See
+[Remote data cleanup marker](local-database-recovery.md#remote-data-cleanup-marker).
 
 ## Configuration workflow
 

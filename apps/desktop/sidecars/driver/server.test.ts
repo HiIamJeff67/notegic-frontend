@@ -1,5 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { client, connectDefaultClient } from "@packages/api/local/client";
@@ -9,6 +9,7 @@ import {
   saveBlockPackDocument,
 } from "@sidecar/blockPackDocument";
 import { initialize, readRootShelf, saveRootShelf } from "@sidecar/db";
+import Database from "better-sqlite3";
 import { sidecarDriver } from "@/api/local/driver";
 
 const token = "desktop-launch-token";
@@ -219,6 +220,37 @@ describe("desktop driver sql", () => {
       );
       expect(response.status).toBe(200);
       await expect(response.json()).resolves.toEqual({ rows: [1] });
+    } finally {
+      await stopSidecar(started.child);
+    }
+  }, 60_000);
+
+  it("exports a copy of the open database", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "notegic-export-"));
+    const filePath = path.join(directory, "notegic.sqlite");
+    const opened = await initialize(filePath);
+    opened.close();
+    const started = await startSidecar(filePath);
+    try {
+      await sql(
+        started.port,
+        "writer",
+        "insert into UserTable (public_id, name, display_name, email) values (?, ?, ?, ?)",
+        ["exported-user", "exported", "Exported", "exported@example.com"],
+        "run"
+      );
+      const response = await fetch(
+        `http://127.0.0.1:${started.port}/database`,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      expect(response.status).toBe(200);
+      const exportPath = path.join(directory, "export.sqlite");
+      writeFileSync(exportPath, Buffer.from(await response.arrayBuffer()));
+      const exported = new Database(exportPath, { readonly: true });
+      expect(
+        exported.prepare("select public_id from UserTable").pluck().all()
+      ).toEqual(["exported-user"]);
+      exported.close();
     } finally {
       await stopSidecar(started.child);
     }

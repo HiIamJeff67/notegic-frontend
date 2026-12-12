@@ -1,3 +1,4 @@
+mod download;
 mod native_auth;
 mod network;
 mod sidecar;
@@ -31,7 +32,8 @@ pub fn run() {
             network::network_status,
             native_auth::start_native_login,
             native_auth::native_session,
-            native_auth::logout_native
+            native_auth::logout_native,
+            download::save_download
         ])
         .setup(|app| {
             NativeSession::manage(app.handle());

@@ -13,6 +13,7 @@
     "allow-native-session",
     "allow-logout-native",
     "allow-network-status",
+    "allow-save-download",
     "deep-link:default",
     "websocket:default",
     {

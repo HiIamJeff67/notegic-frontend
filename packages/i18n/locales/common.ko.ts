@@ -257,6 +257,18 @@ export const KoreanCommonTranslation: CommonTranslation = {
     rebuildAttemptedDescription:
       "수동 재구축을 시도했습니다. 일부 로컬 데이터가 이미 삭제되었을 수 있습니다. 내보낸 파일을 보관하세요.",
     technicalDetails: "기술 세부 정보",
+    exportSaved: "{{path}}에 저장했습니다",
+    remoteCleanup: {
+      title: "Notegic 클라우드 데이터가 초기화되었습니다",
+      description:
+        "Notegic은 베타에서 정식 버전으로 전환하면서 클라우드 데이터를 초기화했습니다. 이 기기의 데이터는 초기화 전에 만들어졌으며 유일하게 남은 사본일 수 있습니다. 계속하기 전에 내보내세요.",
+      rebuildWarning:
+        "재구축하면 이 기기의 Notegic 로컬 데이터가 초기화된 클라우드 데이터로 대체됩니다. 초기화 전에 만든 데이터는 클라우드에서 돌아오지 않으므로 로컬 데이터 내보내기 파일을 보관하세요.",
+      rebuildHelp:
+        "먼저 진단 정보와 로컬 데이터를 내보낸 뒤 재구축하세요. 두 파일을 모두 보관하고, 데이터가 필요하면 문제를 신고하면서 선택한 파일을 첨부하세요.",
+      confirmRebuild:
+        "두 내보내기 파일을 저장했으며 이 기기의 로컬 데이터를 초기화된 클라우드 데이터로 대체하는 데 동의합니다.",
+    },
     phases: {
       workerConnectionPending: "로컬 데이터베이스 워커를 기다리는 중",
       workerConnected: "로컬 데이터베이스 워커에 연결됨",

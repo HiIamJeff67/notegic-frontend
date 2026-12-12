@@ -409,6 +409,6 @@ assets or Docker services were removed. No commit or push was performed.
 [RoutineSearchOrder]: ../../apps/web/src/components/core/RoutineOverviewer/RoutineSearchOrder/RoutineSearchOrder.tsx
 [RoutineTaskTable]: ../../apps/web/src/components/core/RoutineOverviewer/RoutineTaskTable/RoutineTaskTable.tsx
 
-[LocalDBRecoveryCover]: ../../apps/web/src/components/covers/LocalDBRecoveryCover/LocalDBRecoveryCover.tsx
+[LocalDBRecoveryCover]: ../../packages/ui/covers/LocalDBRecoveryCover/LocalDBRecoveryCover.tsx
 
 [PatternToggleButton]: ../../apps/web/src/components/core/BlockPackEditor/PatternToggleButton.tsx

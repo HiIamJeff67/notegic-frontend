@@ -262,6 +262,18 @@ export const JapaneseCommonTranslation: CommonTranslation = {
     rebuildAttemptedDescription:
       "手動で再構築を試しました。一部のローカルデータが削除されている可能性があります。エクスポートしたファイルを保管してください。",
     technicalDetails: "技術的な詳細",
+    exportSaved: "{{path}} に保存しました",
+    remoteCleanup: {
+      title: "Notegic のクラウドデータがリセットされました",
+      description:
+        "Notegic はベータ版から正式版への移行に伴いクラウドデータをリセットしました。このデバイスのデータはリセット前に作成されたもので、唯一のコピーである可能性があります。続行する前にエクスポートしてください。",
+      rebuildWarning:
+        "再構築すると、このデバイスの Notegic ローカルデータがリセット後のクラウドデータに置き換えられます。リセット前に作成したデータはクラウドから戻らないため、ローカルデータのエクスポートを保管してください。",
+      rebuildHelp:
+        "まず診断情報とローカルデータをエクスポートしてから再構築してください。両方のファイルを保管し、データが必要な場合は問題を報告して、選んだファイルを添付してください。",
+      confirmRebuild:
+        "両方のエクスポートを保存し、このデバイスのローカルデータをリセット後のクラウドデータに置き換えることに同意します。",
+    },
     phases: {
       workerConnectionPending: "ローカルデータベースワーカーを待機しています",
       workerConnected: "ローカルデータベースワーカーに接続しました",

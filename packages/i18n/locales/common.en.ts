@@ -258,6 +258,18 @@ export const EnglishCommonTranslation: CommonTranslation = {
     rebuildAttemptedDescription:
       "A manual rebuild was attempted. Keep your exports; some local data may already have been removed.",
     technicalDetails: "Technical details",
+    exportSaved: "Saved to {{path}}",
+    remoteCleanup: {
+      title: "Notegic cloud data was reset",
+      description:
+        "Notegic reset its cloud data while moving from beta to the official release. The data on this device was created before the reset and may be the only remaining copy. Export it before continuing.",
+      rebuildWarning:
+        "Rebuild replaces this device’s local Notegic data with the reset cloud data. Data created before the reset will not return from the cloud, so keep your local data export.",
+      rebuildHelp:
+        "Export diagnostics and local data first, then rebuild. Keep both files. If you need data from them, report the issue and attach the files you choose.",
+      confirmRebuild:
+        "I have saved both exports and agree to replace this device’s local data with the reset cloud data.",
+    },
     phases: {
       workerConnectionPending: "Waiting for the local database worker",
       workerConnected: "Connected to the local database worker",

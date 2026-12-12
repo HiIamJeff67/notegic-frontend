@@ -1,5 +1,8 @@
-import type { Diagnostics } from "@api/local/diagnostics";
+import type { Client } from "@api/local/client";
+import type { Diagnostics, DiagnosticTransition } from "@api/local/diagnostics";
+import type { Phase } from "@api/local/phase";
 import type { Result } from "@api/local/result";
+import { User } from "@api/local/schemas/user.schema";
 
 export type RecoveryClassification = {
   result: Result;
@@ -7,7 +10,62 @@ export type RecoveryClassification = {
   errorMessage: string;
 };
 
+export type LocalDBRebuildPreflight = {
+  result: "safe-to-rebuild" | "needs-action" | "manual-recovery";
+  canRebuild: boolean;
+  pendingCount: number;
+  terminalFailureCount: number;
+  activeOperationCount: number;
+  pendingYjsCount: number;
+  reason: string | null;
+};
+
+export type LocalDBRebuildOptions = {
+  diagnosticsExported: boolean;
+  localDataExported: boolean;
+  discardLocalData: boolean;
+  recordCleanup: () => boolean;
+};
+
+export type RecoverableLocalDB = {
+  getDiagnostics: () => Diagnostics;
+  subscribeToDiagnostics: (listener: () => void) => () => void;
+  transitionDiagnostics: (
+    phase: Phase,
+    details?: DiagnosticTransition
+  ) => Diagnostics;
+  ensureReady?: () => Promise<unknown>;
+  downloadLocalData: () => Promise<string | null>;
+  downloadDiagnostics: () => Promise<string | null>;
+  getRebuildPreflight?: () => Promise<LocalDBRebuildPreflight>;
+  rebuild: (options: LocalDBRebuildOptions) => Promise<unknown>;
+};
+
+export const remoteCleanupErrorCode = "LOCAL_DATA_REMOTE_CLEANUP";
+
 export class RecoveryManager {
+  static async openRemoteCleanupRecovery(
+    client: Pick<Client, "select">,
+    localDB: Pick<RecoverableLocalDB, "transitionDiagnostics">
+  ): Promise<boolean> {
+    const [localUser] = await client
+      .select({ publicId: User.publicId })
+      .from(User)
+      .limit(1);
+    if (!localUser) return false;
+
+    const errorMessage =
+      "Remote data was reset; local data may be the only copy.";
+    localDB.transitionDiagnostics("needs-action", {
+      result: "needs-action",
+      recoverability: "needs-action",
+      errorCode: remoteCleanupErrorCode,
+      errorMessage,
+      error: errorMessage,
+    });
+    return true;
+  }
+
   static isOPFSMissingFileError(
     error: unknown,
     databasePath?: string

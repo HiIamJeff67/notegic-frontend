@@ -1,4 +1,7 @@
+import { randomUUID } from "node:crypto";
+import { readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { initialize } from "@sidecar/db";
@@ -206,6 +209,35 @@ const server = createServer(async (request, response) => {
   if (request.method === "GET" && pathname === "/") {
     response.writeHead(204);
     response.end();
+
+    return;
+  }
+
+  if (request.method === "GET" && pathname === "/database") {
+    if (opened === undefined) {
+      response.writeHead(503);
+      response.end();
+
+      return;
+    }
+
+    const file = path.join(tmpdir(), `notegic-export-${randomUUID()}.sqlite`);
+
+    try {
+      await runSql({
+        clientId: randomUUID(),
+        sql: "VACUUM INTO ?",
+        params: [file],
+        method: "run",
+      });
+      response.writeHead(200, { "content-type": "application/vnd.sqlite3" });
+      response.end(await readFile(file));
+    } catch {
+      response.writeHead(500);
+      response.end();
+    } finally {
+      await rm(file, { force: true });
+    }
 
     return;
   }

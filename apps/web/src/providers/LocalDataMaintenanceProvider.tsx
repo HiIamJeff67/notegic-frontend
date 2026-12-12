@@ -1,9 +1,6 @@
+import { useLocalDataCleanup } from "@packages/hooks/useLocalDataCleanup";
 import { useLocalPreferences } from "@packages/hooks/useLocalPreferences";
 import { requiresCrossOriginIsolation } from "@packages/lib/browser/crossOriginIsolation";
-import {
-  LocalStorage,
-  LocalStorageKey,
-} from "@packages/lib/storage/localStorage";
 import { useEffect, useRef } from "react";
 import { cleanupLocalData } from "@/api/local/cleanup";
 import { localDB } from "@/api/local/db";
@@ -11,6 +8,7 @@ import { clearMaterialAttachmentCache } from "@/providers/MaterialAttachmentCach
 
 export const LocalDataMaintenanceProvider = () => {
   const { preferences, isReady } = useLocalPreferences();
+  const { openCleanupRecovery } = useLocalDataCleanup();
   const cleanupInProgress = useRef(false);
 
   useEffect(() => {
@@ -26,25 +24,8 @@ export const LocalDataMaintenanceProvider = () => {
     cleanupInProgress.current = true;
     void (async () => {
       try {
-        const cleanedAt = import.meta.env.VITE_LOCAL_DATA_CLEANED_AT?.trim();
-        const cleanedAtTimestamp = Date.parse(cleanedAt ?? "");
-        const lastCleanedAt = LocalStorage.getItemByKey(
-          LocalStorageKey.localDataCleanedAt
-        );
-        const lastCleanedAtTimestamp = Date.parse(lastCleanedAt ?? "");
-        const cleanupIsNew =
-          Number.isFinite(cleanedAtTimestamp) &&
-          (!Number.isFinite(lastCleanedAtTimestamp) ||
-            cleanedAtTimestamp > lastCleanedAtTimestamp);
-
-        if (cleanupIsNew && localDB.isEnabled) {
-          await localDB.ensureReady();
-          await localDB.rebuild({
-            type: "remote-cleanup",
-            cleanedAt: new Date(cleanedAtTimestamp).toISOString(),
-          });
+        if (localDB.isEnabled && (await openCleanupRecovery(localDB, localDB)))
           return;
-        }
 
         await cleanupLocalData(preferences.cleanupAfterDays);
         if (!preferences.cacheAttachments) {
@@ -58,6 +39,7 @@ export const LocalDataMaintenanceProvider = () => {
     })();
   }, [
     isReady,
+    openCleanupRecovery,
     preferences.localVault,
     preferences.cacheAttachments,
     preferences.cleanupAfterDays,

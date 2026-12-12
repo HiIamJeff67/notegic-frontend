@@ -52,7 +52,7 @@ there only when the control does not exist yet.
 | Create a shelf item, station, routine, tag, or task | The create dialog for that noun | Share a field such as `ColorSelector`. Do not merge the dialogs into one generic creator. |
 | Image upload, crop, background | `dialogs/ImageDialog/`, `commons/Image`, `commons/ImageCropper` | One cropper. See [Icons and images](03-icons-and-images.md). |
 | Blocking loading | `packages/ui/covers/LoadingCover/` | See [Loading feedback](01-ui.md#loading-feedback). |
-| Local database recovery | `covers/LocalDBRecoveryCover` | The only recovery cover. |
+| Local database recovery | `packages/ui/covers/LocalDBRecoveryCover/` | The only recovery cover. Web and Desktop pass their local database operations. |
 | Date, time, weekday, month day, timezone | `DatePicker`, `TimePicker`, `WeekdayPicker`, `MonthlyDayPicker`, `TimezoneSelector` | Schedule fields. |
 | Tag color | `ColorSelector` | It owns saved swatches and opens `ColorPicker`. Features call `ColorSelector`. |
 | Select with custom content | `ContainableSelect` | Inspector fields that outgrow `Select`. |

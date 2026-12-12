@@ -223,6 +223,14 @@ export interface CommonTranslation {
     reportBody: string;
     rebuildAttemptedDescription: string;
     technicalDetails: string;
+    exportSaved: string;
+    remoteCleanup: {
+      title: string;
+      description: string;
+      rebuildWarning: string;
+      rebuildHelp: string;
+      confirmRebuild: string;
+    };
     phases: {
       workerConnectionPending: string;
       workerConnected: string;
