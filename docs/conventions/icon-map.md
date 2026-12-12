@@ -58,6 +58,10 @@ content, user uploads and prose emoji are not separate reusable application icon
 | Local recovery eligibility | `ShieldCheckIcon` | Safety/preflight inspection in [LocalDBRecoveryCover]; advisory, not proof that local data can be discarded. |
 | Local database rebuild | `RotateCcwIcon` | Explicit destructive local reset in [LocalDBRecoveryCover]; Retry remains `RefreshCwIcon`. |
 | Copy to clipboard / duplicate | `CopyIcon` / `Copy` | Preferences, API keys, code and existing duplicate actions. A successful-copy `CheckIcon` is state feedback. |
+| Undo / redo editor history | `Undo2` / `Redo2` | Planned for the Block pack editor function bar in the [multi-pane design]; not imported yet. Add both to the Lucide inventory with their first consumer. Graph and PDF Reset keeps `RotateCcwIcon`. |
+| Show object details | `Info` | Planned last button of the Desktop function bar in the [multi-pane design]; replaces the title dropdown there. Shares the glyph with informational toasts and About. |
+| Split pane | `Columns2` | Planned Desktop tab-strip action in the [multi-pane design]; not imported yet. |
+| Home tab | `House` | Planned empty Home page and its tab in the [multi-pane design]; not imported yet. Document navigation stays `BookOpenIcon`. |
 
 ## Canonical workspace entities
 
@@ -298,6 +302,7 @@ configuration changed. Browser storage was isolated; no user data, brand
 assets or Docker services were removed. No commit or push was performed.
 
 [WorkspaceEntityIcons]: ../../packages/ui/icons/WorkspaceEntityIcons.ts
+[multi-pane design]: ../designs/ui/notegic-desktop-multi-pages/Screens
 [RoutineTaskGraphNode]: ../../apps/web/src/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskGraphNode.tsx
 [RoutineTaskStatusDot]: ../../packages/ui/commons/RoutineTaskStatusDot/RoutineTaskStatusDot.tsx
 [SupportedIcon]: ../../packages/api/interfaces/enums/supportedIcon.enum.ts
