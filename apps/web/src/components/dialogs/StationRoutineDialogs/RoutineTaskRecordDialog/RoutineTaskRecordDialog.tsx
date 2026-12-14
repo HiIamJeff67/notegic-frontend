@@ -18,6 +18,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -287,20 +288,13 @@ const RoutineTaskRecordDialog = ({
                 );
               })}
               {records.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={8}
-                    className="h-28 text-center text-sm text-muted-foreground"
-                  >
-                    {!routineId &&
-                    !routineRecordId &&
-                    routineTaskIds.length === 0
-                      ? t("workspace.records.noLinkedTasks")
-                      : isSearching
-                        ? t("workspace.records.loading")
-                        : t("workspace.records.noMatches")}
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={8}>
+                  {!routineId && !routineRecordId && routineTaskIds.length === 0
+                    ? t("workspace.records.noLinkedTasks")
+                    : isSearching
+                      ? t("workspace.records.loading")
+                      : t("workspace.records.noMatches")}
+                </TableEmpty>
               )}
             </TableBody>
           </Table>

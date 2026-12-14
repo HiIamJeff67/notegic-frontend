@@ -31,6 +31,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -328,7 +329,7 @@ const RoutineTable = () => {
             placeholder={t("workspace.table.searchRoutines")}
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            className="h-8 w-40 min-w-0 flex-1 text-xs sm:flex-none"
+            className="w-40 min-w-0 flex-1 sm:flex-none"
           />
           <Popover>
             <PopoverTrigger asChild>
@@ -340,7 +341,7 @@ const RoutineTable = () => {
                     ? "secondary"
                     : "outline"
                 }
-                className="size-8 shrink-0 rounded-sm"
+                className="size-(--density-control-height) shrink-0 rounded-sm"
                 aria-label={t("workspace.table.routineFilters")}
                 title={t("workspace.table.routineFilters")}
               >
@@ -350,12 +351,12 @@ const RoutineTable = () => {
             <PopoverContent
               align="end"
               aria-label={t("workspace.table.routineFilters")}
-              className="h-80 w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-3"
+              className="w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-(--density-content-padding)"
             >
-              <p className="mb-4 text-sm font-medium">
+              <p className="mb-(--density-content-gap) text-sm font-medium">
                 {t("workspace.table.routineFilters")}
               </p>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-3">
+              <div className="grid grid-cols-1 gap-y-(--density-field-label-gap) [&>label:not(:first-child)]:mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))]">
                 <Label htmlFor={`${id}-starts-after`}>
                   {t("workspace.table.startsAfter")}
                 </Label>
@@ -364,7 +365,7 @@ const RoutineTable = () => {
                   value={startsAfter}
                   onValueChange={setStartsAfter}
                   placeholder={t("workspace.table.startsAfter")}
-                  className="h-8 w-full min-w-0 text-xs"
+                  className="w-full min-w-0"
                 />
                 <Label htmlFor={`${id}-ends-before`}>
                   {t("workspace.table.endsBefore")}
@@ -374,23 +375,23 @@ const RoutineTable = () => {
                   value={endsBefore}
                   onValueChange={setEndsBefore}
                   placeholder={t("workspace.table.endsBefore")}
-                  className="h-8 w-full min-w-0 text-xs"
+                  className="w-full min-w-0"
                 />
-                <Label htmlFor={`${id}-unscheduled`}>
-                  {t("workspace.table.unscheduled")}
-                </Label>
-                <Checkbox
-                  id={`${id}-unscheduled`}
-                  checked={showUnscheduled}
-                  onCheckedChange={checked =>
-                    setShowUnscheduled(checked === true)
-                  }
-                />
+                <div className="mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))] flex h-(--density-control-height) items-center gap-2">
+                  <Checkbox
+                    id={`${id}-unscheduled`}
+                    checked={showUnscheduled}
+                    onCheckedChange={checked =>
+                      setShowUnscheduled(checked === true)
+                    }
+                  />
+                  <Label htmlFor={`${id}-unscheduled`}>
+                    {t("workspace.table.unscheduled")}
+                  </Label>
+                </div>
                 <Button
                   type="button"
-                  size="sm"
-                  variant="outline"
-                  className="col-start-2"
+                  className="mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))] w-full"
                   onClick={() => {
                     setStartsAfter(undefined);
                     setEndsBefore(undefined);
@@ -768,8 +769,8 @@ const RoutineTable = () => {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-7 shrink-0 rounded-sm"
+                      size="bar"
+                      className="shrink-0"
                       onClick={() =>
                         stationRoutineManager.openInspector({
                           type: "routine",
@@ -777,23 +778,18 @@ const RoutineTable = () => {
                         })
                       }
                     >
-                      <SquarePen className="size-4" />
+                      <SquarePen />
                     </Button>
                   </TableCell>
                 </TableRow>
               );
             })}
             {filteredRoutines.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={8}
-                  className="h-28 text-center text-sm text-muted-foreground"
-                >
-                  {isSearchingRoutines
-                    ? t("workspace.table.loadingRoutines")
-                    : t("workspace.table.noRoutinesMatch")}
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={8}>
+                {isSearchingRoutines
+                  ? t("workspace.table.loadingRoutines")
+                  : t("workspace.table.noRoutinesMatch")}
+              </TableEmpty>
             )}
           </TableBody>
         </Table>

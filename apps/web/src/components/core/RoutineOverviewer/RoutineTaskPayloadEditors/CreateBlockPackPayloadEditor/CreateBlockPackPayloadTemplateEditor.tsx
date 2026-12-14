@@ -41,7 +41,7 @@ const CreateBlockPackPayloadTemplateEditor = ({
   const { t } = useTranslation();
   const { currentTheme } = useTheme();
   return (
-    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-card md:max-h-[72vh]">
+    <main className="flex h-full min-h-0 flex-col overflow-hidden bg-card">
       <div className="min-h-0 flex-1 overflow-y-auto py-6 pr-4 pl-7">
         <section className="min-w-0">
           <BlockNoteView

@@ -103,6 +103,24 @@ const TableCell = React.forwardRef<
 ));
 TableCell.displayName = "TableCell";
 
+const TableEmpty = React.forwardRef<
+  HTMLTableCellElement,
+  React.TdHTMLAttributes<HTMLTableCellElement>
+>(({ className, ...props }, ref) => (
+  <tr data-slot="table-empty-row">
+    <td
+      data-slot="table-empty"
+      ref={ref}
+      className={cn(
+        "h-[calc(var(--density-control-height)*5)] p-4 text-center align-middle text-sm text-muted-foreground",
+        className
+      )}
+      {...props}
+    />
+  </tr>
+));
+TableEmpty.displayName = "TableEmpty";
+
 const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,
   React.HTMLAttributes<HTMLTableCaptionElement>
@@ -121,6 +139,7 @@ export {
   TableBody,
   TableCaption,
   TableCell,
+  TableEmpty,
   TableFooter,
   TableHead,
   TableHeader,

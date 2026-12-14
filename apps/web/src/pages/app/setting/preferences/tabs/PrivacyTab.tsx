@@ -12,6 +12,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -285,14 +286,9 @@ const PrivacyTab = ({ layout = "panel" }: PrivacyTabProps) => {
                 </TableHeader>
                 <TableBody>
                   {preferences.clipboardGuardPatterns.length === 0 ? (
-                    <TableRow>
-                      <TableCell
-                        colSpan={3}
-                        className="p-4 text-center text-sm text-muted-foreground"
-                      >
-                        {t("settingsPage.preferences.privacy.noPatterns")}
-                      </TableCell>
-                    </TableRow>
+                    <TableEmpty colSpan={3}>
+                      {t("settingsPage.preferences.privacy.noPatterns")}
+                    </TableEmpty>
                   ) : (
                     preferences.clipboardGuardPatterns.map((pattern, index) => (
                       <RegexPatternRow

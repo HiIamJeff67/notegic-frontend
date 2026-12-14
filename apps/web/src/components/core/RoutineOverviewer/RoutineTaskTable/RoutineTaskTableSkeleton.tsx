@@ -8,9 +8,9 @@ const RoutineTaskTableSkeleton = () => (
         <Skeleton className="h-5 w-16 rounded-sm" />
       </div>
       <div className="flex min-w-0 items-center gap-2">
-        <Skeleton className="h-8 w-40 min-w-0 rounded-sm" />
-        <Skeleton className="size-8 shrink-0 rounded-sm" />
-        <Skeleton className="size-8 shrink-0 rounded-sm" />
+        <Skeleton className="h-(--density-control-height) w-40 min-w-0 rounded-sm" />
+        <Skeleton className="size-(--density-control-height) shrink-0 rounded-sm" />
+        <Skeleton className="size-(--density-control-height) shrink-0 rounded-sm" />
       </div>
     </header>
     <div className="overflow-x-auto p-3">

@@ -13,6 +13,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -144,14 +145,9 @@ const ShelfSharingOverviewDialog = ({
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableRow>
-                  <TableCell
-                    colSpan={5}
-                    className="h-28 text-center text-muted-foreground"
-                  >
-                    {t("workspace.dialogs.noSharingRows")}
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={5}>
+                  {t("workspace.dialogs.noSharingRows")}
+                </TableEmpty>
               ) : (
                 rows.map(row => (
                   <TableRow key={row.userPublicId}>
