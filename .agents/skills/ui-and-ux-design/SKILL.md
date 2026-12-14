@@ -44,10 +44,10 @@ Every container states one inset and one gap, and its children obey them.
 Below the tab strip (Desktop) or at the top of the page (Web), a page or editor
 has at most two horizontal bars, and nothing else stacks above its content:
 
-1. **Function bar.** 36px, 28px controls, 4px inset, the same geometry as the tab strip. Controls are grouped into clusters separated by a 1×16px divider, and split by meaning so neither side sits empty:
+1. **Function bar.** 36px, 28px controls, 4px inset at balanced density, the same geometry as the tab strip; compact is 32/24 and comfortable 40/32 (`--density-bar-*`). Controls are grouped into clusters separated by a 1×16px divider, and split by meaning so neither side sits empty:
    - **Left: what edits the content.** PDF annotation tools, clear and save annotations; graph add, realign and save; Block pack undo and redo; Routine Add chart. On Web the mobile-only sidebar trigger and the title dropdown come first.
    - **Right: view, state, people, export, details.** Zoom, page navigation, file menu, refresh, Routine active state, participants, import and export (always together), filters and time scale. On Desktop the last control is the details button (`Info`), in the column under the split button; it opens the menu that used to hang from the title. Web keeps its title (no tab strip there) and has no Info button.
-2. **Path bar.** 36px. The item path, or for a Routine graph the station, schedule and run state.
+2. **Path bar.** Smaller than the function bar: 28px at balanced density (24 compact, 32 comfortable, `--density-path-bar-height`), 12px text. The item path, or for a Routine graph the station, schedule and run state.
 
 Function bar controls never paint a background or an outline, in any state:
 default is muted foreground, hover and open are foreground, a selected toggle
@@ -59,7 +59,7 @@ of space on each side, so clusters always read wider apart than their members.
 
 - Filters (Routine scope status pills) show only the number of objects the filter lets through, never `shown | total`; a filter showing none is muted.
 - Participants are a shadcn `AvatarGroup`: 22px avatars overlapping by 7px, then an `AvatarGroupCount` with `Plus` on top. Every circle and the presence badge share one 1px ring in the bar colour.
-- The Web title dropdown is 20px semibold (`--app-toolbar-title-size`) in a 28px trigger.
+- The Web title dropdown is 16px semibold on a 20px line (`--app-toolbar-title-size`) inside the density-sized trigger, so the title keeps a little space above and below.
 
 The states and the participant group are drawn in `Components/Function Bar`.
 

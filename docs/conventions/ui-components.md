@@ -13,7 +13,7 @@ there only when the control does not exist yet.
 
 | Need | Use | How to use it |
 | --- | --- | --- |
-| Action | `Button` from `ui/button` | Variants: `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`. Sizes: `default`, `sm`, `lg`, `icon`. `asChild` composes a link. |
+| Action | `Button` from `ui/button` | Variants: `default`, `destructive`, `outline`, `secondary`, `ghost`, `link`, `bar`. Sizes: `default` (field height), `sm` (one bar control), `lg`, `icon`, `bar`. Cancel is `ghost` beside its action and `outline` in an always-stacked pair. `asChild` composes a link. `bar` is only for page function bar controls. |
 | Joined actions | `ui/button-group` | Horizontal or vertical group. Do not overlap borders by hand. |
 | One-line field | `Input` from `ui/input` | Number spinners are already hidden globally. |
 | Multiline field | `ui/textarea` | Participates in density. |
@@ -24,14 +24,14 @@ there only when the control does not exist yet.
 | Select | `ui/select` | Menu select. Custom content uses `ContainableSelect`. |
 | Calendar day | `ui/calendar` | `data-density-static`. Date and time pickers compose it. |
 | Tabs | `ui/tabs` | In-page sections and documentation code languages. Code tabs do not use ToggleGroup. |
-| Pressed mode | `ui/toggle`, `ui/toggle-group` | A mode, not navigation. |
+| Pressed mode | `ui/toggle`, `ui/toggle-group` | A mode, not navigation. Inside a page function bar use variant and size `bar`. |
 | Dialog | `ui/dialog` | `DialogFooter` for the action row. See [Two-action confirmation dialogs](01-ui.md#two-action-confirmation-dialogs). |
 | Sheet | `ui/sheet` | Edge panel. Settings uses `SettingsSheet`. |
 | Menus | `ui/dropdown-menu`, `ui/context-menu`, `ui/menubar` | Use the item wrappers so keyboard behavior and density stay intact. |
 | Command rows | `ui/command` | App and article command palettes. |
 | Small floating surface | `ui/popover`, `ui/hover-card`, `ui/tooltip` | Entity detail uses `HoverDetailCard`. |
 | Toast | `@packages/components/toast/toast` | `toast.success` and `toast.error`. One provider in the root. See [Toast feedback](01-ui.md#toast-feedback). |
-| Card, table | `ui/card`, `ui/table` | Column dividers use `SeparatableTable`. |
+| Card, table | `ui/card`, `ui/table` | Column dividers use `SeparatableTable`. An empty table body renders `TableEmpty` with the column count; it is five control rows tall and centres the message. |
 | Divider | `ui/separator`, `ui/marker` | `Marker` variants: `default`, `separator`, `border`. |
 | Disclosure | `ui/accordion` | One column at the width of its parent. Do not give it a fixed width. |
 | Inline pending | `ui/spinner`, `ui/skeleton`, `ui/progress` | A screen that cannot be used yet uses `LoadingCover`, not a new overlay. |
@@ -65,6 +65,7 @@ there only when the control does not exist yet.
 | Documentation page | `Article` and its navigation, sidebar, and command | Public document routes. |
 | Documentation sample | `CodeExamplePanel` | Pass the source strings. See [Documentation code examples](01-ui.md#documentation-code-examples). |
 | HTTP method pill | `ArticleMethodBadge` | Uses the HTTP color tokens. |
+| Page function bar | `commons/FunctionBar/FunctionBar.tsx` | The density-sized bar above an editor: editing controls at the start, view, state, people and import/export at the end. Controls use `Button` or `ToggleGroup` variant and size `bar`; clusters are plain flex rows separated by a vertical `Separator` with `mx-1 h-4`. |
 | Workspace path | `packages/ui/paths/ItemPath` | Shelf and item identity. |
 | Notifications | `NotificationPopover`, `NotificationDetailPopover`, `NotificationDialog` | Do not add a second notification list. |
 | Charts | `components/charts/` | Colors from `getChartColor`. Routine overview composes these charts. |

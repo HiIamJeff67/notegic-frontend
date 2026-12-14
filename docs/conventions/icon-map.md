@@ -58,7 +58,7 @@ content, user uploads and prose emoji are not separate reusable application icon
 | Local recovery eligibility | `ShieldCheckIcon` | Safety/preflight inspection in [LocalDBRecoveryCover]; advisory, not proof that local data can be discarded. |
 | Local database rebuild | `RotateCcwIcon` | Explicit destructive local reset in [LocalDBRecoveryCover]; Retry remains `RefreshCwIcon`. |
 | Copy to clipboard / duplicate | `CopyIcon` / `Copy` | Preferences, API keys, code and existing duplicate actions. A successful-copy `CheckIcon` is state feedback. |
-| Undo / redo editor history | `Undo2` / `Redo2` | Planned for the Block pack editor function bar in the [multi-pane design]; not imported yet. Add both to the Lucide inventory with their first consumer. Graph and PDF Reset keeps `RotateCcwIcon`. |
+| Undo / redo editor history | `Undo2` / `Redo2` | Block pack editor function bar ([BlockPackHeader]). Graph and PDF Reset keeps `RotateCcwIcon`. |
 | Show object details | `Info` | Planned last button of the Desktop function bar in the [multi-pane design]; replaces the title dropdown there. Shares the glyph with informational toasts and About. |
 | Split pane | `Columns2` | Planned Desktop tab-strip action in the [multi-pane design]; not imported yet. |
 | Home tab | `House` | Planned empty Home page and its tab in the [multi-pane design]; not imported yet. Document navigation stays `BookOpenIcon`. |
@@ -89,7 +89,7 @@ by [RoutineTaskStatusDot], not a new Lucide status map.
 ## Lucide inventory
 
 Audit: 2026-11-03, current `apps/`, `packages/` and `scripts/` TypeScript/JavaScript
-imports and re-exports (excluding tests). There are **134 referenced export names / 109 distinct
+imports and re-exports (excluding tests). There are **136 referenced export names / 111 distinct
 glyphs**, including the entity re-exports above. Names in one row resolve to the
 same component in the installed package; this is not a rule that unrelated
 actions must share one icon. Recheck aliases when updating the dependency.
@@ -182,6 +182,7 @@ The source column gives a representative existing consumer, not every call site.
 | `Plus`, `PlusIcon` | Add / create / PDF zoom in | [GraphToolbar], [MaterialPDFViewer], [DesktopMultiPageDesign] |
 | `Power` | Active Routine toggle state | [GraphToolbar] |
 | `PowerOff` | Inactive Routine toggle state | [GraphToolbar] |
+| `Redo2` | Redo editor history | [BlockPackHeader] |
 | `RefreshCw`, `RefreshCwIcon` | Refresh / retry / browser permission check | [MaterialViewerFrame], [BrowserPermissionsTab], [LocalDBRecoveryCover] |
 | `RotateCcwIcon` | Reset preferences / PDF zoom / destructive local database rebuild | [AboutTab], [MaterialPDFViewer], [LocalDBRecoveryCover] |
 | `SaveIcon` | Save changes / submit graph layout | [MaterialPDFViewer], [GraphToolbar] |
@@ -199,6 +200,7 @@ The source column gives a representative existing consumer, not every call site.
 | `Terminal` | Shell code format | [CodeExamplePanel] |
 | `Trash2`, `Trash2Icon` | Delete / remove / Trash navigation and data deletion documentation | [RoutineTaskGraphNode], [TrashPage], [AppCommandItem], [DataDeletion] |
 | `TypeIcon` | PDF text annotation | [MaterialPDFViewer] |
+| `Undo2` | Undo editor history | [BlockPackHeader] |
 | `UserPenIcon` | Account changes | [AccountSettingsPage], [AppCommandItem] |
 | `UserPlusIcon` | Add/invite participant | [ParticipantsDropdown], [ShelfSharingDialog] |
 | `UserRoundIcon` | Account navigation and personal profile | [AppSidebar], [AppCommandItem], [AccountSettingsPage] |
@@ -219,7 +221,7 @@ alias instead of its underlying custom file.
 
 | Export / component | Meaning and current use | Source / status |
 | --- | --- | --- |
-| `AvatarIcon` | User avatar with initial fallback; sidebar/profile | [AvatarIcon]; image wrapper, not a Lucide glyph |
+| `AvatarIcon` | User avatar with initial fallback; Desktop sidebar and profile (the Web sidebar uses the shadcn `Avatar`) | [AvatarIcon]; image wrapper, not a Lucide glyph |
 | `LanguageIcon` | Home language menu | [LanguageIcon] |
 | `NoteIcon` | Home note/brand illustration | [NoteIcon] |
 | `OAuthGoogleIcon` | Google sign-in provider | [OAuthIcon], [AuthPanel] |

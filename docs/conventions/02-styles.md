@@ -13,9 +13,10 @@ change reaches the new interface without a new palette.
 - `panel.css` is imported only by `AuthPanel`; it is not an application-wide stylesheet.
 
 Shared Material and BlockPack headers use `--app-toolbar-title-size` and
-`--app-toolbar-title-line-height`. Web keeps the 20px/28px defaults; Desktop
-overrides them to 28px/32px in its own stylesheet. Keep the tool controls at
-their existing size, right aligned and vertically centered in the header.
+`--app-toolbar-title-line-height`. Web keeps the 16px/20px defaults, leaving 2px or more above and below the title in every density; Desktop
+overrides them to 28px/32px in its own stylesheet. On Web the editor header is
+`FunctionBar`, with `bar` controls; its height and the path bar height follow density. Editing controls follow the
+title on the left; view, state, people, and import/export sit on the right.
 
 `packages/ui/styles/globals.css` is the running theme. It has no `@config`. The Vite plugin is
 `@tailwindcss/vite`. `apps/web/tailwind.config.ts` is leftover and is not
@@ -63,9 +64,19 @@ Radix `data-state` and `disabled:` when the primitive already publishes them.
 ## Density and motion
 
 - Density is controlled by `html[data-density]` and the `--density-*` variables. Reuse those variables for controls, content gaps, menu rows and tables.
-- A normal Button participates in density automatically. Fixed-size controls use `size="icon"`; global density intentionally excludes `data-size="icon"` so they remain square.
+- A normal Button participates in density automatically. Its default size is `--density-control-height` and `size="sm"` is one bar control, `--density-bar-control-size`. Fixed-size controls use `size="icon"`; global density intentionally excludes `data-size="icon"` so they remain square.
+- An icon-only action beside a section heading or in a table row is a bar control: `variant="ghost" size="bar"`, with no size class on the icon. `size="icon"` stays 40px at every density, so it is never used for these actions.
+- Menu rows use `--density-menu-item-height`, menu group labels and tooltips `--density-label-height`, two-line rows `--density-two-line-row-height`, a label above its field `--density-field-label-gap`, and sheet, dialog, popover and inspector padding `--density-content-padding`. The sizes are listed in the `ui-and-styles-and-layout` skill.
+- A bordered row whose text can wrap, such as a setting card with a title, a description and a switch, sizes itself with equal `--density-control-padding-x` padding on every side and no height or `min-h`. Inside a scrolling flex column, an explicit `min-h` lets the row shrink below its text, and the text then spills past the border. Fixed two-line heights are only for rows whose text truncates.
+- Page bars size themselves from `--density-bar-height`, `--density-bar-control-size` and `--density-path-bar-height` instead of the control height. `size="bar"` is excluded from the generic button rule so those tokens apply.
 - Use `data-density-static` only when a non-icon control must deliberately ignore density.
 - Respect `html[data-reduce-motion="true"]`; do not introduce essential information that is visible only through animation.
+
+## Layers and dialog size
+
+- Bars stay above their content. A content or scroll area under a bar is `isolate`; add `relative` when it is not already positioned. Its own `z-*` values, sticky rows and absolute children then stack only inside it and never cover a function bar, path bar or future tab bar.
+- A bar that floats over a scroll area, such as the Routine Overview function bar, keeps its `z-*` and the scroll area below it is `isolate`.
+- A wide editor dialog, such as a payload editor, fills the viewport height with `h-[calc(100dvh-2rem)]`, the same 1rem inset the dialog keeps at its sides. Its body is a `flex-1 min-h-0` area, and each pane scrolls on its own.
 
 ## Visual language
 

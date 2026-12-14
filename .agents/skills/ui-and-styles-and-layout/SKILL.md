@@ -37,9 +37,34 @@ Create a helper or component only when that existing pattern cannot express the 
 
 The same gate is recorded in [Value of a new abstraction](../../../docs/conventions/05-helpers-and-abstractions.md#value-of-a-new-abstraction).
 
+## Component sizes
+
+Every size comes from the function bar of the current density. Use the matching `--density-*` token in `packages/ui/styles/globals.css`, never a fixed `h-*`. The Brilliant boards named `Density · …` in `docs/designs/ui/notegic-desktop-multi-pages` draw each size, and the density table in [UI appearance](../../../docs/designs/ui/appearance.md#density-and-motion) states it for people. Change the tokens, the table, and this section together.
+
+| Piece | Compact | Balanced | Comfortable |
+| --- | --- | --- | --- |
+| Function bar; floating toolbar | 32 | 36 | 40 |
+| Bar control: icon and `size="bar"` buttons, `size="sm"` buttons, path bar, popover-footer and table-row actions, sheet close | 24 | 28 | 32 |
+| Menu row: dropdown, context, select, command, and sidebar rows; tree rows | 24 | 28 | 32 |
+| Menu group label; tooltip (one line) | 20 | 24 | 28 |
+| Field and default button: input, select trigger, dialog and sheet footer buttons; table body row | 28 | 32 | 36 |
+| Two-line row: participant, popover heading, switch row with a description | 36 | 40 | 44 |
+| Sidebar account strip (avatar is one field tall) | 44 | 48 | 52 |
+| Panel padding: sheet, dialog, popover, inspector | 12 | 16 | 20 |
+| Gap between sections; table cell padding x | 8 | 12 | 16 |
+| Label to field | 4 | 6 | 8 |
+| Block side-menu button | 20 | 24 | 28 |
+
+- Tokens, in table order: `--density-bar-height`, `--density-bar-control-size`, `--density-menu-item-height`, `--density-label-height`, `--density-control-height`, `--density-two-line-row-height`, `calc(var(--density-control-height) + 1rem)`, `--density-content-padding`, `--density-content-gap` and `--density-table-cell-padding`, `--density-field-label-gap`, `--density-side-menu-size`.
+- Menu text is 14px; bar, path, and tooltip text are 12px. Icons are 14px in bars and 16px in menus. Menus and toolbars keep a 4px inset.
+- An icon-only action beside a section heading or in a table row is `variant="ghost" size="bar"`; `size="icon"` is a fixed 40px and does not follow density.
+- Toolbar buttons follow the bar rule: no fill at rest, and the active one is drawn in the foreground color.
+- A filled action stays visible on its surface. When `secondary` or `outline` would match a popover background, use the default fill.
+- A drop zone is 272px wide and four fields tall.
+
 ## Dialog actions
 
-For a two-action confirmation, follow [dialog action conventions](../../../docs/conventions/01-ui.md#two-action-confirmation-dialogs). Destructive confirmation uses outline Cancel on the left and the destructive verb on the right. Existing create and rename dialogs keep their current pair. Do not invent a third footer. The visible order and color are described in [UI appearance](../../../docs/designs/ui/appearance.md#actions).
+For a two-action confirmation, follow [dialog action conventions](../../../docs/conventions/01-ui.md#two-action-confirmation-dialogs). In a side-by-side pair Cancel is `ghost` on the left. The right action is `destructive` only for a verb that destroys, and `default` otherwise. A pair that is always stacked, such as an inspector footer or the participants menu, uses `outline` for Cancel or the secondary action and `default` for the main one. Do not invent a third footer. The visible order and color are described in [UI appearance](../../../docs/designs/ui/appearance.md#actions).
 
 ## Check
 

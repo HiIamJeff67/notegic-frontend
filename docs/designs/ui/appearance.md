@@ -101,14 +101,20 @@ Comfortable gives controls and rows more height and more space. Compact
 tightens them. The person should see the same screen, only with more or less
 room.
 
-| | Control height | Space between sections | Menu row |
-| --- | --- | --- | --- |
-| Balanced | 36px | 16px | 32px |
-| Comfortable | 40px | 20px | 36px |
-| Compact | 32px | 12px | 28px |
+| | Function bar / its controls | Menu row, small button, path bar | Label, tooltip | Field, button | Two-line row | Panel padding | Space between sections | Label to field |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Balanced | 36px / 28px | 28px | 24px | 32px | 40px | 16px | 12px | 6px |
+| Comfortable | 40px / 32px | 32px | 28px | 36px | 44px | 20px | 16px | 8px |
+| Compact | 32px / 24px | 24px | 20px | 28px | 36px | 12px | 8px | 4px |
 
-A normal button, field, and menu row follow that preference. An icon button
-stays square. A calendar grid and a control that must keep a fixed size stay
+Every size comes from the function bar. A menu row and a small button are one
+bar control tall, and a field is 4px shorter than the bar. A row with a name
+and a second line is a field plus 8px. The sidebar account strip is a field
+plus 16px, with a field-sized avatar. A sheet, dialog, popover, and inspector
+take the panel padding. A table header is one menu row and a table row is one
+field. The editor's floating toolbar is one function bar tall, a tooltip is one
+line, and a slash menu row is one menu row. The path uses 12px text. An icon
+button stays square. A calendar grid and a control that must keep a fixed size stay
 fixed.
 
 When the person asks for reduced motion, animation and smooth scrolling
@@ -119,17 +125,21 @@ and sheets may enter and leave, but a second animation is not added on top.
 
 A primary action is filled with the theme action color and its contrasting
 text. A secondary action is quieter. A destructive action is the destructive
-red with light text. A button that only navigates or dismisses a
-non-destructive dialog can be a border with no fill. A button in a row of
-tools can be text until the pointer is over it.
+red with light text, and only a verb that destroys uses it, such as Delete,
+Leave, or Transfer ownership. Beside its action, Cancel has no fill and no border; the pointer gives it a
+light fill. Two buttons that are always stacked, as in an inspector footer or
+the participants menu, both keep an edge: the quieter one is bordered and the
+main one is filled. A button that only navigates can be a border with no
+fill. A button in a row of tools can be text until the pointer is over it. A
+filled action stays visible on its surface.
 
 ```tsx
 <Button type="submit">{t("common.create")}</Button>
-<Button type="button" variant="outline">{t("common.cancel")}</Button>
+<Button type="button" variant="ghost">{t("common.cancel")}</Button>
 <Button type="button" variant="destructive">{t("common.delete")}</Button>
 ```
 
-On a destructive confirmation the person sees Cancel on the left, bordered,
+On a destructive confirmation the person sees Cancel on the left, unfilled,
 and the destructive verb on the right, filled red. On a narrow screen the
 destructive verb stacks above Cancel so the primary action is reached first.
 The title names the object and the consequence. The button uses one verb,
@@ -138,8 +148,8 @@ such as **Delete** under **Delete station**. **Continue** advances a step.
 permanently** is used when permanence is the point. A finished one-time
 action stays visible and disabled, with a label such as **Verified**.
 
-Create and rename already show Cancel in the destructive color and the submit
-action in the normal action color. New work of that kind matches that pair.
+Create, rename, and save show the same unfilled Cancel beside the submit
+action in the normal action color.
 
 A button that is working shows a spinner inside itself and both actions are
 unavailable. The rest of the workspace does not gain a second loading panel
