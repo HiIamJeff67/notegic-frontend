@@ -91,7 +91,7 @@ const AddShelfCollaboratorDialog = ({
           </Select>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t("workspace.widgets.cancel")}
           </Button>
           <Button

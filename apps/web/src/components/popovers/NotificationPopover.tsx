@@ -170,11 +170,12 @@ export const NotificationPopover = ({
           </Button>
         ) : (
           <MenubarTrigger
-            className="relative px-2 py-2 flex items-center justify-center"
+            data-density-static
+            className="relative flex size-(--density-bar-control-size) items-center justify-center p-0"
             aria-label={t("workspace.navigation.notifications")}
             title={t("workspace.navigation.notifications")}
           >
-            <BellIcon size={20} />
+            <BellIcon size={16} />
             {unreadCount > 0 && (
               <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] leading-4 text-destructive-foreground">
                 {unreadCount > 99 ? "99+" : unreadCount}

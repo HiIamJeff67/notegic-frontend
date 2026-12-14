@@ -110,7 +110,7 @@ const SecurityTab = ({ layout }: SecurityTabProps) => {
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setValidateEmailDialogOpen(false)}
                 >
                   {t("common.cancel")}

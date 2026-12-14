@@ -236,7 +236,7 @@ const AccountModificationTab = ({
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setResetMeDialogOpen(false)}
                 >
                   {t("common.cancel")}
@@ -320,7 +320,7 @@ const AccountModificationTab = ({
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => {
                     setResetEmailDialogOpen(false);
                     setPendingEmail(null);
@@ -403,7 +403,7 @@ const AccountModificationTab = ({
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setChangePasswordDialogOpen(false)}
                 >
                   {t("common.cancel")}
@@ -462,7 +462,7 @@ const AccountModificationTab = ({
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => {
                     setDeleteMeDialogOpen(false);
                   }}

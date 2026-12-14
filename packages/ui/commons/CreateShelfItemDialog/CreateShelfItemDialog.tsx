@@ -69,7 +69,7 @@ const CreateShelfItemDialog = ({
         <DialogFooter>
           <Button
             type="button"
-            variant="destructive"
+            variant="ghost"
             disabled={isCreating}
             onClick={() => {
               onCancel();

@@ -37,7 +37,7 @@ const WeekdayPicker = ({
             type="button"
             variant={isSelected ? "default" : "outline"}
             size="sm"
-            className="h-8 min-w-12 rounded-sm px-2 text-xs"
+            className="h-(--density-control-height) min-w-12 rounded-sm px-2 text-xs"
             onClick={() => {
               if (weekday.value < value.start) {
                 onValueChange({

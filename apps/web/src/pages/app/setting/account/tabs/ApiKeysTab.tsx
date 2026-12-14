@@ -354,7 +354,7 @@ const ApiKeysTab = ({ layout = "panel", enabled = true }: ApiKeysTabProps) => {
             <DialogFooter>
               <Button
                 type="button"
-                variant="outline"
+                variant="ghost"
                 onClick={() => resetCreateForm()}
                 disabled={createMutation.isPending}
               >

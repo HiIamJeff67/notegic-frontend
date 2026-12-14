@@ -495,7 +495,7 @@ const CreateRoutineTaskDialog = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="destructive"
+              variant="ghost"
               disabled={isCreating}
               onClick={onClose}
             >

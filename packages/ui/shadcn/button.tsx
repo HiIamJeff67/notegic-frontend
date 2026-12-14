@@ -15,14 +15,17 @@ const buttonVariants = cva(
           "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        ghost: "hover:bg-foreground/8 hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        bar: "rounded-sm font-normal text-muted-foreground hover:text-foreground aria-expanded:text-foreground aria-pressed:text-foreground",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
+        default:
+          "h-(--density-control-height) px-(--density-control-padding-x)",
+        sm: "h-(--density-bar-control-size) rounded-md px-2 text-xs",
         lg: "h-11 rounded-md px-8",
         icon: "h-10 w-10",
+        bar: "h-(--density-bar-control-size) min-w-(--density-bar-control-size) px-1 text-xs [&_svg]:size-3.5",
       },
     },
     defaultVariants: {

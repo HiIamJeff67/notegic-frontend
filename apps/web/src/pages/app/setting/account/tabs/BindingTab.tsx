@@ -364,7 +364,7 @@ const BindingTab = ({ layout }: BindingTabProps) => {
                 )}
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button type="button" variant="outline">
+                  <Button type="button" variant="ghost">
                     {t("common.cancel")}
                   </Button>
                 </DialogClose>
@@ -438,7 +438,7 @@ const BindingTab = ({ layout }: BindingTabProps) => {
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setBindBackupEmailDialogOpen(false)}
                 >
                   {t("common.cancel")}
@@ -519,7 +519,7 @@ const BindingTab = ({ layout }: BindingTabProps) => {
               <DialogFooter>
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   onClick={() => setBindPhoneNumberDialogOpen(false)}
                 >
                   {t("common.cancel")}

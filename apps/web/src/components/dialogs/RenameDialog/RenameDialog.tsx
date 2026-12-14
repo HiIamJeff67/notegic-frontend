@@ -67,7 +67,7 @@ const RenameDialog = ({
         <DialogFooter>
           <Button
             type="button"
-            variant="destructive"
+            variant="ghost"
             disabled={isRenaming}
             onClick={() => {
               onCancel();

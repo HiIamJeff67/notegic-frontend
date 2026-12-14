@@ -76,11 +76,7 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
         />
       </div>
       <div className="mt-4 flex w-full justify-end gap-2">
-        <Button
-          variant="destructive"
-          className="px-4 py-2 z-100"
-          onClick={onCancel}
-        >
+        <Button variant="ghost" className="px-4 py-2 z-100" onClick={onCancel}>
           {t("workspace.widgets.cancel")}
         </Button>
         <Button

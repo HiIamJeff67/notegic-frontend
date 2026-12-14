@@ -529,7 +529,7 @@ export const LocalDBRecoveryCover = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => setExportLocalDataOpen(false)}
             >
               {t("common.cancel")}
@@ -570,7 +570,7 @@ export const LocalDBRecoveryCover = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => setRebuildOpen(false)}
             >
               {t("common.cancel")}

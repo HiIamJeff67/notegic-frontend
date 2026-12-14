@@ -325,7 +325,7 @@ const RoutineTaskInspector = ({
         className="inspector-surface z-[110] flex h-full w-full flex-col gap-0 bg-sidebar p-0 sm:max-w-md"
       >
         <div className="relative flex h-full min-h-0 w-full flex-col">
-          <SheetHeader className="min-w-0 shrink-0 border-b border-border px-6 py-5 pr-12">
+          <SheetHeader className="min-w-0 shrink-0 border-b border-border p-(--density-content-padding) pr-12">
             <SheetTitle className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">
                 {t("workspace.inspector.editRoutineTaskOf")}
@@ -357,8 +357,8 @@ const RoutineTaskInspector = ({
               await updateRoutineTask();
             }}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
-              <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-(--density-content-gap) overflow-y-auto p-(--density-content-padding)">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="routine-task-inspector-title">
                   {t("workspace.fields.title")}
                 </Label>
@@ -379,7 +379,7 @@ const RoutineTaskInspector = ({
               </div>
 
               {startingPayload ? (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-(--density-field-label-gap)">
                   <Label htmlFor="routine-task-inspector-description">
                     {t("workspace.fields.description")}
                   </Label>
@@ -398,7 +398,7 @@ const RoutineTaskInspector = ({
                 </div>
               ) : (
                 <>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-(--density-field-label-gap)">
                     <Label>{t("workspace.fields.purpose")}</Label>
                     <ContainableSelect
                       value={values.purpose}
@@ -435,7 +435,7 @@ const RoutineTaskInspector = ({
                   </div>
 
                   <div className="flex gap-4">
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-(--density-field-label-gap)">
                       <Label htmlFor="routine-task-inspector-priority">
                         {t("workspace.fields.priority")}
                       </Label>
@@ -454,7 +454,7 @@ const RoutineTaskInspector = ({
                       />
                     </div>
 
-                    <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex min-w-0 flex-1 flex-col gap-(--density-field-label-gap)">
                       <Label htmlFor="routine-task-inspector-attempts">
                         {t("workspace.fields.maxAttempts")}
                       </Label>
@@ -475,13 +475,13 @@ const RoutineTaskInspector = ({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-(--density-field-label-gap)">
                     <Label htmlFor="routine-task-inspector-payload">
                       {t("workspace.fields.payload")}
                     </Label>
                     <div
                       id="routine-task-inspector-payload"
-                      className="max-h-64 overflow-y-auto rounded-sm border bg-background p-3"
+                      className="max-h-64 overflow-y-auto rounded-sm border bg-background p-(--density-content-gap)"
                     >
                       <pre className="whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
                         {values.payload}
@@ -500,7 +500,7 @@ const RoutineTaskInspector = ({
               )}
             </div>
 
-            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border px-6 py-5 sm:flex-col sm:space-x-0">
+            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border p-(--density-content-padding) sm:flex-col sm:space-x-0">
               <Button
                 type="submit"
                 className="w-full"
@@ -515,7 +515,7 @@ const RoutineTaskInspector = ({
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
                 className="w-full"
                 disabled={isSaving}
                 onClick={onClose}

@@ -13,11 +13,13 @@ const toggleVariants = cva(
         default: "bg-transparent",
         outline:
           "border border-input bg-transparent hover:bg-accent hover:text-accent-foreground",
+        bar: "rounded-sm bg-transparent font-normal text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-transparent data-[state=on]:font-semibold data-[state=on]:text-foreground",
       },
       size: {
         default: "h-10 px-3 min-w-10",
         sm: "h-9 px-2.5 min-w-9",
         lg: "h-11 px-5 min-w-11",
+        bar: "h-(--density-bar-control-size) min-w-(--density-bar-control-size) px-1 text-xs [&_svg]:size-3.5",
       },
     },
     defaultVariants: {

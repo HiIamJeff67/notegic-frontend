@@ -63,7 +63,7 @@ const SupportedIconTable = ({
           variant="outline"
           size="icon"
           disabled={disabled}
-          className="size-10 shrink-0 cursor-pointer rounded-sm text-lg"
+          className="size-(--density-control-height) shrink-0 cursor-pointer rounded-sm text-lg"
           aria-label={
             value
               ? t("workspace.accessibility.changeIcon")

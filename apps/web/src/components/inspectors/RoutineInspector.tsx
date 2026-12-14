@@ -312,7 +312,7 @@ const RoutineInspector = ({
         className="inspector-surface z-[110] flex h-full w-full flex-col gap-0 bg-sidebar p-0 sm:max-w-md"
       >
         <div className="relative flex h-full min-h-0 w-full flex-col">
-          <SheetHeader className="min-w-0 shrink-0 border-b border-border px-6 py-5 pr-12">
+          <SheetHeader className="min-w-0 shrink-0 border-b border-border p-(--density-content-padding) pr-12">
             <SheetTitle className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">
                 {t("workspace.inspector.editRoutineOf")}
@@ -334,8 +334,8 @@ const RoutineInspector = ({
               await updateRoutine();
             }}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
-              <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-(--density-content-gap) overflow-y-auto p-(--density-content-padding)">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="routine-inspector-title">
                   {t("workspace.fields.title")}
                 </Label>
@@ -355,7 +355,7 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="routine-inspector-description">
                   {t("workspace.fields.description")}
                 </Label>
@@ -374,7 +374,7 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="routine-inspector-timeout-minutes">
                   {t("workspace.fields.executionTimeoutMinutes")}
                 </Label>
@@ -395,16 +395,16 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label>{t("workspace.table.phase")}</Label>
-                <div className="rounded-sm border border-border bg-muted px-3 py-2 text-sm">
+                <div className="flex min-h-(--density-control-height) items-center rounded-sm border border-border bg-muted px-(--density-control-padding-x) text-sm">
                   {values.phase
                     ? t(routinePhaseTKeys[values.phase])
                     : t("workspace.period.none")}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-4 rounded-sm border border-border px-3 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-sm border border-border p-(--density-control-padding-x)">
                 <Label htmlFor="routine-inspector-active">
                   {t("workspace.fields.active")}
                 </Label>
@@ -417,7 +417,7 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-4 rounded-sm border border-border px-3 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-sm border border-border p-(--density-control-padding-x)">
                 <div className="flex min-w-0 flex-col gap-1">
                   <Label htmlFor="routine-inspector-pinned">
                     {t("workspace.inspector.pinned")}
@@ -435,7 +435,7 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-4 rounded-sm border border-border px-3 py-3">
+              <div className="flex items-center justify-between gap-4 rounded-sm border border-border p-(--density-control-padding-x)">
                 <div className="flex min-w-0 flex-col gap-1">
                   <Label htmlFor="routine-inspector-custom-schedule">
                     {t("workspace.fields.customSchedule")}
@@ -457,7 +457,7 @@ const RoutineInspector = ({
               </div>
 
               {(values.hasCustomSchedule || values.period !== null) && (
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-(--density-field-label-gap)">
                   {values.period === RoutinePeriod.Weekly ? (
                     <>
                       <Label>{t("workspace.fields.weekdays")}</Label>
@@ -542,7 +542,7 @@ const RoutineInspector = ({
                 </div>
               )}
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label>{t("workspace.fields.repeat")}</Label>
                 <ContainableSelect
                   value={values.period ?? "None"}
@@ -574,7 +574,7 @@ const RoutineInspector = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label>{t("workspace.inspector.timezone")}</Label>
                 <TimezoneSelector
                   value={values.timezone}
@@ -588,7 +588,7 @@ const RoutineInspector = ({
               </div>
             </div>
 
-            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border px-6 py-5 sm:flex-col sm:space-x-0">
+            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border p-(--density-content-padding) sm:flex-col sm:space-x-0">
               <Button
                 type="submit"
                 className="w-full"
@@ -605,7 +605,7 @@ const RoutineInspector = ({
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
                 className="w-full"
                 disabled={stationRoutineManager.isUpdatingRoutine}
                 onClick={onClose}

@@ -101,11 +101,11 @@ const ItemPath = ({
   if (hasSummaryPath) {
     return (
       <Breadcrumb
-        className={`h-[calc(var(--app-navigation-height)-var(--app-toolbar-height))] min-w-0 w-full shrink-0 border-b border-sidebar-border bg-inset overflow-y-hidden ${isScrollable ? "overflow-x-auto overscroll-x-contain" : "overflow-x-hidden"}`}
+        className={`h-(--density-path-bar-height) min-w-0 w-full shrink-0 border-b border-sidebar-border bg-inset overflow-y-hidden ${isScrollable ? "overflow-x-auto overscroll-x-contain" : "overflow-x-hidden"}`}
         onWheel={handlePathWheel}
       >
         <BreadcrumbList
-          className={`h-full flex-nowrap items-center whitespace-nowrap px-4 py-0 ${isScrollable ? "w-max min-w-full" : "w-full min-w-0"}`}
+          className={`h-full flex-nowrap items-center whitespace-nowrap px-3 py-0 text-xs sm:gap-1.5 ${isScrollable ? "w-max min-w-full" : "w-full min-w-0"}`}
         >
           <BreadcrumbItem className={isScrollable ? "shrink-0" : "min-w-0"}>
             <DropdownMenu>
@@ -223,11 +223,11 @@ const ItemPath = ({
 
   return (
     <Breadcrumb
-      className={`h-[calc(var(--app-navigation-height)-var(--app-toolbar-height))] min-w-0 w-full shrink-0 border-b border-sidebar-border bg-inset overflow-y-hidden ${isScrollable ? "overflow-x-auto overscroll-x-contain" : "overflow-x-hidden"}`}
+      className={`h-(--density-path-bar-height) min-w-0 w-full shrink-0 border-b border-sidebar-border bg-inset overflow-y-hidden ${isScrollable ? "overflow-x-auto overscroll-x-contain" : "overflow-x-hidden"}`}
       onWheel={handlePathWheel}
     >
       <BreadcrumbList
-        className={`h-full flex-nowrap items-center whitespace-nowrap px-4 py-0 ${isScrollable ? "w-max min-w-full" : "w-full min-w-0"}`}
+        className={`h-full flex-nowrap items-center whitespace-nowrap px-3 py-0 text-xs sm:gap-1.5 ${isScrollable ? "w-max min-w-full" : "w-full min-w-0"}`}
       >
         <BreadcrumbItem className={isScrollable ? "shrink-0" : "min-w-0"}>
           <span
