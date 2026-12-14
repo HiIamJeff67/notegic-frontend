@@ -38,6 +38,7 @@ export const SimpleChineseWorkspaceTranslation = {
     typeRootShelfName: "输入新根层架的名称。",
     userName: "用户名",
     offline: "离线",
+    online: "在线",
     settingsSheetDescription: "无需离开当前工作区即可管理 Notegic 设置。",
   },
   accessibility: {
@@ -895,6 +896,8 @@ export const SimpleChineseWorkspaceTranslation = {
     bytes: "{{count}} 字节",
     updatedAt: "更新时间",
     createdAt: "创建时间",
+    undo: "撤销",
+    redo: "重做",
     import: "导入",
     export: "导出",
     file: "文件",

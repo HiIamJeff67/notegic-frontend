@@ -40,7 +40,7 @@ const RoutineSearchOrder = <SortBy extends string>({
               ? "secondary"
               : "outline"
           }
-          className="size-8 shrink-0 rounded-sm"
+          className="size-(--density-control-height) shrink-0 rounded-sm"
           aria-label={label}
           title={label}
         >
@@ -50,7 +50,7 @@ const RoutineSearchOrder = <SortBy extends string>({
       <DropdownMenuContent
         align="end"
         aria-label={label}
-        className="h-80 w-60 max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto overscroll-contain"
+        className="w-60 max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] overflow-y-auto overscroll-contain"
       >
         <DropdownMenuLabel>{t("workspace.records.sortBy")}</DropdownMenuLabel>
         <DropdownMenuRadioGroup

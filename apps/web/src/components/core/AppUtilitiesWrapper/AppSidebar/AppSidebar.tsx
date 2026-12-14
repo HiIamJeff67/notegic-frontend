@@ -9,7 +9,13 @@ import {
 import { WebURLPathDictionary } from "@packages/lib/url/web";
 import { BookOpenIcon } from "lucide-react";
 import { useEffect } from "react";
-import AvatarIcon from "@packages/components/icons/AvatarIcon";
+import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+} from "@packages/components/shadcn/avatar";
+import { cn } from "@packages/lib/classname/cn";
 import RootShelfMenu from "@/components/menus/RootShelfMenu/RootShelfMenu";
 import RoutineTagMenu from "@/components/menus/RoutineTagMenu/RoutineTagMenu";
 import StationMenu from "@/components/menus/StationMenu/StationMenu";
@@ -19,6 +25,7 @@ import {
   useResizeSidebar,
   useSettingsDisplay,
   useShelfItem,
+  useNetwork,
   useStationRoutine,
 } from "@/hooks";
 import { useModal } from "@/hooks/useModal";
@@ -40,6 +47,15 @@ export function AppSidebar({ disabled = false }: AppSidebarProps) {
   const userManager = useUser();
   const avatarURL =
     userManager.userInfo?.avatarURL || userManager.userData?.avatarURL || null;
+  const { isOnline } = useNetwork();
+  const userName =
+    userManager.userData?.name || t("workspace.navigation.userName");
+  const displayName = userManager.userData?.displayName || userName;
+  const avatarInitial = (
+    displayName.match(/[A-Za-z]/)?.[0] ||
+    displayName.charAt(0) ||
+    "U"
+  ).toUpperCase();
   const shelfItemManager = useShelfItem();
   const settingsDisplay = useSettingsDisplay();
 
@@ -138,19 +154,27 @@ export function AppSidebar({ disabled = false }: AppSidebarProps) {
       reportLabel={t("workspace.navigation.report")}
       onReport={() => openSettings("preferences", "feedback")}
       account={{
-        name: userManager.userData?.name || t("workspace.navigation.userName"),
-        status:
-          userManager.userData?.status || t("workspace.navigation.offline"),
+        displayName,
+        name: userName,
         avatar: (
-          <AvatarIcon
-            avatarURL={avatarURL}
-            fallbackText={
-              userManager.userData?.displayName ||
-              userManager.userData?.name ||
-              "U"
-            }
-            size={30}
-          />
+          <Avatar className="size-(--density-control-height)">
+            <PublicAvatarImage avatarURL={avatarURL} alt={displayName} />
+            <AvatarFallback className="bg-sidebar-accent text-[13px] font-semibold text-sidebar-accent-foreground">
+              {avatarInitial}
+            </AvatarFallback>
+            <AvatarBadge
+              role="img"
+              aria-label={
+                isOnline
+                  ? t("workspace.navigation.online")
+                  : t("workspace.navigation.offline")
+              }
+              className={cn(
+                "ring-1 ring-sidebar group-data-[size=default]/avatar:size-[9px]",
+                isOnline ? "bg-emerald-500" : "bg-muted-foreground"
+              )}
+            />
+          </Avatar>
         ),
       }}
       settingsLabel={t("workspace.navigation.settings")}

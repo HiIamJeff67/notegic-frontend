@@ -32,12 +32,108 @@
 html[data-density] .notegic-block-editor .bn-side-menu button.bn-button,
 .notegic-block-editor .bn-side-menu button.bn-button {
   box-sizing: border-box;
-  flex: 0 0 24px;
-  width: 24px;
-  min-width: 24px;
-  height: 24px;
-  min-height: 24px;
+  flex: 0 0 var(--density-side-menu-size);
+  width: var(--density-side-menu-size);
+  min-width: var(--density-side-menu-size);
+  height: var(--density-side-menu-size);
+  min-height: var(--density-side-menu-size);
   padding: 0;
+}
+
+/* A floating toolbar is one function bar tall and holds bar controls. */
+.notegic-block-editor .bn-toolbar {
+  height: var(--density-bar-height);
+  align-items: center;
+}
+
+html[data-density]
+  .notegic-block-editor
+  .bn-toolbar
+  :is(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="select-trigger"]
+  ) {
+  height: var(--density-bar-control-size);
+  min-height: var(--density-bar-control-size);
+  min-width: var(--density-bar-control-size);
+  padding-inline: 0.25rem;
+}
+
+html[data-density]
+  .notegic-block-editor
+  .bn-toolbar
+  [data-slot="select-trigger"] {
+  padding-inline: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.notegic-block-editor
+  .bn-toolbar
+  :is([data-slot="button"], [data-slot="toggle"])
+  svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* Tooltips are one line: the shortcut follows the label in the muted color. */
+.notegic-block-editor [data-slot="tooltip-content"] {
+  flex-direction: row;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.notegic-block-editor [data-slot="tooltip-content"] > span + span {
+  color: var(--muted-foreground);
+}
+
+/* Slash menu rows are one menu row tall: icon, title, shortcut. */
+html[data-density] .notegic-block-editor .bn-suggestion-menu-item {
+  min-height: var(--density-menu-item-height);
+  padding-block: 0;
+}
+
+.notegic-block-editor .bn-suggestion-menu-item > [data-position="left"] {
+  padding: 0;
+}
+
+.notegic-block-editor .bn-suggestion-menu-item > [data-position="left"] svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.notegic-block-editor
+  .bn-suggestion-menu-item
+  > div:not([data-position])
+  > :first-child {
+  font-size: 0.875rem;
+}
+
+.notegic-block-editor
+  .bn-suggestion-menu-item
+  > div:not([data-position])
+  > :nth-child(2) {
+  display: none;
+}
+
+html[data-density] .notegic-block-editor .bn-suggestion-menu-label {
+  display: flex;
+  align-items: center;
+  min-height: var(--density-label-height);
+  padding-block: 0;
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+html[data-density]
+  .notegic-block-editor
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="select-item"]
+  ) {
+  padding-block: 0;
 }
 
 /* BlockNote rotates only the column handle; align it with the table's top edge. */

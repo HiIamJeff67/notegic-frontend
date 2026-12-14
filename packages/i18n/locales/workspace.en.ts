@@ -36,6 +36,7 @@ export const EnglishWorkspaceTranslation = {
     typeRootShelfName: "Type a name for the new root shelf.",
     userName: "User name",
     offline: "Offline",
+    online: "Online",
     settingsSheetDescription:
       "Manage Notegic settings without leaving the current workspace.",
   },
@@ -932,6 +933,8 @@ export const EnglishWorkspaceTranslation = {
     bytes: "{{count}} bytes",
     updatedAt: "Updated at",
     createdAt: "Created at",
+    undo: "Undo",
+    redo: "Redo",
     import: "Import",
     export: "Export",
     file: "File",

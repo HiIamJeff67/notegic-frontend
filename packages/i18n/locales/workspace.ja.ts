@@ -38,6 +38,7 @@ export const JapaneseWorkspaceTranslation = {
     typeRootShelfName: "新しいルートシェルフの名前を入力します。",
     userName: "ユーザー名",
     offline: "オフライン",
+    online: "オンライン",
     settingsSheetDescription:
       "現在のワークスペースを離れずに Notegic の設定を管理します。",
   },
@@ -933,6 +934,8 @@ export const JapaneseWorkspaceTranslation = {
     bytes: "{{count}} バイト",
     updatedAt: "更新日時",
     createdAt: "作成日時",
+    undo: "元に戻す",
+    redo: "やり直す",
     import: "インポート",
     export: "エクスポート",
     file: "ファイル",

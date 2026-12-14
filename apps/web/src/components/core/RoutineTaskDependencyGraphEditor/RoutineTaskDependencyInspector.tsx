@@ -27,8 +27,8 @@ const RoutineTaskDependencyInspector = ({
   const { t } = useTranslation();
 
   return (
-    <aside className="absolute top-3 right-3 z-20 flex w-72 flex-col gap-4 rounded-md border border-border bg-background/95 p-4 shadow-lg backdrop-blur">
-      <div className="flex min-w-0 flex-col gap-1">
+    <aside className="absolute top-3 right-3 z-20 flex w-72 flex-col gap-(--density-content-gap) rounded-md border border-border bg-background/95 p-(--density-content-padding) shadow-lg backdrop-blur">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <h2 className="truncate text-sm font-semibold">
           {t("workspace.fields.update")}
         </h2>
@@ -36,7 +36,7 @@ const RoutineTaskDependencyInspector = ({
           {dependency.previousRoutineTaskId} → {dependency.routineTaskId}
         </p>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-(--density-field-label-gap)">
         <Label htmlFor="routine-dependency-description">
           {t("workspace.fields.description")}
         </Label>
@@ -48,7 +48,7 @@ const RoutineTaskDependencyInspector = ({
           onChange={event => onDescriptionChange(event.currentTarget.value)}
         />
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-(--density-field-label-gap)">
         <Label htmlFor="routine-dependency-progress">
           {t("workspace.fields.progress")}
         </Label>

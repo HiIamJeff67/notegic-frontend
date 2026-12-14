@@ -547,11 +547,11 @@ const BlockPackParticipantsDropdown = ({
       >
         <DropdownMenuTrigger asChild>
           <Button
-            variant="ghost"
-            className="h-10 min-w-11 px-2 hover:bg-transparent"
+            variant="bar"
+            size="bar"
             aria-label={t("workspace.viewer.openCollaborators")}
           >
-            <AvatarGroup className="-space-x-2.5">
+            <AvatarGroup className="-space-x-[7px] [--participant-ring:color-mix(in_oklab,var(--color-inset)_75%,var(--color-background))] *:data-[slot=avatar]:ring-border *:data-[slot=avatar]:after:hidden">
               {displayedParticipants
                 .slice(
                   0,
@@ -579,12 +579,12 @@ const BlockPackParticipantsDropdown = ({
                       publicUser?.info as unknown as FragmentedBasicPublicUserInfoFragment | null
                     )?.avatarURL ?? null;
                   return (
-                    <Avatar key={participant.userPublicId} size="default">
+                    <Avatar key={participant.userPublicId} className="size-5.5">
                       <PublicAvatarImage
                         avatarURL={avatarURL}
                         alt={displayName}
                       />
-                      <AvatarFallback className="text-[10px]">
+                      <AvatarFallback className="text-[9px]">
                         {displayInitials}
                       </AvatarFallback>
                       <AvatarBadge
@@ -592,26 +592,26 @@ const BlockPackParticipantsDropdown = ({
                           participant.count > 0
                             ? "bg-emerald-500"
                             : "bg-muted-foreground",
-                          "size-3"
+                          "ring-1 ring-(--participant-ring) group-data-[size=default]/avatar:size-[7px]"
                         )}
                       />
                     </Avatar>
                   );
                 })}
               {displayedParticipants.length > 3 ? (
-                <AvatarGroupCount>
+                <AvatarGroupCount className="size-5.5 text-[9px] ring-border">
                   +{displayedParticipants.length - 3}
                 </AvatarGroupCount>
               ) : (
-                <AvatarGroupCount>
+                <AvatarGroupCount className="size-5.5 ring-border [&>svg]:size-3">
                   <Plus />
                 </AvatarGroupCount>
               )}
             </AvatarGroup>
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-80 p-2">
-          <div className="px-2 py-1.5">
+        <DropdownMenuContent align="end" className="w-80 p-1">
+          <div className="flex h-(--density-two-line-row-height) flex-col justify-center px-2">
             <p className="text-sm font-medium">
               {t("workspace.viewer.participants")}
             </p>
@@ -619,7 +619,7 @@ const BlockPackParticipantsDropdown = ({
               {t("workspace.viewer.activeUsers")}
             </p>
           </div>
-          <div className="max-h-72 overflow-y-auto py-1">
+          <div className="max-h-72 overflow-y-auto">
             {displayedParticipants.length === 0 ? (
               <div className="px-2 py-6 text-sm text-muted-foreground">
                 {t("workspace.viewer.noActiveParticipants")}
@@ -663,9 +663,9 @@ const BlockPackParticipantsDropdown = ({
                 return (
                   <div
                     key={participant.userPublicId}
-                    className="flex items-center gap-3 rounded-md px-2 py-2"
+                    className="flex h-(--density-two-line-row-height) items-center gap-2 rounded-md px-2"
                   >
-                    <Avatar>
+                    <Avatar className="size-(--density-bar-control-size)">
                       <PublicAvatarImage
                         avatarURL={avatarURL}
                         alt={displayName}
@@ -707,7 +707,7 @@ const BlockPackParticipantsDropdown = ({
             )}
           </div>
           <DropdownMenuSeparator />
-          <div className="flex flex-col gap-2 p-2">
+          <div className="flex flex-col gap-1 p-1">
             <Button
               variant="outline"
               className="w-full justify-start"

@@ -266,87 +266,87 @@ const RoutineTaskDependencyGraphEditor = ({
           onUpdate={values => updateTask(editingTask.id, values)}
         />
       )}
-      <header className="flex h-[var(--app-toolbar-height)] w-full shrink-0 items-center justify-between gap-3 border-b border-border/40 bg-inset/75 px-3 py-1.5 backdrop-blur-md">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          {sidebarManager.isMobile && <SidebarTrigger />}
-          <DropdownMenu
-            open={isRoutineMenuOpen}
-            onOpenChange={setIsRoutineMenuOpen}
-          >
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                className="h-9 min-w-0 max-w-full gap-2 border-none px-2 text-xl font-semibold select-none focus-visible:ring-0 focus-visible:ring-offset-0"
-              >
-                <TruncatedText width="240px">{routine.title}</TruncatedText>
-                <ChevronDownIcon
-                  className={`transition ${isRoutineMenuOpen ? "-rotate-180" : ""}`}
-                />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" side="bottom">
-              <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
-                <span>{t("workspace.fields.nodeCount")}</span>
-                <span className="text-foreground">{nodes.length}</span>
-              </DropdownMenuLabel>
-              <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
-                <span>{t("workspace.fields.edgeCount")}</span>
-                <span className="text-foreground">{edges.length}</span>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
-                <span>{t("workspace.payloadEditor.period")}</span>
-                <span className="text-foreground">
-                  {t(routinePeriodTKeys[routine.period ?? "none"])}
-                </span>
-              </DropdownMenuLabel>
-              <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
-                <span>{t("workspace.inspector.timezone")}</span>
-                <span className="text-foreground">
-                  {routine.timezone || "—"}
-                </span>
-              </DropdownMenuLabel>
-              {routine.description && (
-                <>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="max-w-80 whitespace-pre-wrap break-words font-normal text-muted-foreground">
-                    {routine.description}
-                  </DropdownMenuLabel>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <RoutineTaskDependencyGraphToolbar
-          canSave={
-            isDirty && !hasConflict && !nodes.some(node => node.dragging)
-          }
-          onSave={() => void saveGraph()}
-          canRealign={canRealign}
-          onRealign={() => setIsRealignOpen(true)}
-          isAddMenuOpen={isAddMenuOpen}
-          isActive={routine.isActive ?? false}
-          isUpdatingRoutine={stationRoutineManager.isUpdatingRoutine}
-          onActiveChange={isActive =>
-            void stationRoutineManager
-              .updateRoutine(routine.id, { isActive })
-              .catch(error => toast.error(tError(error, t)))
-          }
-          isSaving={isSaving}
-          canEdit={canEdit}
-          isSavingLayout={isSavingLayout}
-          onAddMenuOpenChange={setIsAddMenuOpen}
-          onOpenCreateRoutineTaskDialog={openCreateRoutineTaskDialog}
-          canAddStartingNode={canAddStartingNode}
-          onAddStartingNode={() =>
-            void createStartingNode().catch(error =>
-              toast.error(tError(error, t))
-            )
-          }
-          onExport={handleExport}
-        />
-      </header>
+      <RoutineTaskDependencyGraphToolbar
+        title={
+          <>
+            {sidebarManager.isMobile && (
+              <SidebarTrigger variant="bar" size="bar" />
+            )}
+            <DropdownMenu
+              open={isRoutineMenuOpen}
+              onOpenChange={setIsRoutineMenuOpen}
+            >
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="bar"
+                  size="bar"
+                  className="min-w-0 max-w-80 gap-1.5 pr-1.5 pl-2 text-[length:var(--app-toolbar-title-size)] leading-[var(--app-toolbar-title-line-height)] font-semibold text-foreground select-none [&_svg]:size-4"
+                >
+                  <TruncatedText width="100%">{routine.title}</TruncatedText>
+                  <ChevronDownIcon
+                    className={`transition ${isRoutineMenuOpen ? "-rotate-180" : ""}`}
+                  />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" side="bottom">
+                <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
+                  <span>{t("workspace.fields.nodeCount")}</span>
+                  <span className="text-foreground">{nodes.length}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
+                  <span>{t("workspace.fields.edgeCount")}</span>
+                  <span className="text-foreground">{edges.length}</span>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
+                  <span>{t("workspace.payloadEditor.period")}</span>
+                  <span className="text-foreground">
+                    {t(routinePeriodTKeys[routine.period ?? "none"])}
+                  </span>
+                </DropdownMenuLabel>
+                <DropdownMenuLabel className="flex items-center justify-between gap-6 font-normal text-muted-foreground">
+                  <span>{t("workspace.inspector.timezone")}</span>
+                  <span className="text-foreground">
+                    {routine.timezone || "—"}
+                  </span>
+                </DropdownMenuLabel>
+                {routine.description && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuLabel className="max-w-80 whitespace-pre-wrap break-words font-normal text-muted-foreground">
+                      {routine.description}
+                    </DropdownMenuLabel>
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </>
+        }
+        canSave={isDirty && !hasConflict && !nodes.some(node => node.dragging)}
+        onSave={() => void saveGraph()}
+        canRealign={canRealign}
+        onRealign={() => setIsRealignOpen(true)}
+        isAddMenuOpen={isAddMenuOpen}
+        isActive={routine.isActive ?? false}
+        isUpdatingRoutine={stationRoutineManager.isUpdatingRoutine}
+        onActiveChange={isActive =>
+          void stationRoutineManager
+            .updateRoutine(routine.id, { isActive })
+            .catch(error => toast.error(tError(error, t)))
+        }
+        isSaving={isSaving}
+        canEdit={canEdit}
+        isSavingLayout={isSavingLayout}
+        onAddMenuOpenChange={setIsAddMenuOpen}
+        onOpenCreateRoutineTaskDialog={openCreateRoutineTaskDialog}
+        canAddStartingNode={canAddStartingNode}
+        onAddStartingNode={() =>
+          void createStartingNode().catch(error =>
+            toast.error(tError(error, t))
+          )
+        }
+        onExport={handleExport}
+      />
       {hasConflict && (
         <div
           role="alert"
@@ -422,7 +422,7 @@ const RoutineTaskDependencyGraphEditor = ({
           ))}
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="ghost"
               disabled={isReviewing}
               onClick={() => {
                 closeRecovery();
@@ -465,7 +465,7 @@ const RoutineTaskDependencyGraphEditor = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               disabled={isRealigning}
               onClick={() => setIsRealignOpen(false)}
             >
@@ -483,7 +483,7 @@ const RoutineTaskDependencyGraphEditor = ({
         </DialogContent>
       </Dialog>
       {station && (
-        <div className="flex h-[calc(var(--app-navigation-height)-var(--app-toolbar-height))] w-full shrink-0 items-center gap-3 overflow-x-auto whitespace-nowrap border-b border-sidebar-border bg-inset px-4 text-sm [&>span]:shrink-0">
+        <div className="flex h-(--density-path-bar-height) w-full shrink-0 items-center gap-3 overflow-x-auto whitespace-nowrap border-b border-sidebar-border bg-inset px-3 text-xs [&>span]:shrink-0">
           <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-secondary-foreground/80">
             <span className="max-w-64 truncate">{station.name}</span>
           </span>
@@ -513,7 +513,7 @@ const RoutineTaskDependencyGraphEditor = ({
         </div>
       )}
 
-      <section className="routine-task-dependency-graph relative min-h-0 flex-1">
+      <section className="routine-task-dependency-graph relative isolate min-h-0 flex-1">
         {selectedDependency && (
           <RoutineTaskDependencyInspector
             dependency={selectedDependency}

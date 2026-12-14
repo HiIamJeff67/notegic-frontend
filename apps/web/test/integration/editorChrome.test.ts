@@ -59,6 +59,7 @@ const mocks: Record<string, string> = {
     export const useStationRoutine = () => ({});
     export const useAppRouterActions = () => ({push:()=>{}});
     export const useAppRouter = () => ({push:()=>{},refresh:()=>{}});
+    export const useNetwork = () => ({isOnline:true});
   `,
   "@/hooks/useModal": "export const useModal = () => ({});",
   "@/hooks/useUser": "export const useUser = () => ({});",
@@ -80,7 +81,8 @@ const mocks: Record<string, string> = {
     });
   `,
   "pdfjs-dist/build/pdf.worker.mjs?url": 'export default "pdf-worker-fixture";',
-  "@blocknote/react": "export const SideMenuController = () => null;",
+  "@blocknote/react":
+    "export const SideMenuController = () => null;\nexport const useEditorState = () => ({canUndo:false,canRedo:false});",
   "@blocknote/shadcn": "export const BlockNoteView = () => null;",
   "@/components/core/BlockPackEditor/SuggestionMenu":
     "export const SuggestionMenu = () => null;",
@@ -191,7 +193,10 @@ describe("editor chrome in Chromium", () => {
     page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     page.on("pageerror", error => errors.push(error.message));
     await page.route("http://editor-layout.test/", route =>
-      route.fulfill({ contentType: "text/html", body: '<div id="root"></div>' })
+      route.fulfill({
+        contentType: "text/html",
+        body: '<div id="root"></div>',
+      })
     );
     await page.goto("http://editor-layout.test/");
     await page.addStyleTag({ content: css });
@@ -206,10 +211,10 @@ describe("editor chrome in Chromium", () => {
   });
 
   test.each([
-    "compact",
-    "standard",
-    "comfortable",
-  ])("breadcrumbs align with expanded navigation at %s density", async density => {
+    ["compact", { bar: 32, control: 24, path: 24 }],
+    ["standard", { bar: 36, control: 28, path: 28 }],
+    ["comfortable", { bar: 40, control: 32, path: 32 }],
+  ])("function and path bars follow %s density", async (density, size) => {
     await page.evaluate(value => {
       document.documentElement.dataset.density = value;
     }, density);
@@ -227,44 +232,35 @@ describe("editor chrome in Chromium", () => {
           exact: true,
         })
         .waitFor();
-      await browserExpect
-        .poll(() =>
-          page.locator('[aria-label="Breadcrumb"]').evaluate(element => {
-            const line = document.querySelector(
-              '[data-sidebar="header"] + [data-sidebar="separator"]'
-            )!;
-            return (
-              element.getBoundingClientRect().bottom -
-              line.getBoundingClientRect().bottom
-            );
-          })
-        )
-        .toBe(0);
       const geometry = await page
         .locator('[aria-label="Breadcrumb"]')
         .evaluate(element => {
-          const line = document.querySelector(
-            '[data-sidebar="header"] + [data-sidebar="separator"]'
-          )!;
+          const bar = document.querySelector('[data-slot="function-bar"]')!;
           return {
-            bottom: element.getBoundingClientRect().bottom,
-            lineBottom: line.getBoundingClientRect().bottom,
+            barHeight: bar.getBoundingClientRect().height,
+            barBottom: bar.getBoundingClientRect().bottom,
+            pathHeight: element.getBoundingClientRect().height,
+            pathTop: element.getBoundingClientRect().top,
             background: getComputedStyle(element).backgroundColor,
           };
         });
-      expect(geometry.bottom).toBe(geometry.lineBottom);
+      expect(geometry.barHeight).toBe(size.bar);
+      expect(geometry.pathHeight).toBe(size.path);
+      expect(geometry.pathTop).toBe(geometry.barBottom);
       expect(geometry.background).not.toBe("rgba(0, 0, 0, 0)");
       const controls = await page
-        .locator('header [data-slot="button-group"] button')
+        .locator('[data-slot="function-bar"] button[aria-label]')
         .evaluateAll(elements =>
           elements.map(element => ({
             width: element.getBoundingClientRect().width,
             height: element.getBoundingClientRect().height,
           }))
         );
-      expect(controls).toHaveLength(mode === "pdf" ? 12 : 2);
+      expect(controls).toHaveLength(
+        mode === "pdf" ? 12 : mode === "block" ? 4 : 2
+      );
       for (const control of controls)
-        expect(control).toEqual({ width: 28, height: 28 });
+        expect(control).toEqual({ width: size.control, height: size.control });
     }
   });
 

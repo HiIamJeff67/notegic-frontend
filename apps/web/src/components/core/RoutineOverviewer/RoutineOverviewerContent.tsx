@@ -207,9 +207,9 @@ const RoutineOverviewerContent = ({
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col items-start overflow-hidden bg-inset bg-cover bg-center bg-no-repeat">
-      <header
+      <div
         className="
-          fixed top-0 right-0 z-20 h-12
+          fixed top-0 right-0 z-20 h-(--density-bar-height)
         "
         style={{
           left: headerLeft,
@@ -220,8 +220,8 @@ const RoutineOverviewerContent = ({
           onOpenAddChart={() => setIsAddChartDialogOpen(true)}
           showStationStatus={showStationScope}
         />
-      </header>
-      <div className="custom-scrollbar flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-12">
+      </div>
+      <div className="custom-scrollbar isolate flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-(--density-bar-height)">
         <div className="relative z-10 h-60 w-full shrink-0">
           {isHeaderBackgroundImageEditing ? (
             <Button

@@ -84,7 +84,7 @@ const RoutineRecordFilters = ({
         placeholder={t("workspace.records.search")}
         value={value.query}
         onChange={event => onChange({ ...value, query: event.target.value })}
-        className="h-8 w-40 min-w-0 flex-1 text-xs sm:flex-none"
+        className="w-40 min-w-0 flex-1 sm:flex-none"
       />
       <Popover>
         <PopoverTrigger asChild>
@@ -92,7 +92,7 @@ const RoutineRecordFilters = ({
             type="button"
             size="icon"
             variant={hasFilters ? "secondary" : "outline"}
-            className="size-8 shrink-0 rounded-sm"
+            className="size-(--density-control-height) shrink-0 rounded-sm"
             aria-label={t("workspace.records.filters")}
             title={t("workspace.records.filters")}
           >
@@ -102,12 +102,12 @@ const RoutineRecordFilters = ({
         <PopoverContent
           align="end"
           aria-label={t("workspace.records.filters")}
-          className="z-[120] h-80 w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-3"
+          className="z-[120] w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-(--density-content-padding)"
         >
-          <p className="mb-4 text-sm font-medium">
+          <p className="mb-(--density-content-gap) text-sm font-medium">
             {t("workspace.records.filters")}
           </p>
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-x-3 gap-y-3">
+          <div className="grid grid-cols-1 gap-y-(--density-field-label-gap) [&>label:not(:first-child)]:mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))]">
             <Label htmlFor={`${id}-status`} className="text-xs leading-normal">
               {t("workspace.table.status")}
             </Label>
@@ -126,7 +126,7 @@ const RoutineRecordFilters = ({
               <SelectTrigger
                 id={`${id}-status`}
                 aria-label={t("workspace.table.status")}
-                className="h-8 w-full min-w-0 rounded-sm text-xs"
+                className="w-full min-w-0 rounded-sm"
               >
                 <SelectValue />
               </SelectTrigger>
@@ -182,7 +182,7 @@ const RoutineRecordFilters = ({
                   <SelectTrigger
                     id={`${id}-purpose`}
                     aria-label={t("workspace.table.purpose")}
-                    className="h-8 w-full min-w-0 rounded-sm text-xs"
+                    className="w-full min-w-0 rounded-sm"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -217,7 +217,7 @@ const RoutineRecordFilters = ({
               }
               placeholder={t("workspace.records.startedFrom")}
               isInvalid={invalidRange}
-              className="h-8 w-full min-w-0 text-xs"
+              className="w-full min-w-0"
               contentClassName="max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto"
             />
             <Label htmlFor={`${id}-before`} className="text-xs leading-normal">
@@ -231,14 +231,12 @@ const RoutineRecordFilters = ({
               }
               placeholder={t("workspace.records.startedBefore")}
               isInvalid={invalidRange}
-              className="h-8 w-full min-w-0 text-xs"
+              className="w-full min-w-0"
               contentClassName="max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto"
             />
             <Button
               type="button"
-              size="sm"
-              variant="ghost"
-              className="col-span-2 justify-self-end"
+              className="mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))] w-full"
               onClick={() =>
                 onChange({
                   ...defaultRoutineRecordFilters,
@@ -250,7 +248,7 @@ const RoutineRecordFilters = ({
               {t("workspace.records.resetFilters")}
             </Button>
             {invalidRange && (
-              <p role="alert" className="col-span-2 text-xs text-destructive">
+              <p role="alert" className="text-xs text-destructive">
                 {t("workspace.records.invalidRange")}
               </p>
             )}

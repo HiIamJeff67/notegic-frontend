@@ -38,6 +38,7 @@ export const KoreanWorkspaceTranslation = {
     typeRootShelfName: "새 루트 선반의 이름을 입력하세요.",
     userName: "사용자 이름",
     offline: "오프라인",
+    online: "온라인",
     settingsSheetDescription:
       "현재 작업 공간을 벗어나지 않고 Notegic 설정을 관리합니다.",
   },
@@ -925,6 +926,8 @@ export const KoreanWorkspaceTranslation = {
     bytes: "{{count}}바이트",
     updatedAt: "업데이트 시각",
     createdAt: "생성 시각",
+    undo: "실행 취소",
+    redo: "다시 실행",
     import: "가져오기",
     export: "내보내기",
     file: "파일",
