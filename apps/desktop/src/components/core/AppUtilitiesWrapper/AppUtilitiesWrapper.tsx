@@ -1,11 +1,9 @@
-import {
-  SidebarProvider,
-  SidebarTrigger,
-} from "@packages/components/shadcn/sidebar";
+import { SidebarProvider } from "@packages/components/shadcn/sidebar";
 import type { CSSProperties, ReactNode } from "react";
-import { useDesktopSidebarWidth } from "@/hooks/useDesktopSidebarWidth";
+import { useSidebarWidth } from "@/hooks/useSidebarWidth";
 import { useLocalPreferences } from "@/hooks/useLocalPreferences";
 import { AppCommandProvider } from "@/providers/AppCommandProvider";
+import { TabsProvider } from "@/providers/TabsProvider";
 import AppCommand from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommand";
 import AppSidebar from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar";
 import AppSidebarInset from "@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset";
@@ -15,7 +13,7 @@ import {
 } from "@/components/core/AppUtilitiesWrapper/WindowTitleBar";
 
 const AppUtilitiesWrapper = ({ children }: { children: ReactNode }) => {
-  const sidebarWidth = useDesktopSidebarWidth();
+  const sidebarWidth = useSidebarWidth();
   const { preferences } = useLocalPreferences();
   const sidebarProviderStyle = {
     ...sidebarWidth.style,
@@ -30,21 +28,24 @@ const AppUtilitiesWrapper = ({ children }: { children: ReactNode }) => {
       style={sidebarProviderStyle}
     >
       <AppCommandProvider>
-        <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
-          <AppCommand />
-          <WindowTitleBar zoomFactor={preferences.zoomFactor}>
-            <SidebarTrigger className="size-5 bg-transparent p-0 text-foreground hover:bg-transparent" />
-          </WindowTitleBar>
-          <AppSidebar
-            sidebarResize={{
-              style: sidebarWidth.style,
-              width: sidebarWidth.width,
-              onMouseDown: sidebarWidth.onMouseDown,
-              onDoubleClick: sidebarWidth.onDoubleClick,
-            }}
-          />
-          <AppSidebarInset>{children}</AppSidebarInset>
-        </div>
+        <TabsProvider>
+          <div className="flex h-full min-h-0 w-full min-w-0 flex-1 overflow-hidden">
+            <AppCommand />
+            <WindowTitleBar
+              resizing={sidebarWidth.dragging}
+              zoomFactor={preferences.zoomFactor}
+            />
+            <AppSidebar
+              sidebarResize={{
+                style: sidebarWidth.style,
+                width: sidebarWidth.width,
+                onMouseDown: sidebarWidth.onMouseDown,
+                onDoubleClick: sidebarWidth.onDoubleClick,
+              }}
+            />
+            <AppSidebarInset>{children}</AppSidebarInset>
+          </div>
+        </TabsProvider>
       </AppCommandProvider>
     </SidebarProvider>
   );

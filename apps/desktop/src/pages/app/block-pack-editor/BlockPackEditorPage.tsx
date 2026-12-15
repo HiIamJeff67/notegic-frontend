@@ -16,13 +16,14 @@ import { and, eq, isNull } from "drizzle-orm";
 import { useEffect, useRef } from "react";
 import BlockPackEditor from "@/components/core/BlockPackEditor/BlockPackEditor";
 import ItemPath from "@/components/core/ItemPath";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
+import { useTabTitle } from "@/hooks/useTabs";
 
 export default function BlockPackEditorPage() {
   const { blockPackId } = useParams({
     from: "/app/block-pack-editor/$blockPackId",
   });
-  const session = useDesktopSession();
+  const session = useSession();
   const { shelfRevision, refreshBlockPack } = useTransactionSynchronizer();
   const client = session.client!;
   const ownerPublicId = session.account!.publicId;
@@ -93,6 +94,8 @@ export default function BlockPackEditorPage() {
     },
     retry: false,
   });
+
+  useTabTitle(metadata.data?.name ?? blockPack.data?.name);
 
   if (metadata.isPending || (!metadata.data && refreshBlockPack.isPending))
     return <LoadingCover />;

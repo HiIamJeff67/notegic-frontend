@@ -7,19 +7,12 @@ import RoutineTaskRecordTableSkeleton from "@/components/core/RoutineOverviewer/
 import RoutineTaskTableSkeleton from "@/components/core/RoutineOverviewer/RoutineTaskTable/RoutineTaskTableSkeleton";
 import TimeRailsSkeleton from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsSkeleton";
 
-const RoutineOverviewerContentSkeleton = ({
-  headerLeft = 0,
-}: {
-  headerLeft?: number | string;
-}) => (
-  <div className="flex h-full min-h-0 w-full flex-col items-start overflow-hidden bg-inset bg-cover bg-center bg-no-repeat">
-    <header
-      className="fixed top-0 right-0 z-20 h-10 border-inset/10 bg-inset/75 backdrop-blur-md"
-      style={{ left: headerLeft }}
-    >
+const RoutineOverviewerContentSkeleton = () => (
+  <div className="relative flex h-full min-h-0 w-full flex-col items-start overflow-hidden bg-inset bg-cover bg-center bg-no-repeat">
+    <header className="absolute inset-x-0 top-0 z-20 h-(--density-bar-height) bg-inset/75 backdrop-blur-md">
       <RoutineScopeBarSkeleton />
     </header>
-    <div className="custom-scrollbar flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-10">
+    <div className="custom-scrollbar isolate flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-(--density-bar-height)">
       <div className="relative z-10 h-60 w-full shrink-0">
         <GridBackground className="relative z-10 h-full w-full shrink-0">
           <div className="absolute right-0 bottom-0 m-2">

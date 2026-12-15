@@ -29,12 +29,16 @@ const desktopRoot = path.resolve(
 );
 const fixture = `
 import React, { StrictMode } from 'react';
+import { useLocalPreferences } from '/src/hooks/useLocalPreferences';
 import { createRoot } from 'react-dom/client';
 import { LocalPreferencesProvider } from '@hooks/providers/LocalPreferencesProvider';
+import { LocalPreferencesProvider as DesktopLocalPreferencesProvider } from '/src/providers/LocalPreferencesProvider';
 import { ThemeProvider } from '@hooks/providers/ThemeProvider';
-import { Sidebar, SidebarProvider, SidebarTrigger } from '@ui/shadcn/sidebar';
+import { Sidebar, SidebarProvider } from '@ui/shadcn/sidebar';
 import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
 import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import {AppCommandContext} from '@ui/hooks/useAppCommand';
+import {TabsContext} from '/src/providers/TabsProvider';
 import { Toaster } from '@ui/shadcn/toaster';
 import BlockPackEditor from '/src/components/core/BlockPackEditor/BlockPackEditor';
 import Content from '/src/components/core/BlockPackEditor/BlockPackEditorContent';
@@ -129,13 +133,22 @@ function BlockPackDetailProbe(){
 }
 const detailMode=new URLSearchParams(location.search).has('detail');
 const view=detailMode?React.createElement(BlockPackDetailProbe):surface;
-const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,{zoomFactor:1},React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},view))):view;
+const shellTab={id:'shell-tab',entries:[{path:'/app/home',title:null}],index:0};
+const shellTabs={tabs:[shellTab],activeTabId:shellTab.id,canGoBack:false,canGoForward:false,canReopenClosedTab:false,openTab(){},activateTab(){},closeTab(){},closeOtherTabs(){},reopenClosedTab(){},goBack(){},goForward(){},updateActiveTabTitle(){}};
+const shellCommand={open:false,setOpen(){},query:'',setQuery(){},steps:[],path:[],prompt:null,candidates:[],choose:()=>false,visit(){},back(){},reset(){}};
+const ShellTitleBar=()=>{
+ const {zoomFactor}=useLocalPreferences().preferences;
+ React.useLayoutEffect(()=>{document.documentElement.style.zoom=String(zoomFactor);document.documentElement.style.setProperty('--desktop-titlebar-height','calc(36px / '+zoomFactor+')');},[zoomFactor]);
+ return React.createElement(AppCommandContext.Provider,{value:shellCommand},React.createElement(TabsContext.Provider,{value:shellTabs},React.createElement(WindowTitleBar,{resizing:false,zoomFactor})));
+};
+const shellMode=new URLSearchParams(location.search).has('shell');
+const layout=shellMode?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(ShellTitleBar),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,React.createElement('main',{className:'flex h-full min-h-0 min-w-0 flex-col'},view))):view;
 createRoot(document.getElementById('root')).render(
   React.createElement(StrictMode, null,
     React.createElement(ThemeProvider, null,
-      React.createElement(LocalPreferencesProvider, {persistAll:true},
+      React.createElement(shellMode?DesktopLocalPreferencesProvider:LocalPreferencesProvider, {persistAll:true},
         React.createElement(Toaster, null,
-          React.createElement(SidebarProvider, {mobile:false, className:'h-full', style:{'--desktop-titlebar-height':'44px'}},
+          React.createElement(SidebarProvider, {mobile:false, className:'h-full', },
             React.createElement(LoadingContext.Provider, {value:{isStrictLoading:false}}, React.createElement(QueryClientProvider,{client:new QueryClient()},React.createElement(GraphQLProvider,{client:db,ownerPublicId,offline:!sharing},layout)))
           )
         )
@@ -302,7 +315,9 @@ test("desktop shell leaves editor toolbar clickable with the sidebar open and cl
           .locator('[data-slot="sidebar"]')
           .getAttribute("data-state")) !== state
       )
-        await page.locator('[data-slot="sidebar-trigger"]').click();
+        await page
+          .getByRole("button", { name: "Toggle sidebar", exact: true })
+          .click();
       await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute(
         "data-state",
         state
@@ -338,25 +353,71 @@ test("desktop shell leaves editor toolbar clickable with the sidebar open and cl
       await page.keyboard.press("Escape");
       await expect
         .poll(() =>
-          page.locator("[data-tauri-drag-region]").evaluate(element => {
-            const box = element.getBoundingClientRect();
-            return (
-              element ===
-              document.elementFromPoint(
-                box.x + box.width / 2,
-                box.y + box.height / 2
-              )
-            );
-          })
+          page
+            .locator("[data-tauri-drag-region]")
+            .last()
+            .evaluate(element => {
+              const box = element.getBoundingClientRect();
+              return (
+                element ===
+                document.elementFromPoint(
+                  box.x + box.width / 2,
+                  box.y + box.height / 2
+                )
+              );
+            })
         )
         .toBe(true);
     }
   }
-  await page
-    .getByRole("button", { name: "Editor fixture", exact: true })
-    .focus();
+  await page.getByRole("button", { name: "Details", exact: true }).focus();
   await expect(page.getByRole("menu")).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("desktop-header.png") });
+});
+
+test("desktop title bar follows interface zoom without animating", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto(`${origin}/__editor?shell=1`, { waitUntil: "commit" });
+  await expect(
+    page.getByRole("button", { name: "Export", exact: true })
+  ).toBeVisible({ timeout: 30_000 });
+  const readChrome = () =>
+    page.evaluate(() => {
+      const header = document.querySelector("header")!;
+      return {
+        animating: document
+          .getAnimations()
+          .some(animation =>
+            header.contains(
+              (animation.effect as KeyframeEffect | null)?.target ?? null
+            )
+          ),
+        sidebarEdge: Math.round(
+          document
+            .querySelector('[data-slot="sidebar-container"]')!
+            .getBoundingClientRect().right
+        ),
+        titleBarEdge: Math.round(
+          (header.firstElementChild as HTMLElement).getBoundingClientRect()
+            .right
+        ),
+        titleBarBottom: Math.round(header.getBoundingClientRect().bottom),
+        contentTop: Math.round(
+          document
+            .querySelector('[data-slot="sidebar-inset"] main')!
+            .getBoundingClientRect().top
+        ),
+      };
+    });
+  for (const key of ["Control+=", "Control+=", "Control+-", "Control+0"]) {
+    await page.keyboard.press(key);
+    const chrome = await readChrome();
+    expect(chrome.animating).toBe(false);
+    expect(chrome.titleBarEdge).toBe(chrome.sidebarEdge);
+    expect(chrome.titleBarBottom).toBe(chrome.contentTop);
+  }
 });
 
 test("desktop header exposes pack details and exports the current document", async ({
@@ -364,9 +425,7 @@ test("desktop header exposes pack details and exports the current document", asy
 }) => {
   await page.goto(`${origin}/__editor`, { waitUntil: "commit" });
   await expect(page.locator(".bn-editor")).toBeVisible({ timeout: 30_000 });
-  await page
-    .getByRole("button", { name: "Editor fixture", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Details", exact: true }).click();
   await expect(
     page.getByRole("menuitem").filter({
       hasText: (await page.evaluate(() =>
@@ -376,7 +435,7 @@ test("desktop header exposes pack details and exports the current document", asy
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("button", { name: "Editor fixture", exact: true })
+    page.getByRole("button", { name: "Details", exact: true })
   ).toBeFocused();
   await page.locator('[data-content-type="paragraph"]').click();
   await page.keyboard.insertText("Export my desktop note");
@@ -404,9 +463,7 @@ test("desktop header exposes pack details and exports the current document", asy
   await expect(page.locator(".bn-editor")).toContainText(
     "Imported desktop note"
   );
-  await page
-    .getByRole("button", { name: "Editor fixture", exact: true })
-    .click();
+  await page.getByRole("button", { name: "Details", exact: true }).click();
   await expect(
     page.getByRole("menuitem").filter({ hasText: "Block count" })
   ).toHaveText("Block count2");

@@ -7,8 +7,7 @@ import {
 } from "@packages/components/shadcn/command";
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { defaultFilter } from "cmdk";
-import { GripHorizontalIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import AppCommandContent from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
 import AppCommandItem from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandItem";
 import AppCommandPath from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
@@ -18,7 +17,7 @@ const AppCommand = () => {
   const command = useAppCommand();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = command;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -57,26 +56,6 @@ const AppCommand = () => {
 
   return (
     <div ref={rootRef} className="pointer-events-none fixed inset-0 z-[60]">
-      {!open && (
-        <div className="absolute inset-x-0 top-0 flex justify-center">
-          <button
-            type="button"
-            className="app-command-trigger pointer-events-auto rounded-b-sm border-x border-b px-2 pt-px pb-1 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-            aria-label={t("common.commandPaletteHint")}
-            title={t("common.commandPaletteHint")}
-            aria-expanded={false}
-            aria-controls={panelId}
-            aria-keyshortcuts="Control+K Meta+K"
-            onClick={() => setOpen(true)}
-          >
-            <GripHorizontalIcon
-              aria-hidden
-              className="h-2.5 w-5"
-              viewBox="0 6 24 12"
-            />
-          </button>
-        </div>
-      )}
       {open && (
         <div
           id={panelId}

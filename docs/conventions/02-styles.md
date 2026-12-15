@@ -12,11 +12,12 @@ change reaches the new interface without a new palette.
 - Add a new global rule only for a cross-application contract such as a theme token, density, reduced motion or a third-party editor override. Keep feature-specific styling beside its component.
 - `panel.css` is imported only by `AuthPanel`; it is not an application-wide stylesheet.
 
-Shared Material and BlockPack headers use `--app-toolbar-title-size` and
-`--app-toolbar-title-line-height`. Web keeps the 16px/20px defaults, leaving 2px or more above and below the title in every density; Desktop
-overrides them to 28px/32px in its own stylesheet. On Web the editor header is
-`FunctionBar`, with `bar` controls; its height and the path bar height follow density. Editing controls follow the
+Web Material and BlockPack headers use `--app-toolbar-title-size` and
+`--app-toolbar-title-line-height`, 16px/20px, leaving 2px or more above and below the title in every density.
+The editor header is `FunctionBar`, with `bar` controls; its height and the path bar height follow density. Editing controls follow the
 title on the left; view, state, people, and import/export sit on the right.
+Desktop function bars have no title because the window tab names the page. Their details open from
+an `Info` button, the last control on the right after a separator.
 
 `packages/ui/styles/globals.css` is the running theme. It has no `@config`. The Vite plugin is
 `@tailwindcss/vite`. `apps/web/tailwind.config.ts` is leftover and is not

@@ -61,7 +61,7 @@ const DeleteStationDialog = ({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabled={stationRoutineManager.isDeletingStation}
             onClick={onClose}
           >

@@ -1,7 +1,7 @@
 import { NotegicAPIError } from "@packages/api/exceptions";
 import { MaterialContentType } from "@packages/api/interfaces/enums";
 import { Button } from "@packages/components/shadcn/button";
-import { ButtonGroup } from "@packages/components/shadcn/button-group";
+import { Separator } from "@packages/components/shadcn/separator";
 import {
   DropdownMenuItem,
   DropdownMenuShortcut,
@@ -754,15 +754,69 @@ const MaterialPDFViewerContent = ({
         isApplyingAnnotations
       }
       contentClassName="p-0 overflow-hidden"
+      editingChildren={
+        <>
+          <ToggleGroup
+            type="single"
+            value={currentTool}
+            onValueChange={value =>
+              setCurrentTool((value || "cursor") as AnnotationTool)
+            }
+            variant="bar"
+            size="bar"
+            className="shrink-0 gap-0"
+          >
+            <ToggleGroupItem
+              disabled={!pdfDocument || isLoading}
+              value="highlight"
+              aria-label={t("workspace.viewer.highlight")}
+            >
+              <HighlighterIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              disabled={!pdfDocument || isLoading}
+              value="text"
+              aria-label={t("workspace.viewer.text")}
+            >
+              <TypeIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              disabled={!pdfDocument || isLoading}
+              value="drawing"
+              aria-label={t("workspace.viewer.drawing")}
+            >
+              <PencilIcon />
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              disabled={!pdfDocument || isLoading}
+              value="cursor"
+              aria-label={t("workspace.viewer.cancel")}
+            >
+              <MousePointer />
+            </ToggleGroupItem>
+          </ToggleGroup>
+          <Separator orientation="vertical" className="mx-1 h-4" />
+          <div className="flex shrink-0 items-center">
+            <Button
+              aria-label={t("workspace.viewer.clearAnnotations")}
+              disabled={annotations.length === 0 || isLoading}
+              variant="bar"
+              size="bar"
+              onClick={() => setAnnotations([])}
+            >
+              <EraserIcon />
+            </Button>
+          </div>
+        </>
+      }
       toolbarChildren={
         <>
-          <ButtonGroup className="shrink-0">
+          <div className="flex shrink-0 items-center">
             <Button
               aria-label={t("workspace.viewer.zoomOut")}
               disabled={scale <= 0.5 || isLoading}
-              variant="outline"
-              size="icon"
-              className="h-7 w-7 px-0 [&_svg]:size-3.5"
+              variant="bar"
+              size="bar"
               onClick={() =>
                 setScale(currentScale => Math.max(0.5, currentScale - 0.25))
               }
@@ -776,9 +830,8 @@ const MaterialPDFViewerContent = ({
                     percent: Math.round(scale * 100),
                   })}
                   disabled={isLoading}
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 px-0 [&_svg]:size-3.5"
+                  variant="bar"
+                  size="bar"
                   onClick={() => setScale(1)}
                 >
                   <RotateCcwIcon />
@@ -793,36 +846,24 @@ const MaterialPDFViewerContent = ({
             <Button
               aria-label={t("workspace.viewer.zoomIn")}
               disabled={scale >= 3 || isLoading}
-              variant="outline"
-              size="icon"
-              className="h-7 w-7 px-0 [&_svg]:size-3.5"
+              variant="bar"
+              size="bar"
               onClick={() =>
                 setScale(currentScale => Math.min(3, currentScale + 0.25))
               }
             >
               <PlusIcon />
             </Button>
-
-            <Button
-              aria-label={t("workspace.viewer.clearAnnotations")}
-              disabled={annotations.length === 0 || isLoading}
-              variant="outline"
-              size="icon"
-              className="h-7 w-7 px-0 [&_svg]:size-3.5"
-              onClick={() => setAnnotations([])}
-            >
-              <EraserIcon />
-            </Button>
-          </ButtonGroup>
-          <ButtonGroup className="shrink-0">
+          </div>
+          <Separator orientation="vertical" className="mx-1 h-4" />
+          <div className="flex shrink-0 items-center">
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
                   aria-label={t("workspace.viewer.previousPage")}
                   disabled={currentPage <= 1 || isLoading}
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 px-0 [&_svg]:size-3.5"
+                  variant="bar"
+                  size="bar"
                   onClick={() => setCurrentPage(page => Math.max(1, page - 1))}
                 >
                   <ChevronLeftIcon />
@@ -840,9 +881,8 @@ const MaterialPDFViewerContent = ({
                     total: totalPages || 1,
                   })}
                   disabled={currentPage >= totalPages || isLoading}
-                  variant="outline"
-                  size="icon"
-                  className="h-7 w-7 px-0 [&_svg]:size-3.5"
+                  variant="bar"
+                  size="bar"
                   onClick={() =>
                     setCurrentPage(page => Math.min(totalPages, page + 1))
                   }
@@ -857,52 +897,7 @@ const MaterialPDFViewerContent = ({
                 })}
               </TooltipContent>
             </Tooltip>
-          </ButtonGroup>
-          <ToggleGroup
-            asChild
-            type="single"
-            value={currentTool}
-            onValueChange={value =>
-              setCurrentTool((value || "cursor") as AnnotationTool)
-            }
-            variant="outline"
-            size="sm"
-          >
-            <ButtonGroup className="shrink-0 gap-0">
-              <ToggleGroupItem
-                className="h-7 w-7 min-w-0 bg-background px-0 [&_svg]:size-3.5"
-                disabled={!pdfDocument || isLoading}
-                value="highlight"
-                aria-label={t("workspace.viewer.highlight")}
-              >
-                <HighlighterIcon />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                className="h-7 w-7 min-w-0 bg-background px-0 [&_svg]:size-3.5"
-                disabled={!pdfDocument || isLoading}
-                value="text"
-                aria-label={t("workspace.viewer.text")}
-              >
-                <TypeIcon />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                className="h-7 w-7 min-w-0 bg-background px-0 [&_svg]:size-3.5"
-                disabled={!pdfDocument || isLoading}
-                value="drawing"
-                aria-label={t("workspace.viewer.drawing")}
-              >
-                <PencilIcon />
-              </ToggleGroupItem>
-              <ToggleGroupItem
-                className="h-7 w-7 min-w-0 bg-background px-0 [&_svg]:size-3.5"
-                disabled={!pdfDocument || isLoading}
-                value="cursor"
-                aria-label={t("workspace.viewer.cancel")}
-              >
-                <MousePointer />
-              </ToggleGroupItem>
-            </ButtonGroup>
-          </ToggleGroup>
+          </div>
         </>
       }
       fileMenuChildren={
@@ -929,7 +924,7 @@ const MaterialPDFViewerContent = ({
         </>
       }
     >
-      <div className="w-full h-full min-w-0 min-h-0 overflow-hidden flex flex-col bg-neutral-900">
+      <div className="w-full h-full min-w-0 min-h-0 overflow-hidden flex flex-col bg-canvas">
         <div
           ref={scrollContainerRef}
           onPointerEnter={() => {
@@ -938,7 +933,7 @@ const MaterialPDFViewerContent = ({
           onPointerLeave={() => {
             isContentHoveredRef.current = false;
           }}
-          className="relative w-full min-w-0 flex-1 min-h-0 overflow-auto overscroll-contain bg-neutral-900 p-4"
+          className="relative w-full min-w-0 flex-1 min-h-0 overflow-auto overscroll-contain bg-canvas p-4"
           style={{ overscrollBehavior: "contain" }}
           onWheel={event => event.stopPropagation()}
         >
@@ -948,13 +943,13 @@ const MaterialPDFViewerContent = ({
               data-pdf-error-stage={previewFailure?.stage}
               data-pdf-error-name={previewFailure?.name}
               data-pdf-error-status={previewFailure?.status}
-              className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-neutral-100"
+              className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-muted-foreground"
             >
               <p>{t("workspace.viewer.failedPdfPreview")}</p>
               {previewFailure && (
                 <p
                   data-testid="pdf-preview-diagnostic"
-                  className="max-w-[min(32rem,100%)] break-all text-xs text-neutral-400"
+                  className="max-w-[min(32rem,100%)] break-all text-xs text-muted-foreground"
                 >
                   {previewFailure.stage} · {previewFailure.name}
                   {previewFailure.status === undefined
@@ -1019,11 +1014,11 @@ const MaterialPDFViewerContent = ({
                   onChange={event => setTextAnnotationDraft(event.target.value)}
                   placeholder={t("workspace.viewer.inputText")}
                 />
-                <Button variant="secondary" type="submit" size="sm">
+                <Button type="submit" size="sm">
                   {t("workspace.viewer.add")}
                 </Button>
                 <Button
-                  variant="destructive"
+                  variant="ghost"
                   size="sm"
                   onClick={() => {
                     setTextAnnotationPopover(null);

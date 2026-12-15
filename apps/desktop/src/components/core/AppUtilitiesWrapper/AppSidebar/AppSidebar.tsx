@@ -1,11 +1,16 @@
 import { ItemType } from "@packages/api/interfaces/enums/itemType.enum";
-import AvatarIcon from "@packages/components/icons/AvatarIcon";
+import PublicAvatarImage from "@packages/components/icons/PublicAvatarImage";
 import {
   BlockPackIcon,
   MaterialIcon,
   RoutineIcon,
   StationIcon,
 } from "@packages/components/icons/WorkspaceEntityIcons";
+import {
+  Avatar,
+  AvatarBadge,
+  AvatarFallback,
+} from "@packages/components/shadcn/avatar";
 import {
   Collapsible,
   CollapsibleContent,
@@ -32,6 +37,7 @@ import {
 } from "@packages/components/shadcn/sidebar";
 import toast from "@packages/components/toast/toast";
 import { useTranslation } from "@packages/hooks/useTranslation";
+import { cn } from "@packages/lib/classname/cn";
 import { tError } from "@packages/i18n/error";
 import type { StationNode } from "@packages/types/stationNode.type";
 import { useNavigate } from "@tanstack/react-router";
@@ -57,7 +63,7 @@ import {
 import RoutineMenuItem from "@/components/menus/RoutineMenu/RoutineMenuItem";
 import RoutineTagMenuItem from "@/components/menus/RoutineTagMenu/RoutineTagMenuItem";
 import { NotificationPopover } from "@/components/popovers/NotificationPopover";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useModal } from "@/hooks/useModal";
 import { useShelfItem } from "@/hooks/useShelfItem";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
@@ -76,16 +82,24 @@ export function AppSidebar({
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const session = useDesktopSession();
+  const session = useSession();
   const window = useWindow();
   const userManager = useUser();
   const account = session.client ? session.account : null;
-  const accountName =
-    userManager.userData?.displayName ||
-    account?.displayName ||
+  const userName =
     userManager.userData?.name ||
     account?.name ||
     t("workspace.navigation.userName");
+  const displayName =
+    userManager.userData?.displayName || account?.displayName || userName;
+  const avatarURL =
+    userManager.userInfo?.avatarURL || userManager.userData?.avatarURL || null;
+  const avatarInitial = (
+    displayName.match(/[A-Za-z]/)?.[0] ||
+    displayName.charAt(0) ||
+    "U"
+  ).toUpperCase();
+  const isOnline = !session.offline;
   const modal = useModal();
   const openCreateRootShelf = useRef<(() => void) | null>(null);
 
@@ -144,20 +158,27 @@ export function AppSidebar({
       account={
         account
           ? {
-              name: accountName,
-              status:
-                userManager.userData?.status ||
-                t("workspace.navigation.offline"),
+              displayName,
+              name: userName,
               avatar: (
-                <AvatarIcon
-                  avatarURL={
-                    userManager.userInfo?.avatarURL ||
-                    userManager.userData?.avatarURL ||
-                    null
-                  }
-                  fallbackText={accountName}
-                  size={30}
-                />
+                <Avatar className="size-(--density-control-height)">
+                  <PublicAvatarImage avatarURL={avatarURL} alt={displayName} />
+                  <AvatarFallback className="bg-sidebar-accent text-[13px] font-semibold text-sidebar-accent-foreground">
+                    {avatarInitial}
+                  </AvatarFallback>
+                  <AvatarBadge
+                    role="img"
+                    aria-label={
+                      isOnline
+                        ? t("workspace.navigation.online")
+                        : t("workspace.navigation.offline")
+                    }
+                    className={cn(
+                      "ring-1 ring-sidebar group-data-[size=default]/avatar:size-[9px]",
+                      isOnline ? "bg-emerald-500" : "bg-muted-foreground"
+                    )}
+                  />
+                </Avatar>
               ),
             }
           : undefined

@@ -21,7 +21,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useUser } from "@/hooks/useUser";
 import { useRoutineLogic } from "@/providers/StationRoutineProvider/RoutineLogic";
 import { useRoutineTagLogic } from "@/providers/StationRoutineProvider/RoutineTagLogic";
@@ -115,7 +115,7 @@ export const StationRoutineProvider = ({
   children: React.ReactNode;
 }) => {
   const userManager = useUser();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const {
     refreshRoutineById,
     refreshRoutineTagById,
@@ -123,8 +123,8 @@ export const StationRoutineProvider = ({
     refreshStationById,
   } = useTransactionSynchronizer();
   const { t } = useTranslation();
-  const client = desktopSession.client ?? defaultClient;
-  const ownerPublicId = desktopSession.account?.publicId ?? "";
+  const client = session.client ?? defaultClient;
+  const ownerPublicId = session.account?.publicId ?? "";
 
   const initialStartAt = new Date();
   initialStartAt.setHours(0, 0, 0, 0);
@@ -685,11 +685,7 @@ export const StationRoutineProvider = ({
 
   const openInspector = useCallback(
     (target: StationRoutineInspectorTarget) => {
-      if (
-        desktopSession.client &&
-        desktopSession.account &&
-        !desktopSession.offline
-      ) {
+      if (session.client && session.account && !session.offline) {
         if (target.type === "routineTask")
           void refreshRoutineTaskById(target.id).catch(error =>
             toast.error(tError(error, t))
@@ -717,9 +713,9 @@ export const StationRoutineProvider = ({
     },
     [
       client,
-      desktopSession.account,
-      desktopSession.client,
-      desktopSession.offline,
+      session.account,
+      session.client,
+      session.offline,
       ownerPublicId,
       refreshRoutineById,
       refreshRoutineTagById,

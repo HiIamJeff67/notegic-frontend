@@ -392,7 +392,7 @@ const CreateBlockPackPayloadEditor = ({
         ref={setDialogElement}
         className={
           usesPayloadSidebar
-            ? "notegic-block-editor z-[180] h-[92dvh] max-h-[92dvh] !w-[min(1600px,97vw)] !max-w-none flex flex-col gap-0 overflow-hidden rounded-sm bg-card p-0 md:h-auto"
+            ? "notegic-block-editor z-[180] flex h-[calc(100dvh-2rem)] !w-[min(1600px,97vw)] !max-w-none flex-col gap-0 overflow-hidden rounded-sm bg-card p-0"
             : "max-h-[90vh] overflow-visible rounded-sm bg-card sm:max-w-xl"
         }
       >
@@ -449,7 +449,7 @@ const CreateBlockPackPayloadEditor = ({
                 />
               )
             ) : (
-              <main className="flex max-h-[72vh] min-h-0 flex-col overflow-hidden bg-card">
+              <main className="flex min-h-0 flex-col overflow-hidden bg-card">
                 <div className="min-h-0 flex-1 overflow-y-auto p-5">
                   <Label>{t("workspace.payloadEditor.payloadPreview")}</Label>
                   <pre className="mt-2 min-h-64 whitespace-pre-wrap break-words rounded-sm border bg-background p-3 font-mono text-xs">
@@ -483,7 +483,7 @@ const CreateBlockPackPayloadEditor = ({
               />
             </div>
             <DialogFooter>
-              <Button type="button" variant="destructive" onClick={onClose}>
+              <Button type="button" variant="ghost" onClick={onClose}>
                 {t("common.cancel")}
               </Button>
               <Button

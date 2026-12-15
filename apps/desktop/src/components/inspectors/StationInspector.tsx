@@ -25,7 +25,7 @@ import { tError } from "@packages/i18n/error";
 import type { StationNode } from "@packages/types/stationNode.type";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 
 interface StationInspectorProps {
@@ -41,7 +41,7 @@ const StationInspector = ({
 }: StationInspectorProps) => {
   const { t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
-  const session = useDesktopSession();
+  const session = useSession();
   const stationQuery = useGetMyStationById(
     session.client ?? defaultClient,
     session.account?.publicId ?? "",
@@ -123,7 +123,7 @@ const StationInspector = ({
         className="inspector-surface z-[110] flex h-full w-full flex-col gap-0 bg-sidebar p-0 sm:max-w-md"
       >
         <div className="relative flex h-full min-h-0 w-full flex-col">
-          <SheetHeader className="min-w-0 shrink-0 border-b border-border px-6 py-5 pr-12">
+          <SheetHeader className="min-w-0 shrink-0 border-b border-border p-(--density-content-padding) pr-12">
             <SheetTitle className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">
                 {t("workspace.inspector.editStationOf")}
@@ -145,8 +145,8 @@ const StationInspector = ({
               await updateStation();
             }}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
-              <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-(--density-content-gap) overflow-y-auto p-(--density-content-padding)">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="station-inspector-name">
                   {t("workspace.fields.name")}
                 </Label>
@@ -167,7 +167,7 @@ const StationInspector = ({
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="station-inspector-description">
                   {t("workspace.fields.description")}
                 </Label>
@@ -187,8 +187,8 @@ const StationInspector = ({
                 />
               </div>
 
-              <div className="flex items-end gap-4">
-                <div className="flex shrink-0 flex-col gap-2">
+              <div className="flex items-end gap-(--density-content-gap)">
+                <div className="flex shrink-0 flex-col gap-(--density-field-label-gap)">
                   <Label>{t("workspace.fields.icon")}</Label>
                   <SupportedIconTable
                     value={values.icon}
@@ -199,7 +199,7 @@ const StationInspector = ({
                   />
                 </div>
 
-                <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="flex min-w-0 flex-1 flex-col gap-(--density-field-label-gap)">
                   <Label htmlFor="station-inspector-background">
                     {t("workspace.fields.backgroundUrl")}
                   </Label>
@@ -222,7 +222,7 @@ const StationInspector = ({
               </div>
             </div>
 
-            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border px-6 py-5 sm:flex-col sm:space-x-0">
+            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border p-(--density-content-padding) sm:flex-col sm:space-x-0">
               <Button
                 type="submit"
                 className="w-full"
@@ -237,7 +237,7 @@ const StationInspector = ({
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
                 className="w-full"
                 disabled={stationRoutineManager.isUpdatingStation}
                 onClick={onClose}

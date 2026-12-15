@@ -145,7 +145,7 @@ const CreateRoutineTagDialog = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="destructive"
+              variant="ghost"
               disabled={stationRoutineManager.isCreatingRoutineTag}
               onClick={onClose}
             >

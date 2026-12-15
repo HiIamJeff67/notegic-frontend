@@ -19,6 +19,7 @@ import {
 import {
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -126,8 +127,7 @@ const TemplatePatternEditor = ({
         <Button
           type="button"
           variant="ghost"
-          size="icon"
-          className="size-8"
+          size="bar"
           onClick={() => {
             let index = Object.keys(pattern).length + 1;
 
@@ -144,7 +144,7 @@ const TemplatePatternEditor = ({
             setIsExpanded(true);
           }}
         >
-          <PlusIcon className="size-4" />
+          <PlusIcon />
         </Button>
       </div>
 
@@ -153,7 +153,7 @@ const TemplatePatternEditor = ({
           className={
             isExpanded
               ? "h-72 min-h-72 shrink-0 overflow-y-auto overflow-x-hidden rounded-t-sm border bg-background"
-              : "h-24 min-h-24 shrink-0 overflow-hidden rounded-t-sm border bg-background"
+              : "h-[calc(var(--density-menu-item-height)+var(--density-control-height)*5+2px)] shrink-0 overflow-hidden rounded-t-sm border bg-background"
           }
         >
           <SeparatableTable
@@ -178,14 +178,9 @@ const TemplatePatternEditor = ({
             </TableHeader>
             <TableBody>
               {Object.keys(pattern).length === 0 ? (
-                <TableRow className="transition-none hover:bg-transparent">
-                  <TableCell
-                    colSpan={4}
-                    className="h-14 px-2 py-2 text-center text-xs text-muted-foreground align-middle"
-                  >
-                    {t("workspace.payloadEditor.noPatternValues")}
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={4}>
+                  {t("workspace.payloadEditor.noPatternValues")}
+                </TableEmpty>
               ) : (
                 Object.entries(pattern).map(([token, binding]) => {
                   const target =
@@ -237,8 +232,8 @@ const TemplatePatternEditor = ({
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon"
-                            className="size-6 shrink-0"
+                            size="bar"
+                            className="shrink-0"
                             aria-label={t("workspace.payloadEditor.editToken", {
                               token,
                             })}
@@ -251,13 +246,13 @@ const TemplatePatternEditor = ({
                               })
                             }
                           >
-                            <SquarePen className="size-4" />
+                            <SquarePen />
                           </Button>
                           <Button
                             type="button"
                             variant="ghost"
-                            size="icon"
-                            className="size-6 shrink-0"
+                            size="bar"
+                            className="shrink-0"
                             aria-label={t(
                               "workspace.payloadEditor.deleteToken",
                               { token }
@@ -268,7 +263,7 @@ const TemplatePatternEditor = ({
                               onPatternChange(nextPattern);
                             }}
                           >
-                            <Trash2Icon className="size-4" />
+                            <Trash2Icon />
                           </Button>
                         </div>
                       </TableCell>
@@ -283,7 +278,7 @@ const TemplatePatternEditor = ({
           type="button"
           variant="outline"
           size="sm"
-          className="-mt-px h-8 min-h-8 w-full shrink-0 rounded-t-none rounded-b-sm py-0"
+          className="-mt-px w-full shrink-0 rounded-t-none rounded-b-sm py-0"
           onClick={() => setIsExpanded(current => !current)}
         >
           {isExpanded
@@ -450,7 +445,7 @@ const TemplatePatternEditor = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               onClick={() => setEditingPattern(null)}
             >
               {t("common.cancel")}

@@ -42,7 +42,7 @@ import {
 import { GetMyRoutinesByStationId } from "@/api/functions/routine.function";
 import { CreateSubShelfByRootShelfId } from "@/api/functions/subShelf.function";
 import { UpdateMe } from "@/api/functions/user.function";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useModal } from "@/hooks/useModal";
 import { useShelfItem } from "@/hooks/useShelfItem";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
@@ -185,8 +185,9 @@ const CommandState = ({
   const theme = useTheme();
   const { isOnline } = useNetwork();
   const preferences = useLocalPreferences();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState<CommandStep[]>([]);
   const [fetchedRoutines, setFetchedRoutines] = useState<Hit[]>([]);
   const deferredQuery = useDebounceValue(query, 200);
@@ -232,15 +233,15 @@ const CommandState = ({
                 ? last.domain
                 : null;
   const stationRoutines = useGetMyRoutinesByStationId(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     lockedStation
       ? { param: { stationId: lockedStation.id, areDeleted: false } }
       : undefined
   );
   const routineTasks = useGetMyRoutineTasksByRoutineId(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     lockedRoutine
       ? { param: { routineId: lockedRoutine.id, areDeleted: false } }
       : undefined
@@ -1599,6 +1600,8 @@ const CommandState = ({
 
   const value = useMemo(
     () => ({
+      open,
+      setOpen,
       query,
       setQuery,
       steps,
@@ -1610,7 +1613,7 @@ const CommandState = ({
       back,
       reset,
     }),
-    [back, candidates, choose, path, prompt, query, reset, steps, visit]
+    [back, candidates, choose, open, path, prompt, query, reset, steps, visit]
   );
 
   return (
@@ -1820,7 +1823,7 @@ const SignedInCommand = ({
 };
 
 export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
-  const session = useDesktopSession();
+  const session = useSession();
 
   if (!session.client || !session.account) {
     return <CommandState host={null}>{children}</CommandState>;

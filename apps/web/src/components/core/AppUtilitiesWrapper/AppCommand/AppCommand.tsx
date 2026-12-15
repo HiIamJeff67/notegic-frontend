@@ -8,7 +8,7 @@ import {
 import { useTranslation } from "@packages/hooks/useTranslation";
 import { defaultFilter } from "cmdk";
 import { GripHorizontalIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import AppCommandContent from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandContent";
 import AppCommandItem from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandItem";
 import AppCommandPath from "@/components/core/AppUtilitiesWrapper/AppCommand/AppCommandPath";
@@ -18,7 +18,7 @@ const AppCommand = () => {
   const command = useAppCommand();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = command;
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {

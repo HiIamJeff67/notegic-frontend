@@ -26,14 +26,14 @@ import {
 } from "@tanstack/react-query";
 import { GetMe, GetUserData, UpdateMe } from "@/api/functions/user.function";
 import { UserLocalSynchronizer } from "@/api/local/synchronizers/user.synchronizer";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 
 export const useGetUserData = (
   hookRequest?: GetUserDataRequest,
   options?: Partial<UseQueryOptions<GetUserDataResponse, Error>>
 ) => {
   const queryClient = getQueryClient();
-  const ownerPublicId = useDesktopSession().account?.publicId;
+  const ownerPublicId = useSession().account?.publicId;
 
   const perform = async (
     request?: GetUserDataRequest
@@ -86,7 +86,7 @@ export const useGetMe = (
   options?: Partial<UseQueryOptions<GetMeResponse, Error>>
 ) => {
   const queryClient = getQueryClient();
-  const ownerPublicId = useDesktopSession().account?.publicId;
+  const ownerPublicId = useSession().account?.publicId;
 
   const perform = async (request?: GetMeRequest): Promise<GetMeResponse> => {
     if (!request) {

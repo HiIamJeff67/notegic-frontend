@@ -345,6 +345,7 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
   const preferences = useContext(LocalPreferencesContext);
   const settingsDisplay = useContext(SettingsDisplayContext);
   const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
   const [steps, setSteps] = useState<CommandStep[]>([]);
   const [instances, setInstances] = useState<SearchHit[]>([]);
   const [listedKey, setListedKey] = useState("");
@@ -2645,6 +2646,8 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
 
   const value = useMemo(
     () => ({
+      open,
+      setOpen,
       query,
       setQuery,
       steps,
@@ -2656,7 +2659,7 @@ export const AppCommandProvider = ({ children }: { children: ReactNode }) => {
       back,
       reset,
     }),
-    [back, candidates, choose, path, prompt, query, reset, steps, visit]
+    [back, candidates, choose, open, path, prompt, query, reset, steps, visit]
   );
 
   return (

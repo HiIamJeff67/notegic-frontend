@@ -15,6 +15,7 @@ import { Separator } from "@packages/components/shadcn/separator";
 import {
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -81,7 +82,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
   );
 
   return (
-    <aside className="min-h-0 flex flex-col gap-4 overflow-y-auto border-b bg-sidebar p-4 md:max-h-[72vh] md:border-r md:border-b-0">
+    <aside className="min-h-0 flex flex-col gap-4 overflow-y-auto border-b bg-sidebar p-4 md:border-r md:border-b-0">
       {purpose === "CreateBlockPack" && (
         <>
           <ShelfLocationPicker
@@ -140,8 +141,8 @@ const CreateBlockPackPayloadEditorSidebar = ({
             }}
           >
             <PopoverPrimitive.Trigger asChild>
-              <Button type="button" variant="ghost" size="icon">
-                <PlusIcon className="size-4" />
+              <Button type="button" variant="ghost" size="bar">
+                <PlusIcon />
               </Button>
             </PopoverPrimitive.Trigger>
             <PopoverPrimitive.Portal>
@@ -181,14 +182,9 @@ const CreateBlockPackPayloadEditorSidebar = ({
                     </TableHeader>
                     <TableBody>
                       {availableUnselectedPatternBlocks.length === 0 ? (
-                        <TableRow>
-                          <TableCell
-                            colSpan={4}
-                            className="p-5 text-center text-xs text-muted-foreground"
-                          >
-                            {t("workspace.payloadEditor.noAvailableBlocks")}
-                          </TableCell>
-                        </TableRow>
+                        <TableEmpty colSpan={4}>
+                          {t("workspace.payloadEditor.noAvailableBlocks")}
+                        </TableEmpty>
                       ) : (
                         availableUnselectedPatternBlocks.map(
                           availablePatternBlock => (
@@ -367,7 +363,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="bar"
             disabled={selectedPatternIds.size === 0}
             onClick={() => {
               setPatternBlocks(previousPatternBlocks =>
@@ -379,7 +375,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
               setSelectedPatternIds(new Set());
             }}
           >
-            <Trash2Icon className="size-4" />
+            <Trash2Icon />
           </Button>
         </div>
       </div>
@@ -390,7 +386,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
           className={
             isTemplateTableExpanded
               ? "h-72 min-h-72 shrink-0 overflow-y-auto rounded-t-sm border bg-background"
-              : "h-24 min-h-24 shrink-0 overflow-hidden rounded-t-sm border bg-background"
+              : "h-[calc(var(--density-menu-item-height)+var(--density-control-height)*5+2px)] shrink-0 overflow-hidden rounded-t-sm border bg-background"
           }
         >
           <SeparatableTable
@@ -416,14 +412,9 @@ const CreateBlockPackPayloadEditorSidebar = ({
             </TableHeader>
             <TableBody>
               {patternBlocks.length === 0 ? (
-                <TableRow className="transition-none hover:bg-transparent">
-                  <TableCell
-                    colSpan={5}
-                    className="h-14 px-2 py-2 text-center text-xs text-muted-foreground align-middle"
-                  >
-                    {t("workspace.payloadEditor.noTemplateBlocks")}
-                  </TableCell>
-                </TableRow>
+                <TableEmpty colSpan={5}>
+                  {t("workspace.payloadEditor.noTemplateBlocks")}
+                </TableEmpty>
               ) : (
                 patternBlocks.map(patternBlock => {
                   const templateProps = JSON.stringify({
@@ -532,7 +523,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
           type="button"
           variant="outline"
           size="sm"
-          className="-mt-px h-8 min-h-8 w-full shrink-0 rounded-t-none rounded-b-sm py-0"
+          className="-mt-px w-full shrink-0 rounded-t-none rounded-b-sm py-0"
           onClick={() => setIsTemplateTableExpanded(current => !current)}
         >
           {isTemplateTableExpanded
@@ -555,7 +546,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
           <Button
             type="button"
             variant="ghost"
-            size="icon"
+            size="bar"
             onClick={() => {
               void navigator.clipboard
                 .writeText(payloadPreview)
@@ -567,7 +558,7 @@ const CreateBlockPackPayloadEditorSidebar = ({
                 );
             }}
           >
-            <CopyIcon className="size-4" />
+            <CopyIcon />
           </Button>
         </div>
         <pre className="min-h-24 whitespace-pre-wrap break-words rounded-sm border bg-background p-3 font-mono text-[11px] text-foreground">

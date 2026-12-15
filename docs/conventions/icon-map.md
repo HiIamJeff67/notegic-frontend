@@ -59,9 +59,9 @@ content, user uploads and prose emoji are not separate reusable application icon
 | Local database rebuild | `RotateCcwIcon` | Explicit destructive local reset in [LocalDBRecoveryCover]; Retry remains `RefreshCwIcon`. |
 | Copy to clipboard / duplicate | `CopyIcon` / `Copy` | Preferences, API keys, code and existing duplicate actions. A successful-copy `CheckIcon` is state feedback. |
 | Undo / redo editor history | `Undo2` / `Redo2` | Block pack editor function bar ([BlockPackHeader]). Graph and PDF Reset keeps `RotateCcwIcon`. |
-| Show object details | `Info` | Planned last button of the Desktop function bar in the [multi-pane design]; replaces the title dropdown there. Shares the glyph with informational toasts and About. |
+| Show object details | `Info` | Last button of the Desktop function bar ([DesktopBlockPackHeader], [DesktopMaterialViewerFrame], [DesktopGraphToolbar]); replaces the title dropdown there. Shares the glyph with informational toasts and About. |
 | Split pane | `Columns2` | Planned Desktop tab-strip action in the [multi-pane design]; not imported yet. |
-| Home tab | `House` | Planned empty Home page and its tab in the [multi-pane design]; not imported yet. Document navigation stays `BookOpenIcon`. |
+| Home tab | `House` | Desktop Home page tab ([WindowTabStrip]). Document navigation stays `BookOpenIcon`. |
 
 ## Canonical workspace entities
 
@@ -89,7 +89,7 @@ by [RoutineTaskStatusDot], not a new Lucide status map.
 ## Lucide inventory
 
 Audit: 2026-11-03, current `apps/`, `packages/` and `scripts/` TypeScript/JavaScript
-imports and re-exports (excluding tests). There are **136 referenced export names / 111 distinct
+imports and re-exports (excluding tests). There are **137 referenced export names / 112 distinct
 glyphs**, including the entity re-exports above. Names in one row resolve to the
 same component in the installed package; this is not a rule that unrelated
 actions must share one icon. Recheck aliases when updating the dependency.
@@ -115,8 +115,8 @@ The source column gives a representative existing consumer, not every call site.
 | `Check`, `CheckIcon` | Selected, completed, copied or confirmed | [Checkbox], [DropdownMenu], [SupportedIconTable], [CodeBlock] |
 | `CheckCircle2`, `CheckCircle2Icon`, `CircleCheck` | Success / completed guide step | [GuideWidget], [VersionCard], [Toaster] |
 | `ChevronDown`, `ChevronDownIcon` | Expand / dropdown / next field; native open-state rotation for recovery Export | [Select], [GuideWidget], [LocalDBRecoveryCover] |
-| `ChevronLeft`, `ChevronLeftIcon` | Previous / previous month / PDF page | [GuideWidget], [Calendar], [MaterialPDFViewer] |
-| `ChevronRight`, `ChevronRightIcon` | Next / submenu / breadcrumb / PDF page | [ContextMenu], [ItemPath], [MaterialPDFViewer] |
+| `ChevronLeft`, `ChevronLeftIcon` | Previous / previous month / PDF page / Desktop tab back | [GuideWidget], [Calendar], [MaterialPDFViewer], [WindowTitleBar] |
+| `ChevronRight`, `ChevronRightIcon` | Next / submenu / breadcrumb / PDF page / Desktop tab forward | [ContextMenu], [ItemPath], [MaterialPDFViewer], [WindowTitleBar] |
 | `ChevronUpIcon` | Collapse / previous field | [VersionCard], [CreateRoutineTaskDialog] |
 | `ChevronsRightLeftIcon` | Reduce dashboard width | [DashboardPage] |
 | `ChevronsUpDownIcon` | Combobox / timezone selection | [TimezoneSelector] |
@@ -131,7 +131,7 @@ The source column gives a representative existing consumer, not every call site.
 | `Crown` | Ownership | [RootShelfMenu], [StationMenu] |
 | `DatabaseIcon` | Plan storage/resources | [UpgradeTab] |
 | `Download`, `DownloadIcon` | Download / export | [GraphToolbar], [MaterialPDFViewer], [LocalDBRecoveryCover] |
-| `EllipsisVerticalIcon` | Overflow / more actions | [BlockSideMenu], [Extendable]; graph nodes use their context menu instead |
+| `EllipsisVerticalIcon` | Overflow / more actions / Desktop tab actions | [BlockSideMenu], [Extendable], [WindowTabStrip]; graph nodes use their context menu instead |
 | `EraserIcon` | Erase PDF annotation | [MaterialPDFViewer] |
 | `ExternalLink`, `ExternalLinkIcon` | Open externally / open linked item / view in overview | [MaterialMenu], [PrivacyPolicySections], [DocumentPrivacyPolicy], [StationMenu], [RoutineMenu], [DesktopAppSidebar], [AppCommandItem] |
 | `Eye` | View execution details | [RoutineRecordTable] |
@@ -149,10 +149,11 @@ The source column gives a representative existing consumer, not every call site.
 | `HeartIcon` | Support / upgrade page | [UpgradeTab], [AccountSettingsPage], [AppCommandItem] |
 | `GitFork` | Routine task Start kind; consume as `RoutineTaskStartIcon`, reserved scope above | [WorkspaceEntityIcons], [GraphToolbar] |
 | `HighlighterIcon` | Highlight PDF content | [MaterialPDFViewer] |
+| `House` | Desktop Home page tab | [WindowTabStrip] |
 | `HistoryIcon` | Execution history | [RoutineMenu], [RoutineTaskRecordTable], [AppCommandItem] |
 | `IdCardIcon` | Account identity, plan, and status | [AccountSettingsPage], [AppCommandItem] |
 | `Import` | Import Block pack content | [BlockPackHeader] |
-| `Info`, `InfoIcon` | Informational toast and About settings | [Toaster], [NotificationPopover], [PreferencesPage], [AppCommandItem] |
+| `Info`, `InfoIcon` | Informational toast, About settings and Desktop object details | [Toaster], [NotificationPopover], [PreferencesPage], [AppCommandItem], [DesktopBlockPackHeader] |
 | `KeyRoundIcon` | API key documentation and key management | [APIKey], [AccountSettingsPage], [AppCommandItem] |
 | `LayoutDashboardIcon` | Dashboard navigation and dashboard preferences | [AppSidebar], [PreferencesPage], [AppCommandItem] |
 | `LibraryIcon` | Document Overview tab | [Overview] |
@@ -175,7 +176,7 @@ The source column gives a representative existing consumer, not every call site.
 | `PackageIcon` | Block pack base glyph; use `BlockPackIcon` | [WorkspaceEntityIcons] |
 | `PackagePlus` | Add-items menu group | [RoutineMenu], [SubShelfMenu] |
 | `PaletteIcon` | Appearance settings and color selection | [PreferencesPage], [ColorSelector], [AppCommandItem] |
-| `PanelLeftIcon` | Toggle sidebar | [Sidebar] |
+| `PanelLeftIcon` | Toggle sidebar | [Sidebar], [WindowTitleBar] |
 | `PanelRightOpenIcon` | Open settings in side panel | [AccountSettingsPage] |
 | `Pencil`, `PencilIcon` | Rename / PDF drawing tool | [RootShelfMenu], [RoutineMenu], [MaterialPDFViewer], [AppCommandItem] |
 | `PenLineIcon` | Editor preferences | [PreferencesPage], [AppCommandItem] |
@@ -186,7 +187,7 @@ The source column gives a representative existing consumer, not every call site.
 | `RefreshCw`, `RefreshCwIcon` | Refresh / retry / browser permission check | [MaterialViewerFrame], [BrowserPermissionsTab], [LocalDBRecoveryCover] |
 | `RotateCcwIcon` | Reset preferences / PDF zoom / destructive local database rebuild | [AboutTab], [MaterialPDFViewer], [LocalDBRecoveryCover] |
 | `SaveIcon` | Save changes / submit graph layout | [MaterialPDFViewer], [GraphToolbar] |
-| `SearchIcon` | Search / command / filter; Desktop app command trigger in the multi-page design | [SupportedIconTable], [Command], [DesktopMultiPageDesign] |
+| `SearchIcon` | Search / command / filter; Desktop app command trigger | [SupportedIconTable], [Command], [WindowTitleBar], [DesktopHomePage] |
 | `SettingsIcon` | Settings navigation | [AppSidebar] |
 | `ShieldCheckIcon` | Security / authenticated API context / local rebuild eligibility check | [UpgradeTab], [API], [LocalDBRecoveryCover], [AccountSettingsPage], [AppCommandItem] |
 | `ShieldIcon` | Privacy documentation and privacy settings | [PrivacyPolicy], [PreferencesPage], [AppCommandItem] |
@@ -207,7 +208,7 @@ The source column gives a representative existing consumer, not every call site.
 | `UsersIcon` | Participants / collaboration | [ParticipantsDropdown] |
 | `Workflow` | Open / realign dependency graph | [RoutineMenu], [GraphToolbar], [AppCommandItem]; not Routine identity |
 | `WrenchIcon` | Dashboard configuration | [DashboardPage] |
-| `X`, `XIcon` | Close / dismiss / clear | [Closeable], [GraphCanvas], [Dialog], [Toast], [DesktopMultiPageDesign] |
+| `X`, `XIcon` | Close / dismiss / clear / close a Desktop tab | [Closeable], [GraphCanvas], [Dialog], [Toast], [WindowTabStrip] |
 
 Inventory is not automatic approval to repurpose an icon or add a control.
 
@@ -221,7 +222,7 @@ alias instead of its underlying custom file.
 
 | Export / component | Meaning and current use | Source / status |
 | --- | --- | --- |
-| `AvatarIcon` | User avatar with initial fallback; Desktop sidebar and profile (the Web sidebar uses the shadcn `Avatar`) | [AvatarIcon]; image wrapper, not a Lucide glyph |
+| `AvatarIcon` | User avatar with initial fallback on the profile settings tab (both sidebars use the shadcn `Avatar`) | [AvatarIcon]; image wrapper, not a Lucide glyph |
 | `LanguageIcon` | Home language menu | [LanguageIcon] |
 | `NoteIcon` | Home note/brand illustration | [NoteIcon] |
 | `OAuthGoogleIcon` | Google sign-in provider | [OAuthIcon], [AuthPanel] |
@@ -396,6 +397,12 @@ assets or Docker services were removed. No commit or push was performed.
 [OAuthIcon]: ../../apps/web/src/components/icons/OAuthIcon.tsx
 [AuthPanel]: ../../apps/web/src/components/panels/AuthPanel/AuthPanel.tsx
 [DesktopMultiPageDesign]: ../designs/ui/notegic-desktop-multi-pages/Screens/Dashboard.bl
+[WindowTitleBar]: ../../apps/desktop/src/components/core/AppUtilitiesWrapper/WindowTitleBar.tsx
+[WindowTabStrip]: ../../apps/desktop/src/components/core/AppUtilitiesWrapper/WindowTabStrip.tsx
+[DesktopHomePage]: ../../apps/desktop/src/pages/app/home/HomePage.tsx
+[DesktopBlockPackHeader]: ../../apps/desktop/src/components/core/BlockPackEditor/BlockPackHeader.tsx
+[DesktopMaterialViewerFrame]: ../../apps/desktop/src/components/core/MaterialViewer/MaterialViewerFrame.tsx
+[DesktopGraphToolbar]: ../../apps/desktop/src/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphToolbar.tsx
 [PublicAvatarImage]: ../../packages/ui/icons/PublicAvatarImage.tsx
 [ShelfCaseIcon]: ../../packages/ui/icons/ShelfCaseIcon.tsx
 [ShelfIcon]: ../../packages/ui/icons/ShelfIcon.tsx

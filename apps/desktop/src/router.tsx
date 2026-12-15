@@ -13,6 +13,7 @@ import AppLayout from "@/pages/app/AppLayout";
 import BlockPackEditorPage from "@/pages/app/block-pack-editor/BlockPackEditorPage";
 import DashboardLayout from "@/pages/app/dashboard/DashboardLayout";
 import DashboardPage from "@/pages/app/dashboard/DashboardPage";
+import HomePage from "@/pages/app/home/HomePage";
 import MaterialViewerPage from "@/pages/app/material-viewer/MaterialViewerPage";
 import RoutineOverviewerPage from "@/pages/app/routine-overviewer/RoutineOverviewerPage";
 import RoutineTaskDependencyGraphEditorPage from "@/pages/app/routine-overviewer/RoutineTaskDependencyGraphEditorPage";
@@ -71,6 +72,12 @@ const dashboardRoute = createRoute({
   component: DashboardScreen,
 });
 
+const homeRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/home",
+  component: HomePage,
+});
+
 const materialRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/material-viewer/$materialId",
@@ -123,6 +130,7 @@ const preferencesRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   indexRoute,
   appRoute.addChildren([
+    homeRoute,
     dashboardRoute,
     materialRoute,
     blockPackRoute,

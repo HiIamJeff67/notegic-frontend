@@ -78,6 +78,7 @@ because a second entry point needs it.
 | Surface | Owner |
 | --- | --- |
 | Signed-in shell | `core/AppUtilitiesWrapper`, including sidebar, command, hover card, and resizable sidebar |
+| Desktop window tabs | `WindowTitleBar` and `WindowTabStrip` in Desktop `core/AppUtilitiesWrapper`, state in `providers/TabsProvider.tsx`. A page names its tab with `useTabTitle`; a new tab opens `/app/home`. |
 | Block pack editing | `core/BlockPackEditor` |
 | Material reading | `packages/ui/commons/MaterialViewer` |
 | Routine overview | `core/RoutineOverviewer` |

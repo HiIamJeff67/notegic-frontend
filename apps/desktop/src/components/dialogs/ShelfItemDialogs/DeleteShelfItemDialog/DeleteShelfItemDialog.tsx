@@ -91,7 +91,7 @@ const DeleteShelfItemDialog = ({
         <DialogFooter>
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             disabled={isDeleting}
             onClick={() => {
               onCancel();

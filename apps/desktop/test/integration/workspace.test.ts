@@ -139,6 +139,8 @@ import CreateShelfItemDialog from '@packages/components/commons/CreateShelfItemD
 import DeleteShelfItemDialog from '@/components/dialogs/ShelfItemDialogs/DeleteShelfItemDialog/DeleteShelfItemDialog';
 import { createRootRoute, createRoute, createRouter, createMemoryHistory, RouterProvider, Outlet } from '@tanstack/react-router';
 import { AppCommandProvider } from '@/providers/AppCommandProvider';
+import { TabsProvider } from '@/providers/TabsProvider';
+import { WindowTitleBar } from '@/components/core/AppUtilitiesWrapper/WindowTitleBar';
 import { UserContext } from '@/providers/UserProvider';
 import { AppSidebar } from '@/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebar';
 import PreferencesPage from '@/pages/app/setting/preferences/PreferencesPage';
@@ -175,7 +177,7 @@ function Providers() {
     deleteSubShelf: async (...args) => window.actions.push(['deleteSubShelf',...args]),
     deleteItem: async (...args) => window.actions.push(['deleteItem',...args]) };
   const sidebar = {inspectorTarget,openInspector:setInspectorTarget,stations:[{id:'88888888-8888-4888-8888-888888888888',name:'Fixture station',icon:null,routineCount:0,routines:[]}],routines:[],routineTasks:[],routineTags:[{id:'99999999-9999-4999-8999-999999999999',name:'Fixture tag',icon:null,color:'#64748b',isOpen:false,isExpanded:false,routines:[]}], isRoutineTagEditing:()=>false, createStation:async()=>{},deleteStation:async()=>{},createRoutineTag:async()=>{}};
-  return <QueryClientProvider client={window.queryClient ??= createQueryClient()}><ThemeProvider><LocalPreferencesProvider persistAll><SidebarProvider mobile={false}><Toaster><ShelfItemContext.Provider value={shelf}><StationRoutineContext.Provider value={sidebar}><StationRoutineInspectorProvider><Probe/><GraphQLProvider client={{}} ownerPublicId="33333333-3333-4333-8333-333333333333"><AppCommandProvider><AppCommand/><Outlet/>{modal?.type === 'CreateShelfItemDialog' && <CreateShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>} {modal?.type === 'DeleteShelfItemDialog' && <DeleteShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>}</AppCommandProvider></GraphQLProvider></StationRoutineInspectorProvider></StationRoutineContext.Provider></ShelfItemContext.Provider></Toaster></SidebarProvider></LocalPreferencesProvider></ThemeProvider></QueryClientProvider>;
+  return <QueryClientProvider client={window.queryClient ??= createQueryClient()}><ThemeProvider><LocalPreferencesProvider persistAll><SidebarProvider mobile={false}><Toaster><ShelfItemContext.Provider value={shelf}><StationRoutineContext.Provider value={sidebar}><StationRoutineInspectorProvider><Probe/><GraphQLProvider client={{}} ownerPublicId="33333333-3333-4333-8333-333333333333"><AppCommandProvider><TabsProvider><AppCommand/><WindowTitleBar resizing={false} zoomFactor={1}/><Outlet/>{modal?.type === 'CreateShelfItemDialog' && <CreateShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>} {modal?.type === 'DeleteShelfItemDialog' && <DeleteShelfItemDialog isOpen onClose={window.closeModal} {...modal.props}/>}</TabsProvider></AppCommandProvider></GraphQLProvider></StationRoutineInspectorProvider></StationRoutineContext.Provider></ShelfItemContext.Provider></Toaster></SidebarProvider></LocalPreferencesProvider></ThemeProvider></QueryClientProvider>;
 }
 const root = createRootRoute({component:Providers});
 const routes=[createRoute({getParentRoute:()=>root,path:'/app/sidebar',component:()=> <UserContext.Provider value={{userData:{displayName:'Fixture'},userInfo:null}}><AppSidebar sidebarResize={{style:{},width:240,onMouseDown(){},onDoubleClick(){}}}/></UserContext.Provider>}),createRoute({getParentRoute:()=>root,path:'/app/block-pack-editor/$blockPackId',component:()=> <h1>Opened block pack</h1>}),createRoute({getParentRoute:()=>root,path:'/app/setting/preferences',component:PreferencesPage}),createRoute({getParentRoute:()=>root,path:'/app/trash',component:TrashPage}),createRoute({getParentRoute:()=>root,path:'/app/dashboard',component:()=> <h1>Dashboard</h1>})];
@@ -233,7 +235,7 @@ describe("desktop workspace in Chromium", () => {
               namespace: "fixture",
             }));
             builder.onResolve(
-              { filter: /(DesktopSessionProvider|hooks\/useDesktopSession)$/ },
+              { filter: /(providers\/SessionProvider|hooks\/useSession)$/ },
               () => ({
                 path: "session",
                 namespace: "fixture",
@@ -296,7 +298,7 @@ describe("desktop workspace in Chromium", () => {
                             : args.path === "nativeHttp"
                               ? `export const fetch=async(input,init={})=>{const upstream=new Request(input,init);const body=upstream.body===null?undefined:await upstream.arrayBuffer();return window.fetch(location.origin+'/request',{method:'POST',headers:{'X-Notegic-Request':JSON.stringify({url:upstream.url,method:upstream.method,headers:Object.fromEntries(upstream.headers)}),'Content-Type':'application/octet-stream'},credentials:'omit',body})};`
                               : args.path === "session"
-                                ? `export const useDesktopSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
+                                ? `export const useSession=()=>({client:{},account:window.signedIn===false?null:{publicId:'${ownerId}',name:'fixture',displayName:'Fixture',email:'fixture@example.invalid'}});`
                                 : args.path === "sidecar"
                                   ? `export const sidecarSession=async()=>({port:12345,token:'launch-fixture'});`
                                   : `export const useModal=()=>({open:(...args)=>window.onModal(...args),close:()=>window.closeModal()});`,

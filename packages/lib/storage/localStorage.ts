@@ -10,6 +10,7 @@ export enum LocalStorageKey {
   timeRailsStationIndexes = "time_rails_station_indexes",
   routineOverviewCharts = "routine_overview_charts",
   desktopPreferences = "desktop_preferences",
+  desktopTabs = "desktop_tabs",
   localPreferences = "local_preferences",
   localDataCleanedAt = "local_data_cleaned_at",
   settingsDisplayMode = "settings_display_mode",
@@ -28,6 +29,7 @@ export interface LocalStorageItem {
   [LocalStorageKey.timeRailsStationIndexes]: string[] | null;
   [LocalStorageKey.routineOverviewCharts]: string[] | null;
   [LocalStorageKey.desktopPreferences]: unknown | null;
+  [LocalStorageKey.desktopTabs]: unknown | null;
   [LocalStorageKey.localPreferences]: unknown | null;
   [LocalStorageKey.localDataCleanedAt]: string | null;
   [LocalStorageKey.settingsDisplayMode]: SettingsDisplayMode | null;

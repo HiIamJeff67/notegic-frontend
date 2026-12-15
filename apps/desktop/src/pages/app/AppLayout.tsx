@@ -11,7 +11,7 @@ import { HTML5Backend } from "react-dnd-html5-backend";
 import { localDBRecovery } from "@/api/local/recovery";
 import SignedInFrame from "@/components/core/SignedInFrame";
 import { AppRouterProvider } from "@/providers/AppRouterProvider";
-import { DesktopSessionProvider } from "@/providers/DesktopSessionProvider";
+import { SessionProvider } from "@/providers/SessionProvider";
 import { LocalPreferencesProvider } from "@/providers/LocalPreferencesProvider";
 
 export default function AppLayout() {
@@ -26,12 +26,12 @@ export default function AppLayout() {
                   <LocalDataCleanupProvider
                     cleanedAt={import.meta.env.VITE_LOCAL_DATA_CLEANED_AT}
                   >
-                    <DesktopSessionProvider>
+                    <SessionProvider>
                       <LocalDBRecoveryCover localDB={localDBRecovery} />
                       <SignedInFrame>
                         <Outlet />
                       </SignedInFrame>
-                    </DesktopSessionProvider>
+                    </SessionProvider>
                   </LocalDataCleanupProvider>
                 </AppRouterProvider>
               </DndProvider>

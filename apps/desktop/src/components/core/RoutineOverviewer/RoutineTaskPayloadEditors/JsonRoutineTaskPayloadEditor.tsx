@@ -73,7 +73,7 @@ const JsonRoutineTaskPayloadEditor = ({
           {error && <p className="text-destructive text-xs">{error}</p>}
         </div>
         <DialogFooter>
-          <Button type="button" variant="destructive" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button type="button" onClick={handleConfirm}>

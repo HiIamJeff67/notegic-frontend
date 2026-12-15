@@ -130,8 +130,8 @@ await db.insert(RoutinesToTasks).values([
  {routineId:'${routineId}',taskId:'${actionId}'}
 ]).onConflictDoNothing().run();
 await db.insert(RoutineTaskDependency).values({routineTaskId:'${actionId}',previousRoutineTaskId:'${startId}',description:'',progress:0}).onConflictDoNothing().run();
-export const DesktopSessionProvider=({children})=>children;
-export const useDesktopSession=()=>({client:db,account:{publicId:'${user}',name:'native1',displayName:'Tester',email:'tester@example.invalid'},offline:false,setAccount(){},synchronizeTransactions(){}});
+export const SessionProvider=({children})=>children;
+export const useSession=()=>({client:db,account:{publicId:'${user}',name:'native1',displayName:'Tester',email:'tester@example.invalid'},offline:false,setAccount(){},synchronizeTransactions(){}});
 window.readNativeGraphDraft=async()=>JSON.stringify(await db.select().from(RoutineTaskDependencyGraphDraft));
 window.readPendingDefaultClientTransactions=async()=>JSON.stringify(await defaultClient.select().from(Transaction).where(ne(Transaction.status,'accepted')));
 window.readWorkspaceOutbox=async()=>JSON.stringify({stations:await db.select().from(Station),routines:await db.select().from(Routine),routineTags:await db.select().from(RoutineTag),routineTasks:await db.select().from(RoutineTask),transactions:await db.select().from(Transaction)});
@@ -165,7 +165,7 @@ import {router as appRouter} from '/src/router';
 import { ModalProvider } from '/src/providers/ModalProvider';
 import { useModal } from '/src/hooks/useModal';
 import { useStationRoutine } from '/src/hooks/useStationRoutine';
-import { db, transactionFunctions } from '/src/providers/DesktopSessionProvider';
+import { db, transactionFunctions } from '/src/providers/SessionProvider';
 import {setAccessToken} from '/src/api/tokens/accessToken';
 import '/src/i18n';import '/src/styles.css';
 setAccessToken('graph-access-fixture');
@@ -255,8 +255,8 @@ test.beforeAll(async () => {
             return "\0graph-realtime";
           if (id === "/__graph.tsx") return "/__graph-entry.tsx";
           if (
-            id.endsWith("/DesktopSessionProvider") ||
-            id.endsWith("/hooks/useDesktopSession")
+            id.endsWith("/providers/SessionProvider") ||
+            id.endsWith("/hooks/useSession")
           )
             return "\0graph-session";
           if (id.endsWith("/invocations/network.invocation"))

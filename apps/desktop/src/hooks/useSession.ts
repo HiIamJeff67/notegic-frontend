@@ -1,10 +1,10 @@
 import { ValidationClientException } from "@packages/api/exceptions/client/validation.exception";
 import { NotegicValidationError } from "@packages/api/exceptions/errors/validation.error";
 import { useContext } from "react";
-import { DesktopSessionContext } from "@/providers/DesktopSessionProvider";
+import { SessionContext } from "@/providers/SessionProvider";
 
-export const useDesktopSession = () => {
-  const session = useContext(DesktopSessionContext);
+export const useSession = () => {
+  const session = useContext(SessionContext);
 
   if (session === undefined) {
     throw new NotegicValidationError(

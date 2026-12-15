@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import AppUtilitiesWrapper from "@/components/core/AppUtilitiesWrapper/AppUtilitiesWrapper";
 import StationRoutineInspectorHost from "@/components/inspectors/StationRoutineInspectorHost";
 import SettingsSheet from "@/components/sheets/SettingsSheet/SettingsSheet";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { GraphQLProvider } from "@/providers/GraphQLProvider";
 import { ModalProvider } from "@/providers/ModalProvider";
 import { RealtimeProviders } from "@/providers/RealtimeProviders/RealtimeProviders";
@@ -14,7 +14,7 @@ import { StationRoutineProvider } from "@/providers/StationRoutineProvider/Stati
 import { UserProvider } from "@/providers/UserProvider";
 
 const SignedInFrame = ({ children }: { children: ReactNode }) => {
-  const session = useDesktopSession();
+  const session = useSession();
   const path = useRouterState({ select: state => state.location.pathname });
   const { t } = useTranslation();
 

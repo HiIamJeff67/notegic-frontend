@@ -6,6 +6,7 @@ import RoutineViewer from "@/components/core/RoutineOverviewer/RoutineViewer/Rou
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 import { pageTitle } from "@/seo/pageTitle";
+import { useTabTitle } from "@/hooks/useTabs";
 
 const StationRoutinesPage = () => {
   const stationId = useParams({ from: "/app/routines/$stationId" })
@@ -15,6 +16,7 @@ const StationRoutinesPage = () => {
   const { userData } = useUser();
 
   usePageTitle(pageTitle(stationName || "Routines"));
+  useTabTitle(stationName);
 
   useEffect(() => {
     if (!userData) return;

@@ -26,7 +26,7 @@ import { useGetMyInfo } from "@/api/hooks/userInfo.hook";
 import { useGetMyQuota } from "@/api/hooks/userQuota.hook";
 import { UserLocalSynchronizer } from "@/api/local/synchronizers/user.synchronizer";
 import { useAppRouterActions } from "@/hooks/useAppRouter";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { logoutNative } from "@/invocations/nativeAuth.invocation";
 
 interface UserContextType {
@@ -66,7 +66,7 @@ export const UserProvider = ({
   autoFetchUserData?: boolean;
 }) => {
   const { t } = useTranslation();
-  const session = useDesktopSession();
+  const session = useSession();
   const router = useAppRouterActions();
   const loadingManager = useLoading();
   const { isOnline } = useNetwork();

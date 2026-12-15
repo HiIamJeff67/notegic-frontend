@@ -5,10 +5,7 @@ const AppSidebarInset = ({ children }: { children: ReactNode }) => {
   return (
     <SidebarInset
       className="h-full min-h-0 min-w-0 overflow-hidden"
-      style={{
-        paddingTop:
-          "var(--desktop-content-top-inset, var(--desktop-titlebar-height))",
-      }}
+      style={{ paddingTop: "var(--desktop-titlebar-height)" }}
     >
       {children}
     </SidebarInset>

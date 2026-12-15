@@ -24,6 +24,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -283,7 +284,7 @@ const RoutineTaskTable = () => {
             placeholder={t("workspace.table.searchRoutineTasks")}
             value={searchQuery}
             onChange={event => setSearchQuery(event.target.value)}
-            className="h-8 w-40 min-w-0 flex-1 text-xs sm:flex-none"
+            className="w-40 min-w-0 flex-1 sm:flex-none"
           />
           <Popover>
             <PopoverTrigger asChild>
@@ -295,7 +296,7 @@ const RoutineTaskTable = () => {
                     ? "secondary"
                     : "outline"
                 }
-                className="size-8 shrink-0 rounded-sm"
+                className="size-(--density-control-height) shrink-0 rounded-sm"
                 aria-label={t("workspace.table.routineTaskFilters")}
                 title={t("workspace.table.routineTaskFilters")}
               >
@@ -305,12 +306,12 @@ const RoutineTaskTable = () => {
             <PopoverContent
               align="end"
               aria-label={t("workspace.table.routineTaskFilters")}
-              className="h-80 w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-3"
+              className="w-[min(24rem,calc(100vw-2rem))] max-h-[min(20rem,var(--radix-popover-content-available-height))] overflow-y-auto overscroll-contain p-(--density-content-padding)"
             >
-              <p className="mb-4 text-sm font-medium">
+              <p className="mb-(--density-content-gap) text-sm font-medium">
                 {t("workspace.table.routineTaskFilters")}
               </p>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] items-center gap-3">
+              <div className="grid grid-cols-1 gap-y-(--density-field-label-gap) [&>label:not(:first-child)]:mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))]">
                 <Label htmlFor={`${id}-purpose`}>
                   {t("workspace.table.purpose")}
                 </Label>
@@ -321,10 +322,9 @@ const RoutineTaskTable = () => {
                   }
                 >
                   <SelectTrigger
-                    size="sm"
                     id={`${id}-purpose`}
                     aria-label={t("workspace.table.purpose")}
-                    className="h-8 w-full min-w-0 rounded-sm text-xs"
+                    className="w-full min-w-0 rounded-sm"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -354,10 +354,9 @@ const RoutineTaskTable = () => {
                   }
                 >
                   <SelectTrigger
-                    size="sm"
                     id={`${id}-routine`}
                     aria-label={t("workspace.table.routine")}
-                    className="h-8 w-full min-w-0 rounded-sm text-xs"
+                    className="w-full min-w-0 rounded-sm"
                   >
                     <SelectValue />
                   </SelectTrigger>
@@ -377,9 +376,7 @@ const RoutineTaskTable = () => {
                 </Select>
                 <Button
                   type="button"
-                  size="sm"
-                  variant="outline"
-                  className="col-start-2"
+                  className="mt-[calc(var(--density-content-gap)_-_var(--density-field-label-gap))] w-full"
                   onClick={() => {
                     setPurpose("All");
                     setRoutineId("All");
@@ -515,8 +512,7 @@ const RoutineTaskTable = () => {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-6 rounded-sm"
+                      size="bar"
                       onClick={() =>
                         stationRoutineManager.openInspector({
                           type: "routineTask",
@@ -524,23 +520,18 @@ const RoutineTaskTable = () => {
                         })
                       }
                     >
-                      <SquarePen className="size-3.5" />
+                      <SquarePen />
                     </Button>
                   </TableCell>
                 </TableRow>
               );
             })}
             {filteredRoutineTasks.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-28 text-center text-sm text-muted-foreground"
-                >
-                  {isSearchingRoutineTasks
-                    ? t("workspace.table.loadingRoutineTasks")
-                    : t("workspace.table.noRoutineTasksMatch")}
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={6}>
+                {isSearchingRoutineTasks
+                  ? t("workspace.table.loadingRoutineTasks")
+                  : t("workspace.table.noRoutineTasksMatch")}
+              </TableEmpty>
             )}
           </TableBody>
         </Table>

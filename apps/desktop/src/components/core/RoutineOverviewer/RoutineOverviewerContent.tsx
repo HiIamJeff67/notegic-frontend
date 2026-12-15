@@ -3,7 +3,6 @@ import {
   dashboardHeaderBackgroundImageOptions,
 } from "@assets/backgrounds";
 import { Button } from "@packages/components/shadcn/button";
-import { useSidebar } from "@packages/components/shadcn/sidebar";
 import {
   LocalStorage,
   LocalStorageKey,
@@ -84,7 +83,6 @@ const RoutineOverviewerContent = ({
   const { t } = useTranslation();
   const modalManager = useModal();
   const backgroundImagesManager = useBackgroundImages();
-  const sidebarManager = useSidebar();
   const stationRoutineManager = useStationRoutine();
 
   const [isHeaderBackgroundImageEditing, setIsHeaderBackgroundImageEditing] =
@@ -113,11 +111,6 @@ const RoutineOverviewerContent = ({
 
   const chartTimeHourUnit =
     stationRoutineManager.timeRailScale === "day" ? 1 : 24;
-  const headerLeft = sidebarManager.isMobile
-    ? 0
-    : sidebarManager.open
-      ? "var(--sidebar-width)"
-      : "var(--sidebar-width-icon)";
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -210,22 +203,14 @@ const RoutineOverviewerContent = ({
   }, [backgroundImagesManager.currentBackgroundImage]);
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col items-start overflow-hidden bg-inset bg-cover bg-center bg-no-repeat">
-      <header
-        className="
-          fixed top-0 right-0 z-20 h-12
-        "
-        style={{
-          left: headerLeft,
-          transition: sidebarManager.isMobile ? undefined : "left 0.2s",
-        }}
-      >
+    <div className="relative flex h-full min-h-0 w-full flex-col items-start overflow-hidden bg-inset bg-cover bg-center bg-no-repeat">
+      <div className="absolute inset-x-0 top-0 z-20 h-(--density-bar-height)">
         <RoutineScopeBar
           onOpenAddChart={() => setIsAddChartDialogOpen(true)}
           showStationStatus={showStationScope}
         />
-      </header>
-      <div className="custom-scrollbar flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-12">
+      </div>
+      <div className="custom-scrollbar isolate flex h-full min-h-0 w-full flex-col overflow-x-hidden overflow-y-auto pt-(--density-bar-height)">
         <div className="relative z-10 h-60 w-full shrink-0">
           {isHeaderBackgroundImageEditing ? (
             <Button

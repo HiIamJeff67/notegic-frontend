@@ -38,7 +38,7 @@ import { HardDeleteMyRoutinesByIds } from "@/api/functions/routine.function";
 import { HardDeleteMyStationsByIds } from "@/api/functions/station.function";
 import { HardDeleteMySubShelvesByIds } from "@/api/functions/subShelf.function";
 import { removeTrashRecords } from "@/api/local/trash";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import type { ShelfExpansion } from "@/providers/ShelfItemProvider/ShelfItemTreeProvider";
 
 export type TrashEntry = {
@@ -68,7 +68,7 @@ export const useTrashActions = (
   onChanged: (expansion?: ShelfExpansion) => void
 ) => {
   const { t } = useTranslation();
-  const session = useDesktopSession();
+  const session = useSession();
   const client = session.client ?? defaultClient;
   const ownerPublicId = session.account?.publicId ?? "";
   const restoreRootShelves = useRestoreMyRootShelvesByIds(

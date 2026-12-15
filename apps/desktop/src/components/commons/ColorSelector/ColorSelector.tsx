@@ -163,7 +163,7 @@ const ColorSelector = ({
           variant="outline"
           size="icon"
           disabled={disabled}
-          className="size-10 shrink-0 rounded-sm"
+          className="size-(--density-control-height) shrink-0 rounded-sm"
           aria-label={t("workspace.accessibility.selectColor")}
         >
           {value ? (
@@ -260,7 +260,7 @@ const ColorSelector = ({
               <div className="flex justify-end gap-2 border-t border-border pt-3">
                 <Button
                   type="button"
-                  variant="outline"
+                  variant="ghost"
                   size="sm"
                   className="h-8 rounded-sm"
                   onClick={() => {

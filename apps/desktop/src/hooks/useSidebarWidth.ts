@@ -11,7 +11,7 @@ const sidebarWidthMin = 255;
 const sidebarWidthMax = 512;
 const sidebarWidthDefault = 256;
 
-export const useDesktopSidebarWidth = () => {
+export const useSidebarWidth = () => {
   const [width, setWidth] = useState(sidebarWidthDefault);
   const [dragging, setDragging] = useState(false);
 

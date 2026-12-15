@@ -68,8 +68,8 @@ import type {
 } from "react";
 
 export type WorkspaceSidebarAccount = {
+  displayName: string;
   name: string;
-  status: string;
   avatar: ReactNode;
 };
 
@@ -207,21 +207,15 @@ export const WorkspaceSidebar = ({
     >
       <div className="relative flex h-full flex-col">
         {titleBar}
-        <SidebarHeader
-          className={`flex flex-col items-center justify-center p-0 ${
-            showsRoutineNavigation
-              ? "min-h-[calc(var(--app-navigation-height)-1px)]"
-              : "min-h-[calc(var(--density-menu-item-height)+1.25rem)]"
-          }`}
-        >
-          <SidebarGroup>
+        <SidebarHeader className="flex flex-col items-center justify-center p-0">
+          <SidebarGroup className="pt-1 pb-0">
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem className="rounded-sm">
                   {headerTrigger ? (
                     <div
                       className={`${
-                        expanded ? "flex-row pr-1" : "flex-col-reverse"
+                        expanded ? "flex-row pr-0.5" : "flex-col-reverse"
                       } flex items-center justify-between gap-1 rounded-sm hover:bg-accent`}
                     >
                       <SidebarMenuButton
@@ -261,10 +255,9 @@ export const WorkspaceSidebar = ({
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarHeader>
-        <SidebarSeparator className="m-0 w-full p-0" />
         <SidebarContent onMouseDown={onContentMouseDown}>
-          <SidebarGroup className="mb-0 pb-0">
-            <Collapsible defaultOpen className="group/collapsible">
+          <SidebarGroup className="mb-0 pt-1 pb-0">
+            <Collapsible defaultOpen className="group/collapsible relative">
               <CollapsibleTrigger asChild>
                 <SidebarGroupLabel className="gap-2 [&[data-state=closed]:hover_.group-label-chevron-right]:block [&[data-state=open]:hover_.group-label-chevron-down]:block">
                   <RootShelfIcon size={16} />
@@ -275,7 +268,7 @@ export const WorkspaceSidebar = ({
               </CollapsibleTrigger>
               {onCreateShelf ? (
                 <SidebarGroupAction
-                  className="sidebar-group-label-action text-muted-foreground opacity-0 transition-opacity after:hidden"
+                  className="sidebar-group-label-action top-[calc((var(--density-menu-item-height)_-_1.25rem)/2)] right-1 text-muted-foreground opacity-0 transition-opacity after:hidden"
                   aria-label={createShelfLabel}
                   title={createShelfLabel}
                   onClick={event => openCreate(event, onCreateShelf)}
@@ -299,7 +292,7 @@ export const WorkspaceSidebar = ({
             </Collapsible>
           </SidebarGroup>
           <SidebarGroup className="my-0 pb-0">
-            <Collapsible defaultOpen className="group/collapsible">
+            <Collapsible defaultOpen className="group/collapsible relative">
               <CollapsibleTrigger asChild>
                 <SidebarGroupLabel className="gap-2 [&[data-state=closed]:hover_.group-label-chevron-right]:block [&[data-state=open]:hover_.group-label-chevron-down]:block">
                   <StationIcon size={16} />
@@ -310,7 +303,7 @@ export const WorkspaceSidebar = ({
               </CollapsibleTrigger>
               {onCreateStation ? (
                 <SidebarGroupAction
-                  className="sidebar-group-label-action text-muted-foreground opacity-0 transition-opacity after:hidden"
+                  className="sidebar-group-label-action top-[calc((var(--density-menu-item-height)_-_1.25rem)/2)] right-1 text-muted-foreground opacity-0 transition-opacity after:hidden"
                   aria-label={createStationLabel}
                   title={createStationLabel}
                   onClick={event => openCreate(event, onCreateStation)}
@@ -404,7 +397,7 @@ export const WorkspaceSidebar = ({
         </SidebarGroup>
         <SidebarSeparator className="m-0 w-full p-0" />
         {account ? (
-          <SidebarFooter className="m-0 w-full p-0">
+          <SidebarFooter className="m-0 h-[calc(var(--density-control-height)_+_1rem)] w-full justify-center p-0">
             {sidebarManager.isMobile ? (
               <div className="flex w-full items-center gap-1 px-1 py-1">
                 <div className="flex min-w-0 flex-1 items-center gap-2 px-2 py-1">
@@ -414,13 +407,13 @@ export const WorkspaceSidebar = ({
                       className="text-xs font-semibold text-foreground"
                       width="100%"
                     >
-                      {account.name}
+                      {account.displayName}
                     </TruncatedText>
                     <TruncatedText
-                      className="text-xs font-light text-foreground"
+                      className="text-xs text-muted-foreground"
                       width="100%"
                     >
-                      {account.status}
+                      {account.name}
                     </TruncatedText>
                   </div>
                 </div>
@@ -492,7 +485,7 @@ export const WorkspaceSidebar = ({
               >
                 <MenubarMenu>
                   <MenubarTrigger
-                    className={`my-1 flex h-full min-w-0 flex-row bg-transparent hover:bg-transparent ${
+                    className={`flex h-full min-w-0 flex-row bg-transparent hover:bg-transparent ${
                       expanded
                         ? "flex-1 justify-start gap-2"
                         : "w-full justify-center px-0"
@@ -505,13 +498,13 @@ export const WorkspaceSidebar = ({
                           className="text-xs font-semibold text-foreground transition-all"
                           width={resize ? `${resize.width - 120}px` : "100%"}
                         >
-                          {account.name}
+                          {account.displayName}
                         </TruncatedText>
                         <TruncatedText
-                          className="text-xs font-light text-foreground transition-all"
+                          className="text-xs text-muted-foreground transition-all"
                           width={resize ? `${resize.width - 120}px` : "100%"}
                         >
-                          {account.status}
+                          {account.name}
                         </TruncatedText>
                       </div>
                     )}
@@ -520,11 +513,12 @@ export const WorkspaceSidebar = ({
                 {expanded && showSettings ? (
                   <MenubarMenu>
                     <MenubarTrigger
-                      className="flex items-center justify-center px-2 py-2"
+                      data-density-static
+                      className="flex size-(--density-bar-control-size) items-center justify-center p-0"
                       aria-label={settingsLabel}
                       title={settingsLabel}
                     >
-                      <SettingsIcon size={20} />
+                      <SettingsIcon size={16} />
                     </MenubarTrigger>
                     <MenubarContent className="w-64 border-border bg-popover">
                       {onAccount || onPreferences ? (

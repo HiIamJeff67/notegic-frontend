@@ -46,7 +46,7 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import { ArchiveRestoreIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useShelfItem } from "@/hooks/useShelfItem";
 import {
   getTrashEntryKey,
@@ -68,7 +68,7 @@ const typeIcon = {
 
 export default function TrashPage() {
   const shelf = useShelfItem();
-  const session = useDesktopSession();
+  const session = useSession();
   const { i18n, t } = useTranslation();
   const sidebar = useSidebar();
   const [query, setQuery] = useState("");

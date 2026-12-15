@@ -9,6 +9,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -206,8 +207,7 @@ const RoutineRecordTable = () => {
                     <Button
                       type="button"
                       variant="ghost"
-                      size="icon"
-                      className="size-6 rounded-sm"
+                      size="bar"
                       aria-label={t("workspace.records.title")}
                       onClick={() => {
                         if (!routine) return;
@@ -220,23 +220,18 @@ const RoutineRecordTable = () => {
                         });
                       }}
                     >
-                      <Eye className="size-3.5" />
+                      <Eye />
                     </Button>
                   </TableCell>
                 </TableRow>
               );
             })}
             {records.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-28 text-center text-sm text-muted-foreground"
-                >
-                  {isSearching
-                    ? t("workspace.records.loadingRoutineRecords")
-                    : t("workspace.records.noRoutineRecords")}
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={6}>
+                {isSearching
+                  ? t("workspace.records.loadingRoutineRecords")
+                  : t("workspace.records.noRoutineRecords")}
+              </TableEmpty>
             )}
           </TableBody>
         </Table>

@@ -9,7 +9,7 @@ import Inspector, {
 } from "@packages/components/inspectors/RoutineTaskInspector";
 import { lazy } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 
@@ -34,9 +34,9 @@ type Props = Omit<
 export default function RoutineTaskInspector(props: Props) {
   const manager = useStationRoutine();
   const user = useUser();
-  const desktopSession = useDesktopSession();
-  const client = desktopSession.client ?? defaultClient;
-  const ownerPublicId = desktopSession.account?.publicId ?? "";
+  const session = useSession();
+  const client = session.client ?? defaultClient;
+  const ownerPublicId = session.account?.publicId ?? "";
   const task = useGetMyRoutineTaskById(
     client,
     ownerPublicId,

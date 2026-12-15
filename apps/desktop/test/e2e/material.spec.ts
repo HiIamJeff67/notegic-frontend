@@ -21,16 +21,18 @@ import {QueryClientProvider} from '@tanstack/react-query';
 import {getQueryClient} from '@api/queryClient';
 import {ThemeProvider} from '@hooks/providers/ThemeProvider';
 import {LocalPreferencesProvider} from '@hooks/providers/LocalPreferencesProvider';
-import {Sidebar,SidebarProvider,SidebarTrigger} from '@ui/shadcn/sidebar';
+import {Sidebar,SidebarProvider} from '@ui/shadcn/sidebar';
 import {WindowTitleBar} from '/src/components/core/AppUtilitiesWrapper/WindowTitleBar';
 import AppSidebarInset from '/src/components/core/AppUtilitiesWrapper/AppSidebar/AppSidebarInset';
+import {AppCommandContext} from '@ui/hooks/useAppCommand';
+import {TabsContext} from '/src/providers/TabsProvider';
 import {LoadingContext} from '@ui/hooks/providers/LoadingProvider';
 import {Toaster} from '@ui/shadcn/toaster';
 import {setAccessToken} from '/src/api/tokens/accessToken';
 import MaterialViewerPage from '/src/pages/app/material-viewer/MaterialViewerPage';
 import {GraphQLProvider} from '/src/providers/GraphQLProvider';
 import {ShelfItemTreeProvider} from '/src/providers/ShelfItemProvider/ShelfItemTreeProvider';
-import {db} from '/src/providers/DesktopSessionProvider';
+import {db} from '/src/providers/SessionProvider';
 import {TransactionSynchronizerProvider} from '@hooks/providers/TransactionSynchronizerProvider/TransactionSynchronizerProvider';
 import {GetMyMaterialAndItsParentById} from '/src/api/functions/material.function';
 import '/src/i18n';
@@ -39,7 +41,11 @@ setAccessToken('material-access-fixture');
 window.materialMutationStates=()=>getQueryClient().getMutationCache().getAll().map(mutation=>mutation.state.status);
 function FixturePage(){const[show,setShow]=React.useState(true);window.hideMaterialViewer=()=>setShow(false);return show?React.createElement(MaterialViewerPage):null;}
 const surface=React.createElement(FixturePage);
-const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(WindowTitleBar,{zoomFactor:1},React.createElement(SidebarTrigger,{className:'size-5 p-0'})),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,surface)):surface;
+const shellTab={id:'shell-tab',entries:[{path:'/app/home',title:null}],index:0};
+const shellTabs={tabs:[shellTab],activeTabId:shellTab.id,canGoBack:false,canGoForward:false,canReopenClosedTab:false,openTab(){},activateTab(){},closeTab(){},closeOtherTabs(){},reopenClosedTab(){},goBack(){},goForward(){},updateActiveTabTitle(){}};
+const shellCommand={open:false,setOpen(){},query:'',setQuery(){},steps:[],path:[],prompt:null,candidates:[],choose:()=>false,visit(){},back(){},reset(){}};
+const ShellTitleBar=()=>React.createElement(AppCommandContext.Provider,{value:shellCommand},React.createElement(TabsContext.Provider,{value:shellTabs},React.createElement(WindowTitleBar,{resizing:false,zoomFactor:1})));
+const layout=new URLSearchParams(location.search).has('shell')?React.createElement('div',{className:'flex h-full min-h-0 w-full min-w-0 overflow-hidden'},React.createElement(ShellTitleBar),React.createElement(Sidebar),React.createElement(AppSidebarInset,null,surface)):surface;
 const transactionSynchronizerProps = {
  client: db,
  ownerPublicId: '${owner}',
@@ -62,7 +68,7 @@ createRoot(document.getElementById('root')).render(
     { persistAll: true },
     React.createElement(
      SidebarProvider,
-     { mobile: false, className: 'h-full', style: { '--desktop-titlebar-height': '44px' } },
+     { mobile: false, className: 'h-full', style: { '--desktop-titlebar-height': '36px' } },
      React.createElement(
       LoadingContext.Provider,
       { value: { isStrictLoading: false, registerLoadingDependency() {}, unregisterLoadingDependency() {} } },
@@ -432,8 +438,8 @@ test.beforeAll(async () => {
         resolveId(value) {
           if (value === "/__material.tsx") return "\0material-entry";
           if (
-            value.endsWith("/providers/DesktopSessionProvider") ||
-            value.endsWith("/hooks/useDesktopSession")
+            value.endsWith("/providers/SessionProvider") ||
+            value.endsWith("/hooks/useSession")
           )
             return "\0material-session";
           if (value.endsWith("/invocations/sidecar.invocation"))
@@ -465,11 +471,11 @@ if(pending){
 window.readMaterialOutbox=()=>db.select({status:Transaction.status}).from(Transaction);
 window.readMaterial=async()=> (await db.select().from(Material).all()).find(row=>row.id==='${id}')??null;
 window.clearMaterialOutbox=async()=>db.delete(Transaction).run();
-export const useDesktopSession=()=>({client:db,account:{publicId:new URLSearchParams(location.search).has('foreign')?'33333333-3333-4333-8333-333333333334':'${owner}'}});`;
+export const useSession=()=>({client:db,account:{publicId:new URLSearchParams(location.search).has('foreign')?'33333333-3333-4333-8333-333333333334':'${owner}'}});`;
           if (value === "\0material-sidecar")
             return `export const sidecarSession=async()=>({port:${port},token:'material-launch-fixture'});`;
           if (value === "\0material-router")
-            return `export const useNavigate=()=>()=>Promise.resolve();export const useParams=()=>({materialId:'${id}'});export const useRouterState=({select})=>select({status:'idle',location:{pathname:'/'}});`;
+            return `export const useNavigate=()=>()=>Promise.resolve();export const useParams=()=>({materialId:'${id}'});export const useRouterState=({select})=>select({status:'idle',location:{pathname:'/'}});export const useRouter=()=>({history:{replace(){}}});export const useLocation=()=>({href:'/'});`;
         },
         configureServer(server) {
           server.middlewares.use(async (request, response, next) => {
@@ -534,7 +540,9 @@ test("desktop shell leaves material toolbar clickable with the sidebar open and 
           .locator('[data-slot="sidebar"]')
           .getAttribute("data-state")) !== state
       )
-        await page.locator('[data-slot="sidebar-trigger"]').click();
+        await page
+          .getByRole("button", { name: "Toggle sidebar", exact: true })
+          .click();
       await expect(page.locator('[data-slot="sidebar"]')).toHaveAttribute(
         "data-state",
         state
@@ -560,9 +568,7 @@ test("desktop shell leaves material toolbar clickable with the sidebar open and 
       ).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
-      await page
-        .getByRole("button", { name: "Native material", exact: true })
-        .focus();
+      await page.getByRole("button", { name: "Details", exact: true }).focus();
       await page.screenshot({
         path: test.info().outputPath("desktop-header.png"),
       });
@@ -572,16 +578,19 @@ test("desktop shell leaves material toolbar clickable with the sidebar open and 
       ).toBeVisible();
       await expect
         .poll(() =>
-          page.locator("[data-tauri-drag-region]").evaluate(element => {
-            const box = element.getBoundingClientRect();
-            return (
-              element ===
-              document.elementFromPoint(
-                box.x + box.width / 2,
-                box.y + box.height / 2
-              )
-            );
-          })
+          page
+            .locator("[data-tauri-drag-region]")
+            .last()
+            .evaluate(element => {
+              const box = element.getBoundingClientRect();
+              return (
+                element ===
+                document.elementFromPoint(
+                  box.x + box.width / 2,
+                  box.y + box.height / 2
+                )
+              );
+            })
         )
         .toBe(true);
     }

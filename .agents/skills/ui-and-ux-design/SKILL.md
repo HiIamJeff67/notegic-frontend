@@ -33,7 +33,7 @@ the same tokens, radii, and row heights.
 
 Every container states one inset and one gap, and its children obey them.
 
-- **Concentric inset.** A control of height `C` inside a bar of height `H` sits at `(H - C) / 2` from the top. The last control's distance to the trailing edge equals that same value. The Desktop multi-pane chrome is 36px with 28px controls, so every chrome edge inset and gap is 4px. The user asked for compact tabs to leave more room for content; `WindowTitleBar` is still 44px in code and shrinks when the tab strip lands.
+- **Concentric inset.** A control of height `C` inside a bar of height `H` sits at `(H - C) / 2` from the top. The last control's distance to the trailing edge equals that same value. The Desktop multi-pane chrome is 36px with 28px controls, so every chrome edge inset and gap is 4px. The user asked for compact tabs to leave more room for content; `WindowTitleBar` is 36px and fixed, because the native traffic lights cannot follow density.
 - **One gap per group.** Siblings in a row share one gap. Do not hand-place items with coordinates when the row is an auto layout.
 - **Shared edges.** Text that starts a header, a breadcrumb, and the content below it starts on the same x. If a trigger adds padding to its label, the neighbouring rows add the same padding.
 - **Pane inset.** A pane's content and floating panels use a 12px inset. Bar controls follow the concentric rule instead (4px in a 36px bar).

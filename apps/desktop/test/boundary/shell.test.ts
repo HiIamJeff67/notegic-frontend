@@ -70,6 +70,6 @@ describe("desktop shell boundary", () => {
     });
     expect(escapingImports).toEqual([]);
     expect(routerSource).not.toContain("LoginPage");
-    expect(routerSource).not.toContain("HomePage");
+    expect(routerSource).not.toContain("pages/home/HomePage");
   });
 });

@@ -1,18 +1,16 @@
-import type { BlockNoteEditor } from "@blocknote/core";
+import type { BlockNoteEditor, HistoryExtension } from "@blocknote/core";
+import { useEditorState } from "@blocknote/react";
 import type { PartialBlock } from "@blocknote/core";
 import TruncatedText from "@packages/components/commons/TruncatedText/TruncatedText";
 import { Button } from "@packages/components/shadcn/button";
-import { ButtonGroup } from "@packages/components/shadcn/button-group";
+import FunctionBar from "@packages/components/commons/FunctionBar/FunctionBar";
+import { Separator } from "@packages/components/shadcn/separator";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@packages/components/shadcn/dropdown-menu";
-import {
-  SidebarTrigger,
-  useSidebar,
-} from "@packages/components/shadcn/sidebar";
 import { Spinner } from "@packages/components/shadcn/spinner";
 import {
   Tooltip,
@@ -33,8 +31,8 @@ import DropFileZone from "@packages/components/commons/DropFileZone/DropFileZone
 import { useTranslation } from "@packages/hooks/useTranslation";
 import toast from "@packages/components/toast/toast";
 import type { BlockPackMeta } from "@packages/reducers/blockPackMeta.reducer";
-import { ChevronDownIcon, Download, Import } from "lucide-react";
-import { useState, useTransition, type ReactNode } from "react";
+import { Download, Import, Info, Redo2, Undo2 } from "lucide-react";
+import { useTransition, type ReactNode } from "react";
 
 interface BlockPackHeaderProps {
   blockPackMeta: Pick<BlockPackMeta, "id" | "name" | "blockCount"> &
@@ -49,10 +47,22 @@ const BlockPackHeader = ({
   children,
 }: BlockPackHeaderProps) => {
   const { i18n, t } = useTranslation();
-  const sidebarManager = useSidebar();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isImporting, startImportingTransition] = useTransition();
   const [isExporting, startExportingTransition] = useTransition();
+  const { canUndo, canRedo } = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      const history =
+        editor.getExtension<typeof HistoryExtension>("yUndo") ??
+        editor.getExtension<typeof HistoryExtension>("history");
+      return {
+        canUndo:
+          editor.isEditable && !!history && editor.canExec(history.undoCommand),
+        canRedo:
+          editor.isEditable && !!history && editor.canExec(history.redoCommand),
+      };
+    },
+  });
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -156,227 +166,274 @@ const BlockPackHeader = ({
   };
 
   return (
-    <header className="flex h-[var(--app-toolbar-height)] w-full shrink-0 items-center justify-between gap-3 border-b border-border/40 bg-inset/75 px-3 py-1.5 backdrop-blur-md">
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        {sidebarManager.isMobile && <SidebarTrigger />}
-        <DropdownMenu open={isDropdownOpen} onOpenChange={setIsDropdownOpen}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              className="h-9 min-w-0 max-w-full gap-2 border-none px-2 text-[length:var(--app-toolbar-title-size)] leading-[var(--app-toolbar-title-line-height)] font-semibold select-none focus-visible:ring-0 focus-visible:ring-offset-0"
-            >
-              <TruncatedText width="240px" className="min-w-0 max-w-full">
-                {blockPackMeta.name}
-              </TruncatedText>
-              <ChevronDownIcon
-                className={`transition ${isDropdownOpen ? "-rotate-180" : ""}`}
-              />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="bottom">
-            <DropdownMenuItem
-              onClick={() => {
-                if (blockPackMeta.id)
-                  copyToClipboard(blockPackMeta.id.toString());
-              }}
-              className="hover:cursor-pointer"
-            >
-              <span className="font-semibold">{t("workspace.viewer.id")}</span>
-              <TruncatedText width="200px" className="text-muted-foreground">
-                {blockPackMeta.id}
-              </TruncatedText>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => copyToClipboard(blockPackMeta.name)}
-              className="hover:cursor-pointer"
-            >
-              <span className="font-semibold">
-                {t("workspace.viewer.name")}
-              </span>
-              <TruncatedText width="200px" className="text-muted-foreground">
-                {blockPackMeta.name}
-              </TruncatedText>
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() =>
-                copyToClipboard(blockPackMeta.blockCount.toString())
-              }
-              className="hover:cursor-pointer"
-            >
-              <span className="font-semibold">
-                {t("workspace.viewer.blockCount")}
-              </span>
-              <TruncatedText width="200px" className="text-muted-foreground">
-                {blockPackMeta.blockCount}
-              </TruncatedText>
-            </DropdownMenuItem>
-            {blockPackMeta.updatedAt && (
-              <DropdownMenuItem
-                onClick={() => {
-                  if (blockPackMeta.updatedAt)
-                    copyToClipboard(
-                      blockPackMeta.updatedAt.toLocaleString(
-                        i18n.resolvedLanguage
-                      )
-                    );
-                }}
-                className="hover:cursor-pointer"
-              >
-                <span className="font-semibold">
-                  {t("workspace.viewer.updatedAt")}
-                </span>
-                <span className="text-muted-foreground">
-                  {blockPackMeta.updatedAt.toLocaleString(
-                    i18n.resolvedLanguage
-                  )}
-                </span>
-              </DropdownMenuItem>
-            )}
-            {blockPackMeta.createdAt && (
-              <DropdownMenuItem
-                onClick={() => {
-                  if (blockPackMeta.createdAt)
-                    copyToClipboard(
-                      blockPackMeta.createdAt.toLocaleString(
-                        i18n.resolvedLanguage
-                      )
-                    );
-                }}
-                className="hover:cursor-pointer"
-              >
-                <span className="font-semibold">
-                  {t("workspace.viewer.createdAt")}
-                </span>
-                <span className="text-muted-foreground">
-                  {blockPackMeta.createdAt.toLocaleString(
-                    i18n.resolvedLanguage
-                  )}
-                </span>
-              </DropdownMenuItem>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {children}
-        <ButtonGroup className="shrink-0">
+    <FunctionBar
+      start={
+        <>
+          <div className="flex shrink-0 items-center">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="bar"
+                  size="bar"
+                  disabled={!canUndo}
+                  onClick={() => editor.undo()}
+                  aria-label={t("workspace.viewer.undo")}
+                >
+                  <Undo2 />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {t("workspace.viewer.undo")}
+              </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="bar"
+                  size="bar"
+                  disabled={!canRedo}
+                  onClick={() => editor.redo()}
+                  aria-label={t("workspace.viewer.redo")}
+                >
+                  <Redo2 />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">
+                {t("workspace.viewer.redo")}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+        </>
+      }
+      end={
+        <>
+          {children}
+          {children ? (
+            <Separator orientation="vertical" className="mx-1 h-4" />
+          ) : null}
+          <div className="flex shrink-0 items-center">
+            <DropdownMenu>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="bar"
+                      size="bar"
+                      aria-label={t("workspace.viewer.import")}
+                    >
+                      {isImporting ? <Spinner /> : <Import />}
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("workspace.viewer.import")}
+                </TooltipContent>
+              </Tooltip>
+              <DropdownMenuContent align="end" side="bottom">
+                <DropFileZone
+                  disabled={!editor}
+                  width="272px"
+                  height="calc(var(--density-control-height) * 4)"
+                  onDrop={handleImportFiles}
+                >
+                  <p className="text-sm text-muted-foreground">
+                    {t("workspace.viewer.dropFiles")}
+                  </p>
+                </DropFileZone>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <DropdownMenu>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="bar"
+                      size="bar"
+                      aria-label={t("workspace.viewer.export")}
+                    >
+                      {isExporting ? <Spinner /> : <Download />}
+                    </Button>
+                  </DropdownMenuTrigger>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {t("workspace.viewer.export")}
+                </TooltipContent>
+              </Tooltip>
+              <DropdownMenuContent align="end" side="bottom">
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await handleExportFiles(FileContentType.Markdown);
+                  }}
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.markdown")}
+                  </span>
+                  <span className="text-muted-foreground">(.md)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () =>
+                    await handleExportFiles(FileContentType.HTML)
+                  }
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.html")}
+                  </span>
+                  <span className="text-muted-foreground">(.html)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () =>
+                    await handleExportFiles(FileContentType.PlainText)
+                  }
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.plainText")}
+                  </span>
+                  <span className="text-muted-foreground">(.txt)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () =>
+                    await handleExportFiles(FileContentType.JSON)
+                  }
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.rawJson")}
+                  </span>
+                  <span className="text-muted-foreground">(.json)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () =>
+                    await handleExportFiles(FileContentType.PDF)
+                  }
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.pdf")}
+                  </span>
+                  <span className="text-muted-foreground">(.pdf)</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={async () =>
+                    await handleExportFiles(FileContentType.DOCX)
+                  }
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.word")}
+                  </span>
+                  <span className="text-muted-foreground">(.docx)</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          <Separator orientation="vertical" className="mx-1 h-4" />
           <DropdownMenu>
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
                   <Button
                     type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7 px-0 [&_svg]:size-3.5"
-                    aria-label={t("workspace.viewer.import")}
+                    variant="bar"
+                    size="bar"
+                    aria-label={t("workspace.viewer.details")}
                   >
-                    {isImporting ? <Spinner /> : <Import />}
+                    <Info />
                   </Button>
                 </DropdownMenuTrigger>
               </TooltipTrigger>
               <TooltipContent side="bottom">
-                {t("workspace.viewer.import")}
-              </TooltipContent>
-            </Tooltip>
-            <DropdownMenuContent align="end" side="bottom">
-              <DropFileZone
-                disabled={!editor}
-                width="300px"
-                height="200px"
-                onDrop={handleImportFiles}
-              >
-                <p className="text-sm text-muted-foreground">
-                  {t("workspace.viewer.dropFiles")}
-                </p>
-              </DropFileZone>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <DropdownMenu>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    className="h-7 w-7 px-0 [&_svg]:size-3.5"
-                    aria-label={t("workspace.viewer.export")}
-                  >
-                    {isExporting ? <Spinner /> : <Download />}
-                  </Button>
-                </DropdownMenuTrigger>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">
-                {t("workspace.viewer.export")}
+                {t("workspace.viewer.details")}
               </TooltipContent>
             </Tooltip>
             <DropdownMenuContent align="end" side="bottom">
               <DropdownMenuItem
-                onClick={async () => {
-                  await handleExportFiles(FileContentType.Markdown);
+                onClick={() => {
+                  if (blockPackMeta.id)
+                    copyToClipboard(blockPackMeta.id.toString());
                 }}
+                className="justify-between gap-4 hover:cursor-pointer"
               >
                 <span className="font-semibold">
-                  {t("workspace.viewer.markdown")}
+                  {t("workspace.viewer.id")}
                 </span>
-                <span className="text-muted-foreground">(.md)</span>
+                <TruncatedText width="200px" className="text-muted-foreground">
+                  {blockPackMeta.id}
+                </TruncatedText>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={async () =>
-                  await handleExportFiles(FileContentType.HTML)
-                }
+                onClick={() => copyToClipboard(blockPackMeta.name)}
+                className="justify-between gap-4 hover:cursor-pointer"
               >
                 <span className="font-semibold">
-                  {t("workspace.viewer.html")}
+                  {t("workspace.viewer.name")}
                 </span>
-                <span className="text-muted-foreground">(.html)</span>
+                <TruncatedText width="200px" className="text-muted-foreground">
+                  {blockPackMeta.name}
+                </TruncatedText>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={async () =>
-                  await handleExportFiles(FileContentType.PlainText)
+                onClick={() =>
+                  copyToClipboard(blockPackMeta.blockCount.toString())
                 }
+                className="justify-between gap-4 hover:cursor-pointer"
               >
                 <span className="font-semibold">
-                  {t("workspace.viewer.plainText")}
+                  {t("workspace.viewer.blockCount")}
                 </span>
-                <span className="text-muted-foreground">(.txt)</span>
+                <TruncatedText width="200px" className="text-muted-foreground">
+                  {blockPackMeta.blockCount}
+                </TruncatedText>
               </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () =>
-                  await handleExportFiles(FileContentType.JSON)
-                }
-              >
-                <span className="font-semibold">
-                  {t("workspace.viewer.rawJson")}
-                </span>
-                <span className="text-muted-foreground">(.json)</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () =>
-                  await handleExportFiles(FileContentType.PDF)
-                }
-              >
-                <span className="font-semibold">
-                  {t("workspace.viewer.pdf")}
-                </span>
-                <span className="text-muted-foreground">(.pdf)</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={async () =>
-                  await handleExportFiles(FileContentType.DOCX)
-                }
-              >
-                <span className="font-semibold">
-                  {t("workspace.viewer.word")}
-                </span>
-                <span className="text-muted-foreground">(.docx)</span>
-              </DropdownMenuItem>
+              {blockPackMeta.updatedAt && (
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (blockPackMeta.updatedAt)
+                      copyToClipboard(
+                        blockPackMeta.updatedAt.toLocaleString(
+                          i18n.resolvedLanguage
+                        )
+                      );
+                  }}
+                  className="justify-between gap-4 hover:cursor-pointer"
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.updatedAt")}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {blockPackMeta.updatedAt.toLocaleString(
+                      i18n.resolvedLanguage
+                    )}
+                  </span>
+                </DropdownMenuItem>
+              )}
+              {blockPackMeta.createdAt && (
+                <DropdownMenuItem
+                  onClick={() => {
+                    if (blockPackMeta.createdAt)
+                      copyToClipboard(
+                        blockPackMeta.createdAt.toLocaleString(
+                          i18n.resolvedLanguage
+                        )
+                      );
+                  }}
+                  className="justify-between gap-4 hover:cursor-pointer"
+                >
+                  <span className="font-semibold">
+                    {t("workspace.viewer.createdAt")}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {blockPackMeta.createdAt.toLocaleString(
+                      i18n.resolvedLanguage
+                    )}
+                  </span>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
-        </ButtonGroup>
-      </div>
-    </header>
+        </>
+      }
+    />
   );
 };
 

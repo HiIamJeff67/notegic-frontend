@@ -16,6 +16,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -252,100 +253,94 @@ export const NotificationDialog = ({
               </Button>
             </div>
           )}
-          {!listQuery.isPending &&
-            !listQuery.isError &&
-            notifications.length === 0 && (
-              <div className="py-10 text-center text-sm text-muted-foreground">
-                No notifications yet.
-              </div>
-            )}
-          {!listQuery.isPending &&
-            !listQuery.isError &&
-            notifications.length > 0 && (
-              <Table className="min-w-[58rem]">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12">Select</TableHead>
-                    <TableHead>Type</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Content</TableHead>
-                    <TableHead>Payload</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {notifications.map(notification => {
-                    const summary = payloadText(notification, "summary");
-                    const content =
-                      summary !== notification.templateKey
-                        ? summary
-                        : payloadText(notification, "body");
-                    const payload = formatPayload(notification.payload);
+          {!listQuery.isPending && !listQuery.isError && (
+            <Table className="min-w-[58rem]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-12">Select</TableHead>
+                  <TableHead>Type</TableHead>
+                  <TableHead>Priority</TableHead>
+                  <TableHead>Content</TableHead>
+                  <TableHead>Payload</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {notifications.length === 0 && (
+                  <TableEmpty colSpan={7}>No notifications yet.</TableEmpty>
+                )}
+                {notifications.map(notification => {
+                  const summary = payloadText(notification, "summary");
+                  const content =
+                    summary !== notification.templateKey
+                      ? summary
+                      : payloadText(notification, "body");
+                  const payload = formatPayload(notification.payload);
 
-                    return (
-                      <NotificationDetailPopover
-                        key={notification.id}
-                        notification={notification}
-                        open={detailNotificationId === notification.id}
-                        onOpenChange={nextOpen =>
-                          setDetailNotificationId(
-                            nextOpen ? notification.id : null
-                          )
+                  return (
+                    <NotificationDetailPopover
+                      key={notification.id}
+                      notification={notification}
+                      open={detailNotificationId === notification.id}
+                      onOpenChange={nextOpen =>
+                        setDetailNotificationId(
+                          nextOpen ? notification.id : null
+                        )
+                      }
+                    >
+                      <TableRow
+                        className="cursor-pointer"
+                        data-state={
+                          selectedSet.has(notification.id)
+                            ? "selected"
+                            : undefined
                         }
                       >
-                        <TableRow
-                          className="cursor-pointer"
-                          data-state={
-                            selectedSet.has(notification.id)
-                              ? "selected"
-                              : undefined
-                          }
-                        >
-                          <TableCell onClick={event => event.stopPropagation()}>
-                            <Checkbox
-                              checked={selectedSet.has(notification.id)}
-                              aria-label={`Select ${payloadText(notification, "title")}`}
-                              onCheckedChange={checked =>
-                                toggleSelected(notification, checked === true)
-                              }
-                            />
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {notification.type}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {notification.priority}
-                          </TableCell>
-                          <TableCell>
-                            <span
-                              className="block max-w-[16rem] truncate"
-                              title={content}
-                            >
-                              {truncate(content)}
-                            </span>
-                          </TableCell>
-                          <TableCell>
-                            <code
-                              className="block max-w-[16rem] truncate text-xs"
-                              title={payload}
-                            >
-                              {truncate(payload)}
-                            </code>
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap text-xs">
-                            {formatNotificationDate(notification.createdAt)}
-                          </TableCell>
-                          <TableCell className="whitespace-nowrap">
-                            {notification.readAt === null ? "Unread" : "Read"}
-                          </TableCell>
-                        </TableRow>
-                      </NotificationDetailPopover>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            )}
+                        <TableCell onClick={event => event.stopPropagation()}>
+                          <Checkbox
+                            checked={selectedSet.has(notification.id)}
+                            aria-label={`Select ${payloadText(notification, "title")}`}
+                            onCheckedChange={checked =>
+                              toggleSelected(notification, checked === true)
+                            }
+                          />
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {notification.type}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {notification.priority}
+                        </TableCell>
+                        <TableCell>
+                          <span
+                            className="block max-w-[16rem] truncate"
+                            title={content}
+                          >
+                            {truncate(content)}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <code
+                            className="block max-w-[16rem] truncate text-xs"
+                            title={payload}
+                          >
+                            {truncate(payload)}
+                          </code>
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap text-xs">
+                          {formatNotificationDate(notification.createdAt)}
+                        </TableCell>
+                        <TableCell className="whitespace-nowrap">
+                          {notification.readAt === null ? "Unread" : "Read"}
+                        </TableCell>
+                      </TableRow>
+                    </NotificationDetailPopover>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          )}
           {listQuery.hasNextPage && (
             <Button
               variant="ghost"

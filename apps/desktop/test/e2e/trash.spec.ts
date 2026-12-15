@@ -356,15 +356,15 @@ test.beforeAll(async () => {
           if (id.endsWith("/invocations/sidecar.invocation"))
             return "\0trash-sidecar";
           if (
-            id.endsWith("/providers/DesktopSessionProvider") ||
-            id.endsWith("/hooks/useDesktopSession")
+            id.endsWith("/providers/SessionProvider") ||
+            id.endsWith("/hooks/useSession")
           )
             return "\0trash-session";
         },
         load(id) {
           if (id === "\0trash.tsx") return fixture;
           if (id === "\0trash-session")
-            return "export const useDesktopSession=()=>window.fixtureSession;";
+            return "export const useSession=()=>window.fixtureSession;";
           if (id === "\0trash-sidecar")
             return `export const sidecarSession=async()=>await(await fetch('/__session')).json();`;
         },

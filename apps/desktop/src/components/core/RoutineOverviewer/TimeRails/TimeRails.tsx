@@ -21,7 +21,7 @@ import { CalendarClock, CalendarDays } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RoutineTrain from "@/components/core/RoutineOverviewer/TimeRails/RoutineTrain";
 import TimeRailsStationBar from "@/components/core/RoutineOverviewer/TimeRails/TimeRailsStationBar";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { useUser } from "@/hooks/useUser";
 
@@ -40,9 +40,9 @@ const TimeRails = () => {
   const { i18n, t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
   const userManager = useUser();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const timeRangeRoutinesQuerier = useGetMyRoutinesByTimeRange(
-    desktopSession.client ?? defaultClient,
+    session.client ?? defaultClient,
     userManager.userData?.publicId ?? ""
   );
 

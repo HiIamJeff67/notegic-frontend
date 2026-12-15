@@ -175,7 +175,7 @@ const CreateStationDialog = ({
           <DialogFooter>
             <Button
               type="button"
-              variant="destructive"
+              variant="ghost"
               disabled={stationRoutineManager.isCreatingStation}
               onClick={onClose}
             >

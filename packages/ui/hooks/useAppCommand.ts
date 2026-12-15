@@ -1,4 +1,9 @@
-import { createContext, useContext } from "react";
+import {
+  createContext,
+  type Dispatch,
+  type SetStateAction,
+  useContext,
+} from "react";
 
 export type AppCommandIcon =
   | "dashboard"
@@ -65,6 +70,8 @@ export type AppCommandStep = {
 };
 
 type AppCommandContextValue = {
+  open: boolean;
+  setOpen: Dispatch<SetStateAction<boolean>>;
   query: string;
   setQuery: (query: string) => void;
   steps: AppCommandStep[];

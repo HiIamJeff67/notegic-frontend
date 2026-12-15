@@ -30,7 +30,7 @@ import type { UUID } from "crypto";
 import { type RefObject, useCallback, useState } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import { useGetMyRoutineTaskRecordsByRoutineTaskId } from "@/api/hooks/routineTaskRecord.hook";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 
 interface UseRoutineTaskLogicProps {
   stationsRef: RefObject<LRUCache<UUID, StationNode>>;
@@ -42,10 +42,10 @@ export const useRoutineTaskLogic = ({
   forceUpdate,
 }: UseRoutineTaskLogicProps) => {
   const { t } = useTranslation();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const { refreshRoutineTasksByRoutineId } = useTransactionSynchronizer();
-  const client = desktopSession.client ?? defaultClient;
-  const ownerPublicId = desktopSession.account?.publicId ?? "";
+  const client = session.client ?? defaultClient;
+  const ownerPublicId = session.account?.publicId ?? "";
   const createRoutineTaskMutator = useCreateRoutineTaskByRoutineId(
     client,
     ownerPublicId
@@ -146,7 +146,7 @@ export const useRoutineTaskLogic = ({
         });
       const routineTaskNodes = upsertRoutineTaskNodes(await readLocal());
 
-      if (desktopSession.account && !desktopSession.offline) {
+      if (session.account && !session.offline) {
         void Promise.all(
           routines.map(routine => refreshRoutineTasksByRoutineId(routine.id))
         )
@@ -158,8 +158,8 @@ export const useRoutineTaskLogic = ({
     },
     [
       client,
-      desktopSession.account,
-      desktopSession.offline,
+      session.account,
+      session.offline,
       forceUpdate,
       ownerPublicId,
       refreshRoutineTasksByRoutineId,

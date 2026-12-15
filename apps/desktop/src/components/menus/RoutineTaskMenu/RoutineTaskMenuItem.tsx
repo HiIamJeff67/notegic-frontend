@@ -19,7 +19,7 @@ import { useTranslation } from "@packages/hooks/useTranslation";
 import { tError } from "@packages/i18n/error";
 import type { RoutineTaskNode } from "@packages/types/routineTaskNode.type";
 import { Copy, HistoryIcon, SquarePen, Trash2 } from "lucide-react";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useModal } from "@/hooks/useModal";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 
@@ -31,10 +31,10 @@ const RoutineTaskMenuItem = ({
   const { t } = useTranslation();
   const modal = useModal();
   const stationRoutine = useStationRoutine();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const deleteRoutineTask = useHardDeleteMyRoutineTaskById(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? ""
+    session.client ?? defaultClient,
+    session.account?.publicId ?? ""
   );
   const executionStatus = routineTask.executionStatus;
 

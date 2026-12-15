@@ -18,18 +18,19 @@ import { useEffect } from "react";
 import { getClientRequestHeaders } from "@/api/functions/headers/clientHeaders";
 import RoutineTaskDependencyGraphEditor from "@/components/core/RoutineTaskDependencyGraphEditor/RoutineTaskDependencyGraphEditor";
 import RoutineTaskInspector from "@/components/inspectors/RoutineTaskInspector";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useModal } from "@/hooks/useModal";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import { RoutineTaskDependencyGraphDraftProvider } from "@/providers/RoutineTaskDependencyGraphDraftProvider";
 import { pageTitle } from "@/seo/pageTitle";
+import { useTabTitle } from "@/hooks/useTabs";
 
 const RoutineTaskDependencyGraphEditorPage = () => {
   const routineId = useParams({
     from: "/app/routines/$routineId/dependency-graph-editor",
   }).routineId as UUID;
   const manager = useStationRoutine();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const {
     refreshRoutineTasksByRoutineId,
     refreshRoutineTaskDependenciesByRoutineId,
@@ -38,23 +39,22 @@ const RoutineTaskDependencyGraphEditorPage = () => {
   const modal = useModal();
   const { stations } = manager;
   const routineQuery = useGetMyRoutineById(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     { param: { routineId } }
   );
   const stationQuery = useGetMyStationById(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? ""
+    session.client ?? defaultClient,
+    session.account?.publicId ?? ""
   );
   const routineTasksQuery = useGetMyRoutineTasksByRoutineId(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     { param: { routineId, areDeleted: false } }
   );
   useEffect(() => {
-    const ownerPublicId = desktopSession.account?.publicId;
-    if (!ownerPublicId || !desktopSession.client || desktopSession.offline)
-      return;
+    const ownerPublicId = session.account?.publicId;
+    if (!ownerPublicId || !session.client || session.offline) return;
 
     void refreshRoutineTasksByRoutineId(routineId).catch(error =>
       toast.error(tError(error, t))
@@ -63,35 +63,36 @@ const RoutineTaskDependencyGraphEditorPage = () => {
       toast.error(tError(error, t))
     );
   }, [
-    desktopSession.account?.publicId,
-    desktopSession.client,
-    desktopSession.offline,
+    session.account?.publicId,
+    session.client,
+    session.offline,
     refreshRoutineTasksByRoutineId,
     refreshRoutineTaskDependenciesByRoutineId,
     routineId,
     t,
   ]);
   const dependenciesQuery = useGetRoutineTaskDependenciesByRoutineId(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     { param: { routineId } },
     { retry: false }
   );
   const updateGraph = useUpdateRoutineTaskGraphByRoutineId(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? ""
+    session.client ?? defaultClient,
+    session.account?.publicId ?? ""
   );
   const routineTitle = stations
     .flatMap(station => station.routines)
     .find(routine => routine.id === routineId)?.title;
 
   usePageTitle(pageTitle(routineTitle || "Dependency Graph"));
+  useTabTitle(routineTitle);
 
   return (
     <RoutineTaskDependencyGraphDraftProvider
       key={routineId}
       routineId={routineId}
-      client={desktopSession.client ?? defaultClient}
+      client={session.client ?? defaultClient}
       getClientRequestHeaders={getClientRequestHeaders}
       stationRoutineManager={manager}
       routineQuery={routineQuery}
@@ -101,7 +102,7 @@ const RoutineTaskDependencyGraphEditorPage = () => {
       updateGraph={updateGraph}
       applyGraph={(request, graph) =>
         RoutineTaskGraphRepository.ApplyConfirmed(
-          desktopSession.client ?? defaultClient,
+          session.client ?? defaultClient,
           { request, graph }
         )
       }

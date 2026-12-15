@@ -176,7 +176,7 @@ const UploadImageDialog: React.FC<UploadImageDialogProps> = ({
               {t("settingsPage.account.personal.removeImage")}
             </Button>
           )}
-          <Button variant="destructive" disabled={isBusy} onClick={onCancel}>
+          <Button variant="ghost" disabled={isBusy} onClick={onCancel}>
             {t("workspace.widgets.cancel")}
           </Button>
           {maxCount > 1 && (

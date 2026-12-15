@@ -11,9 +11,9 @@ const fixture = `
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { getQueryClient } from '@packages/api/queryClient';
-import { useDesktopSession } from '@/hooks/useDesktopSession';
+import { useSession } from '@/hooks/useSession';
 import { LocalDataCleanupProvider } from '@packages/hooks/providers/LocalDataCleanupProvider';
-import { DesktopSessionProvider } from '@/providers/DesktopSessionProvider';
+import { SessionProvider } from '@/providers/SessionProvider';
 import { getAccessToken } from '@/api/tokens/accessToken';
 const query = getQueryClient();
 const session = (publicId, signedIn=true) => ({publicId,signedIn,accessToken:'access-fixture',name:publicId,displayName:publicId,email:'fixture@example.invalid'});
@@ -22,8 +22,8 @@ window.finish = id => window.finishInitial(session(id));
 window.finishOffline = id => window.finishInitial({...session(id,false),offline:true,accessToken:''});
 window.putCache = () => query.setQueryData(['private'], 'cached-owner-data');
 window.snapshot = () => ({cache:query.getQueryData(['private'])??null,hasToken:getAccessToken().length>0});
-function Probe(){const current=useDesktopSession();window.isOffline=()=>current.offline;return <output id="account">{current.account?.publicId??'signed-out'}</output>}
-createRoot(document.getElementById('root')).render(<LocalDataCleanupProvider cleanedAt={undefined}><DesktopSessionProvider><Probe/></DesktopSessionProvider></LocalDataCleanupProvider>);
+function Probe(){const current=useSession();window.isOffline=()=>current.offline;return <output id="account">{current.account?.publicId??'signed-out'}</output>}
+createRoot(document.getElementById('root')).render(<LocalDataCleanupProvider cleanedAt={undefined}><SessionProvider><Probe/></SessionProvider></LocalDataCleanupProvider>);
 `;
 
 describe("desktop session lifecycle in Chromium", () => {

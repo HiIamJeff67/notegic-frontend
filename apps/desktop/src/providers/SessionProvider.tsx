@@ -169,43 +169,39 @@ const transactionFunctions: TransactionFunctions = {
   getBlockPacks: GetMyBlockPacksByRootShelfId,
 };
 
-export type DesktopAccount = {
+export type Account = {
   publicId: string;
   name: string;
   displayName: string;
   email: string;
 };
 
-type NativeSession = DesktopAccount & {
+type NativeSession = Account & {
   signedIn: boolean;
   offline?: boolean;
   accessToken: string;
 };
 
-export type DesktopSessionValue = {
+export type SessionValue = {
   client: Client | undefined;
-  account: DesktopAccount | null;
+  account: Account | null;
   offline: boolean;
-  setAccount: (account: DesktopAccount | null) => void;
+  setAccount: (account: Account | null) => void;
 };
 
-export const DesktopSessionContext = createContext<
-  DesktopSessionValue | undefined
->(undefined);
+export const SessionContext = createContext<SessionValue | undefined>(
+  undefined
+);
 
-export const DesktopSessionProvider = ({
-  children,
-}: {
-  children: ReactNode;
-}) => {
+export const SessionProvider = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
   const { openCleanupRecovery } = useLocalDataCleanup();
   const [client, setClient] = useState<Client | undefined>();
-  const [account, setAccountState] = useState<DesktopAccount | null>(null);
+  const [account, setAccountState] = useState<Account | null>(null);
   const [offline, setOffline] = useState(false);
   const accountId = useRef<string | null>(null);
 
-  const setAccount = useCallback((next: DesktopAccount | null) => {
+  const setAccount = useCallback((next: Account | null) => {
     const publicId = next?.publicId ?? null;
 
     if (accountId.current !== publicId) {
@@ -348,7 +344,7 @@ export const DesktopSessionProvider = ({
   }, [offline, setAccount]);
 
   return (
-    <DesktopSessionContext.Provider
+    <SessionContext.Provider
       value={{
         client,
         account,
@@ -373,6 +369,6 @@ export const DesktopSessionProvider = ({
       ) : (
         children
       )}
-    </DesktopSessionContext.Provider>
+    </SessionContext.Provider>
   );
 };

@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { UUID } from "crypto";
 import { and, eq, isNull } from "drizzle-orm";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useShelfItem } from "@/hooks/useShelfItem";
 export default function ItemPath({
   rootShelfId,
@@ -30,7 +30,7 @@ export default function ItemPath({
   itemType: "BlockPack" | "Material";
   itemName: string;
 }) {
-  const session = useDesktopSession();
+  const session = useSession();
   const navigate = useNavigate();
   const shelfItem = useShelfItem();
   const query = useQuery({

@@ -48,26 +48,26 @@ const FormPayloadEditor = ({
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent
         className={cn(
-          "z-[180] max-h-[92vh] !w-[min(1120px,96vw)] !max-w-none overflow-hidden rounded-sm bg-card p-0",
+          "z-[180] flex h-[calc(100dvh-2rem)] !w-[min(1120px,96vw)] !max-w-none flex-col gap-0 overflow-hidden rounded-sm bg-card p-0",
           contentWidthClassName
         )}
       >
-        <DialogHeader className="border-b bg-secondary px-6 py-5">
+        <DialogHeader className="shrink-0 border-b bg-secondary p-(--density-content-padding)">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-h-0 grid-cols-[minmax(0,1fr)_440px] gap-3 overflow-hidden px-6 py-5">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_440px] grid-rows-[minmax(0,1fr)] gap-(--density-content-gap) overflow-hidden p-(--density-content-padding)">
           <div
             className={cn(
-              "flex max-h-[68vh] min-h-0 w-full max-w-[560px] flex-col gap-5 overflow-y-auto px-1 pb-1 pr-3",
+              "flex min-h-0 w-full max-w-[560px] flex-col gap-(--density-content-gap) overflow-y-auto px-1 pb-1 pr-3",
               formWidthClassName
             )}
           >
             {children}
           </div>
 
-          <div className="flex max-h-[68vh] min-h-0 flex-col gap-2">
+          <div className="flex min-h-0 flex-col gap-(--density-field-label-gap)">
             <div>
               <Label>{t("workspace.payloadEditor.payloadPreview")}</Label>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -77,7 +77,7 @@ const FormPayloadEditor = ({
               </p>
             </div>
             <Card className="min-h-0 flex-1 overflow-hidden rounded-sm bg-background py-0">
-              <CardContent className="h-full overflow-auto p-4">
+              <CardContent className="h-full overflow-auto p-(--density-content-gap)">
                 <pre className="whitespace-pre-wrap break-words font-mono text-xs">
                   {payloadPreview}
                 </pre>
@@ -86,9 +86,9 @@ const FormPayloadEditor = ({
           </div>
         </div>
 
-        <DialogFooter className="border-t bg-secondary px-6 py-4">
+        <DialogFooter className="shrink-0 border-t bg-secondary p-(--density-content-padding)">
           {error && <span className="text-destructive text-xs">{error}</span>}
-          <Button type="button" variant="destructive" onClick={onClose}>
+          <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button

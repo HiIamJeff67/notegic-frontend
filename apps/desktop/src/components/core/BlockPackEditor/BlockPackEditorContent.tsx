@@ -123,7 +123,7 @@ const BlockPackEditorContent = ({
         {children}
       </BlockPackHeader>
       {path}
-      <div className="z-0 h-full w-full overflow-auto rounded-none bg-canvas p-4">
+      <div className="relative isolate h-full w-full overflow-auto rounded-none bg-canvas p-4">
         <div
           className={cn(
             "mx-auto min-h-full w-full",
@@ -157,7 +157,8 @@ const BlockPackEditorContent = ({
               spellCheck={preferences.spellcheck}
               className={cn(
                 "notegic-block-editor caret-muted-foreground z-10 [&_.bn-default-styles]:!text-[length:var(--notegic-editor-font-size)] [&_.bn-editor]:!px-4 [&_.bn-editor]:!pb-4 [&_.bn-editor]:!text-[length:var(--notegic-editor-font-size)] [&_.bn-block-content]:py-[3px]",
-                shouldShowSideMenu && "[&_.bn-editor]:!pl-16",
+                shouldShowSideMenu &&
+                  "[&_.bn-editor]:!pl-[calc(var(--density-side-menu-size)*2_+_1.5rem)]",
                 !preferences.lineWrap &&
                   "[&_.bn-editor]:overflow-x-auto [&_.bn-inline-content]:whitespace-nowrap"
               )}

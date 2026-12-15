@@ -207,5 +207,6 @@ fix and pass afterward at 800px/1200px with the sidebar expanded/collapsed.
 They check button hit targets, actual Export/Import/File/Refresh interactions,
 the editor file-chooser event, and the title drag region after loading ends.
 The two regressions pass; Desktop typecheck/build and scoped lint/diff checks
-pass. Actual macOS toolbar interaction and native window dragging still need
+pass. Since the window tab strip landed, the harness supplies stub tab and
+command contexts and opens details from the function bar's `Details` button. Actual macOS toolbar interaction and native window dragging still need
 user confirmation.

@@ -21,7 +21,7 @@ import { tError } from "@packages/i18n/error";
 import type { UUID } from "crypto";
 import { useEffect, useState } from "react";
 import ColorSelector from "@/components/commons/ColorSelector/ColorSelector";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
 import { useStationRoutine } from "@/hooks/useStationRoutine";
 import type { RoutineTagNode } from "@/providers/StationRoutineProvider/routineTagNode.type";
 
@@ -38,10 +38,10 @@ const RoutineTagInspector = ({
 }: RoutineTagInspectorProps) => {
   const { t } = useTranslation();
   const stationRoutineManager = useStationRoutine();
-  const desktopSession = useDesktopSession();
+  const session = useSession();
   const routineTagQuery = useGetMyRoutineTagById(
-    desktopSession.client ?? defaultClient,
-    desktopSession.account?.publicId ?? "",
+    session.client ?? defaultClient,
+    session.account?.publicId ?? "",
     isOpen ? { param: { routineTagId } } : undefined
   );
 
@@ -134,7 +134,7 @@ const RoutineTagInspector = ({
         className="inspector-surface z-[110] flex h-full w-full flex-col gap-0 bg-sidebar p-0 sm:max-w-md"
       >
         <div className="relative flex h-full min-h-0 w-full flex-col">
-          <SheetHeader className="min-w-0 shrink-0 border-b border-border px-6 py-5 pr-12">
+          <SheetHeader className="min-w-0 shrink-0 border-b border-border p-(--density-content-padding) pr-12">
             <SheetTitle className="flex min-w-0 items-center gap-2">
               <span className="shrink-0">
                 {t("workspace.inspector.editRoutineTagOf")}
@@ -155,8 +155,8 @@ const RoutineTagInspector = ({
               await updateRoutineTag();
             }}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
-              <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-1 flex-col gap-(--density-content-gap) overflow-y-auto p-(--density-content-padding)">
+              <div className="flex flex-col gap-(--density-field-label-gap)">
                 <Label htmlFor="routine-tag-inspector-name">
                   {t("workspace.fields.name")}
                 </Label>
@@ -177,8 +177,8 @@ const RoutineTagInspector = ({
                 />
               </div>
 
-              <div className="flex items-end gap-4">
-                <div className="flex shrink-0 flex-col gap-2">
+              <div className="flex items-end gap-(--density-content-gap)">
+                <div className="flex shrink-0 flex-col gap-(--density-field-label-gap)">
                   <Label>{t("workspace.fields.color")}</Label>
                   <ColorSelector
                     value={values.color}
@@ -189,7 +189,7 @@ const RoutineTagInspector = ({
                   />
                 </div>
 
-                <div className="flex shrink-0 flex-col gap-2">
+                <div className="flex shrink-0 flex-col gap-(--density-field-label-gap)">
                   <Label>{t("workspace.fields.icon")}</Label>
                   <SupportedIconTable
                     value={values.icon}
@@ -202,7 +202,7 @@ const RoutineTagInspector = ({
               </div>
             </div>
 
-            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border px-6 py-5 sm:flex-col sm:space-x-0">
+            <SheetFooter className="shrink-0 flex-col gap-2 border-t border-border p-(--density-content-padding) sm:flex-col sm:space-x-0">
               <Button
                 type="submit"
                 className="w-full"
@@ -217,7 +217,7 @@ const RoutineTagInspector = ({
               </Button>
               <Button
                 type="button"
-                variant="destructive"
+                variant="outline"
                 className="w-full"
                 disabled={stationRoutineManager.isUpdatingRoutineTag}
                 onClick={onClose}

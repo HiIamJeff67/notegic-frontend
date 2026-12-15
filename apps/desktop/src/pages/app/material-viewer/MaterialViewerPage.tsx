@@ -55,12 +55,13 @@ import {
 } from "@/api/functions/subShelf.function";
 import ItemPath from "@/components/core/ItemPath";
 import MaterialViewer from "@/components/core/MaterialViewer/MaterialViewer";
-import { useDesktopSession } from "@/hooks/useDesktopSession";
+import { useSession } from "@/hooks/useSession";
+import { useTabTitle } from "@/hooks/useTabs";
 
 export default function MaterialViewerPage() {
   const materialId = useParams({ from: "/app/material-viewer/$materialId" })
     .materialId as UUID;
-  const session = useDesktopSession();
+  const session = useSession();
   const { shelfRevision, refreshMaterial } = useTransactionSynchronizer();
   const database = session.client!;
   const accountId = session.account!.publicId;
@@ -268,6 +269,7 @@ export default function MaterialViewerPage() {
     },
   });
   const material = materialQuery.data?.data;
+  useTabTitle(material?.name);
   const object = useQuery({
     queryKey: [
       ...queryKeys.material.objectURL(

@@ -11,6 +11,7 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmpty,
   TableHead,
   TableHeader,
   TableRow,
@@ -220,16 +221,11 @@ const RoutineTaskRecordTable = ({
               );
             })}
             {records.length === 0 && (
-              <TableRow>
-                <TableCell
-                  colSpan={6}
-                  className="h-28 text-center text-sm text-muted-foreground"
-                >
-                  {isSearching
-                    ? t("workspace.records.loading")
-                    : t("workspace.records.noMatches")}
-                </TableCell>
-              </TableRow>
+              <TableEmpty colSpan={6}>
+                {isSearching
+                  ? t("workspace.records.loading")
+                  : t("workspace.records.noMatches")}
+              </TableEmpty>
             )}
           </TableBody>
         </Table>
